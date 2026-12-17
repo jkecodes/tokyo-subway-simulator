@@ -254,6 +254,7 @@ async function init(){
     layer.innerHTML=`<h3>${tr('地図の表示','Map layers')}</h3>${([['solo',tr('選択路線のみ','Selected line only'),map.solo],['city',tr('市街地','City map'),map.cityVisible],['labels',tr('駅名','Station names'),map.labels]] as const).map(([k,name,state])=>
      `<button class="check" data-toggle="${k}" role="switch" aria-checked="${state}"><span>${name}</span><i></i></button>`).join('')}
      <h3>${tr('列車の表示','Trains')}</h3><div class="pills">${[['all',tr('すべて','All')],['live',tr('実データ','Live')],['off',tr('なし','Off')]].map(([k,l])=>`<button data-show="${k}" aria-pressed="${map.trains===k}">${l}</button>`).join('')}</div>
+     <button data-do="rail-atlas" class="link-row">${icon('MapIcon',16)}${tr('東京の鉄道実線形図','Tokyo rail atlas · real alignments')}</button>
      <button data-do="line-fit" class="link-row">${icon('Route',16)}${tr('路線全体を表示','Show whole line')}</button>`
     $('#map-key').hidden=map.trains==='off'
     $('#map-key span:last-child').hidden=map.trains==='live'
@@ -363,6 +364,7 @@ async function init(){
       case 'layers':layers();$('#layers').hidden=!$('#layers').hidden;break
       case 'locate':map.locate();break
       case 'fit':map.fit();break
+      case 'rail-atlas':$('#layers').hidden=true;void import('./rail-atlas/atlas.ts').then(m=>{map.setVisible(false);return m.openRailAtlas(()=>map.setVisible(true))});break
       case 'line-fit':map.fit(line);close();break
       case 'in':map.zoom(1.5);break
       case 'out':map.zoom(1/1.5);break

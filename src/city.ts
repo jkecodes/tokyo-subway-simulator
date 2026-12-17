@@ -32,6 +32,13 @@ async function loadTiles(z:number){
   }
   return tiles
 }
+// The simulator map and geographic reference atlas share immutable geometry.
+const sharedTiles=new Map<number,Promise<Tile[]>>()
+function cachedTiles(z:number){
+  let tiles=sharedTiles.get(z)
+  if(!tiles){tiles=loadTiles(z).catch(e=>{sharedTiles.delete(z);throw e});sharedTiles.set(z,tiles)}
+  return tiles
+}
 const colors=['#111821','#181f29','#152b28','#1b2530','#2a3847','#102d46','#102d46',
   '#37414d','#1f2a35','#283441','#34404d','#394555']
 const widths=[0,0,0,0,.55,0,1.9,1.1,.58,.85,1.3,1.9]
@@ -50,7 +57,7 @@ export class City {
   private async load(){
     for(const z of [11,13]){
       try{
-        const tiles=await loadTiles(z)
+        const tiles=await cachedTiles(z)
         this.layers.set(z,tiles)
         this.invalid=true;this.redraw()
       }catch(e){console.warn('city tiles',e)}

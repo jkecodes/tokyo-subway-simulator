@@ -1,0 +1,7 @@
+{
+  "description": "Conservative line-level crosswalk for this simulator, not validation of track shape, station order, every stop or a full playable line. Keys are N02 official legal line names. Six composite/through services are not independent geographic routes.",
+  "東京地下鉄": {"3号線銀座線":["G"],"4号線丸ノ内線":["M"],"4号線丸ノ内線分岐線":["Mb"],"2号線日比谷線":["H"],"5号線東西線":["T"],"9号線千代田線":["C"],"8号線有楽町線":["Y","F"],"11号線半蔵門線":["Z"],"7号線南北線":["N"],"13号線副都心線":["F"]},
+  "東京都":{"1号線浅草線":["A"],"6号線三田線":["I"],"10号線新宿線":["S"],"12号線大江戸線":["E"]},
+  "東急電鉄":{"東横線":["TQ"],"大井町線":["OM"],"東急多摩川線":["TM"],"田園都市線":["DT"],"池上線":["IK"],"目黒線":["MG"],"世田谷線":["SG"]},
+  "東日本旅客鉄道":{"中央線":["JC","JB"],"五日市線":["JR"],"京葉線":["JE"],"八高線":["JY"],"南武線":["JN"],"山手線":["J","JA","JS"],"常磐線":["JL","JJ"],"東北線":["J","JK","JA","JJ","JS","JU","JP"],"東海道線":["J","JK","JJ","JO","JS","JT"],"横浜線":["JH"],"武蔵野線":["JM"],"総武線":["JB","JW","JF"],"赤羽線":["JA","JS"],"青梅線":["JV","JR"]}
+}
