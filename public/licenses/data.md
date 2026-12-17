@@ -73,3 +73,7 @@
 | [qwantani_dusk_1_puresky](https://polyhaven.com/a/qwantani_dusk_1_puresky) | Greg Zaal, Jarod Guest |
 
 車両の立体形状・表示は独自制作です。[車両のデータと出典](trains.md)、[音響・録音クレジット](audio.md)、[運行データ](live.md)、[画像制作記録](art.md)に詳細があります。使用ライブラリとフォントのライセンスは [このフォルダ](./) に同梱しています。
+
+## 追加路線の地上・地下判定と踏切
+
+走行区間の種別は**国土地理院最適化ベクトルタイル**（[仕様・更新履歴](https://github.com/gsi-cyberjapan/optimal_bvmap)、[国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)）を既存の上下別経路に照合した独自加工です。OSM の路線名と一致する旅客線の明示タグで掘割・盛土・高架橋を追加検証しています。地理院の「通常部」には地平・掘割・盛土を含み、「橋・高架」の区別はできません。照合できない箇所は不明です。地下の深さや駅間の勾配を測量したものではありません。踏切データは © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)、[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) で提供します。加工結果はゲームに同梱されます（`data/track-structures.json`、`data/road-rail-crossings.json`）。営業用の鉄道資料・ナビゲーションには使えません。

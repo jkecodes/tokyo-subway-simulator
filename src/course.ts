@@ -1,3 +1,4 @@
+import {coverZones, structureAt, type StructureRun, type StructureTable} from './trackStructures.ts'
 import {clamp, mix, segment, type Dir, type Line, type Point, type Stop} from './lines.ts'
 
 export interface TrackStop {
@@ -6,7 +7,7 @@ export interface TrackStop {
   ground?:number;railZ?:number;platformDepth?:number;elevationSource?:'toei'|'shared'|'published'|'model'
 }
 export type Platform = TrackStop & {stop:Stop; index:number; half:number; outside:boolean; edge:number}
-export type Track = {path:Point[];stops:TrackStop[];zones:[distance:number,tunnel:0|1,kmh:number][];profile:[d:number,altitude:number,half:number][];water?:[number,number][]}
+export type Track = {structures?:StructureRun[];path:Point[];stops:TrackStop[];zones:[distance:number,tunnel:0|1,kmh:number][];profile:[d:number,altitude:number,half:number][];water?:[number,number][]}
 export type Tracks = Record<string,[Track,Track]>
 export type Frame = {x:number;y:number;z:number;dx:number;dz:number;yaw:number;pitch:number}
 export type Profile = {tunnel:boolean;limit:number;curve:number;grade:number}
@@ -15,7 +16,21 @@ const margin=500
 
 let promise:Promise<Tracks>|null=null
 export function loadTracks(){
-  if(!promise) promise=fetch('/data/courses.json').then(r=>r.json()).catch(e=>{promise=null;throw e})
+  if(!promise) promise=Promise.all([
+    fetch('/data/courses.json').then(async r=>{if(!r.ok)throw new Error('Course data unavailable');return await r.json() as Tracks}),
+    fetch('/data/track-structures.json').then(async r=>{if(!r.ok)throw new Error('Track structure data unavailable');return await r.json() as StructureTable})
+  ]).then(([tracks,table])=>{
+    // The original 14 metro courses already contain direction-specific OSM
+    // tunnel portals. Keep those; replace only the added routes' placeholders.
+    const original=new Set([...'GMHTCYZNFAISE','Mb'])
+    for(const [code,pair] of Object.entries(tracks))for(const [i,t] of pair.entries()){
+      const runs=table.routes[code]?.[i]
+      if(!runs)continue
+      t.structures=runs
+      if(!original.has(code))t.zones=coverZones(t.zones,runs)
+    }
+    return tracks
+  }).catch(e=>{promise=null;throw e})
   return promise!
 }
 const range=(arr:{d:number}[],d:number)=>segment(arr,d,s=>s.d)
@@ -149,6 +164,7 @@ export class Course {
   }
   private ix(d:number){return clamp(Math.round((d+margin)/STEP),1,this.x.length-2)}
   limit(d:number){return this.speed[this.ix(d)]}
+  structure(d:number){return structureAt(this.track.structures,d)}
   tunnel(d:number){return !!this.tunnels[this.ix(d)]}
   suggested(d:number,through=false){
     const table=through?(this.throughAdvisory??=this.throughSpeeds()):this.advisory
