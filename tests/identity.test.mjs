@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { baseCode } from '../src/through.ts'
 import { branches, home, networkFrom, optionsAt, routeName } from '../src/lines.ts'
-import { displayCode, displayLine, displayText } from '../src/identity.ts'
+import { displayCode, displayLine, displayText, jrCodes, tokyuCodes } from '../src/identity.ts'
 import { badge } from '../src/ui.ts'
 import { lineList, stationRows, trainRows } from '../src/dialogs.ts'
 
@@ -10,7 +11,11 @@ const labels = {
   G:['AY','青山線'], M:['AK','赤坂線'], Mb:['HN','方南町支線'], H:['EB','恵比寿線'],
   T:['FK','深川線'], C:['YY','代々木線'], Y:['TY','豊洲線'], Z:['ST','水天宮線'],
   N:['SK','白金線'], F:['MJ','明治通り線'], A:['NH','日本橋線'], I:['HK','白山線'],
-  S:['YS','靖国通り線'], E:['TK','都心環状線'],
+  S:['YS','靖国通り線'], E:['TK','都心環状線'], J:['GL','大環状線'],
+JK:['KW','京湾線'], JC:['MR','武蔵快速線'], JB:['SO','総房緩行線'], JA:['HS','北西線'], JL:['TL','筑波緩行線'], JJ:['TR','筑波快速線'], JE:['RK','臨海線'], JM:['OL','外環状線'], JN:['TN','多摩南線'], JH:['YK','横浜北線'], JO:['MU','三浦快速線'], JS:['JD','縦断快速線'], JT:['KT','東海快速線'], JU:['KK','北関東線'], TQ:['YM','横浜本線'], DT:['DN','田園急行線'], OM:['NS','南西線'], IK:['IB','池辺線'], TM:['TJ','多摩支線'], SG:['RM','路面線'], KD:['KY','子ども山線'], MG:['SN','城南線'], SH:['RN','連絡新線'],
+  JI:['YN','横浜南線'], JW:['BM','房総本線'], JV:['OK','奥武蔵線'], JQ:['RO','臨港線'], JG:['SA','相模原線'], JY:['WN','武蔵西線'], JD:['KL','川越連絡線'], JP:['ZK','上州線'], JX:['SB','外房急行線'], JZ:['UB','内房急行線'], JF:['KG','空港線'],
+  JR:['IT','秋留野線'],
+  FT:['MT','明治通り・横浜直通'], ZD:['SD','水天宮・田園直通'], NM:['SM','城南・白金直通'], IM:['HM','城南・白山直通'], TB:['FS','総房・深川直通'], CJ:['YL','代々木・筑波直通'],
 }
 const net = networkFrom(JSON.parse(readFileSync(new URL('../public/data/rail.json',import.meta.url))))
 const before = JSON.stringify(net)
@@ -26,16 +31,19 @@ test('the hosted build has no real-name switch or URL override', async () => {
   assert.equal(net.G.name,'銀座線')
   assert.equal(net.G.operator,'東京メトロ')
   assert.equal(net.I.operator,'都営地下鉄')
+  assert.equal(net.J.operator,'東日本旅客鉄道')
+  assert.equal(displayLine('J01').operator,'関東旅客鉄道')
 })
 
 test('fictional presentation preserves station names, track order and feed keys', () => {
-  assert.equal(new Set(branches.map(displayCode)).size,14)
+  assert.equal(new Set(branches.map(displayCode)).size,56)
   for (const code of branches) {
     const line = net[code], [symbol, name] = labels[code]
     assert.equal(displayCode(code), symbol)
     assert.equal(displayLine(code).name, name)
     assert.equal(routeName(line), name)
-    assert.equal(displayLine(code).operator, 'AISE'.includes(code) ? '武蔵都市交通' : '都心高速鉄道')
+    const base = baseCode(code)
+    assert.equal(displayLine(code).operator, jrCodes.includes(base) ? '関東旅客鉄道' : tokyuCodes.includes(base) ? '城西急行電鉄' : 'AISE'.includes(base) ? '武蔵都市交通' : '都心高速鉄道')
     assert.equal(home(line).line.code, code)
     assert.ok(badge(line).includes('>'+symbol+'<'))
     for (const stop of line.stops) {

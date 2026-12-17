@@ -53,7 +53,7 @@ test('both locales use the same fictional line IDs and all stop names',()=>{
         n++
       }
     }
-    assert.equal(n,293)
+    assert.equal(n,1068)
     const moment=stationRows(net,'G',[8])
     assert.match(moment,/AY09/)
     assert.match(moment,/Ginza/)

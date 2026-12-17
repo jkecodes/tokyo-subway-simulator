@@ -94,7 +94,7 @@ function matrix(c:Ctx,w:number,h:number){
   for(let i=0;i<h;i+=5)c.fillRect(0,i,w,1.2)
   for(let i=0;i<w;i+=5)c.fillRect(i,0,1.1,h)
 }
-const linePalette:Record<string,string>={G:'#ff9c19',M:'#ea1634',H:'#a5b6c6',T:'#009bd7',C:'#00a870',Y:'#c8a556',F:'#9e5b30',Z:'#8f77b8',N:'#00a6a0',A:'#e85a65',I:'#1681c8',S:'#75b73d',E:'#c42e6c'}
+const linePalette:Record<string,string>={G:'#ff9c19',M:'#ea1634',H:'#a5b6c6',T:'#009bd7',C:'#00a870',Y:'#c8a556',F:'#9e5b30',Z:'#8f77b8',N:'#00a6a0',A:'#e85a65',I:'#1681c8',S:'#75b73d',J:'#80c241',JK:'#00b2e5',JC:'#f15a22',JB:'#ffd400',JA:'#00ac9a',JL:'#808285',JJ:'#00b261',JE:'#c9242f',JM:'#f15a22',JN:'#ffd400',JH:'#76b82a',JO:'#0067c0',JS:'#e31e26',JT:'#f68b1e',JU:'#f68b1e',JR:'#f15a22',JI:'#00b2e5',JW:'#ffd400',JV:'#f15a22',JQ:'#ffd400',JG:'#009944',JY:'#a5a5a5',JD:'#00b261',JP:'#f68b1e',JX:'#e60012',JZ:'#00a0e9',JF:'#00a63c',TQ:'#da0442',DT:'#20a288',OM:'#f18c43',IK:'#ee86a7',TM:'#ae0378',SG:'#fcc800',KD:'#0071be',MG:'#009cd2',SH:'#890d84',E:'#c42e6c'}
 const adsPath='/art/car-ads.png'
 let ads:HTMLImageElement|undefined
 let adsReady:Promise<void>|undefined

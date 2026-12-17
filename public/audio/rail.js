@@ -18,6 +18,7 @@ const STOCK = {
   I: [.86, 6.53, 2, 685, 1050, 5.4, .96, 1.14],
   S: [.86, 7.07, 2, 490,  760, 5.0, 1.14, 1.15],
   E: [.61, 0, 0,  625, 1210, 3.8, 1.09, 1.22],
+  J: [.86, 7.07, 3, 800, 1490, 5.6, .86, 1.046],
 }
 const TAU = 2 * Math.PI
 const wave = new Float32Array(16384)
@@ -240,7 +241,7 @@ export class RailMixer {
   constructor(sampleRate, options) {
     this.rate = sampleRate
     this.code = options.code === 'Mb' ? 'M' : options.code
-    this.stock = STOCK[this.code] ?? STOCK.G
+    this.stock = STOCK[this.code] ?? STOCK.J
     this.linear = this.code === 'E'
     this.space = new Space(sampleRate)
     this.horn = new AirHorn(sampleRate)

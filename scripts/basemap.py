@@ -13,7 +13,7 @@ root.mkdir(parents=True, exist_ok=True)
 
 # 4096 units per tile. The higher resolution tiles only cover greater Tokyo.
 tiles = [(13,x,y) for x in range(7272,7282) for y in range(3222,3230)]
-tiles += [(11,x,y) for x in range(1815,1824) for y in range(804,809)]
+tiles += [(11,x,y) for x in range(1814,1825) for y in range(802,811)]
 def download(t):
     z,x,y = t
     name = cache / f'{z}_{x}_{y}.pbf'

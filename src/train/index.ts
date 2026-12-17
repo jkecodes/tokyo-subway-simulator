@@ -45,7 +45,7 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
   const prints=printing(f,destination,service,stops,run,code)
   // Rotate complete print slots by line and coach. Keep the choice stable
   // across camera changes and the ordinary / photo identity switch.
-  const rotation:Record<string,number>={G:1,M:7,Mb:4,H:2,T:6,C:3,Y:4,Z:5,N:2,F:6,A:7,I:1,S:3,E:0}
+  const rotation:Record<string,number>={G:1,M:7,Mb:4,H:2,T:6,C:3,Y:4,Z:5,N:2,F:6,A:7,I:1,S:3,E:0,J:5}
   const firstCard=rotation[code]??0
   const materials=makeCoatings(f,prints.atlas,prints.display)
   const distant=run?.lowDetail===true

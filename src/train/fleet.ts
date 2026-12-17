@@ -1,3 +1,4 @@
+import { baseCode } from '../through.ts'
 /**
  * Metres. Pitch is the nominal space per car, width the bodyshell (excluding
  * marker lights), height the roof (excluding HVAC housings and pantographs).
@@ -28,6 +29,8 @@ export interface TrainSpec {
 
 const fleet:Record<string,TrainSpec>={}
 const silver=0xc8d0d4
+/** Darker tone of a colour, for seats and secondary stripes of the newer series. */
+const shade=(c:number,f:number)=>((c>>16&255)*f<<16)|((c>>8&255)*f<<8)|((c&255)*f)
 function car(code:string, series:string, number:string, count:number, length:number, width:number,height:number,floor:number,gauge:number,
              doorCount:number,doorWidth:number,body:number,band:number,accent:number,seat:number,back:number,deck:number,grip:number){
   // The same door stations are used on every car, including the two end cars.
@@ -49,10 +52,46 @@ car('N','9000','9803',8,20,2.78,3.635,1.14,1.067,4,1.30,silver,0x00acb2,0x008e7a
 car('A','5500','5503-8',8,18,2.76,3.62,1.13,1.435,3,1.30,0xf2efe5,0xe64a43,0xcfaa6a,0x9a3549,0xb13f53,0x757374,0xedece9)
 car('I','6500','6510-8',8,20,2.78,3.63,1.13,1.067,4,1.30,silver,0x0068e8,0x124ea7,0x2858a0,0x3664aa,0x676d77,0xededeb)
 car('S','10-300','10-450',10,20,2.77,3.64,1.13,1.372,4,1.30,silver,0x7ebc31,0x285d93,0x467e77,0x519171,0x777c77,0xe9e8dd)
+car('J','E235','トウ01',11,20,2.95,3.62,1.13,1.067,4,1.30,silver,0x80c241,0x4d8f34,0x5d9b45,0x4f8a3b,0x74786f,0xefeeea)
+car('JK','E233-1000','サイ101',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x00b2e5,shade(0x00b2e5,.62),shade(0x00b2e5,.78),shade(0x00b2e5,.66),0x74786f,0xefeeea)
+car('JC','E233-0','トタ-T1',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xf15a22,shade(0xf15a22,.62),shade(0xf15a22,.78),shade(0xf15a22,.66),0x74786f,0xefeeea)
+car('JB','E231-500','ミツ501',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xffd400,shade(0xffd400,.62),shade(0xffd400,.78),shade(0xffd400,.66),0x74786f,0xefeeea)
+car('JA','E233-7000','ハエ101',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x00ac9a,shade(0x00ac9a,.62),shade(0x00ac9a,.78),shade(0x00ac9a,.66),0x74786f,0xefeeea)
+car('JL','E233-2000','マト1',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x808285,shade(0x808285,.62),shade(0x808285,.78),shade(0x808285,.66),0x74786f,0xefeeea)
+car('JJ','E531','カツ401',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x00b261,shade(0x00b261,.62),shade(0x00b261,.78),shade(0x00b261,.66),0x74786f,0xefeeea)
+car('JE','E233-5000','ケヨ501',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xc9242f,shade(0xc9242f,.62),shade(0xc9242f,.78),shade(0xc9242f,.66),0x74786f,0xefeeea)
+car('JM','E231-0','ケヨ1',8,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xf15a22,shade(0xf15a22,.62),shade(0xf15a22,.78),shade(0xf15a22,.66),0x74786f,0xefeeea)
+car('JN','E233-8000','ナハ1',6,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xffd400,shade(0xffd400,.62),shade(0xffd400,.78),shade(0xffd400,.66),0x74786f,0xefeeea)
+car('JH','E233-6000','クラ1',8,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x76b82a,shade(0x76b82a,.62),shade(0x76b82a,.78),shade(0x76b82a,.66),0x74786f,0xefeeea)
+car('JO','E235-1000','クラ1',11,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x0067c0,shade(0x0067c0,.62),shade(0x0067c0,.78),shade(0x0067c0,.66),0x74786f,0xefeeea)
+car('JS','E233-3000','U501',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xe31e26,shade(0xe31e26,.62),shade(0xe31e26,.78),shade(0xe31e26,.66),0x74786f,0xefeeea)
+car('JT','E233-3000','E01',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xf68b1e,shade(0xf68b1e,.62),shade(0xf68b1e,.78),shade(0xf68b1e,.66),0x74786f,0xefeeea)
+car('JU','E233-3000','E11',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xf68b1e,shade(0xf68b1e,.62),shade(0xf68b1e,.78),shade(0xf68b1e,.66),0x74786f,0xefeeea)
+car('JI','E233-1000','サイ101',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x00b2e5,shade(0x00b2e5,.62),shade(0x00b2e5,.78),shade(0x00b2e5,.66),0x74786f,0xefeeea)
+car('JW','E131-500','マリ501',4,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xffd400,shade(0xffd400,.62),shade(0xffd400,.78),shade(0xffd400,.66),0x74786f,0xefeeea)
+car('JV','E233-0','トタ-H1',6,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xf15a22,shade(0xf15a22,.62),shade(0xf15a22,.78),shade(0xf15a22,.66),0x74786f,0xefeeea)
+car('JQ','E131-80','クラ1',3,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xffd400,shade(0xffd400,.62),shade(0xffd400,.78),shade(0xffd400,.66),0x74786f,0xefeeea)
+car('JG','E131-500','マリ1',4,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x009944,shade(0x009944,.62),shade(0x009944,.78),shade(0x009944,.66),0x74786f,0xefeeea)
+car('JY','E131-80','ハエ1',4,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xa5a5a5,shade(0xa5a5a5,.62),shade(0xa5a5a5,.78),shade(0xa5a5a5,.66),0x74786f,0xefeeea)
+car('JD','E233-7000','ハエ101',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x00b261,shade(0x00b261,.62),shade(0x00b261,.78),shade(0x00b261,.66),0x74786f,0xefeeea)
+car('JP','E233-3000','ヤマ1',10,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xf68b1e,shade(0xf68b1e,.62),shade(0xf68b1e,.78),shade(0xf68b1e,.66),0x74786f,0xefeeea)
+car('JX','E131-500','マリ101',4,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xe60012,shade(0xe60012,.62),shade(0xe60012,.78),shade(0xe60012,.66),0x74786f,0xefeeea)
+car('JZ','E131-500','マリ201',4,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x00a0e9,shade(0x00a0e9,.62),shade(0x00a0e9,.78),shade(0x00a0e9,.66),0x74786f,0xefeeea)
+car('JF','E217','クラ1',11,20,2.95,3.62,1.13,1.067,4,1.3,silver,0x00a63c,shade(0x00a63c,.62),shade(0x00a63c,.78),shade(0x00a63c,.66),0x74786f,0xefeeea)
+car('JR','E233-0','トタ-A1',4,20,2.95,3.62,1.13,1.067,4,1.3,silver,0xf15a22,shade(0xf15a22,.62),shade(0xf15a22,.78),shade(0xf15a22,.66),0x74786f,0xefeeea)
+car('TQ','5050-4000','4101',8,20,2.8,3.62,1.1,1.067,4,1.3,silver,0xda0442,shade(0xda0442,.62),shade(0xda0442,.78),shade(0xda0442,.66),0x74786f,0xefeeea)
+car('DT','2020','2121',10,20,2.8,3.62,1.1,1.067,4,1.3,silver,0x20a288,shade(0x20a288,.62),shade(0x20a288,.78),shade(0x20a288,.66),0x74786f,0xefeeea)
+car('OM','6020','6121',7,20,2.8,3.62,1.1,1.067,4,1.3,silver,0xf18c43,shade(0xf18c43,.62),shade(0xf18c43,.78),shade(0xf18c43,.66),0x74786f,0xefeeea)
+car('IK','1000','1501',3,18,2.78,3.5,1.1,1.067,3,1.3,silver,0xee86a7,shade(0xee86a7,.62),shade(0xee86a7,.78),shade(0xee86a7,.66),0x74786f,0xefeeea)
+car('TM','1000','1001',3,18,2.78,3.5,1.1,1.067,3,1.3,silver,0xae0378,shade(0xae0378,.62),shade(0xae0378,.78),shade(0xae0378,.66),0x74786f,0xefeeea)
+car('SG','300','301',2,14,2.43,3.4,1.0,1.067,3,1.1,silver,0xfcc800,shade(0xfcc800,.62),shade(0xfcc800,.78),shade(0xfcc800,.66),0x74786f,0xefeeea)
+car('KD','Y000','Y001',2,20,2.8,3.62,1.1,1.067,4,1.3,silver,0x0071be,shade(0x0071be,.62),shade(0x0071be,.78),shade(0x0071be,.66),0x74786f,0xefeeea)
+car('MG','3020','3121',8,20,2.8,3.62,1.1,1.067,4,1.3,silver,0x009cd2,shade(0x009cd2,.62),shade(0x009cd2,.78),shade(0x009cd2,.66),0x74786f,0xefeeea)
+car('SH','3020','3122',8,20,2.8,3.62,1.1,1.067,4,1.3,silver,0x890d84,shade(0x890d84,.62),shade(0x890d84,.78),shade(0x890d84,.66),0x74786f,0xefeeea)
 car('E','12-600','12-691',8,16.5,2.49,3.138,.80,1.435,3,1.30,silver,0xb82c61,0xd87192,0x972b53,0xb63968,0x444b60,0xefede2)
 
 export function getTrainSpec(code:string):TrainSpec {
-  const spec=fleet[code==='Mb'?'M':code]
+  const spec=fleet[baseCode(code)]
   if(!spec) throw new RangeError('Unknown metro line '+code)
   return {...spec,doors:spec.doors.slice()}
 }

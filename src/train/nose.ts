@@ -20,7 +20,11 @@ const styles:Record<string,FaceStyle>={
   H:{width:.988,curve:.20,rake:.055,seams:[-.059,.474]},
   T:{width:.93,curve:.14,rake:.058,seams:[-.107,.449]},
   C:{width:.929,curve:.178,rake:.096,seams:[-.085,.436]},
-  Y:oval,F:oval,Z:oval,
+  Y:oval,F:oval,Z:oval,J:oval,JK:oval,JC:oval,JB:oval,JA:oval,JL:oval,JJ:oval,JE:oval,JM:oval,JN:oval,JH:oval,JO:oval,JS:oval,JT:oval,JU:oval,TQ:oval,DT:oval,OM:oval,IK:oval,TM:oval,SG:oval,KD:oval,MG:oval,SH:oval,
+ 
+  JI:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},JD:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},JP:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},JV:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},JR:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},
+  JW:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JX:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JZ:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JG:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JQ:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JY:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},
+  JF:{width:.95,curve:.1,rake:.15,seams:[-.06,.5]},
   N:{width:.976,curve:.188,rake:.048,seams:[-.086,.462]},
   A:{width:.912,curve:.131,rake:.174,seams:[.24,.995]},
   I:{width:.922,curve:.023,rake:.013,seams:[-.034,.535]},

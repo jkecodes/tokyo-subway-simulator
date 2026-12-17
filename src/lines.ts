@@ -1,6 +1,9 @@
 import { getTrainSpec, type TrainSpec } from './train/fleet.ts'
 import type {Service} from './services.ts'
 import { lineName, registerStops } from './i18n.ts'
+import { jrCodes, tokyuCodes } from './identity.ts'
+import { baseCode, throughCodes } from './through.ts'
+export { throughCodes, isThrough, throughRoutes } from './through.ts'
 
 export type Dir = 1 | -1
 export type Stop = { name:string; en:string; code:string; d:number; x:number; y:number; id?:string }
@@ -24,10 +27,14 @@ export type Feed = {
   feeds:Record<string,{state:'ok'|'stale'|'unavailable'|'disabled';fetchedAt:number|null;sourceAt:number|null;url:string}>
 }
 
-export const lines = [...'GMHTCYZNFAISE']
-export const branches = [...lines,'Mb']
-export const isToei = (code:string) => ['A','I','S','E'].includes(code)
-export const mainCode = (code:string)=>code==='Mb'?'M':code
+export const lines = [...'GMHTCYZNFAISE', ...jrCodes, ...tokyuCodes]
+export const branches = [...lines,'Mb',...throughCodes]
+export const isToei = (code:string) => ['A','I','S','E'].includes(baseCode(code))
+export const isJr = (code:string) => jrCodes.includes(baseCode(code))
+export const isTokyu = (code:string) => tokyuCodes.includes(baseCode(code))
+/** Operator group of a line, used to heading the line list. */
+export const operatorGroup = (code:string) => isToei(code) ? 'A' : isJr(code) ? 'J' : isTokyu(code) ? 'TQ' : 'G'
+export const mainCode = (code:string)=>baseCode(code)
 export const home = (line:Line):Journey=>({line,start:line.home,dir:line.home===line.stops.length-1?-1:1})
 export const terminal = (line:Line,dir:Dir)=>dir>0 ? line.stops.length-1 : 0
 export const clamp = (v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v))
@@ -57,7 +64,49 @@ export const meta:Record<string,[string,string,string,number,number,number,numbe
   A:['浅草','Asakusa','#ff7792',70,3.3,3.5,9],
   I:['三田','Mita','#3793fa',75,3.3,3.5,8],
   S:['新宿','Shinjuku','#95d940',75,3.3,3.5,0],
-  E:['大江戸','Oedo','#e254a5',70,3.0,3.5,0]
+  E:['大江戸','Oedo','#e254a5',70,3.0,3.5,0],
+  J:['山手','Yamanote','#80c241',90,3.0,3.5,0],
+  JK:['京浜東北','Keihin-Tohoku','#00b2e5',90,3.0,3.5,0],
+  JC:['中央快速','Chuo Rapid','#f15a22',95,3.0,3.5,0],
+  JB:['中央・総武','Chuo-Sobu','#ffd400',95,3.0,3.5,0],
+  JA:['埼京','Saikyo','#00ac9a',100,3.0,3.5,0],
+  JL:['常磐各停','Joban Local','#808285',95,3.0,3.5,0],
+  JJ:['常磐快速','Joban Rapid','#00b261',110,3.0,3.5,0],
+  JE:['京葉','Keiyo','#c9242f',100,3.0,3.5,0],
+  JM:['武蔵野','Musashino','#f15a22',100,3.0,3.5,0],
+  JN:['南武','Nambu','#ffd400',90,3.0,3.5,0],
+  JH:['横浜','Yokohama','#76b82a',90,3.0,3.5,0],
+  JO:['横須賀','Yokosuka','#0067c0',110,3.0,3.5,0],
+  JS:['湘南新宿','Shonan-Shinjuku','#e31e26',110,3.0,3.5,0],
+  JT:['東海道','Tokaido','#f68b1e',110,3.0,3.5,0],
+  JI:['根岸','Negishi','#00b2e5',90,3.0,3.5,0],
+  JW:['総武本線','Sobu Main','#ffd400',110,3.0,3.5,0],
+  JV:['青梅','Ome','#f15a22',90,3.0,3.5,0],
+  JQ:['鶴見','Tsurumi','#ffd400',75,3.0,3.5,0],
+  JG:['相模','Sagami','#009944',85,3.0,3.5,0],
+  JY:['八高','Hachiko','#a5a5a5',85,3.0,3.5,0],
+  JD:['川越','Kawagoe','#00b261',90,3.0,3.5,0],
+  JP:['高崎','Takasaki','#f68b1e',110,3.0,3.5,0],
+  JX:['外房','Sotobo','#e60012',110,3.0,3.5,0],
+  JZ:['内房','Uchibo','#00a0e9',110,3.0,3.5,0],
+  JF:['成田','Narita','#00a63c',100,3.0,3.5,0],
+  JR:['五日市','Itsukaichi','#f15a22',85,3.0,3.5,0],
+  JU:['宇都宮','Utsunomiya','#f68b1e',110,3.0,3.5,0],
+  TQ:['東急東横','Toyoko','#da0442',100,3.0,3.5,0],
+  DT:['田園都市','Den-en-toshi','#20a288',90,3.0,3.5,0],
+  OM:['大井町','Oimachi','#f18c43',85,3.0,3.5,0],
+  IK:['池上','Ikegami','#ee86a7',70,3.0,3.5,0],
+  TM:['多摩川','Tamagawa','#ae0378',70,3.0,3.5,0],
+  SG:['世田谷','Setagaya','#fcc800',40,3.0,3.5,0],
+  KD:['こどもの国','Kodomonokuni','#0071be',70,3.0,3.5,0],
+  MG:['目黒','Meguro','#009cd2',90,3.0,3.5,0],
+  SH:['新横浜','Shin-yokohama','#890d84',90,3.0,3.5,0],
+  FT:['副都心・東横','Fukutoshin-Toyoko','#9c5e31',100,3.3,3.5,0],
+  ZD:['田園都市・半蔵門','Den-en-toshi-Hanzomon','#8f76d6',90,3.3,3.5,0],
+  NM:['目黒・南北','Meguro-Namboku','#26d1c8',90,3.3,3.5,0],
+  IM:['目黒・三田','Meguro-Mita','#0079c2',90,3.3,3.5,0],
+  TB:['中央総武・東西','Chuo-Sobu-Tozai','#ffd400',100,3.3,3.5,0],
+  CJ:['千代田・常磐','Chiyoda-Joban','#04c796',95,3.3,3.5,0]
 }
 export function networkFrom(data:Record<string,Pick<Line,'path'|'stops'>>):Network {
   return Object.fromEntries(branches.map(code=>{
@@ -67,8 +116,9 @@ export function networkFrom(data:Record<string,Pick<Line,'path'|'stops'>>):Netwo
     registerStops(stops)
     const name=ja+'線'
     const model=train.series+(isToei(code)?'形':'系')
-    const operator=isToei(code)?'都営地下鉄':'東京メトロ'
-    const ink=['M','Mb','I','E','F'].includes(code)?'#fff':'#11151c'
+    const operator=isToei(code)?'都営地下鉄':isJr(code)?'東日本旅客鉄道':isTokyu(code)?'東急電鉄':'東京メトロ'
+    const rgb=parseInt(color.slice(1),16),luma=.213*(rgb>>16)+.715*(rgb>>8&255)+.072*(rgb&255)
+    const ink=['M','Mb','I','E','F'].includes(code)||(code.length>1&&code!=='Mb'&&luma<142)?'#fff':'#11151c'
     return [code,{code,name,en:en+' Line',operator,color,ink,max,accel,brake,home,train,model,stops,path,length:stops.at(-1)!.d}]
   }))
 }

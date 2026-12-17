@@ -1,4 +1,4 @@
-import {lines,branches,isToei,mainCode,routeName,jp,jst,terminal,destIndex,type Network,type Journey,type Vehicle,type Feed,type Dir} from './lines.ts'
+import {lines,branches,isToei,operatorGroup,mainCode,routeName,jp,jst,terminal,destIndex,type Network,type Journey,type Vehicle,type Feed,type Dir} from './lines.ts'
 import {departures,stationRun,serviceName} from './services.ts'
 import {icon,$,action,badge,escape,dataBadge,rowText,jstatus,prefs,operatorLabel,type Preferences} from './ui.ts'
 import {displayLine,displayCode} from './identity.ts'
@@ -23,9 +23,8 @@ export function lineList(net:Network,codes=branches,sel='',extra=false){
     <span class="value"><strong>${routeName(l)}</strong><small>${subtitle}</small></span>
     <span class="sub">${modelName(l)}</span>${code===sel?icon('Check',18):icon('ChevronRight',15)}</button>`
   }).join('')
-  const head=codes.filter(c=>!isToei(c)),tail=codes.filter(c=>isToei(c))
-  return (head.length?operatorHeading('G')+block(head.sort((a,b)=>branches.indexOf(mainCode(a))-branches.indexOf(mainCode(b)))):'')+
-    (tail.length?operatorHeading('A')+block(tail):'')
+  const groups=['G','A','J','TQ'].map(g=>codes.filter(c=>operatorGroup(c)===g))
+  return groups.map((list,i)=>!list.length?'':operatorHeading(['G','A','J','TQ'][i])+block(i===0?list.sort((a,b)=>branches.indexOf(mainCode(a))-branches.indexOf(mainCode(b))):list)).join('')
 }
 function operatorHeading(code:string){
   const label=displayLine(code)
@@ -188,7 +187,7 @@ export function serviceDialog(net:Network,feed?:Feed,checking=false){
   const checked=feed?tr('最終照会　','Last checked ')+jst(feed.now)+' JST':checking?tr('接続を確認しています','Checking connection…'):tr('未接続 · 駅からの乗車と運転は可能です','Offline · You can start from a station')
   const refresh=tr('再取得','Refresh')
   modal(tr('運行状況','Service status'),`<div class="caption">${icon('Radio',16)}<span>${checked}</span><button data-do="refresh" title="${refresh}" aria-label="${refresh}">${icon('RefreshCw',16)}</button></div>
-    ${operatorHeading('G')}${part(lines.filter(k=>!isToei(k)))}${operatorHeading('A')}${part(lines.filter(isToei))}
+    ${operatorHeading('G')}${part(lines.filter(k=>operatorGroup(k)==='G'))}${operatorHeading('A')}${part(lines.filter(isToei))}
     <p class="note">${tr('事業者名と路線名は架空です。運行状況と列車位置は別の情報です。遅れや運休の範囲は公式発表をご確認ください。','Operator and line names are fictional. Service updates and train positions come from separate feeds. Check official notices for delays and suspensions.')}</p>
     <button class="link-row" data-do="credits">${icon('Info',17)}${tr('配信元・推定方法','Data sources and estimates')}</button>`,'status')
 }

@@ -6,6 +6,12 @@ import {type Network,clamp} from '../lines.ts'
 import type {Surfaces} from './materials.ts'
 import {signs,type BoardService} from './signs.ts'
 
+/** Tile, trim, lower dado and ceiling colours for a line without a hand-tuned theme, from its colour. */
+function stationTheme(hex:string):[number,number,number,number]{
+  const c=parseInt(hex.slice(1),16),r=c>>16&255,g=c>>8&255,b=c&255
+  const mix=(k:number,to:number)=>(Math.round(r+(to-r)*k)<<16)|(Math.round(g+(to-g)*k)<<8)|Math.round(b+(to-b)*k)
+  return [mix(.9,255),c,mix(.62,0),mix(.7,170)]
+}
 const themes:Record<string,[number,number,number,number]>={
  // tile, trim, lower dado, ceiling
  G:[0xfcefd9,0xffb127,0x5d5954,0xa59f94],M:[0xf3f1ec,0xe32c30,0x7e8285,0xa2aaa9],
@@ -14,7 +20,7 @@ const themes:Record<string,[number,number,number,number]>={
  Y:[0xf8efde,0xd9ac60,0x88644c,0xbab5ab],Z:[0xe9e6eb,0x9184cb,0x544967,0x797a8b],
  N:[0xdceae1,0x1aacb5,0x5e7979,0xa8b8b8],F:[0xf4dfc1,0xc88d56,0x775040,0x987e65],
  A:[0xf5e1d5,0xe26560,0x945643,0xa19d95],I:[0xe5eaf0,0x3b77b7,0x364965,0x858d95],
- S:[0xe3eacc,0x96ba48,0x52635c,0x838b88],E:[0xe9ded6,0xb44878,0x574c58,0x777682]
+ S:[0xe3eacc,0x96ba48,0x52635c,0x838b88],E:[0xe9ded6,0xb44878,0x574c58,0x777682],J:[0xe9f0e1,0x80c241,0x4d5f4a,0x8c9489]
 }
 const landmarks:Record<string,number[]>={
   E23:[0x474747,0xb64778,0x121319,0x39393e],
@@ -66,7 +72,7 @@ export class Station {
     this.a=st.d-st.half;this.z=st.d+st.half
     this.side=st.side
     this.seed=st.i*23+c.line.code.charCodeAt(0)*31
-    this.palette=landmarks[st.stop.code]??themes[c.line.code]
+    this.palette=landmarks[st.stop.code]??themes[c.line.code]??stationTheme(c.line.color)
     this.stacked=st.layout==='stacked'
     this.luxury=['銀座','表参道','日本橋','三越前','六本木','日比谷','大手町','新宿三丁目','東京'].includes(st.stop.name)
     this.historic=['浅草','田原町','稲荷町','上野','門前仲町','浅草橋'].includes(st.stop.name)

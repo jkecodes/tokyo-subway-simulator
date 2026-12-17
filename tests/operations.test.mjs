@@ -9,9 +9,9 @@ const network=networkFrom(json('rail'))
 const tracks=json('courses')
 const course=(code='G',dir=1)=>new Course(network[code],dir,tracks)
 test('13 lines, Honancho branch, double Oedo visit and Y/F overlap',()=>{
-  assert.equal(lines.length,13);assert.equal(Object.keys(network).length,14)
-  assert.equal(Object.values(network).flatMap(l=>l.stops).length,293)
-  assert.equal(Object.values(network).reduce((x,l)=>x+l.length,0),312300)
+  assert.equal(lines.length,49);assert.equal(Object.keys(network).length,56)
+  assert.equal(Object.values(network).flatMap(l=>l.stops).length,1068)
+  assert.equal(Object.values(network).reduce((x,l)=>x+l.length,0),2052778.7100000002)
   assert.equal(network.E.stops[0].name,network.E.stops[28].name)
   assert.deepEqual(network.F.stops.slice(0,6).map(x=>x.name),network.Y.stops.slice(0,6).map(x=>x.name))
   assert.equal(network.Mb.stops.at(-1).code,'M06')
@@ -187,7 +187,7 @@ test('driver assistance can land under power without a premature departure',()=>
     s.driverAssist=true;s.useDoor();s.step(4)
     assert.equal(s.phase,'closed')
     s.setNotch(5)
-    s.step(240)
+    s.step(Math.max(240,Math.ceil((c.stations[1].d-c.stations[0].d)/12)+120))
     assert.equal(s.phase,'stopped',code+' '+dir+' '+s.remaining)
     assert.ok(!s.results[0].corrected&&Math.abs(s.lastError)<.25)
     assert.equal(s.doors,0)
@@ -217,7 +217,7 @@ test('clearance at every station and door on both tracks',t=>{
       }
     }
   }
-  assert.equal(pairs,586)
+  assert.equal(pairs,2136)
   assert.ok(largest<.45)
   t.diagnostic(JSON.stringify({pairs,total,fillers,min,largest,poseGap}))
 })
