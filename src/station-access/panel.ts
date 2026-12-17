@@ -1,6 +1,7 @@
 import type {RailWorld} from '../scene/world.ts'
 import {tr} from '../i18n.ts'
 import {stationName} from '../i18n.ts'
+import {streetPortals} from '../surface-transfer/corridor.ts'
 import {passageNodes} from './passages.ts'
 import './panel.css'
 
@@ -14,6 +15,17 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const door=el.querySelector<HTMLButtonElement>('[data-act=access-door]')!,tap=el.querySelector<HTMLButtonElement>('[data-act=access-tap]')!,link=el.querySelector<HTMLButtonElement>('[data-act=access-link]')!
   el.hidden=s.mode!=='ride'||(!w&&(!world.riding||s.doors<.99||s.phase!=='open'));if(el.hidden)return
   const label=(id:string,text:string)=>{const node=el.querySelector(id)!;if(node.textContent!==text)node.textContent=text}
+  const street=world.surface?.walk
+  if(street){
+    const start=street.start,end=streetPortals[start].target
+    el.dataset.zone='surface-transfer'
+    label('#foot-zone','蔵前 '+start+' → '+end+' · '+tr('地上乗換（改札外）','Public street transfer'))
+    label('#foot-directions',(street.atEnd
+      ?end+tr(' 到着・この先のホーム接続は未実装。Sで戻る。',' reached. No onward platform connection. S to return.')
+      :tr('W/Sで歩く・A/Dで見回す','W/S walk · A/D look')+' · '+Math.round(street.distance)+' / '+Math.round(street.length)+' m')+' · © OpenStreetMap contributors · ODbL')
+    tap.hidden=true;door.hidden=true;link.hidden=!street.atStart;link.disabled=false;link.textContent=tr('元の出口へ戻る（F）','Return to original landing (F)');return
+  }
+  link.disabled=false
   const zone=w?.positionName??'car';el.dataset.zone=zone
   const names:Record<string,string>={car:tr('車内','On board'),platform:tr('ホーム','Platform'),'platform-stairs':tr('ホーム階段','Platform stairs'),'paid-concourse':tr('改札内','Inside gates'),'unpaid-concourse':tr('改札外','Outside gates'),'exit-stairs':tr('出口階段','Exit stairs'),'exit-top':tr('出口・歩行範囲の終点','Exit landing · walk boundary'),'public-passage':tr('地下連絡通路（模式）','Public passage · schematic')}
   label('#foot-zone',(st?stationName(st.stop)+' · ':'')+names[zone])
@@ -28,5 +40,11 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   label('#foot-directions',hint)
   door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')
   tap.hidden=!w?.atReader;tap.textContent=tr('IC タッチ（E）','Tap IC (E)')
+  if(world.streetPortal&&w?.positionName==='exit-top'&&!w.paid){
+    const p=world.streetPortal
+    label('#foot-zone','蔵前 · '+tr('出口踊り場（模式）','Exit landing (schematic)'))
+    label('#foot-directions',tr('実測経路の地上ビューへ切替：','Open mapped street walk: ')+p+' → '+streetPortals[p].target)
+    link.hidden=false;link.disabled=world.streetState!=='ready';link.textContent=world.streetState==='unavailable'?tr('地図データなし','Street data unavailable'):tr('地上を歩く（F）','Walk the street (F)');return
+  }
   link.hidden=!w?.nearJunction||w.options.length<2;link.textContent=tr('通路を選ぶ（F）','Select passage (F)')
 }

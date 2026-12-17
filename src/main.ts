@@ -418,7 +418,7 @@ async function init(){
     if(ev.metaKey||ev.ctrlKey||ev.altKey||dlg.open||(ev.target as HTMLElement).matches('input,select'))return
     if(!$('#loading').hidden){if(ev.key==='Escape')back();return}
     if(ev.code==='KeyM')sound()
-    else if(ev.code==='KeyF')full()
+    else if(ev.code==='KeyF'&&!active?.walking)full()
     else if(active?.onMap&&(ev.key==='Escape'||ev.code==='KeyG'))continueGame()
     else if(active&&!active.onMap)active.key(ev)
     else if(ev.key==='/'){ev.preventDefault();search(net,journey)}

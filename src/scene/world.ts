@@ -20,6 +20,8 @@ import {Rivers} from './rivers.ts'
 
 import {stationStairSpec} from '../station-access/geometry.ts'
 import {doorAt,openAt,passageStart,Walker} from '../station-access/walker.ts'
+import {portalAt,type StreetData} from '../surface-transfer/corridor.ts'
+import {StreetScene} from '../surface-transfer/streetscape.ts'
 import {AccessScene} from '../station-access/scene.ts'
 import {baseCode} from '../through.ts'
 
@@ -58,6 +60,29 @@ export class RailWorld {
   walker?:Walker
   footStation?:Platform
   private accessScene?:AccessScene
+  surface?:StreetScene
+  streetState:'idle'|'loading'|'ready'|'unavailable'='idle'
+  private streetData?:StreetData
+  get streetPortal(){return this.footStation&&portalAt(this.footStation.stop.code,this.course.dir)}
+  private async prepareStreet(){
+    if(!this.streetPortal||this.streetState==='loading'||this.streetData)return
+    this.streetState='loading'
+    try{
+      const r=await fetch('/data/surface-transfer/kuramae.json',{signal:this.signal.signal})
+      if(!r.ok)throw Error(String(r.status))
+      this.streetData=await r.json();this.streetState='ready'
+    }catch{if(!this.closed)this.streetState='unavailable'}
+  }
+  /** Explicit change from illustrative station space to a geographically referenced public walk.
+   * Never switch service, mark IC as paid or move to a different station on arrival. */
+  toggleStreet(){
+    if(this.surface){
+      if(!this.surface.walk.atStart)return false
+      this.surface.dispose();this.surface=undefined;return true
+    }
+    if(!this.walker||this.walker.paid||this.walker.positionName!=='exit-top'||!this.streetPortal||!this.streetData)return false
+    this.surface=new StreetScene(this.streetData,this.streetPortal);return true
+  }
   get onPlatform(){return this.mode==='platform'}
   private ambient=new T.HemisphereLight(0xe1edff,0x887568,1.1)
   private direct=new T.DirectionalLight(0xfff2d8,1.39)
@@ -227,6 +252,7 @@ export class RailWorld {
   /** The pointer turns the head in first-person views, so hide it over the picture. */
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'':'none'}
   look(dx:number,dy:number){
+    if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     this.rot.x+=dx*.00435;this.rot.y=clamp(this.rot.y+dy*.0038,-1.18,1.18)
     if(this.mode==='cab'||this.mode==='front')this.rot.x=clamp(this.rot.x,-1.46,1.46)
   }
@@ -248,13 +274,14 @@ export class RailWorld {
     if(Math.abs(d-st.d)>st.half-.3)return false
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
-    this.switchTo('platform');this.rot.x=yaw;this.footStation=st
+    this.switchTo('platform');this.rot.x=yaw;this.footStation=st;void this.prepareStreet()
     const w=this.walker=new Walker(d,near+st.side*.08,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w);this.accessScene.update(w)
     return true
   }
   /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
+    if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
     if(!this.onPlatform||!w||!st)return false
     const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
@@ -585,6 +612,7 @@ export class RailWorld {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     this.advance();this.locate();this.lights()
     this.traffic?.update(this.sim.position,this.sim.elapsed)
     this.film.render(this.scene,this.camera)
@@ -592,7 +620,7 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.closed=true;this.signal.abort();this.accessScene?.dispose()
+    this.closed=true;this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()

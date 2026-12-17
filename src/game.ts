@@ -40,6 +40,7 @@ export class Game {
   private host:Host
   private game:HTMLElement
   private sim!:Simulation
+  get walking(){return this.stage==='on'&&this.world?.onPlatform}
   private world!:RailWorld
   private hud!:Hud
   private stage:'loading'|'on'|'pause'|'route'|'chart'|'finish'|'off'='loading'
@@ -240,8 +241,8 @@ export class Game {
         else toast(tr('停車中、開いたドアの前に立ってください','Stand at an open doorway while the train is stopped'),1800)
         return
       }
-      case 'access-tap':this.world.walker?.tap();return
-      case 'access-link':this.world.walker?.choose();return
+      case 'access-tap':if(!this.world.surface)this.world.walker?.tap();return
+      case 'access-link':if(!this.world.toggleStreet()&&!this.world.surface)this.world.walker?.choose();return
       case 'hide':this.clearInput();this.hud.toggle();break
       case 'prev-car':case 'next-car':case 'seat':{
         if(this.world.onPlatform)return
