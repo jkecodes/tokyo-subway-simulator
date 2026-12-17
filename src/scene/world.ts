@@ -21,6 +21,7 @@ import {Rivers} from './rivers.ts'
 import {stationStairSpec} from '../station-access/geometry.ts'
 import {doorAt,openAt,passageStart,Walker} from '../station-access/walker.ts'
 import {AccessScene} from '../station-access/scene.ts'
+import {FacilityControl} from '../station-facilities/controller.ts'
 import {baseCode} from '../through.ts'
 
 const worldUp=new T.Vector3(0,1,0)
@@ -58,6 +59,12 @@ export class RailWorld {
   walker?:Walker
   footStation?:Platform
   private accessScene?:AccessScene
+  readonly facilities=new FacilityControl()
+  facilityAction(which:'lift'|'escalator'){
+    const w=this.walker,st=this.footStation;if(!this.onPlatform||!w||!st)return
+    const was=this.facilities.active
+    if(this.facilities.action(st.stop.code,st.stop.name,w,which)&&was!==this.facilities.active){this.rot={x:0,y:0};this.accessScene?.update(w)}
+  }
   get onPlatform(){return this.mode==='platform'}
   private ambient=new T.HemisphereLight(0xe1edff,0x887568,1.1)
   private direct=new T.DirectionalLight(0xfff2d8,1.39)
@@ -249,6 +256,7 @@ export class RailWorld {
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
     this.switchTo('platform');this.rot.x=yaw;this.footStation=st
+    this.facilities.reset()
     const w=this.walker=new Walker(d,near+st.side*.08,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w);this.accessScene.update(w)
     return true
@@ -258,13 +266,14 @@ export class RailWorld {
     const w=this.walker,st=this.footStation
     if(!this.onPlatform||!w||!st)return false
     const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
+    if(this.facilities.active){this.facilities.active.move(along,lat);return false}
     w.move(along,lat);this.accessScene?.update(w)
     if(!w.upper&&lat*st.side<0&&(w.x+lat)*st.side<=st.edge+.21)return this.getOn()
     return false
   }
   getOn(){
     const w=this.walker,st=this.footStation,t=this.train
-    if(!this.onPlatform||!w||!st||w.upper||!w.paid||this.sim.current.index!==st.index||!this.doorIsOpen(st.side)||w.x*st.side>st.edge+.65)return false
+    if(this.facilities.active||!this.onPlatform||!w||!st||w.upper||!w.paid||this.sim.current.index!==st.index||!this.doorIsOpen(st.side)||w.x*st.side>st.edge+.65)return false
     const i=Math.floor((this.sim.position+this.course.halfTrain-w.d)/t.length)
     if(i<0||i>=t.cars.length)return false
     const z=this.carCentre(i)-w.d
@@ -585,6 +594,7 @@ export class RailWorld {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
     this.advance();this.locate();this.lights()
     this.traffic?.update(this.sim.position,this.sim.elapsed)
     this.film.render(this.scene,this.camera)
@@ -592,7 +602,7 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.closed=true;this.signal.abort();this.accessScene?.dispose()
+    this.closed=true;this.facilities.reset();this.signal.abort();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()

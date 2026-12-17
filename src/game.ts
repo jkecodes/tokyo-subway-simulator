@@ -108,6 +108,7 @@ export class Game {
       if(this.world.onPlatform){if(this.world.walkPlatform((n('KeyW')-n('KeyS'))*dt*2.35,(n('KeyD')-n('KeyA'))*dt*2.35))this.hud.view(this.world.mode,this.world.car)}
       else if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     }
+    this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
     s.step(dt*this.rate)
     this.world.render(t)
@@ -233,6 +234,8 @@ export class Game {
       case 'sound':this.host.sound();return
     }
     if(this.stage!=='on')return
+    if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
+    if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     switch(k){
       case 'access-door':{
         const ok=this.world.onPlatform?this.world.getOn():this.world.getOff()
@@ -301,6 +304,7 @@ export class Game {
       if(!ev.repeat)this.startHorn(code)
       return
     }
+    if(this.world.onPlatform&&(code==='KeyU'||code==='KeyI')){if(!ev.repeat)this.action(code==='KeyU'?'facility-lift':'facility-escalator');return}
     if(this.sim.mode==='ride'&&code==='KeyG'&&!ev.repeat&&(this.world.riding||this.world.onPlatform)){
       this.action('access-door');return
     }
