@@ -28,6 +28,7 @@ export function bindPovPointer(canvas:HTMLCanvasElement,allowed:()=>boolean,rota
     if(!wanted||!allowed()||doc.hidden||doc.querySelector('dialog[open]')){release();return}
     if(e.movementX||e.movementY)rotate(e.movementX,e.movementY)
   },{signal})
+  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&owns())release()},{signal})
   win.addEventListener('blur',release,{signal})
   doc.addEventListener('visibilitychange',()=>{if(doc.hidden)release()},{signal})
   signal.addEventListener('abort',release,{once:true})

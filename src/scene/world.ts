@@ -5,6 +5,7 @@ import {clamp, mix, smoothstep, type Network, type Vehicle} from '../lines.ts'
 import type {Simulation} from '../simulation.ts'
 import {updateTrainVisionLcd} from '../lcd/updateTrainVisionLcd.ts'
 import {makeTrain,preloadTrainAds,type Train} from '../train/index.ts'
+import {lookAngles} from '../pov-angle.ts'
 import {bindPovPointer} from '../pov-pointer.ts'
 import {prefs} from '../ui.ts'
 import {tr} from '../i18n.ts'
@@ -229,8 +230,8 @@ export class RailWorld {
   /** Keep a visible pointer until mouse capture succeeds. */
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
-    this.rot.x+=dx*.00435;this.rot.y=clamp(this.rot.y+dy*.0038,-1.18,1.18)
-    if(this.mode==='cab'||this.mode==='front')this.rot.x=clamp(this.rot.x,-1.46,1.46)
+    // All first-person views turn fully; exterior collision-aware orbit has its own limits.
+    this.rot=lookAngles(this.rot,dx,dy,this.mode!=='exterior')
   }
   switchTo(mode:CameraType){
     if(mode==='exterior')this.releasePov()

@@ -44,7 +44,7 @@ In **Settings**, choose **Master controller** and **Power keys** independently. 
 | **N**, **B** | Coast or apply the emergency brake |
 | **1–5** or **V** | Cab, Interior, Window, Exterior and Front views |
 | **W A S D** | Walk while standing in the passenger area |
-| **Click first-person view** / **Esc** | Capture / release the mouse for continuous looking |
+| **Click first-person view** / **Esc** | Capture / release the mouse for 360° horizontal looking (vertical pitch remains limited) |
 | **Drag** / **wheel** / **R** | Look around, zoom or reset the view |
 | **G** / **L** | Map or route profile |
 | **T** | Cycle through 1×, 2× and 4× speed |

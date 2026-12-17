@@ -29,3 +29,21 @@ test('core player-facing static calls have a zh-Hant catalogue entry, excluding 
     for(const m of s.matchAll(/\btr\(\s*'[^'\\]*'\s*,\s*'([^'\\]*)'\s*\)/g))assert.ok(Object.hasOwn(zhHant,m[1]),file+': '+m[1])
   }
 })
+
+test('every POV can perform repeated full turns with bounded pitch and continuous travel direction at the seam',async()=>{
+  const {lookAngles}=await import('../src/pov-angle.ts')
+  let view={x:0,y:0}
+  for(const sign of [1,-1]){
+    const full=2*Math.PI/.00435*sign
+    for(let turns=0;turns<5;turns++){
+      for(let step=1;step<=24;step++){
+        view=lookAngles(view,full/24,0)
+        assert.ok(Math.abs(view.x)<=Math.PI)
+        assert.ok(Math.abs(Math.sin(view.x)-Math.sin(sign*step*Math.PI/12))<1e-11)
+        assert.ok(Math.abs(Math.cos(view.x)-Math.cos(sign*step*Math.PI/12))<1e-11)
+      }
+    }
+  }
+  assert.equal(lookAngles(view,0,1e8).y,1.18)
+  assert.equal(lookAngles(view,0,-1e8).y,-1.18)
+})
