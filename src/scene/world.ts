@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {type Course} from '../course.ts'
+import {type Course,type Platform} from '../course.ts'
 import type {CameraType} from '../game.ts'
 import {clamp, mix, smoothstep, type Network, type Vehicle} from '../lines.ts'
 import type {Simulation} from '../simulation.ts'
@@ -17,6 +17,11 @@ import {ResolutionPolicy} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
 import {Traffic} from './traffic.ts'
 import {Rivers} from './rivers.ts'
+
+import {stationStairSpec} from '../station-access/geometry.ts'
+import {doorAt,openAt,passageStart,Walker} from '../station-access/walker.ts'
+import {AccessScene} from '../station-access/scene.ts'
+import {baseCode} from '../through.ts'
 
 const worldUp=new T.Vector3(0,1,0)
 const len=60
@@ -50,8 +55,9 @@ export class RailWorld {
   private aimSide=1
   get riding(){return this.mode==='passenger'||this.mode==='window'}
   get listenerCar(){return this.riding||this.mode==='platform'?this.car:0}
-  /** Standing on the platform: distance along the track from the middle of the car, and metres out from the platform edge. */
-  private stroll={along:0,out:.9}
+  walker?:Walker
+  footStation?:Platform
+  private accessScene?:AccessScene
   get onPlatform(){return this.mode==='platform'}
   private ambient=new T.HemisphereLight(0xe1edff,0x887568,1.1)
   private direct=new T.DirectionalLight(0xfff2d8,1.39)
@@ -198,8 +204,7 @@ export class RailWorld {
       if(!p){
         // First-person views: simply moving the mouse turns the head, no button needed.
         if(e.pointerType==='mouse'&&e.buttons===0&&this.mode!=='exterior'&&(e.movementX||e.movementY)){
-          const flip=this.mode==='platform'?-this.sim.current.side:1
-          this.look(-e.movementX*flip,-e.movementY);this.onDrag()
+          this.look(-e.movementX,-e.movementY);this.onDrag()
         }
         return
       }
@@ -231,26 +236,42 @@ export class RailWorld {
     this.sitting=false
     this.aimSide=(this.sim.stopped?this.sim.current:this.sim.target).side
   }
-  /** Step off through the nearest door onto the platform. Only while the doors are open at a station. */
-  getOff(){
-    if(!this.riding||!this.sim.stopped||this.sim.phase!=='open')return false
-    const doors=this.train.doors,z=(this.mode==='window'?doors.at(-1)!-.08:this.train.passenger.z)+this.offset
-    const door=doors.reduce((best,d)=>Math.abs(d-z)<Math.abs(best-z)?d:best,doors[0])
-    this.switchTo('platform');this.stroll={along:-door,out:.9}
+  private carCentre(car=this.car){return this.sim.position+this.course.halfTrain-this.train.length*(car+.5)}
+  private doorIsOpen(side:number){const s=this.sim;return openAt(s.phase,s.speed,s.doors,s.current.side,side)}
+  /** G is the accessible shortcut from a doorway; ordinary WASD passes the same checks. */
+  getOff(z?:number){
+    if(!this.riding||this.sitting)return false
+    const st=this.sim.current,t=this.train,c=this.course
+    const local=z??((this.mode==='window'?t.doors.at(-1)!-.08:t.passenger.z)+this.offset)
+    if(!this.doorIsOpen(st.side)||doorAt(local,t.doors,c.line.train.doorWidth)===undefined)return false
+    const d=this.carCentre()-local
+    if(Math.abs(d-st.d)>st.half-.3)return false
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
+    const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
+    this.switchTo('platform');this.rot.x=yaw;this.footStation=st
+    const w=this.walker=new Walker(d,near+st.side*.08,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
+    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w);this.accessScene.update(w)
     return true
   }
-  /** Walk along the platform; `forward` is along the train's heading. */
+  /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
-    if(this.mode!=='platform')return
-    this.stroll.along+=forward
-    this.stroll.out=clamp(this.stroll.out-across,.55,3.2)
+    const w=this.walker,st=this.footStation
+    if(!this.onPlatform||!w||!st)return false
+    const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
+    w.move(along,lat);this.accessScene?.update(w)
+    if(!w.upper&&lat*st.side<0&&(w.x+lat)*st.side<=st.edge+.21)return this.getOn()
+    return false
   }
-  /** Board again when near a door of the car you left. */
   getOn(){
-    if(this.mode!=='platform')return false
-    const doors=this.train.doors,near=doors.some(d=>Math.abs(-d-this.stroll.along)<3.2)
-    if(!near&&this.sim.phase==='open')return false
-    this.switchTo('passenger')
+    const w=this.walker,st=this.footStation,t=this.train
+    if(!this.onPlatform||!w||!st||w.upper||!w.paid||this.sim.current.index!==st.index||!this.doorIsOpen(st.side)||w.x*st.side>st.edge+.65)return false
+    const i=Math.floor((this.sim.position+this.course.halfTrain-w.d)/t.length)
+    if(i<0||i>=t.cars.length)return false
+    const z=this.carCentre(i)-w.d
+    if(doorAt(z,t.doors,this.course.line.train.doorWidth)===undefined)return false
+    const yaw=this.rot.x
+    this.footStation=undefined;this.walker=undefined;this.accessScene?.dispose();this.accessScene=undefined
+    this.enterCar(i);this.switchTo('passenger');this.offset=z-t.passenger.z;this.seat=st.side*.43;this.rot.x=yaw
     return true
   }
   /** Make `index` the visible, audible car without touching the walking position. */
@@ -322,9 +343,17 @@ export class RailWorld {
     const t=this.train,last=t.cars.length-1
     const base=this.mode==='window'?t.doors.at(-1)!-.08:t.passenger.z
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
-    this.seat=clamp(this.seat+across*Math.cos(yaw)+forward*Math.sin(yaw),-.56,.58)
+    const deltaX=across*Math.cos(yaw)+forward*Math.sin(yaw)
     let z=base+this.offset+forward*Math.cos(yaw)-across*Math.sin(yaw)
-    const x=(this.mode==='window'?.12*this.aimSide:t.passenger.x)+this.seat
+    const originX=this.mode==='window'?.12*this.aimSide:t.passenger.x
+    const side=this.sim.current.side,door=doorAt(z,t.doors,this.course.line.train.doorWidth)
+    const allowed=door!==undefined&&this.doorIsOpen(side)
+    // The original aisle clamp never reached the door sill. Only open door bays extend it.
+    const cap=t.width/2-.13,desired=originX+this.seat+deltaX
+    if(allowed&&deltaX*side>0&&desired*side>=cap)return this.getOff(z)
+    if(Math.abs(originX+this.seat)>.65&&!allowed){z=base+this.offset}
+    this.seat=clamp(desired,allowed&&side===-1?-cap:-.56,allowed&&side===1?cap:.58)-originX
+    const x=originX+this.seat
     const doorway=Math.abs(x)<.27
     let {lo,hi}=this.reach(this.car)
     let moved=false
@@ -357,7 +386,7 @@ export class RailWorld {
     this.resize()
   }
   private advance(){
-    const c=this.course,d=this.sim.position,key=Math.floor(d/len)
+    const c=this.course,d=this.footStation?.d??this.sim.position,key=Math.floor(d/len)
     if(key!==this.core){
       this.core=key
       const back=Math.ceil((c.halfTrain+105)/len),front=Math.ceil((c.halfTrain+330)/len)
@@ -419,17 +448,12 @@ export class RailWorld {
     const face=sim.stopped?sim.current.side:mix(sim.current.side,sim.target.side,smoothstep(.24,.76,sim.progress))
     const turn=this.rot.x
     const tilt=this.rot.y
-    if(mode==='platform'){
-      const here=front-t.length*(this.car+.5),at=c.nearest(here)
-      const along=clamp(here+this.stroll.along,at.d-at.half+1,at.d+at.half-1)
-      this.stroll.along=along-here
-      const side=sim.current.side,lat=side*(at.edge+this.stroll.out),h=t.floor+1.62
+    if(mode==='platform'&&this.walker){
+      const {d:along,x:lat,height}=this.walker,h=height+1.55
       this.eyeDistance=along
-      const e=c.place(along,lat,h)
-      const dir=this.rot.x,pitch=clamp(this.rot.y*.9,-1.2,1.2)
-      const f=c.place(along+Math.sin(dir)*9,lat-side*Math.cos(dir)*9,h+Math.sin(pitch)*9)
-      this.point.set(e.x,e.y,e.z);this.focus.set(f.x,f.y,f.z)
-      camera.position.copy(this.point);camera.up.copy(worldUp);camera.lookAt(this.focus)
+      const e=c.place(along,lat,h),frame=c.frame(along)
+      this.point.set(e.x,e.y,e.z);camera.position.copy(this.point)
+      camera.rotation.set(this.rot.y,frame.yaw+this.rot.x,0,'YXZ')
     }else if(mode==='exterior'){
       const {x:delta,d:pd,height}=exterior(c,front,face,turn,tilt,small)
       this.eyeDistance=pd
@@ -568,7 +592,7 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.closed=true;this.signal.abort()
+    this.closed=true;this.signal.abort();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()

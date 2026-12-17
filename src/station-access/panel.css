@@ -1,0 +1,10 @@
+#foot{color:#f1f3f5;padding:.5rem .75rem;max-width:min(21rem,58vw);font-size:.78rem}
+#foot[hidden],#foot [hidden]{display:none}
+#foot small{display:block;line-height:1.3;margin:.2rem 0}
+#foot button{padding:.3rem .5rem;color:inherit;border:1px solid #ffffff48;background:#19343e;border-radius:.4rem;margin:.12rem}
+.foot-pad{display:none}
+@media(pointer:coarse){.foot-pad{display:flex}.foot-pad button{touch-action:none}}
+
+/* The train really leaves: its gauge, next-stop data and cab selector must not
+   disguise a walker as still travelling on board. Pause/map remain available. */
+#game[data-walking=true] :is(.speedo,.console,.views,.trip-context,#state-pill,#hint){display:none}

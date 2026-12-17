@@ -1,3 +1,4 @@
+import {accessPanelHtml} from './station-access/panel.ts'
 import type {CameraType} from './game.ts'
 import {icon,action,badge,escape,basis,$,all,prefs,identityNotice,operatorLabel,type Icon} from './ui.ts'
 import {displayCode} from './identity.ts'
@@ -129,6 +130,7 @@ export class Hud {
               ${act('chart',tr('現在地と運行マップ（G）','Show my position on the network map (G)'),'MapIcon')}
             </div>
             <div id="state-pill" class="glass"><i></i><span></span></div>
+            ${accessPanelHtml()}
             <div id="in-car" class="glass" hidden>
               ${act('prev-car',tr('前の号車','Previous car'),'ChevronLeft')}
               <span id="car-id"></span>
@@ -386,6 +388,7 @@ export class Hud {
          <div><b>${Math.floor(s.elapsed/60)}:${String(Math.floor(s.elapsed%60)).padStart(2,'0')}</b><span>${tr('経過時間','Elapsed time')}</span></div>
          <div><b>${manual.length?average:s.results.length}</b> ${manual.length?tr('点',average===1?'pt':'pts'):tr('駅','')}<span>${manual.length?tr('平均停車スコア','Avg. stop score'):tr('停車回数','Stops made')}</span></div></div>
        ${end?`<button class="btn amber" data-act="turn">${icon('ArrowUpDown',18)}${tr('反対方面へ折り返す','Start the return trip')}</button>`:`<button class="btn amber" data-act="resume">${icon('Play',18)}${tr('走行を再開','Resume trip')}</button>`}
+       ${end&&s.mode==='ride'?`<button class="btn light" data-act="access-terminal">${tr('ホームに降りる','Walk onto the platform')}</button>`:''}
        <button class="btn light" data-act="restart">${icon('RotateCcw',17)}${tr('最初からやり直す','Restart trip')}</button>
        <button class="btn light" data-act="exit">${icon('MapIcon',17)}${tr('路線マップに戻る','Back to network map')}</button>
        <div class="menu-tools">${act('help',tr('操作方法','How to play'),'CircleHelp')}${act('settings',tr('設定','Settings'),'Settings')}${act('sound',tr('音声切替','Toggle sound'),prefs.muted?'VolumeOff':'Volume2')}${act('full',tr('全画面','Toggle fullscreen'),'Fullscreen')}</div>
