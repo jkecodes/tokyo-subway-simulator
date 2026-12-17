@@ -23,6 +23,8 @@ import {bindDriveInput} from './drive-input.ts'
 import {emergency,fullPower,notchStep} from './mascon.ts'
 import {$,prefs,toast,savePrefs} from './ui.ts'
 import {tr} from './i18n.ts'
+import {displayLine} from './identity.ts'
+import {announcementText,speak,stopAnnouncement} from './announce.ts'
 import './hud.css'
 import './mascon.css'
 
@@ -68,6 +70,7 @@ export class Game {
     this.sim.events=name=>{
       this.audio.event(name,this.sim)
       if(name==='arrival')this.hud.arrival()
+      this.announce(name)
     }
     this.hud=new Hud(this.game,this.sim,Date.now())
     this.world=new RailWorld($<HTMLCanvasElement>('#view'),this.sim,this.net,this.mode==='ride'?'passenger':'cab',this.host.vehicles())
@@ -248,6 +251,17 @@ export class Game {
     }
     this.hud.update(this.rate)
   }
+  private announce(name:string){
+    const sim=this.sim
+    const kind=name==='depart'?'depart':name==='approach'?'approach':name==='arrival'&&sim.current.index===sim.final.index?'terminus':null
+    if(!kind||prefs.muted)return
+    const shown=kind==='terminus'?sim.current:sim.target
+    const ja=displayLine(this.plan.line.code),last=shown.index===sim.final.index
+    speak(announcementText(kind,{
+      lineJa:ja.name,lineEn:ja.en,nextJa:shown.stop.name,nextEn:shown.stop.en||shown.stop.name,
+      destJa:sim.final.stop.name,destEn:sim.final.stop.en||sim.final.stop.name,side:shown.side,last,
+    }),prefs.volume)
+  }
   key(ev:KeyboardEvent){
     if(this.stage==='off'||this.stage==='loading')return
     const code=ev.code
@@ -335,7 +349,7 @@ export class Game {
   }
   applySettings(){
     if(!this.world||!this.sim)return
-    if(prefs.muted||!prefs.volume)this.stopHorn()
+    if(prefs.muted||!prefs.volume){this.stopHorn();stopAnnouncement()}
     if(this.quality!==prefs.quality||this.light!==prefs.light){
       this.world.updateSettings()
       this.quality=prefs.quality;this.light=prefs.light
@@ -353,6 +367,7 @@ export class Game {
   dispose(reuseAudio=false){
     this.stopHorn()
     this.stage='off';this.abort.abort();cancelAnimationFrame(this.raf)
+    stopAnnouncement()
     this.audio.dispose()
     if(!reuseAudio)void this.audioContext?.close().catch(()=>{})
     this.world?.dispose();this.game.replaceChildren()
