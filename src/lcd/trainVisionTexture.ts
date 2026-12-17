@@ -2,7 +2,8 @@ import {
   BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute,
   LinearFilter, Mesh, MeshBasicMaterial, Object3D, SRGBColorSpace, Vector3,
 } from 'three';
-import type { LcdSide } from './lcdTypes';
+import type { LcdSide } from './lcdTypes.ts';
+import { DUAL_PANEL_HEIGHT, DUAL_PANEL_WIDTH } from './dualPanel.ts';
 
 export type LcdTrain = { readonly cars: readonly Object3D[] };
 export type LcdPainter<State> = (state: State, nowMs: number) => boolean;
@@ -14,8 +15,8 @@ export interface LcdTextureOptions<State> {
   document?: Document;
 }
 
-const WIDTH = 1020;
-const HEIGHT = 168;
+const WIDTH = DUAL_PANEL_WIDTH;
+const HEIGHT = DUAL_PANEL_HEIGHT;
 // Public upstream 2de9b31: printing.ts D.travel = [0, 340, 1024, 172];
 // the rect builder insets it by two pixels and CoachMesh.card flips atlas Y.
 const U0 = 2 / 1152;

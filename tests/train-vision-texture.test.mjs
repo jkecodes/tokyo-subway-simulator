@@ -49,8 +49,8 @@ test('matches exact door quads, reverses trailing view and shares only per-side 
   const options = {
     document: canvasDocument,
     createPainter(side, canvas) {
-      assert.equal(canvas.width, 1020);
-      assert.equal(canvas.height, 168);
+      assert.equal(canvas.width, 1184);
+      assert.equal(canvas.height, 320);
       sides.push(side);
       return () => allowPaint;
     },

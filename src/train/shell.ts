@@ -169,10 +169,15 @@ function carDoor(m:CoachMesh,f:TrainSpec,g:CarSpace,side:number,z:number,index:n
     if(!'IAE'.includes(f.code))stripe(m,f,outer,lo+.003,hi-.003)
     m.slide=[0,0]
   }
-  const ledY=b+dh+.116
-  const boardW=Math.min(D-.07,1.14)
-  m.box(enamel,0x1c2225,[i-side*.024,ledY,z],[.049,.214,boardW+.029])
-  if(!m.distant)m.sticker(monitor,screen.travel,sideAt(i-side*.05),z,ledY,side*boardW,.186)
+  // Two 16:9 panels with a bezel between them, about 3.7:1 overall like the real over-door display.
+  // Height is limited by the wall above the door, which is shortest on the Oedo line.
+  const room=eave-top-.012
+  const housingH=Math.min(.3,room)
+  const screenH=housingH-.028
+  const boardW=Math.min(D-.07,1.14,screenH*3.7)
+  const ledY=top+.009+housingH/2
+  m.box(enamel,0x1c2225,[i-side*.024,ledY,z],[.049,housingH,boardW+.029])
+  if(!m.distant)m.sticker(monitor,screen.travel,sideAt(i-side*.05),z,ledY,side*boardW,screenH)
   m.box(reverse?rearLamp:doorLamp,0xff7724,[i-side*.056,top+.006,z],[.012,.012,.28])
   if(m.detailed) {
     const metal=sideAt(i-side*.014)
