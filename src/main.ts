@@ -3,7 +3,7 @@ import '@fontsource-variable/noto-sans-jp'
 import '@fontsource/barlow-condensed/600.css'
 import './style.css'
 import './language.css'
-import {baseCode} from './through.ts'
+import {commuterCard} from './train/commuter-card.ts'
 import {lines,throughCodes,operatorGroup,loadNetwork,mainCode,home,jst,optionsAt,terminal,routeName,destName,destIndex,progressAt,type Feed,type Journey,type Vehicle,type Dir,type Line} from './lines.ts'
 import {RailMap,type Pick} from './map.ts'
 import {icon,$,all,action,badge,jstatus,prefs,savePrefs,toast,escape,basis,rowText,volumeIcon,clockText,operatorLabel,type Preferences} from './ui.ts'
@@ -136,7 +136,7 @@ async function init(){
     }
   }
 
-  /** Lines with a photograph; the others get a drawn train in the line colour. */
+  /** Original subway photographs; JR/Tokyu use renders of the physical stock. */
   const photoCodes=new Set(['G','M','H','T','C','Y','Z','N','F','A','I','S','E'])
   const trainArt=(color:string,cars:number)=>{
     const w=1000/cars,body=(i:number)=>`<g transform="translate(${i*w+6} 0)"><rect x="0" y="112" width="${w-12}" height="92" rx="10" fill="#d9dee5"/><rect x="0" y="150" width="${w-12}" height="14" fill="${color}"/><rect x="${w*.1}" y="124" width="${w*.18}" height="40" rx="4" fill="#27333f"/><rect x="${w*.4}" y="124" width="${w*.18}" height="40" rx="4" fill="#27333f"/><rect x="${w*.7}" y="124" width="${w*.18}" height="40" rx="4" fill="#27333f"/><rect x="0" y="196" width="${w-12}" height="8" fill="#3a4654"/></g>`
@@ -158,7 +158,8 @@ async function init(){
     const short=place(rawDest)
     const through=rawDest!==destination.name
     document.documentElement.style.setProperty('--route',line.color)
-    const photo=photoCodes.has(baseCode(line.code))?'/art/photo/'+baseCode(line.code)+'.webp':''
+    const photoCode=line.train.code
+    const photo=commuterCard(photoCode,line.train.series,line.train.count)||(photoCodes.has(photoCode)?'/art/photo/'+photoCode+'.webp':'')
     const title=lineName(line.code)
     const type=escape(serviceType(serviceName(journey)))
     const vehicleText=train?`<button data-do="trains" class="journey-source" title="${escape(train.number)} · ${type}">${icon('Radio',15)}<b>${escape(train.number)} · ${type}</b> <span>${basis(train)}${train.basis==='live'?'　'+jst(train.updatedAt):''}</span>${icon('ChevronRight',14)}</button>`:
@@ -172,7 +173,7 @@ async function init(){
       </div>
       <div class="art">
         ${photo?`<img class="train-photo" src="${photo}" alt="${operatorName(line.code)} ${model}${tr(' 車両イメージ',' train')}" fetchpriority="high">`:trainArt(line.color,Math.min(line.train.count,5))}
-        <div class="art-label"><strong>${model}</strong><span>${line.train.count}${tr('両編成',' cars')}</span></div>
+        <div class="art-label"><strong>${model}</strong>${photoCode==='JY'?'<span>'+tr('八王子〜高麗川の車型','Hachioji–Komagawa stock')+'</span>':photoCode==='JD'?'<span>'+tr('大宮〜川越の車型','Omiya–Kawagoe stock')+'</span>':''}<span>${line.train.count}${tr('両編成',' cars')}</span></div>
         <button class="switch-model" data-do="trains" title="${tr('運行中の列車を選択','Pick a train on this line')}">${icon('TrainFront',15)}${tr('列車選択','Pick train')}${icon('ChevronRight',13)}</button>
       </div>
       <div class="choices">
