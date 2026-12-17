@@ -17,6 +17,8 @@ export class Traffic {
   private scene:T.Scene
   private trajectory?:PathRun
   private disposed=false
+  /** Current simulation distances on the opposing track, for scenery animation. */
+  consistCentres(){return this.trains.map(t=>t.at)}
   get cars(){return this.other.cars}
   get light(){return this.beam}
   distance=Infinity

@@ -3,6 +3,7 @@ import {Batch,PI,random,tint,type ProfilePoint} from './geometry.ts'
 import {canvasMap,latin,type Surfaces} from './materials.ts'
 import {clamp,smoothstep} from '../lines.ts'
 import {Course} from '../course.ts'
+import {sitesFor} from '../crossings.ts'
 import {spans,onTruss} from './bridges.ts'
 
 const offset=(x:number)=>()=>x
@@ -270,6 +271,8 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
   const b=new Batch(c,kit,'Track '+Math.round(a))
   const split:number[]=[a,z]
   const transitions:number[]=[]
+  const openings=sitesFor(c).filter(s=>s.d+s.cut>a&&s.d-s.cut<z)
+  for(const s of openings)for(const bound of [s.d-s.cut,s.d+s.cut])if(bound>a&&bound<z)split.push(bound)
   if(c.line.code==='T')for(const span of spans(c))if(span.truss)for(const d of [span.a,span.b])if(d>a&&d<z)split.push(d)
   for(const st of c.stations){
     if(st.d-st.half>=z||st.d+st.half<=a)continue
@@ -292,7 +295,12 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
     if((!underground||!tube||inPlatform)&&!(inPlatform&&st.layout==='stacked'))rails(b,start,end,true)
     if(!inPlatform){
       if(underground)tunnel(b,start,end,tube)
-      else viaduct(b,start,end)
+      else if(!openings.some(s=>Math.abs(mid-s.d)<s.cut))viaduct(b,start,end)
+      else {
+        // Replace synthetic viaduct parapets and retaining walls with an open
+        // at-grade formation. Rails, gauge and wheel paths remain untouched.
+        b.sweep('stone',start,end,[[-26,-.36],[26,-.36]],0x777970,2,2.5)
+      }
     }
   }
   for(const d of transitions)portal(b,d,isTube(c,d))

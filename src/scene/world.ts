@@ -16,6 +16,7 @@ import {Film} from './post.ts'
 import {ResolutionPolicy} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
 import {Traffic} from './traffic.ts'
+import {CrossingScenery} from './crossings.ts'
 import {Rivers} from './rivers.ts'
 
 const worldUp=new T.Vector3(0,1,0)
@@ -40,6 +41,7 @@ export class RailWorld {
   private core=-999
   private nextPreparation=0
   private city:Skyline
+  private crossings:CrossingScenery
   private rivers:Rivers
   traffic?:Traffic
   private snapshot?:{vehicles:Vehicle[],now:number}
@@ -95,6 +97,7 @@ export class RailWorld {
       if(i&&sim.course.track.zones[i-1][1]!==under)this.portals.push({at,out:under?-1:1})
     }
     this.city=new Skyline(this.scene,this.kit,this.course)
+    this.crossings=new CrossingScenery(this.scene,this.course)
     this.rivers=new Rivers(this.course,this.kit,this.scene)
     this.scene.fog=this.fog
     this.direct.castShadow=true
@@ -114,7 +117,7 @@ export class RailWorld {
     const sim=this.sim
     await Promise.all([
       this.kit.load(v=>{if(!this.closed)progress(tr('照明とマテリアル　','Lighting and materials · ')+Math.round(v*100)+'%')},this.course.line.code==='G'),
-      this.city.load(),this.rivers.load(),preloadTrainAds(),
+      this.city.load(),this.rivers.load(),this.crossings.load(),preloadTrainAds(),
       document.fonts.load('700 45px "Noto Sans JP Variable"',sim.course.line.stops.map(s=>s.name).join('')+'出口停先発各駅停車方面号車優先席'),
       document.fonts.load('700 45px "Inter Variable"','1234567890 TOKYO SUBWAY'),
       document.fonts.load('600 30px "Barlow Condensed"','0123456789 ABC Ginza')
@@ -563,6 +566,7 @@ export class RailWorld {
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
     this.advance();this.locate();this.lights()
     this.traffic?.update(this.sim.position,this.sim.elapsed)
+    this.crossings.update(this.sim.position,this.sim.elapsed,this.traffic?.consistCentres())
     this.film.render(this.scene,this.camera)
 
   }
@@ -572,7 +576,7 @@ export class RailWorld {
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
-    this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.pmrem?.dispose()
+    this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
     this.kit.dispose();this.film.dispose();this.renderer.dispose()
