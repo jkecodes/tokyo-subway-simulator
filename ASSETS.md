@@ -28,3 +28,5 @@ These items accompany the project so you can run it, inspect it and develop cont
 ## Dependencies
 
 The distribution includes notices under `public/licenses/` in source and `licenses/` in the built client. Three.js uses MIT. Lucide includes ISC and MIT notices. Inter, Noto Sans JP and Barlow Condensed use the SIL Open Font License. Additional references, model limitations and processing details are recorded in the Japanese data, train, art, live and audio notes there.
+
+The independent [public passenger station atlas](public/data/stations/README.md) is an adapted ODbL 1.0 database (© OpenStreetMap contributors, Geofabrik Kanto). It is not licensed under the software MIT license.

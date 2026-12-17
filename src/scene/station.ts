@@ -1,3 +1,5 @@
+import {stationSurvey} from '../station-access/atlas.ts'
+import {placeStreetMarkers} from '../station-access/street.ts'
 import {coveredRoof} from '../station-access/canopy.ts'
 import {stairOpening,stationStairSpec,stationCeiling,isLuxuryStation} from '../station-access/geometry.ts'
 import * as T from 'three'
@@ -113,6 +115,8 @@ export class Station {
       this.jobs.push(()=>{key=paint()})
       if(renderer)this.jobs.push(()=>renderer.initTexture(kit.material(key).map!))
     }
+    const survey=stationSurvey(st.stop)
+    if(survey)this.jobs.push(()=>placeStreetMarkers(this.batch,st,survey))
     this.jobs.push(()=>this.platform(),()=>this.platformDoors(),()=>this.furniture(),
       ()=>this.canopy(),()=>this.ends())
     for(const b of [this.batch,this.slideA,this.slideB,this.steps])
@@ -382,8 +386,9 @@ export class Station {
       if(i%5===0&&i<count*2-1)this.vending(d+2.06,s>0?center+.07:this.wall+.44,s)
       if(i%4===2&&i<count*2-1){
         const x=column+s*.24
-        b.box('paint',d+3.1,x,f+1.49,.132,1.12,4.15,0x3b4248)
-        b.face(this.labels.map,d+3.1,x-s*.075,f+1.49,4,1,-s*HALF)
+        const area=i%8===2?this.labels.area:undefined
+        b.box('paint',d+3.1,x,f+1.49,.132,area?1.72:1.12,area?3.35:4.15,0x3b4248)
+        b.face(area??this.labels.map,d+3.1,x-s*.075,f+1.49,area?3.2:4,area?1.6:1,-s*HALF)
         for(const o of [-1,1])b.box('steel',d+3.1+o*1.7,x,f+.52,.085,1.04,.085,0x636a70)
       }
     }

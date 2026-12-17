@@ -1,3 +1,5 @@
+import {stationSurvey} from '../station-access/atlas.ts'
+import {paintStationDiagram} from '../station-access/diagram.ts'
 import type {Course,Platform} from '../course.ts'
 import {type Network,isToei,isThrough,type Line,type Stop,mainCode} from '../lines.ts'
 import {canvasMap,font,latin,type Surfaces} from './materials.ts'
@@ -42,6 +44,8 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
     else paint()
     return key
   }
+  const survey=stationSurvey(st.stop)
+  const area=survey?make('area',1024,512,(p,w,h)=>paintStationDiagram(p,w,h,st.stop,survey),.85):undefined
   const lowerNumbers=['T','F','Y','N','Z','Mb'].includes(line.code)
   const number=st.platform??((c.dir===1)===lowerNumbers?'1':'2')
   const name=make('name',1536,320,(p,w,h)=>{
@@ -175,5 +179,5 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
       p.fillStyle='#788088';p.beginPath();p.arc(px,py,4,0,Math.PI*2);p.fill()
     }
   },.73)
-  return {name,pole,platform,exit,map,led,stop,car,operator,refreshLanguage,dispose:()=>kit.remove(keys)}
+  return {name,pole,platform,exit,map,led,stop,car,operator,area,refreshLanguage,dispose:()=>kit.remove(keys)}
 }

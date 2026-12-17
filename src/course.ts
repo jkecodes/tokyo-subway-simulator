@@ -1,3 +1,5 @@
+import {reviewedStop} from './station-access/topology.ts'
+import {loadStationAtlas,stationSurvey} from './station-access/atlas.ts'
 import {clamp, mix, segment, type Dir, type Line, type Point, type Stop} from './lines.ts'
 
 export interface TrackStop {
@@ -15,7 +17,7 @@ const margin=500
 
 let promise:Promise<Tracks>|null=null
 export function loadTracks(){
-  if(!promise) promise=fetch('/data/courses.json').then(r=>r.json()).catch(e=>{promise=null;throw e})
+  if(!promise) promise=Promise.all([fetch('/data/courses.json').then(r=>r.json()),loadStationAtlas()]).then(([tracks])=>tracks).catch(e=>{promise=null;throw e})
   return promise!
 }
 const range=(arr:{d:number}[],d:number)=>segment(arr,d,s=>s.d)
@@ -99,7 +101,9 @@ export class Course {
       guide=Math.min(Math.sqrt((guide/3.6)**2+1.18*STEP)*3.6,upper)
       signs[i]=guide
     }
-    this.stations=data.stops.map((s,index)=>{
+    this.stations=data.stops.map((original,index)=>{
+      const stop=line.stops[original.i]
+      const s=reviewedStop(original,stop.code,stationSurvey(stop),d=>this.frame(d))
       const half=clamp((s.span||0)/2,this.halfTrain+5,this.halfTrain+16)
       return {...s,stop:line.stops[s.i],half,index,outside:!this.tunnel(s.d),edge:this.platformEdge(s,half)}
     })
