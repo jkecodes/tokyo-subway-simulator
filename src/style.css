@@ -203,6 +203,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px
 /* Two-letter insignia and an interrupted baseline match drawMark in 3D. */
 .fictional .badge{position:relative;background:var(--line);color:#0b1521;border:0;border-radius:18.25%;font-weight:850;font-size:calc(var(--size)*.447);padding-bottom:calc(var(--size)*.11);box-shadow:inset 0 0 0 .5px #ffffff50}
 .fictional .badge:after{content:"";position:absolute;inset:81.5% 14.75% 11.4%;background:currentColor;clip-path:polygon(0 0,65% 0,58% 100%,0 100%,0 0,74.5% 0,100% 0,100% 100%,67.5% 100%,74.5% 0)}
+.fictional .badge[data-mark=round]{border-radius:50%}
+.fictional .badge[data-mark=round]:after{inset:81.5% 21% 11.4%}
 .fictional .num.badge{flex-direction:column;padding-bottom:calc(var(--size)*.14);letter-spacing:-.02em}
 .fictional .num.badge b{font:800 calc(var(--size)*.286)/1 "Inter Variable",sans-serif}
 .fictional .num.badge i{font:830 calc(var(--size)*.379)/1 "Inter Variable",sans-serif}

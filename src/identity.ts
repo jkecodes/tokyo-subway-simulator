@@ -68,16 +68,23 @@ function markInk(color:string) {
   return luma < 103 ? '#fff' : dark
 }
 
+/** Each operator draws its line marks in its own shape. A new operator only needs an entry here. */
+export type MarkShape = 'round' | 'square'
+const markShapes: Record<string, MarkShape> = { '都心高速鉄道':'round', '武蔵都市交通':'square' }
+export const markShape = (code:string):MarkShape => markShapes[displayLine(code).operator] ?? 'square'
+
 export function drawMark(c:CanvasRenderingContext2D, code:string, x:number, y:number,
   r:number, color:string, led = false) {
   const short = displayLine(code).short, number = code.match(/\d{2}$/)?.[0]
+  const round = markShape(code) === 'round'
   c.save()
   c.translate(x,y)
   c.scale(r,r)
   c.textAlign = 'center'
   c.textBaseline = 'middle'
   c.beginPath()
-  c.roundRect(-1,-1,2,2,.365)
+  if (round) c.arc(0,0,1,0,Math.PI * 2)
+  else c.roundRect(-1,-1,2,2,.365)
   c.fillStyle = led ? '#090f15' : color
   c.fill()
   if (led) {
@@ -88,9 +95,11 @@ export function drawMark(c:CanvasRenderingContext2D, code:string, x:number, y:nu
   const ink = led ? '#f8fafc' : markInk(color)
   c.fillStyle = led ? color : ink
   c.beginPath()
-  c.moveTo(-.705,.63); c.lineTo(.21,.63); c.lineTo(.11,.772); c.lineTo(-.705,.772)
+  // The interrupted baseline stays inside the circle, so it is shorter on round marks.
+  const k = round ? .78 : 1
+  c.moveTo(-.705*k,.63); c.lineTo(.21*k,.63); c.lineTo(.11*k,.772); c.lineTo(-.705*k,.772)
   c.closePath()
-  c.moveTo(.345,.63); c.lineTo(.705,.63); c.lineTo(.705,.772); c.lineTo(.245,.772)
+  c.moveTo(.345*k,.63); c.lineTo(.705*k,.63); c.lineTo(.705*k,.772); c.lineTo(.245*k,.772)
   c.closePath(); c.fill()
   c.fillStyle = ink
   if (number) {
