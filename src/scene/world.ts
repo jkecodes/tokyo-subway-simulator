@@ -3,6 +3,7 @@ import {type Course} from '../course.ts'
 import type {CameraType} from '../game.ts'
 import {clamp, mix, smoothstep, type Network, type Vehicle} from '../lines.ts'
 import type {Simulation} from '../simulation.ts'
+import {updateTrainVisionLcd} from '../lcd/updateTrainVisionLcd.ts'
 import {makeTrain,preloadTrainAds,type Train} from '../train/index.ts'
 import {prefs} from '../ui.ts'
 import {tr} from '../i18n.ts'
@@ -328,6 +329,7 @@ export class RailWorld {
       contact.rotation.set(p.pitch-PI/2,yaw,0,'YXZ')
     }
     t.update(sim.velocity,sim.notch,sim.left,sim.right,time,sim.stopped?sim.current.stop.name:sim.target.stop.name,sim.stopped,sim.lineSpeed)
+    updateTrainVisionLcd(t,sim)
     const a=t.cars[this.listenerCar]
     const camera=this.camera,mode=this.mode
     const small=Math.max(0,1.28-camera.aspect)
