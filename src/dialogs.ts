@@ -51,8 +51,8 @@ function searchKey(value:string){
 }
 export function search(net:Network,active:Journey){
   const title=tr('駅・路線を検索','Search stations and lines')
-  const hint=tr(`例　銀座、${displayCode('G09')}、Shibuya`,`Ginza, ${displayCode('G09')}, Shibuya`)
-  modal(title,`<div class="searchbox">${icon('Search',19)}<input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="${hint}" aria-label="${tr('駅・路線の検索',title)}"></div><div id="matches"></div>`,'search',false)
+  const hint=tr(`例　銀座、${displayCode('G09')}、Shibuya`,`Ginza, ${displayCode('G09')}, Shibuya`,`例如：銀座、${displayCode('G09')}、Shibuya`)
+  modal(title,`<div class="searchbox">${icon('Search',19)}<input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="${hint}" aria-label="${tr('駅・路線の検索',title,title)}"></div><div id="matches"></div>`,'search',false)
   const field=$<HTMLInputElement>('#query')
   const list=$('#matches')
   function results(){
@@ -70,7 +70,7 @@ export function search(net:Network,active:Journey){
     const full:string[]=[],partial:string[]=[]
     for(const line of Object.values(net))line.stops.forEach((st,i)=>{
       const keys=[st.name,st.en,st.code,displayCode(st.code)].map(searchKey)
-      const exact=keys.includes(q)||keys[0]+'駅'===q||keys[1]+'station'===q
+      const exact=keys.includes(q)||keys[0]+'駅'===q||keys[0]+'站'===q||keys[1]+'station'===q
       if(exact||keys.some(k=>k.includes(q))||(keys[0]+'駅').includes(q)){
         const group=exact?full:partial
         group.push(stationRows(net,line.code,[i]))
@@ -109,10 +109,10 @@ export function directions(plan:Journey){
     const name=stationName(line.stops[target]), next=stationName(line.stops[run.service?.stopIndices[1]??start+dir])
     const km=Math.abs(line.stops[start].d-line.stops[target].d)/1000
     return `<button class="list-row" data-dir="${dir}">${badge(line,line.stops[target].code,'num')}
-     <span class="value"><strong>${tr(name+'方面','Toward '+name)}</strong><small>${serviceType(serviceName(run))} · ${tr('次は '+next+'　·　'+km+' km','Next stop · '+next+' · '+km+' km to destination')}</small></span>
+     <span class="value"><strong>${tr(name+'方面','Toward '+name,'往'+name)}</strong><small>${serviceType(serviceName(run))} · ${tr('次は '+next+'　·　'+km+' km','Next stop · '+next+' · '+km+' km to destination','下一站：'+next+'・距終點 '+km+' 公里')}</small></span>
      ${plan.dir===dir?icon('Check',20):icon('ChevronRight',16)}</button>`
   }).join('')
-  modal(tr('行き先を選択','Choose a direction'),`<h3>${tr(line.stops[start].name+' 発','From '+stationName(line.stops[start]))}</h3>${list}
+  modal(tr('行き先を選択','Choose a direction'),`<h3>${tr(line.stops[start].name+' 発','From '+stationName(line.stops[start]),'從'+stationName(line.stops[start])+'出發')}</h3>${list}
   <button class="link-row" data-do="stations">${icon('MapPin',16)}${tr('出発駅を変更','Change starting station')}</button>`,'directions')
 }
 // The preview is a draft until the player confirms it. Selecting a departure
@@ -134,14 +134,14 @@ export function stoppingPattern(net:Network,initial:Journey,apply:(plan:Journey)
     head.innerHTML=`<div class="pattern-route">${badge(line)}<div><small>${routeName(line)} · ${tr('フリー走行','Free play')}</small>
       <strong>${from} <span>${tr('から','to')}</span> ${to}</strong></div></div>
       <div class="pattern-tabs">${choices.map(o=>`<button data-run="${o.id}" aria-pressed="${o.id===choice.id}">${serviceType(o.type)}</button>`).join('')}</div>
-      <div class="pattern-count" aria-live="polite">${tr('停車 '+calls.length+'駅（出発駅を含む） · 通過 '+skip+'駅',calls.length+' stops incl. origin · '+skip+' skipped')}</div>`
+      <div class="pattern-count" aria-live="polite">${tr('停車 '+calls.length+'駅（出発駅を含む） · 通過 '+skip+'駅',calls.length+' stops incl. origin · '+skip+' skipped','停靠 '+calls.length+' 站（含起點），通過 '+skip+' 站')}</div>`
     list.style.setProperty('--pattern',line.color)
     list.innerHTML=Array.from({length:count},(_,i)=>{
       const index=start+i*dir,s=line.stops[index],call=calls.includes(index)
       const state=i===0?tr('出発','From'):index===end?tr('終点','Last stop'):call?tr('停車','Stop'):tr('通過','Pass')
       return `<div class="pattern-stop${call?'':' skip'}"><i></i><small>${displayCode(s.code)}</small><b>${stationName(s)}</b><span>${state}</span></div>`
     }).join('')
-    $('#apply-run').textContent=tr(type+'に決定','Use '+type)
+    $('#apply-run').textContent=tr(type+'に決定','Use '+type,'選用'+type)
     if(reset){
       routes.innerHTML=`<details ${choices.length===1?'open':''}><summary>${tr('快速・急行の区間を選ぶ','Try an express route')}</summary>
         ${choices.length===1?`<p>${tr('この駅・方面は各駅停車のみです。次の区間からも出発できます。','Only local trains start here in this direction. Try one of these trips.')}</p>`:''}
@@ -177,8 +177,8 @@ export function serviceDialog(net:Network,feed?:Feed,checking=false){
     const line=net[c],status=feed?.lines[c]
     const count=feed?.trains.filter(t=>t.line===c).length
     const time=status?.updatedAt?jst(status.updatedAt):''
-    const source=!time?'':status?.source==='metro'?tr('　'+time+' 確認',' · Checked '+time):tr('　'+time+' 更新',' · Updated '+time)
-    const positions=count?tr('位置情報 ','')+trainCount(count)+tr('',' tracked'):
+    const source=!time?'':status?.source==='metro'?tr('　'+time+' 確認',' · Checked '+time,'・查詢時間 '+time):tr('　'+time+' 更新',' · Updated '+time,'・更新時間 '+time)
+    const positions=count?tr('位置情報 ','','即時位置：')+trainCount(count)+tr('',' tracked',''):
       status?.closed?tr('運転終了','Service ended'):tr('列車位置の配信なし','No position data')
     return `<button class="list-row service" data-service="${c}">${badge(line)}<span class="value"><strong>${routeName(line)}</strong>
     <small>${escape(statusMessage(status))}${escape(source)}</small></span>
@@ -192,7 +192,7 @@ export function serviceDialog(net:Network,feed?:Feed,checking=false){
     <button class="link-row" data-do="credits">${icon('Info',17)}${tr('配信元・推定方法','Data sources and estimates')}</button>`,'status')
 }
 function trainCount(n:number){
-  return isEnglish()?n+(n===1?' train':' trains'):n+' 本'
+  return isEnglish()?n+(n===1?' train':' trains'):tr(n+' 本',n+' trains',n+' 班')
 }
 export function trainRows(net:Network,ts:Vehicle[],selected?:Vehicle){
   return ts.map(t=>{
@@ -202,7 +202,7 @@ export function trainRows(net:Network,ts:Vehicle[],selected?:Vehicle){
     const late=t.delay&&t.delay>=60?`<em class="late">+${Math.round(t.delay/60)}${tr('分',' min')}</em>`:''
     const destination=escape(place(t.destination))
     return `<button data-vehicle="${escape(t.id)}" class="list-row train-row ${selected?.id===t.id?'here':''}">${badge(line,t.line)}
-      <span class="value"><strong>${tr(destination+'行','To '+destination)} <em>${escape(serviceType(t.type))}</em></strong><small>${rowText(t,line)} ${end?tr('・終着','· Final stop'):''}${late}</small></span>
+      <span class="value"><strong>${tr(destination+'行','To '+destination,'往'+destination)} <em>${escape(serviceType(t.type))}</em></strong><small>${rowText(t,line)} ${end?tr('・終着','· Final stop'):''}${late}</small></span>
       <span class="aside"><small>${escape(t.number)}</small>${dataBadge(t)}</span>${icon('ChevronRight',15)}</button>`
   }).join('')
 }
@@ -214,10 +214,10 @@ export function trainDialog(net:Network,plan:Journey,ts:Vehicle[],filter?:string
   const mixed=hasActual&&list.some(t=>t.basis==='timetable')
   const text=!list.length?tr('現在、選択できる列車はありません。出発駅を指定して乗車・運転できます。','No trains are available right now. Choose a starting station to ride or drive.'):
     hasActual?tr('駅・駅間の情報をもとに現在位置を補間しています。','We interpolate train positions from reports at and between stations.')+
-      (mixed?tr(lineName(code)+'の一部に時刻表推定を含みます。',' Some positions on the '+lineName(code)+' are timetable estimates.'):''):
+      (mixed?tr(lineName(code)+'の一部に時刻表推定を含みます。',' Some positions on the '+lineName(code)+' are timetable estimates.',lineName(code)+'的部分位置依時刻表估計。'):''):
     source==='timetable'?tr('公開時刻表の停車時刻から推定した列車です。','Train positions are estimated from published timetables.'):
     tr('公表本数や過去の運行統計から推定した列車です。実際の列車番号・位置とは異なります。','Estimates use service frequencies and historical statistics. Train numbers and positions differ from actual services.')
-  const live=tr(operatorName('A')+' 4 路線　実データのみ','Live · '+operatorName('A')+' (4 lines)')
+  const live=tr(operatorName('A')+' 4 路線　実データのみ','Live · '+operatorName('A')+' (4 lines)',operatorName('A')+' 四條路線・僅即時資料')
   modal(tr('列車を選択','Train list'),`<div class="select-line"><select id="train-filter" aria-label="${tr('列車を路線で絞り込み','Filter trains by line')}">
     <option value="live">${live}</option>${branches.map(k=>`<option value="${k}" ${code===k?'selected':''}>${displayCode(k)}${tr('　',' · ')}${routeName(net[k])}</option>`).join('')}
     </select>${icon('ChevronDown',15)}<span>${trainCount(list.length)}</span></div>
@@ -255,14 +255,14 @@ export function help(){
       '地図の「種別・停車駅」で出発駅と方面に合う列車を選べます。東陽町発の快速など、通過運転を試せる例もあります。通過駅ではドアを開けず、次の停車駅で止めてください。走行中は左上の駅名か L で停車駅を確認できます。',
       'Open Service & stops on the map to see the choices for your starting station and direction, or try a sample trip such as the Rapid from Toyocho. Keep the doors closed through skipped stations. Tap the station name at the top left or press L to check where to stop.')}</p>
     <h3>${tr('乗車する','Ride')}</h3><p>${tr(
-      '自動運転で各停車駅に止まります。ドラッグで見回し、視点ボタンで客室・窓際・運転台・車外・前面を切り替えられます。客室では右上の矢印で号車を移り、「座る」で着席。立っているときは W・A・S・D で車内を歩けます。',
-      'The train stops automatically at each scheduled stop. Drag to look around. Switch between Cab, Interior, Window, Exterior and Front views. In Interior view, use the arrows at the top right to change cars. Select Sit to take a seat, or walk with W, A, S and D while standing.')}</p>
+      '自動運転で各停車駅に止まります。一人称の3D画面をクリックするとマウスで見回せます。Esc でマウスを解放します。タッチ画面はドラッグで見回し、視点ボタンで客室・窓際・運転台・車外・前面を切り替えられます。客室では右上の矢印で号車を移り、「座る」で着席。立っているときは W・A・S・D で車内を歩けます。',
+      'The train stops automatically at each scheduled stop. Click a first-person 3D view to capture the mouse; Esc releases it. Drag to look around on touch screens. Switch between Cab, Interior, Window, Exterior and Front views. In Interior view, use the arrows at the top right to change cars. Select Sit to take a seat, or walk with W, A, S and D while standing.')}</p>
     <h3>${tr('実位置を参照する','Follow a live train')}</h3><p>${tr(
       '実データの列車から乗車した場合、等速の自動運転では駅・駅間の情報を参照し、巡航速度や停車時間を調整します。実際の位置と差が開いた場合や配信が途切れた場合は、シミュレーションを続けます。',
       'When you ride a live train at 1× speed, position reports help the simulator adjust cruising speed and time at stations. If the feed drops out or the two positions drift too far apart, the ride continues independently.')}</p>
     <h3>${tr('撮影する','Take a screenshot')}</h3><p>${tr(
-      '事業者名・路線名・記号は架空です。H キーか目のボタンで操作パネルを隠せます。右下の「非公式・個人制作」を押すと操作パネルが再表示されます。',
-      'Operator names, line names and symbols are fictional. Press H or select the eye icon to hide the controls. Select “Unofficial fan project” at the bottom right to bring them back.')}</p>
+      '事業者名・路線名・記号は架空です。M（または H）キーか目のボタンで操作パネルを隠せます。右下の「非公式・個人制作」を押すと操作パネルが再表示されます。',
+      'Operator names, line names and symbols are fictional. Press M (or H) or select the eye icon to hide the controls. Select “Unofficial fan project” at the bottom right to bring them back.')}</p>
     <h3>${tr('運転する','Drive')}</h3><p>${tr(
       'ドアを閉め、画面右上の「発車準備完了」を確認してから力行します。目安速度に達したら惰行へ。駅の手前では目安速度まで減速し、停止位置の前後 1.25 m 以内で停車してドアを開けます。',
       'Close the doors and wait for “Ready to depart” at the top right. Apply power, then coast when you reach the target speed. Slow down as the target speed drops. Look for the black STOP sign with a colored stripe. The distance beside the station name counts down to your stopping point. Stop within 1.25 m of it, then open the doors.')}</p>
@@ -278,7 +278,7 @@ export function help(){
       ['見回し・ズーム','Look around or zoom',tr('ドラッグ・ホイール','Drag / scroll')],['視点を戻す','Reset view','R'],
       ['乗車と運転を交代','Switch between Ride and Drive','C'],['速度倍率を変更','Change simulation speed','T'],
       ['停車駅・路線の高低差','Stops and elevation profile','L'],['運行マップと走行を切り替え','Toggle network map','G'],
-      ['一時停止・再開','Pause or resume','P'],['HUD を隠す','Toggle HUD','H'],['音のオン・オフ','Mute or unmute','M'],
+      ['一時停止・再開','Pause or resume','P'],['HUD を隠す','Toggle HUD','M / H'],['音のオン・オフ','Mute or unmute','U'],
       ['全画面','Toggle fullscreen','F'],['メニュー','Menu','Esc']
     ].map(([ja,en,key])=>`<div><span>${tr(ja,en)}</span><kbd>${key}</kbd></div>`).join('')}</div>
     <p>${tr('運転に慣れるまでは、設定の「ブレーキ補助」を使えます。乗り過ごした場合は停止位置の修正を選択してください。','While you learn to drive, try Brake assist in Settings. If you overshoot the marker, choose Adjust stop.')}</p>
@@ -305,26 +305,32 @@ export function credits(){
     <h3>${tr('運行情報','Service information')}</h3>
     <p>${tr(
       `東京メトロの運行状態は${metro}の発表を参照。東京メトロの個別列車位置は配信を受けていません。通常は公表本数や過去の運行統計から推定しています。`,
-      `Service status comes from ${metro}. The simulator receives no individual train positions from Tokyo Metro. By default, it estimates them from service frequencies and historical statistics.`)}</p>
+      `Service status comes from ${metro}. The simulator receives no individual train positions from Tokyo Metro. By default, it estimates them from service frequencies and historical statistics.`,
+      `營運狀況參考${metro}。模擬器沒有取得東京 Metro 個別列車的位置，通常依班距與歷史統計推算。`)}</p>
     <p>${tr(
       `都営の運行情報・位置は東京都交通局・公共交通オープンデータ協議会（${odpt}、${cc}、加工）。駅・駅間情報を補間し、非配信区間・欠測時は時刻表から推定します。`,
-      `Toei service and position data are adapted from the Tokyo Metropolitan Bureau of Transportation and the Association for Open Data of Public Transportation (${odpt}, ${cc}). The simulator interpolates reports at and between stations and uses timetables to fill gaps in coverage.`)}</p>
+      `Toei service and position data are adapted from the Tokyo Metropolitan Bureau of Transportation and the Association for Open Data of Public Transportation (${odpt}, ${cc}). The simulator interpolates reports at and between stations and uses timetables to fill gaps in coverage.`,
+      `都營的營運狀況與位置資料來自東京都交通局及公共交通開放資料協議會（${odpt}、${cc}，經加工）。位置依車站與站間資料推算，沒有資料的區間或時段則使用時刻表。`)}</p>
     <h3>${tr('線路・駅・地図','Tracks, stations and maps')}</h3>
     <p>${tr(
       `国土交通省「${rail}」を加工（CC BY 4.0）。${osm}（${odbl}）。Geofabrik・OpenFreeMap・OpenMapTiles。`,
-      `Adapted from ${rail} by Japan’s Ministry of Land, Infrastructure, Transport and Tourism (CC BY 4.0). Map data ${osm} (${odbl}). Additional sources include Geofabrik, OpenFreeMap and OpenMapTiles.`)}</p>
+      `Adapted from ${rail} by Japan’s Ministry of Land, Infrastructure, Transport and Tourism (CC BY 4.0). Map data ${osm} (${odbl}). Additional sources include Geofabrik, OpenFreeMap and OpenMapTiles.`,
+      `本作使用日本國土交通省「${rail}」的衍生資料（CC BY 4.0）及 ${osm}（${odbl}）。其他來源包括 Geofabrik、OpenFreeMap、OpenMapTiles。`)}</p>
     <p>${tr(
       `地表標高は${dem}を加工。都営の駅の深さ・ホーム形式は${toei}を参照。駅間勾配と東京メトロの大部分の深さは推定です。`,
-      `Ground elevations come from the Geospatial Information Authority of Japan’s ${dem}. Toei station depths and platform layouts follow the bureau’s 2025 guide, <span lang="ja">${toei}</span>. Gradients between stations and most Tokyo Metro station depths are estimates.`)}</p>
+      `Ground elevations come from the Geospatial Information Authority of Japan’s ${dem}. Toei station depths and platform layouts follow the bureau’s 2025 guide, <span lang="ja">${toei}</span>. Gradients between stations and most Tokyo Metro station depths are estimates.`,
+      `地表高程依${dem}加工。都營的月台形式及深度參考${toei}。站間坡度及多數東京 Metro 車站深度為估算值。`)}</p>
     <p>${tr(
       '上下線ごとの地図上の距離を走行に使い、経路案内には営業キロを使用。各駅の内装、ホーム形状、車両、音響等は公開資料を参考にした独自の再現です。行き先が他社線内の列車は地下鉄の境界駅までを走ります。号車は進行方向の先頭から数えます。',
       'The simulation uses mapped track lengths for each direction. Route information uses official distances. Station interiors, platforms, trains and sounds are original recreations based on public sources. Through trains run as far as the subway boundary. Cars are numbered from the front in the direction of travel.')}</p>
     <h3>${tr('素材','Art, audio and software')}</h3>
     <p>${tr(
       `マテリアル・HDR環境画像は${polyHaven}（CC0）。駅の広告や建物の外壁には生成したイメージを使っています。Inter、Noto Sans JP、Barlow Condensed、Lucide、Three.js を使用しています。`,
-      `Materials and HDR environments come from ${polyHaven} (CC0). Station ads and building façades use generated imagery. The simulator uses Inter, Noto Sans JP, Barlow Condensed, Lucide and Three.js.`)}</p>
+      `Materials and HDR environments come from ${polyHaven} (CC0). Station ads and building façades use generated imagery. The simulator uses Inter, Noto Sans JP, Barlow Condensed, Lucide and Three.js.`,
+      `材質與 HDR 環境圖來自 ${polyHaven}（CC0）；車站廣告與建築外觀使用生成圖像。字型與軟體包括 Inter、Noto Sans JP、Barlow Condensed、Lucide 及 Three.js。`)}</p>
     <p>${tr(
       `日比谷線などの環境録音は manuke、RutgerMuller、LamaMakesMusic による ${freesound} の CC0 素材を加工し、速度と操作に同期した合成音を重ねています。`,
-      `Ambient sounds from the Hibiya Line and other locations use edited CC0 recordings by manuke, RutgerMuller and LamaMakesMusic on ${freesound}. Synthesized sounds respond to train speed and your controls.`)}</p>
+      `Ambient sounds from the Hibiya Line and other locations use edited CC0 recordings by manuke, RutgerMuller and LamaMakesMusic on ${freesound}. Synthesized sounds respond to train speed and your controls.`,
+      `日比谷線等地的環境音改編自 manuke、RutgerMuller、LamaMakesMusic 在 ${freesound} 提供的 CC0 錄音；另搭配隨速度與操作變化的合成音。`)}</p>
     <p class="note">${tr('非公式のシミュレーターです。実際の乗り換えや運行判断には各社の公式案内をご確認ください。','This simulator is unofficial. For real journeys, check the operators’ travel and service information.')}</p></div>`,'credits')
 }

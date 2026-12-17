@@ -279,7 +279,7 @@ export class RailMap {
     const {line,index,train}=hit
     const name=lineName(line.code),sep=tr('　',' · ')
     const call=this.planned(line,index)
-    const msg=train?[name,train.number,serviceType(train.type),tr(train.destination+'行','to '+place(train.destination)),train.basis==='live'?tr('実データ','Live'):tr('推定','Estimated')].join(sep):
+    const msg=train?[name,train.number,serviceType(train.type),tr(train.destination+'行','to '+place(train.destination),'往'+place(train.destination)),train.basis==='live'?tr('実データ','Live'):tr('推定','Estimated')].join(sep):
       [displayCode(line.stops[index].code),stationName(line.stops[index]),name,call==='pass'?tr('通過','Pass'):call?tr('停車','Stop'):''].filter(Boolean).join(sep)
     if(msg!==this.lastHover){
       this.tooltip.textContent=msg;this.tooltip.hidden=false;this.lastHover=msg

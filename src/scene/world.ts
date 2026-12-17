@@ -5,6 +5,7 @@ import {clamp, mix, smoothstep, type Network, type Vehicle} from '../lines.ts'
 import type {Simulation} from '../simulation.ts'
 import {updateTrainVisionLcd} from '../lcd/updateTrainVisionLcd.ts'
 import {makeTrain,preloadTrainAds,type Train} from '../train/index.ts'
+import {bindPovPointer} from '../pov-pointer.ts'
 import {prefs} from '../ui.ts'
 import {tr} from '../i18n.ts'
 import {Surfaces,lightingMode,type LightMode} from './materials.ts'
@@ -80,6 +81,9 @@ export class RailWorld {
   private offset=0
   private seat=0
   private signal=new AbortController()
+  private pov?:ReturnType<typeof bindPovPointer>
+  allowPov=()=>false
+  releasePov(){this.pov?.release()}
   onDrag:()=>void=()=>{}
   constructor(canvas:HTMLCanvasElement,sim:Simulation,net:Network,mode:CameraType,feed?:{vehicles:Vehicle[],now:number}){
     this.canvas=canvas;this.snapshot=feed
@@ -190,19 +194,21 @@ export class RailWorld {
     const c=this.canvas
     const pointers=new Map<number,[number,number]>()
     let previous=0
+    this.pov=bindPovPointer(c,()=>this.allowPov()&&this.mode!=='exterior',(x,y)=>{
+      const flip=this.mode==='platform'?-this.sim.current.side:1
+      this.look(-x*flip,-y);this.onDrag()
+    },signal)
+    document.addEventListener('pointerlockchange',()=>pointers.clear(),{signal})
     c.addEventListener('pointerdown',e=>{
-      c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);previous=0
+      if(this.pov?.owns())return
+      // Pointer Lock and pointer capture are mutually exclusive. Keep ordinary
+      // drag coordinates if the lock is denied; touch/exterior still use capture.
+      if(!this.pov?.pendingOrOwned())c.setPointerCapture(e.pointerId)
+      pointers.set(e.pointerId,[e.clientX,e.clientY]);previous=0
     },{signal})
     c.addEventListener('pointermove',e=>{
       const p=pointers.get(e.pointerId)
-      if(!p){
-        // First-person views: simply moving the mouse turns the head, no button needed.
-        if(e.pointerType==='mouse'&&e.buttons===0&&this.mode!=='exterior'&&(e.movementX||e.movementY)){
-          const flip=this.mode==='platform'?-this.sim.current.side:1
-          this.look(-e.movementX*flip,-e.movementY);this.onDrag()
-        }
-        return
-      }
+      if(!p||this.pov?.owns())return
       const dx=e.clientX-p[0],dy=e.clientY-p[1]
       pointers.set(e.pointerId,[e.clientX,e.clientY])
       if(pointers.size===2){
@@ -215,17 +221,19 @@ export class RailWorld {
       }
       this.onDrag()
     },{signal})
+    c.addEventListener('pointerleave',e=>{if(!c.hasPointerCapture(e.pointerId))pointers.delete(e.pointerId)},{signal})
     for(const k of ['pointerup','pointercancel'] as const)c.addEventListener(k,e=>pointers.delete(e.pointerId),{signal})
     c.addEventListener('wheel',e=>{e.preventDefault();this.fov=clamp(this.fov+e.deltaY*.029,-29,22);this.onDrag()},{signal,passive:false})
     c.addEventListener('dblclick',()=>{this.reset();this.onDrag()},{signal})
   }
-  /** The pointer turns the head in first-person views, so hide it over the picture. */
-  private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'':'none'}
+  /** Keep a visible pointer until mouse capture succeeds. */
+  private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
     this.rot.x+=dx*.00435;this.rot.y=clamp(this.rot.y+dy*.0038,-1.18,1.18)
     if(this.mode==='cab'||this.mode==='front')this.rot.x=clamp(this.rot.x,-1.46,1.46)
   }
   switchTo(mode:CameraType){
+    if(mode==='exterior')this.releasePov()
     this.mode=mode;this.cursor();this.fov=0;this.rot={x:0,y:0};this.offset=0;this.seat=0
     this.train?.setInteriorCar(this.listenerCar)
     this.sitting=false

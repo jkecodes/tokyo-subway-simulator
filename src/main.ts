@@ -48,7 +48,7 @@ async function init(){
     all('.sound').forEach(el=>{
       el.innerHTML=volumeIcon(prefs.muted||!prefs.volume)
       el.setAttribute('aria-pressed',String(!prefs.muted&&!!prefs.volume))
-      el.title=prefs.muted?tr('音をオン（M）','Unmute (M)'):tr('音をオフ（M）','Mute (M)')
+      el.title=prefs.muted?tr('音をオン（U）','Unmute (U)'):tr('音をオフ（U）','Mute (U)')
       el.setAttribute('aria-label',el.title)
     })
     all('.full').forEach(el=>el.innerHTML=icon(document.fullscreenElement?'Minimize':'Fullscreen',19))
@@ -82,11 +82,12 @@ async function init(){
     online.setAttribute('aria-label',tr('運行状況','Service status')+' · '+$('span',online).textContent)
     online.title=connected?tr(
       `${displayLine('A').operator}の実位置 ${live}本 ・ 推定 ${feed!.estimates.length}本　最終照会 ${jst(feed!.now)}`,
-      `${displayLine('A').operatorEn} · ${live} tracked · ${feed!.estimates.length} estimated · Updated ${jst(feed!.now)} JST`
+      `${displayLine('A').operatorEn} · ${live} tracked · ${feed!.estimates.length} estimated · Updated ${jst(feed!.now)} JST`,
+      `${operatorName('A')}・追蹤 ${live} 班・推估 ${feed!.estimates.length} 班・更新於 ${jst(feed!.now)}（日本時間）`
     ):tr('リアルタイム情報なし','Live data unavailable')
     $('#live-count').textContent=vehicles.length?String(vehicles.length):''
-    $('#number-live').textContent=live+tr(' 本','')
-    $('#number-model').textContent=(feed?.estimates.length??0)+tr(' 本','')
+    $('#number-live').textContent=live+tr(' 本','',' 班')
+    $('#number-model').textContent=(feed?.estimates.length??0)+tr(' 本','',' 班')
     $('#service-alert').hidden=!feed||!Object.values(feed.lines).some(s=>s.status==='disrupted')
     if($('#line-status'))$('#line-status').innerHTML=jstatus(feed?.lines[journey.line.code])
     if(dlg.open&&dlg.dataset.kind==='status'){
@@ -190,7 +191,7 @@ async function init(){
           </button>
           ${action('reverse','ArrowUpDown',tr('反対方面に切り替え','Reverse direction'),17)}
         </div>
-        ${train&&through?'<span class="boundary">'+tr('シミュレーションは '+destination.name+' まで','Playable as far as '+stationName(destination))+'</span>':''}
+        ${train&&through?'<span class="boundary">'+tr('シミュレーションは '+destination.name+' まで','Playable as far as '+stationName(destination),'可搭乘至'+stationName(destination))+'</span>':''}
         <div class="actions">
           <button class="btn light" data-do="ride">${icon('Armchair',19)}${tr('乗車する','Ride')}</button>
           <button class="btn amber" data-do="drive">${icon('Gauge',20,2.1)}${tr('運転する','Drive')}</button>
@@ -242,7 +243,7 @@ async function init(){
     const name=p.line.stops[p.index].name
     const choices=optionsAt(net,name)
     if(choices.length===1||map.solo){chooseStation(p.line,p.index);return}
-    modal(tr(name+'駅',place(name)+' Station'),`<h3>${tr('乗車する路線','Choose a line')}</h3>${choices.map(({line,index,st})=>
+    modal(tr(name+'駅',place(name)+' Station',place(name)+'站'),`<h3>${tr('乗車する路線','Choose a line')}</h3>${choices.map(({line,index,st})=>
       `<button class="list-row" data-stop="${line.code},${index}">${badge(line,st.code,'num')}
       <span class="value"><strong>${routeName(line)}</strong><small>${line.code==='E'&&name==='都庁前'?index===0?tr('新宿西口方面','Toward Shinjuku-nishiguchi'):tr('新宿・光が丘方面','Toward Shinjuku and Hikarigaoka'):tr(displayLine(line.code).en,displayLine(line.code).operatorEn)}</small></span>${icon('ChevronRight',17)}</button>`).join('')}`,'transfer')
   }
@@ -383,7 +384,7 @@ async function init(){
     const button=el.closest<HTMLButtonElement>('button')
     if(!button||button.disabled)return
     const a=button.dataset
-    if(a.lang==='en'||a.lang==='ja')changeLanguage(a.lang)
+    if(a.lang==='en'||a.lang==='ja'||a.lang==='zh-Hant')changeLanguage(a.lang)
     else if(a.do)execute(a.do)
     else if(a.group){railGroup=a.group;renderCard()}
     else if(a.line){railGroup=null;select(home(net[a.line]),'fit')}
@@ -415,9 +416,9 @@ async function init(){
     }
   })
   window.addEventListener('keydown',ev=>{
-    if(ev.metaKey||ev.ctrlKey||ev.altKey||dlg.open||(ev.target as HTMLElement).matches('input,select'))return
+    if(ev.metaKey||ev.ctrlKey||ev.altKey||ev.isComposing||document.querySelector('dialog[open]')||ev.composedPath().some(el=>el instanceof HTMLElement&&(el.isContentEditable||el.matches('input,textarea,select,[role=textbox]'))))return
     if(!$('#loading').hidden){if(ev.key==='Escape')back();return}
-    if(ev.code==='KeyM')sound()
+    if(ev.code==='KeyU'){if(!ev.repeat)sound()}
     else if(ev.code==='KeyF')full()
     else if(active?.onMap&&(ev.key==='Escape'||ev.code==='KeyG'))continueGame()
     else if(active&&!active.onMap)active.key(ev)

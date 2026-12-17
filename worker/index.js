@@ -1,14 +1,17 @@
 import {getLive} from '../server/live.mjs'
 import shell from 'virtual:game-index'
+import {normalizeLocale} from '../src/locale.ts'
 import {pageMeta} from '../src/page-meta.ts'
 
 // Link previews cannot depend on JavaScript, cookies or the player's preferences.
-const englishShell=shell.replace('lang="ja"','lang="en"')
-  .replaceAll(pageMeta.ja.title,pageMeta.en.title)
-  .replace(pageMeta.ja.description,pageMeta.en.description)
-  .replace(pageMeta.ja.social,pageMeta.en.social)
-  .replace(pageMeta.ja.locale,pageMeta.en.locale)
-  .replace('alt="読み込み中"','alt="Loading"')
+const shells={ja:shell}
+for(const [lang,loading] of [['en','Loading'],['zh-Hant','載入中']]){
+  const meta=pageMeta[lang]
+  shells[lang]=shell.replace('lang="ja"','lang="'+lang+'"')
+    .replaceAll(pageMeta.ja.title,meta.title).replace(pageMeta.ja.description,meta.description)
+    .replace(pageMeta.ja.social,meta.social).replace(pageMeta.ja.locale,meta.locale)
+    .replace('alt="読み込み中"','alt="'+loading+'"')
+}
 
 const headers={
   'X-Content-Type-Options':'nosniff',
@@ -31,11 +34,11 @@ export default {
       }
     }
     if(pathname==='/'||pathname==='/index.html'){
-      const html=searchParams.get('lang')?.toLowerCase()==='en'?englishShell:shell
+      const html=shells[normalizeLocale(searchParams.get('lang'))??'ja']
       return new Response(request.method==='HEAD'?null:html,{headers:{...headers,
         'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}})
     }
-    if(env?.ASSETS&&/^\/(assets|art|audio|data|materials|licenses)\/|^\/(mark\.svg|robots\.txt)$/.test(pathname))return env.ASSETS.fetch(request)
+    if(env?.ASSETS&&/^\/(assets|art|audio|data|fonts|materials|licenses)\/|^\/(mark\.svg|robots\.txt)$/.test(pathname))return env.ASSETS.fetch(request)
     return new Response('Not found',{status:404,headers})
   }
 }

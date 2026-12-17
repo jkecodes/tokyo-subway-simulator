@@ -123,8 +123,8 @@ export class Hud {
             <div class="glass game-buttons">
               <time id="watch"></time>
               <button id="time-rate" class="ib" data-act="speed" title="${tr('時間倍率（T）','Simulation speed (T)')}">1×</button>
-              ${act('pause',tr('一時停止（P）','Pause (P)'),'Pause')}${action('sound','Volume2',tr('サウンド（M）','Toggle sound (M)'),18,'sound')}
-              ${act('hide',tr('HUD 表示切り替え（H）','Toggle HUD (H)'),'EyeOff')}
+              ${act('pause',tr('一時停止（P）','Pause (P)'),'Pause')}${action('sound','Volume2',tr('サウンド（U）','Toggle sound (U)'),18,'sound')}
+              ${act('hide',tr('HUD 表示切り替え（M／H）','Toggle HUD (M/H)'),'EyeOff')}
               ${act('pause',tr('メニュー（Esc）','Menu (Esc)'),'Settings','game-settings')}
               ${act('chart',tr('現在地と運行マップ（G）','Show my position on the network map (G)'),'MapIcon')}
             </div>
@@ -142,7 +142,7 @@ export class Hud {
           <div class="views-and-action">
             <div id="hint" class="glass"></div>
             <div class="glass views">${views.map(([key,ja,en,ic],i)=>
-              `<button type="button" data-view="${key}" aria-label="${tr(ja+'視点',en+' view')}" title="${tr(ja+'（'+(i+1)+'）',en+' ('+(i+1)+')')}">${icon(ic,17)}<span>${tr(ja,en)}</span></button>`
+              `<button type="button" data-view="${key}" aria-label="${tr(ja+'視点',en+' view',tr(ja,en)+'視角')}" title="${tr(ja+'（'+(i+1)+'）',en+' ('+(i+1)+')',tr(ja,en)+'（'+(i+1)+'）')}">${icon(ic,17)}<span>${tr(ja,en)}</span></button>`
             ).join('')}</div>
           </div>
           <div class="console glass">
@@ -199,7 +199,7 @@ export class Hud {
     const sim=this.sim,line=sim.course.line
     const dest=escape(stationName(sim.final.stop))
     $('.trip-title',this.root).innerHTML=`${badge(line,line.code)}<span class="trip-name">${escape(lineName(line.code))}${sim.plan.service||sim.plan.train?`<span class="run-type">${escape(serviceType(sim.service))}</span>`:''}</span>
-      <span class="trip-dest">${tr(dest+'行','to '+dest)}</span>${icon('ChevronDown',16)}`
+      <span class="trip-dest">${tr(dest+'行','to '+dest,'往'+dest)}</span>${icon('ChevronDown',16)}`
     $('#hud-operator',this.root).innerHTML=operatorLabel(line.code)
     this.put('next-id',displayCode((sim.stopped?sim.current:sim.target).stop.code))
   }
@@ -221,7 +221,7 @@ export class Hud {
     this.root.dataset.sheet=key==='cab'?(drivingSide(this.sim.course.line.train)>0?'right':'left'):''
     all('[data-view]',this.root).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===key)))
     $('#in-car').hidden=key!=='passenger'&&key!=='window'
-    this.put('car-id',tr((car+1)+' 号車','Car '+(car+1)))
+    this.put('car-id',tr((car+1)+' 号車','Car '+(car+1),'第 '+(car+1)+' 節車廂'))
     this.put('sit',sitting?tr('立つ','Stand'):tr('座る','Sit'))
     $<HTMLButtonElement>('[data-act=prev-car]').disabled=car<=0
     $<HTMLButtonElement>('[data-act=next-car]').disabled=car>=this.sim.course.line.train.count-1
@@ -240,7 +240,7 @@ export class Hud {
     const r=this.sim.results.at(-1)
     if(!r)return
     const box=$('#leg-score')
-    const label=escape(tr(r.name+'　停車','Stopped at '+stationName(this.sim.current.stop)))
+    const label=escape(tr(r.name+'　停車','Stopped at '+stationName(this.sim.current.stop),'已停靠'+stationName(this.sim.current.stop)))
     box.innerHTML=`<b>${label}</b><span>${r.corrected?tr('位置修正','Adjusted'):(r.error>=0?'+':'')+r.error.toFixed(2)+' m'}</span><strong>${r.score} ${tr('点',r.score===1?'pt':'pts')}</strong>`
     box.hidden=false
   }
@@ -296,7 +296,7 @@ export class Hud {
       held&&sim.canSetNotch?(v<.2?tr('非常ブレーキを解除','Release emergency brake'):tr('非常制動中','Emergency braking')):
       sim.phase==='closing'?tr('閉扉中 · 再開扉できます','Closing · press to reopen'):sim.phase==='closed'?tr('力行で発車','Apply power to depart'):
       sim.phase==='stopped'?tr('ドアを開けましょう','Open the doors'):
-      brake?tr('ブレーキ　目安 '+ideal+' km/h','Brake to '+ideal+' km/h'):
+      brake?tr('ブレーキ　目安 '+ideal+' km/h','Brake to '+ideal+' km/h','減速至 '+ideal+' km/h'):
       coast?tr('目安速度です。惰行へ','Near target speed · Coast'):
       creep?tr('力行で再発車','Apply power to move'):
       first&&sim.notch<0&&v<ideal-5&&!stopping?tr('早めに止まりそうです。惰行へ','Braking early · Coast'):''
@@ -311,12 +311,12 @@ export class Hud {
     }
     if(auto){
       const wait=Math.ceil(Math.max(0,sim.dwell)+4.5)
-      const info=sim.phase==='open'&&!sim.following?tr('発車まで '+wait+' 秒','Departs in '+wait+' s'):tr('停車駅を確認','View stops')
+      const info=sim.phase==='open'&&!sim.following?tr('発車まで '+wait+' 秒','Departs in '+wait+' s',wait+' 秒後發車'):tr('停車駅を確認','View stops')
       if(sim.plan.train?.basis==='live'){
         const follow=$('#follow')
         follow.setAttribute('aria-pressed',String(sim.followEnabled))
         follow.classList.toggle('following',sim.following)
-        follow.textContent=sim.following?tr('● 実位置を参照中　'+sim.referenceAge+' 秒前','● Live position · '+sim.referenceAge+' s ago'):
+        follow.textContent=sim.following?tr('● 実位置を参照中　'+sim.referenceAge+' 秒前','● Live position · '+sim.referenceAge+' s ago','● 即時位置・'+sim.referenceAge+' 秒前'):
           sim.followEnabled?tr('位置参照 待機中','Awaiting live position'):tr('位置参照 オフ','Live position off')
       }
       const el=$('#ride-info')
@@ -349,11 +349,11 @@ export class Hud {
   route(){
     const sim=this.sim,l=sim.course.line,train=sim.plan.train
     const dest=stationName(sim.final.stop)
-    const source=train?tr(train.number+' から開始（'+basis(train)+'）','Started on train '+train.number+' ('+basis(train)+')'):tr('フリー走行','Free play')
+    const source=train?tr(train.number+' から開始（'+basis(train)+'）','Started on train '+train.number+' ('+basis(train)+')','從 '+train.number+' 車次上車（'+basis(train)+'）'):tr('フリー走行','Free play')
     const container=$('#route-layer')
     container.hidden=false
     container.innerHTML=`<article class="glass route-board">
-      <header>${badge(l,l.code)}<b>${escape(lineName(l.code))}${escape(tr('　'+dest+'行',' to '+dest))}</b>${act('route-close',tr('閉じる','Close'),'X')}</header>
+      <header>${badge(l,l.code)}<b>${escape(lineName(l.code))}${escape(tr('　'+dest+'行',' to '+dest,' 往'+dest))}</b>${act('route-close',tr('閉じる','Close'),'X')}</header>
       <p>${escape(serviceType(sim.service))} · ${escape(modelName(l))}${tr(' ・ ',' · ')}${l.train.count}${tr('両　 ',' cars · ')}${escape(source)}</p>
       ${verticalProfile(sim)}
       <div class="call-list">${sim.course.stations.slice(sim.calls[0].index,sim.final.index+1).map(s=>{
@@ -361,7 +361,7 @@ export class Hud {
         const state=s.index<sim.current.index?'past':s.index===sim.current.index?'now':s.index===sim.target.index?'next':''
         const depth=s.platformDepth
         const meters=depth==null?'':Math.abs(depth).toFixed(1)+' m'
-        const height=depth==null?'':tr((depth>0?'地下':'地上')+meters,depth===0?'Ground level':meters+(depth>0?' deep':' above ground'))
+        const height=depth==null?'':tr((depth>0?'地下':'地上')+meters,depth===0?'Ground level':meters+(depth>0?' deep':' above ground'),depth===0?'地面層':(depth>0?'地下 ':'地面以上 ')+meters)
         return `<div class="call ${state}"><span><i></i></span><small>${displayCode(s.stop.code)}</small><b>${escape(stationName(s.stop))}</b>
           <em>${state==='now'?sim.stopped?tr('停車中','Stopped'):tr('出発済','Departed'):state==='next'?tr('次の停車駅','Next stop'):height||(Math.abs(s.stop.d-sim.calls[0].stop.d)/1000).toFixed(1)+' km'}</em></div>`
       }).join('')}</div>
@@ -381,10 +381,10 @@ export class Hud {
     const manual=s.results.filter(r=>!r.automatic)
     const average=manual.length?Math.round(manual.reduce((n,r)=>n+r.score,0)/manual.length):0
     layer.innerHTML=`<article class="glass menu-board">
-       <div class="pause-title">${badge(line,line.code)}<div><h2>${end?escape(tr(dest+' に到着','Arrived at '+dest)):tr('一時停止','Paused')}</h2><small>${escape(summary)}</small></div></div>
+       <div class="pause-title">${badge(line,line.code)}<div><h2>${end?escape(tr(dest+' に到着','Arrived at '+dest,'已抵達'+dest)):tr('一時停止','Paused')}</h2><small>${escape(summary)}</small></div></div>
        <div class="resume-stats"><div><b>${(s.distanceTravelled/1000).toFixed(2)}</b> km<span>${tr('走行距離','Distance')}</span></div>
          <div><b>${Math.floor(s.elapsed/60)}:${String(Math.floor(s.elapsed%60)).padStart(2,'0')}</b><span>${tr('経過時間','Elapsed time')}</span></div>
-         <div><b>${manual.length?average:s.results.length}</b> ${manual.length?tr('点',average===1?'pt':'pts'):tr('駅','')}<span>${manual.length?tr('平均停車スコア','Avg. stop score'):tr('停車回数','Stops made')}</span></div></div>
+         <div><b>${manual.length?average:s.results.length}</b> ${manual.length?tr('点',average===1?'pt':'pts'):tr('駅','',' 站')}<span>${manual.length?tr('平均停車スコア','Avg. stop score'):tr('停車回数','Stops made')}</span></div></div>
        ${end?`<button class="btn amber" data-act="turn">${icon('ArrowUpDown',18)}${tr('反対方面へ折り返す','Start the return trip')}</button>`:`<button class="btn amber" data-act="resume">${icon('Play',18)}${tr('走行を再開','Resume trip')}</button>`}
        <button class="btn light" data-act="restart">${icon('RotateCcw',17)}${tr('最初からやり直す','Restart trip')}</button>
        <button class="btn light" data-act="exit">${icon('MapIcon',17)}${tr('路線マップに戻る','Back to network map')}</button>

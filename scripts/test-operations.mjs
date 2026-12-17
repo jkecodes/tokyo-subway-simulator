@@ -69,7 +69,7 @@ try{
   await sounding(true)
   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
   await sounding(false)
-  for(const interrupt of ['KeyP','KeyG','KeyM','KeyC']){
+  for(const interrupt of ['KeyP','KeyG','KeyM','KeyU','KeyC']){
     await page.keyboard.down('KeyK');await sounding(true)
     await key(interrupt);await sounding(false)
     await page.keyboard.up('KeyK')

@@ -28,3 +28,5 @@ These items accompany the project so you can run it, inspect it and develop cont
 ## Dependencies
 
 The distribution includes notices under `public/licenses/` in source and `licenses/` in the built client. Three.js uses MIT. Lucide includes ISC and MIT notices. Inter, Noto Sans JP and Barlow Condensed use the SIL Open Font License. Additional references, model limitations and processing details are recorded in the Japanese data, train, art, live and audio notes there.
+
+**Taiwan UI Subset** (`public/fonts/taiwan-ui-{regular,bold}.woff`): a renamed Traditional Chinese glyph subset of Noto Sans CJK TC Regular and Bold, from the Noto CJK project (https://github.com/notofonts/noto-cjk). Source: Debian fonts-noto-cjk, Regular and Bold TTCs, face 3. Subset with fonttools for the simulator's controls, not a new design. SIL Open Font License 1.1: `public/licenses/Taiwan-UI.txt`.

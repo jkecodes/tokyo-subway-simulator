@@ -5,7 +5,7 @@ import {resolve,sep,extname} from 'node:path'
 import {Readable} from 'node:stream'
 import {pathToFileURL} from 'node:url'
 const types={'.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.json':'application/json',
- '.woff2':'font/woff2','.js':'text/javascript; charset=utf-8','.css':'text/css','.wav':'audio/wav','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'}
+ '.woff':'font/woff','.woff2':'font/woff2','.js':'text/javascript; charset=utf-8','.css':'text/css','.wav':'audio/wav','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'}
 export async function preview(dist,port){
   const root=resolve(dist,'client')
   const {default:worker}=await import(pathToFileURL(resolve(dist,'server/index.js')).href)

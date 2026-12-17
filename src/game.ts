@@ -75,6 +75,7 @@ export class Game {
     this.hud=new Hud(this.game,this.sim,Date.now())
     this.world=new RailWorld($<HTMLCanvasElement>('#view'),this.sim,this.net,this.mode==='ride'?'passenger':'cab',this.host.vehicles())
     this.hud.view(this.world.mode)
+    this.world.allowPov=()=>this.stage==='on'
     this.world.onDrag=()=>{if(this.stage==='pause')this.world.render()}
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
@@ -203,10 +204,10 @@ export class Game {
     if(this.stage==='loading'||this.stage==='off')return
     switch(k){
       case 'pause':case 'resume':this.togglePause();return
-      case 'exit':this.host.back();return
+      case 'exit':this.world.releasePov();this.host.back();return
       case 'chart':
         if(this.stage==='on'){
-          this.stage='chart';this.clearInput();this.playAudio()
+          this.world.releasePov();this.stage='chart';this.clearInput();this.playAudio()
           this.host.chart(s.course.line,s.course.chainage(s.position),s.course.dir)
         }
         return
@@ -214,8 +215,8 @@ export class Game {
       case 'route-close':this.resume();return
       case 'restart':this.host.restart(s.mode,this.plan);return
       case 'turn':this.host.restart(s.mode,stationRun(this.plan.line,s.final.i,this.plan.dir===1?-1:1,this.plan.service?.id));return
-      case 'settings':this.host.settings();return
-      case 'help':this.host.help();return
+      case 'settings':this.world.releasePov();this.host.settings();return
+      case 'help':this.world.releasePov();this.host.help();return
       case 'full':this.host.full();return
       case 'sound':this.host.sound();return
     }
@@ -312,7 +313,7 @@ export class Game {
       return this.setNotch(code==='Home'?emergency:code==='End'?fullPower:this.sim.notch+(code==='ArrowLeft'?-1:1))
     }
     const mapping:Record<string,string>={
-      KeyN:'neutral',Space:'door',KeyB:'emergency',KeyC:'swap',KeyH:'hide',KeyT:'speed',KeyL:'line',KeyG:'chart'
+      KeyN:'neutral',Space:'door',KeyB:'emergency',KeyC:'swap',KeyM:'hide',KeyH:'hide',KeyT:'speed',KeyL:'line',KeyG:'chart'
     }
     if(mapping[code])return this.action(mapping[code])
     if(code==='KeyV')return this.view(views[(views.findIndex(v=>v[0]===this.world.mode)+1)%views.length][0])
@@ -321,7 +322,7 @@ export class Game {
   }
   private pause(end=false){
     if(this.hud.hidden)this.hud.toggle()
-    this.stage=end?'finish':'pause'
+    this.world.releasePov();this.stage=end?'finish':'pause'
     this.clearInput();this.playAudio()
     this.hud.pause(end)
   }
@@ -348,7 +349,7 @@ export class Game {
     else if(this.stage==='pause'||this.stage==='route')this.resume()
   }
   private route(){
-    this.stage='route';this.clearInput();this.hud.route();this.playAudio()
+    this.world.releasePov();this.stage='route';this.clearInput();this.hud.route();this.playAudio()
   }
   private resume(){
     $('#route-layer').hidden=true;$('#pause-layer').hidden=true
