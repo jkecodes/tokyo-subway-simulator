@@ -1,3 +1,4 @@
+import {bellows} from './gangway.ts'
 import type { TrainSpec } from './fleet'
 import { CoachMesh, alloy, chrome, enamel, flatAt, paint, rubber, sideAt, sides, tint, trim, type Finish, type V } from './geometry'
 import type {CarSpace} from './shell'
@@ -236,9 +237,8 @@ function endGear(m:CoachMesh,f:TrainSpec,g:CarSpace){
   }
 }
 function connector(m:CoachMesh,f:TrainSpec,z:number,sign:number){
-  const b=f.floor,y=b+.96
-  m.box(rubber,0x202528,[0,y,z+sign*.139],[1.303,2.04,.284])
-  for(let i=0;i<4;i++)m.box(trim,0x353b3e,[0,y,z+sign*(.033+i*.049)],[1.321,2.087,.023])
+  const b=f.floor
+  bellows(m,z,sign,b)
   m.box(trim,frame,[0,b-.211,z+sign*.18],[.333,.242,.4])
   for(const d of sides)m.box(rubber,0x1b2225,[d*(f.width/2-.067),b+.733,z+sign*.093],[.069,1.841,.23])
 }
@@ -256,7 +256,8 @@ export function equipment(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean,rear=fa
         m.rod(trim,0x272a2b,[x-.078,radius,z],[x+.078,radius,z],radius,8)
       }
     }
-    m.box(rubber,dark,[0,b+.876,g.back+.18],[1.408,2.196,.44])
+    bellows(m,g.back,1,b,true)
+    if(!cab)bellows(m,g.front,-1,b,true)
     if(cab)endGear(m,f,g)
     if(f.wire&&f.code!=='E')m.box(trim,steel,[0,f.height+.111,0],[1.492,.337,5.432])
     return

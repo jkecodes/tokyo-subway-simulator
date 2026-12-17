@@ -2,7 +2,7 @@ import {seatPitch,stockBody,tramSeatCenters} from './commuter-stock'
 import type { TrainSpec } from './fleet'
 import {pan as panCushion,back as backCushion} from './cushion-data'
 import {
-  CoachMesh, TAU, desk, flatAt, frit, light, lining, loop, mix, monitor, pane, plank, rail, rubber, sides, strap,
+  CoachMesh, TAU, doorGlass, desk, flatAt, frit, light, lining, loop, mix, monitor, pane, plank, rail, rubber, sides, strap,
   sticker, tint, topAt, upholstery, vinyl, window, type UV, type V
 } from './geometry'
 import {placard,screen} from './printing'
@@ -248,7 +248,7 @@ function endWall(m:CoachMesh,f:TrainSpec,g:CarSpace,z:number,cab:boolean,side:nu
     const inner=flatAt(z+.012*side)
     m.ring(rail,0xbfc5c9,S,(l+r)/2,y,r-l,.856,.002,.019,inner,.027,3)
     m.ring(rubber,dark,inner,(l+r)/2,y,r-l-.038,.818,.027,.018,S,.018,3)
-    m.round(window,cab?0x152a33:0x314352,S,(l+r)/2,y,r-l-.073,.782,.018,4)
+    m.round(cab?window:doorGlass,cab?0x152a33:0xcbdde1,S,(l+r)/2,y,r-l-.073,.782,.018,4)
     if(cab)m.box(rail,0xaeb1ac,[(l+r)/2,lo+.148,z+side*.032],[r-l+.018,.023,.027])
     last=r
   }
@@ -297,8 +297,9 @@ export function passengerSpace(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean){
       }
       m.box(light,0xfff7ee,[s*.55,g.ceiling-.045,(back+cabBack)/2],[.14,.034,back-cabBack])
     }
-    m.sheet(lining,ivory,flatAt(back-.028),-w,b,w,g.ceiling)
-    m.sheet(cab?desk:lining,cab?0x383e45:ivory,flatAt(cabBack),-w,b,w,g.ceiling)
+    endWall(m,f,g,back-.028,false,-1)
+    if(cab)m.sheet(desk,0x383e45,flatAt(cabBack),-w,b,w,g.ceiling)
+    else endWall(m,f,g,cabBack,false,1)
     return
   }
   for(const s of sides) {
