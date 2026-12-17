@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {unzip} from '../city.ts'
+import {isLandmarkBlock,nearbyLandmarks} from './landmarks/catalog.ts'
+import {drawLandmark} from './landmarks/models.ts'
 import {Clearance} from './clearance.ts'
 import {riverData} from './riverside.ts'
 import {Batch,random,PI,tint} from './geometry.ts'
@@ -99,6 +101,7 @@ function facade(kit:Surfaces,n:number,mode:LightMode){
 export class Skyline{
   private all=new Map<string,Block[]>()
   private distant:[...Block,number][]=[]
+  private landmarkGround=new Map<string,number>()
   private horizon?:Batch
   private farKey=''
   private built=new Map<string,Batch>()
@@ -142,7 +145,7 @@ export class Skyline{
     this.horizon?.dispose()
     const b=this.horizon=new Batch(this.c,this.kit,'Tokyo skyline')
     for(const [x,y,w,l,azimuth,h,ground] of this.distant){
-      if((x-cx)**2+(y-cz)**2>2480**2)continue
+      if((x-cx)**2+(y-cz)**2>2480**2||isLandmarkBlock(x,y,w,l))continue
       const id=facade(this.kit,h>34?3:h>17?2:h>10?1:0,mode)
       const ink=(Math.imul(x,43271)^Math.imul(y,41293))>>>0
       const colors=[0xedeef1,0xcac1b5,0xe2d6c9,0xbcb8aa,0xbac2c5]
@@ -150,6 +153,11 @@ export class Skyline{
       const bottom=Math.max(ground-extension,this.envelope.floor(x,y,w,l,azimuth*.001))
       const high=ground+h
       if(high>bottom+.18)b.block(id,x,(high+bottom)*.5,y,w,high-bottom,l,tint(colors[ink%colors.length],.68+(ink%300)*.001),-azimuth*.001)
+    }
+    for(const l of nearbyLandmarks(cx,cz)){
+      let ground=this.landmarkGround.get(l.id)
+      if(ground===undefined){ground=this.ground(l.x,l.z);this.landmarkGround.set(l.id,ground)}
+      drawLandmark(b,l,ground,this.envelope.floor(l.x,l.z,l.width,l.depth,-l.yaw))
     }
     this.scene.add(b.finish().group)
     this.horizon.group.traverse(o=>{o.castShadow=false;o.receiveShadow=false})
@@ -183,6 +191,7 @@ export class Skyline{
         const b=new Batch(this.c,this.kit,'City '+id)
         const rng=random(a*27217+z*19183)
         if(buildings)for(const [x,y,w,l,yaw,height] of buildings){
+          if(isLandmarkBlock(x,y,w,l))continue
           const area=w*l
           const h=height||Math.min(72,Math.round((area>160?2+rng()*Math.sqrt(area)/4:1+rng()*2)*3.1))
           const type=h<=8?0:h<16?1:h<34?2:3
