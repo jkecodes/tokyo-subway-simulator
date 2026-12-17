@@ -216,21 +216,43 @@ export class RailWorld {
     this.sitting=false
     this.aimSide=(this.sim.stopped?this.sim.current:this.sim.target).side
   }
-  passengerChoice(index:number,sitting:boolean){
+  /** Make `index` the visible, audible car without touching the walking position. */
+  private enterCar(index:number){
     this.car=clamp(index,0,this.train.cars.length-1)
     this.train.setInteriorCar(this.car)
-    if(this.mode==='window'&&sitting)this.switchTo('passenger')
-    this.sitting=sitting;this.offset=0;this.seat=0;this.rot={x:0,y:0}
     this.train.cars[this.car].traverse(o=>{
       if(o instanceof T.Mesh){o.castShadow=!o.material.transparent;o.receiveShadow=true}
     })
   }
-  walk(forward:number,across:number){
-    if(!this.riding||this.sitting)return
-    const len=this.train.length
+  passengerChoice(index:number,sitting:boolean){
+    this.enterCar(index)
+    if(this.mode==='window'&&sitting)this.switchTo('passenger')
+    this.sitting=sitting;this.offset=0;this.seat=0;this.rot={x:0,y:0}
+  }
+  /** Walkable range along one car. Cab ends stay closed; the other ends are doorways. */
+  private reach(car:number){
+    const len=this.train.length,last=this.train.cars.length-1
+    return {lo:car===0?-len/2+2.9:-len/2+.9,hi:car===last?len/2-2.92:len/2-.9}
+  }
+  /** Returns true when the player stepped through a gangway into a neighbouring car. */
+  walk(forward:number,across:number):boolean{
+    if(!this.riding||this.sitting)return false
+    const t=this.train,last=t.cars.length-1
+    const base=this.mode==='window'?t.doors.at(-1)!-.08:t.passenger.z
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
-    this.offset=clamp(this.offset+forward*Math.cos(yaw)-across*Math.sin(yaw),-len*.68,len*.07)
     this.seat=clamp(this.seat+across*Math.cos(yaw)+forward*Math.sin(yaw),-.56,.58)
+    let z=base+this.offset+forward*Math.cos(yaw)-across*Math.sin(yaw)
+    const x=(this.mode==='window'?.12*this.aimSide:t.passenger.x)+this.seat
+    const doorway=Math.abs(x)<.27
+    let {lo,hi}=this.reach(this.car)
+    let moved=false
+    if(doorway&&z<lo&&this.car>0){
+      this.enterCar(this.car-1);hi=this.reach(this.car).hi;z=hi-.6;moved=true
+    }else if(doorway&&z>hi&&this.car<last){
+      this.enterCar(this.car+1);lo=this.reach(this.car).lo;z=lo+.6;moved=true
+    }else z=clamp(z,lo,hi)
+    this.offset=z-base
+    return moved
   }
   reset(){
     this.fov=0;this.rot={x:0,y:0};this.offset=0;this.seat=0
@@ -334,7 +356,7 @@ export class RailWorld {
         }
       }
       if(mode==='window'){this.point.set(.12*this.aimSide,t.floor+1.4,t.doors.at(-1)!-.08);yaw=-this.aimSide*1.32;pitch=-.04}
-      if(this.riding){this.point.z=clamp(this.point.z+this.offset,-t.length/2+2.9,t.length/2-(this.car===t.cars.length-1?2.92:1));this.point.x+=this.seat}
+      if(this.riding){{const r=this.reach(this.car);this.point.z=clamp(this.point.z+this.offset,r.lo,r.hi)};this.point.x+=this.seat}
       this.eyeDistance=front-(this.listenerCar+.5)*t.length-this.point.z
       camera.position.copy(this.point).applyQuaternion(a.quaternion).add(a.position)
       camera.quaternion.copy(a.quaternion)

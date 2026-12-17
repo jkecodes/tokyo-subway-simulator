@@ -101,7 +101,7 @@ export class Game {
     }
     if(this.keys.size){
       const n=(k:string)=>Number(this.keys.has(k))
-      this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt)
+      if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     }
     s.step(dt*this.rate)
     this.world.render(t)
