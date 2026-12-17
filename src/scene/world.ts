@@ -45,6 +45,8 @@ export class RailWorld {
   private snapshot?:{vehicles:Vehicle[],now:number}
   car=0
   sitting=false
+  /** Chosen seat in car-local coordinates while sitting. */
+  private sitAt:{side:number;z:number}|null=null
   private aimSide=1
   get riding(){return this.mode==='passenger'||this.mode==='window'}
   get listenerCar(){return this.riding?this.car:0}
@@ -226,9 +228,54 @@ export class RailWorld {
     })
   }
   passengerChoice(index:number,sitting:boolean){
+    const from=this.sitAt
     this.enterCar(index)
     if(this.mode==='window'&&sitting)this.switchTo('passenger')
-    this.sitting=sitting;this.offset=0;this.seat=0;this.rot={x:0,y:0}
+    this.offset=0;this.seat=0;this.rot={x:0,y:0}
+    // Carrying a seat to another car keeps the same side, near the middle of the car.
+    if(sitting)this.sitDown(from?.side??1,0)
+    else{this.sitting=false;this.sitAt=null}
+  }
+  /** Seats of the current car. The trailing cab car is built turned around. */
+  private seatsHere(){
+    const flip=this.car===this.train.cars.length-1
+    return this.train.seats.map(s=>flip?{side:-s.side,z:-s.z}:s)
+  }
+  /** Sit on the seat nearest to `z`, preferring `side`. */
+  private sitDown(side:number,z:number){
+    const here=this.seatsHere()
+    const pick=(list:{side:number;z:number}[])=>list.reduce<{side:number;z:number}|null>(
+      (best,s)=>!best||Math.abs(s.z-z)<Math.abs(best.z-z)?s:best,null)
+    const seat=pick(here.filter(s=>s.side===side))??pick(here)
+    if(!seat)return false
+    this.sitAt=seat;this.sitting=true;this.offset=0;this.seat=0
+    return true
+  }
+  /** Sit where the player stands, on the side they are looking at. */
+  sit(){
+    if(!this.riding)return false
+    const t=this.train
+    const base=this.mode==='window'?t.doors.at(-1)!-.08:t.passenger.z
+    const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
+    // A positive yaw turns towards -x, so looking right (yaw < 0) means the right-hand bench.
+    const side=Math.sin(yaw)<0?1:-1
+    const z=base+this.offset
+    if(this.mode==='window')this.switchTo('passenger')
+    const ok=this.sitDown(side,z)
+    if(ok)this.rot={x:0,y:0}
+    return ok
+  }
+  stand(){this.sitting=false;this.sitAt=null;this.offset=0;this.seat=0}
+  /** Move along the bench to the next seat; `step` is +1 towards the viewer's right. */
+  shiftSeat(step:number){
+    if(!this.sitting||!this.sitAt)return false
+    const dir=-this.sitAt.side*step
+    const row=this.seatsHere().filter(s=>s.side===this.sitAt!.side).sort((a,b)=>a.z-b.z)
+    const i=row.findIndex(s=>Math.abs(s.z-this.sitAt!.z)<1e-6)
+    const next=row[i+Math.sign(dir)]
+    if(!next)return false
+    this.sitAt=next
+    return true
   }
   /** Walkable range along one car. Cab ends stay closed; the other ends are doorways. */
   private reach(car:number){
@@ -353,8 +400,9 @@ export class RailWorld {
       if(mode==='passenger'){
         this.point.copy(t.passenger);pitch=-.089
         if(this.sitting){
-          this.point.set(-this.aimSide*(t.width/2-.432),t.floor+1.13,t.doors.length===4?0:(t.doors[1]+t.doors[2])/2)
-          yaw=-this.aimSide*1.16;pitch=-.012
+          const q=this.sitAt!
+          this.point.set(q.side*(t.width/2-.432),t.floor+1.13,q.z)
+          yaw=q.side*1.16;pitch=-.012
         }
       }
       if(mode==='window'){this.point.set(.12*this.aimSide,t.floor+1.4,t.doors.at(-1)!-.08);yaw=-this.aimSide*1.32;pitch=-.04}

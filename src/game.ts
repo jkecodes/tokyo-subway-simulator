@@ -218,8 +218,9 @@ export class Game {
       case 'hide':this.clearInput();this.hud.toggle();break
       case 'prev-car':case 'next-car':case 'seat':{
         this.stopHorn()
-        const car=this.world.car+(k==='prev-car'?-1:k==='next-car'?1:0)
-        this.world.passengerChoice(car,k==='seat'?!this.world.sitting:this.world.sitting)
+        if(k==='seat'){
+          if(this.world.sitting)this.world.stand();else this.world.sit()
+        }else this.world.passengerChoice(this.world.car+(k==='prev-car'?-1:1),this.world.sitting)
         this.hud.view(this.world.mode,this.world.car,this.world.sitting)
         this.playAudio()
         break
@@ -259,6 +260,15 @@ export class Game {
     if(code==='KeyK'||((ev.target as HTMLElement).id==='horn'&&(code==='Space'||code==='Enter'))){
       ev.preventDefault()
       if(!ev.repeat)this.startHorn(code)
+      return
+    }
+    if(this.sim.mode==='ride'&&code==='KeyE'&&!ev.repeat&&this.world.riding){
+      if(this.world.sitting)this.world.stand();else this.world.sit()
+      this.hud.view(this.world.mode,this.world.car,this.world.sitting)
+      return
+    }
+    if(this.sim.mode==='ride'&&this.world.sitting&&['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(code)){
+      if(!ev.repeat)this.world.shiftSeat(code==='KeyD'||code==='ArrowRight'?1:-1)
       return
     }
     if(this.sim.mode==='ride'&&['KeyW','KeyS','KeyA','KeyD'].includes(code)){

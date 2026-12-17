@@ -255,6 +255,20 @@ function endWall(m:CoachMesh,f:TrainSpec,g:CarSpace,z:number,cab:boolean,side:nu
     }
   }
 }
+/** Seat centres in car-local coordinates, one per cushion, matching the benches drawn below. */
+export function seatSlots(f:TrainSpec,g:CarSpace):{side:number;z:number}[]{
+  const out:{side:number;z:number}[]=[]
+  const add=(side:number,a:number,b:number)=>{
+    const count=Math.max(1,Math.round((b-a)/.457))
+    for(let j=0;j<count;j++)out.push({side,z:mix(a,b,(j+.5)/count)})
+  }
+  for(const side of [-1,1]){
+    for(let i=0;i<f.doors.length-1;i++)add(side,f.doors[i]+f.doorWidth/2+.111,f.doors[i+1]-f.doorWidth/2-.111)
+    const last=f.doors.at(-1)!+f.doorWidth/2+.111
+    if(side>0&&g.back-.17-last>.37)add(side,last,g.back-.17)
+  }
+  return out
+}
 export function passengerSpace(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean){
   const {front,back,cabBack,half}=g
   const b=f.floor,w=half-.11
