@@ -24,7 +24,7 @@ test('station services depend on the stop and direction, including the airport b
   assert.deepEqual(stationRun(net.S,20,-1,'express').service.stopIndices,[20,16,14,10,8,5,3,0])
 })
 
-test('every free stopping pattern is supported by bundled schedules and excludes pass-through origins',()=>{
+test('every free stopping pattern is supported by a service map or bundled schedules and excludes pass-through origins',()=>{
   const days=['Weekday','SaturdayHoliday'].map(localSchedule)
   const routes=new Set()
   for(const code of branches)for(const dir of [1,-1]){
@@ -38,7 +38,19 @@ test('every free stopping pattern is supported by bundled schedules and excludes
         routes.add(code)
         assert.equal(stopIndices[0],start)
         assert.ok(stopIndices.length>=2&&stopIndices.every((i,k)=>line.stops[i]&&(!k||(i-stopIndices[k-1])*dir>0)))
-        assert.ok(days.some(day=>day[code].trips.some(t=>t.type===type&&
+        if(code==='IN'){
+          // Independent published express calls (Keio line map, not a timed departure).
+          const names=['渋谷','下北沢','明大前','永福町','久我山','吉祥寺']
+          if(dir===-1)names.reverse()
+          assert.equal(type,'急行')
+          assert.deepEqual(stopIndices.map(i=>line.stops[i].name),names.slice(names.indexOf(line.stops[start].name)))
+        }else if(code==='AP'){
+          // Two independently published timetable examples (616D and 825D), cited in docs.
+          const names=['京急蒲田','糀谷','大鳥居','穴守稲荷','天空橋','羽田空港第3ターミナル','羽田空港第1・第2ターミナル']
+          if(dir===-1)names.reverse()
+          assert.equal(type,'急行')
+          assert.deepEqual(stopIndices.map(i=>line.stops[i].name),names.slice(names.indexOf(line.stops[start].name)))
+        }else assert.ok(days.some(day=>day[code].trips.some(t=>t.type===type&&
           t.indices.slice(-stopIndices.length).join()===stopIndices.join())),code+' '+id+' '+start+' '+dir)
         const plan=stationRun(line,start,dir,id)
         assert.equal(plan.train,undefined)
@@ -46,7 +58,7 @@ test('every free stopping pattern is supported by bundled schedules and excludes
       }
     }
   }
-  assert.deepEqual([...routes].sort(),['A','C','F','H','S','T','Y'])
+  assert.deepEqual([...routes].sort(),['A','AP','C','F','H','IN','S','T','Y'])
 })
 
 test('an express holds its speed through nearby bends until the whole train clears them',()=>{

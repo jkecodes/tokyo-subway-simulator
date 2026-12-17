@@ -73,3 +73,5 @@
 | [qwantani_dusk_1_puresky](https://polyhaven.com/a/qwantani_dusk_1_puresky) | Greg Zaal, Jarod Guest |
 
 車両の立体形状・表示は独自制作です。[車両のデータと出典](trains.md)、[音響・録音クレジット](audio.md)、[運行データ](live.md)、[画像制作記録](art.md)に詳細があります。使用ライブラリとフォントのライセンスは [このフォルダ](./) に同梱しています。
+
+Private-rail expansion: six playable centreline and stop data sets derived from MLIT N02-25 (2025-12-31; CC BY 4.0), 出典：国土交通省「国土数値情報（鉄道データ）」を加工して作成。Separate cover runs © OpenStreetMap contributors, Geofabrik Kanto, ODbL 1.0. See [sources, transformations and limitations](https://github.com/jkecodes/tokyo-subway-simulator/blob/codex/tokyo-private-rail-expansion/docs/private-rail-playable.md).

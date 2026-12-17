@@ -1,3 +1,4 @@
+import {privateRail,privateCodes,stockRoute} from './private-rail/catalog.ts'
 /** Display identities only. Never use these strings as routing or feed keys. */
 // The shared build always renders fictional names, regardless of the URL or saved preferences.
 // Source names below only translate live messages. Feed identifiers remain unchanged.
@@ -74,8 +75,13 @@ for (const [code, name, en, short, photoName, photoEn] of routes) {
     operatorEn:jr ? 'Kanto Passenger Railway' : tokyu ? 'Josei Express Railway' : city ? 'Musashi City Transit' : 'Toshin Rapid Railway', short })
 }
 
+for(const code of privateCodes){
+  const p=privateRail[code], [short,name,en]=p.display
+  real.set(code,{name:p.actual[0],en:p.actual[1],operator:p.company[0],operatorEn:p.company[1],short:code})
+  fictional.set(code,{name,en,short,operator:p.brand[0],operatorEn:p.brand[1]})
+}
 const codePattern = new RegExp('(?<![A-Za-z0-9_])(?:' + [...real.keys()].sort((a, b) => b.length - a.length).join('|') + ')-?\\d{2}(?![A-Za-z0-9_])', 'g')
-const routeKey = (code:string) => code.replace(/-?\d{2}$/, '')
+const routeKey = (code:string) => stockRoute[code]??code.replace(/-?\d{2}$/, '')
 export function displayLine(code:string):Label {
   return fictional.get(routeKey(code)) ??
     { name:code, en:code, operator:'', operatorEn:'', short:code }
@@ -183,6 +189,8 @@ const josei = {
   paths:['M50 12L88 50L50 88L12 50Z M50 30L30 50L50 70L70 50Z'],
 }
 const symbol = (code:string) => {
+  const p=privateRail[routeKey(code)]
+  if(p)return {color:p.color,paths:[p.emblem]}
   const operator = fictional.get(routeKey(code))?.operator
   return operator === '武蔵都市交通' ? musashi : operator === '関東旅客鉄道' ? kanto : operator === '城西急行電鉄' ? josei : toshin
 }

@@ -29,6 +29,13 @@ const cream=0xe6e5df
 function bandProfile(f:TrainSpec):[number,number,number][]{
   const a=f.band,b=f.accent
   switch(f.code){
+    case 'IN': return [[.41,.59,a],[.59,.62,b]]
+    case 'SW': return [[.23,.56,a],[.56,.61,b]]
+    case 'KA': return [[.32,.39,b],[.39,.54,a],[.54,.59,b]]
+    case 'OT': return [[.42,.57,a]]
+    case 'KM': return [[.38,.51,b],[.51,.545,0xdce2e4],[.545,.62,a]]
+    case 'APV': return [[.76,1.25,a]]
+    case 'AP': return [[.44,.64,a]]
     case 'G': return [[.473,.537,a],[.529,.568,b],[.565,.581,0x5c2221]]
     case 'M': return []
     case 'H': return [[.56,.65,0xf0f5f6],[.65,.70,b],[.70,.746,a]]

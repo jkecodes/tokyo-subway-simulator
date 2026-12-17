@@ -9,6 +9,10 @@ type Pattern=[id:string,type:string,stops:number[],bothWays?:boolean]
 const express=[0,5,8,12,14,15]
 const west=Array.from({length:14},(_,i)=>i)
 const patterns:Record<string,Pattern[]>={
+  // The Keikyu Express calls at every stop on the Airport Line portion in both directions.
+  // The published examples continue beyond Kamata; practice ends at the route boundary.
+  AP:[['express','急行',[0,1,2,3,4,5,6],true]],
+  IN:[['express','急行',[0,4,7,8,13,16],true]],
   T:[['rapid','快速',[...west,17,22],true],
      ['commuter-rapid','通勤快速',[22,17,16,15,14,...west.slice().reverse()]]],
   S:[['express','急行',[0,3,5,8,10,14,16,20],true]],

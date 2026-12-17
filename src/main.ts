@@ -1,3 +1,4 @@
+import {privateCard} from './private-rail/catalog.ts'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/noto-sans-jp'
 import '@fontsource/barlow-condensed/600.css'
@@ -158,7 +159,7 @@ async function init(){
     const short=place(rawDest)
     const through=rawDest!==destination.name
     document.documentElement.style.setProperty('--route',line.color)
-    const photo=photoCodes.has(baseCode(line.code))?'/art/photo/'+baseCode(line.code)+'.webp':''
+    const photo=privateCard(line.code)||(photoCodes.has(baseCode(line.code))?'/art/photo/'+baseCode(line.code)+'.webp':'')
     const title=lineName(line.code)
     const type=escape(serviceType(serviceName(journey)))
     const vehicleText=train?`<button data-do="trains" class="journey-source" title="${escape(train.number)} · ${type}">${icon('Radio',15)}<b>${escape(train.number)} · ${type}</b> <span>${basis(train)}${train.basis==='live'?'　'+jst(train.updatedAt):''}</span>${icon('ChevronRight',14)}</button>`:
@@ -199,7 +200,7 @@ async function init(){
     $('#selected-marker button').innerHTML=`<span class="mark-label">${train?icon('TrainFront',16):'<span>'+displayCode(origin.code)+'</span>'}<b>${train?escape(train.number):stationName(origin)}</b></span>`
     $('#selected-marker button').dataset.do=train?'trains':'stations'
     const group=railGroup??operatorGroup(code)
-    $('#railbar').innerHTML=`<button class="line-menu" data-do="lines">${icon('List',17)}<span>${tr('路線','Lines')}</span></button><div class="rail-groups">${[['G',tr('メトロ','Metro')],['A',tr('都営','Toei')],['J','JR'],['TQ',tr('東急','Tokyu')]].map(([g,name])=>`<button data-group="${g}" aria-pressed="${g===group}">${name}</button>`).join('')}</div><div class="line-buttons">${lines.filter(k=>operatorGroup(k)===group).map(k=>
+    $('#railbar').innerHTML=`<button class="line-menu" data-do="lines">${icon('List',17)}<span>${tr('路線','Lines')}</span></button><div class="rail-groups">${[['G',tr('メトロ','Metro')],['A',tr('都営','Toei')],['J','JR'],['TQ',tr('東急','Tokyu')],['PR',tr('ほかの私鉄','Private rail')]].map(([g,name])=>`<button data-group="${g}" aria-pressed="${g===group}">${name}</button>`).join('')}</div><div class="line-buttons">${lines.filter(k=>operatorGroup(k)===group).map(k=>
       `<button data-line="${k}" title="${routeName(net[k])}" aria-label="${routeName(net[k])}" aria-pressed="${code===k}" class="${k==='A'?'toei':''}" style="--line:${net[k].color}">${badge(net[k],k)}</button>`).join('')}</div>`
     $('#expand').innerHTML=badge(line)+title+icon('ChevronRight',16)
     const list=$('.line-buttons')

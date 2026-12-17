@@ -1,3 +1,4 @@
+import {privateStock} from '../private-rail/catalog.ts'
 import { baseCode } from '../through.ts'
 /**
  * Metres. Pitch is the nominal space per car, width the bodyshell (excluding
@@ -90,6 +91,10 @@ car('MG','3020','3121',8,20,2.8,3.62,1.1,1.067,4,1.3,silver,0x009cd2,shade(0x009
 car('SH','3020','3122',8,20,2.8,3.62,1.1,1.067,4,1.3,silver,0x890d84,shade(0x890d84,.62),shade(0x890d84,.78),shade(0x890d84,.66),0x74786f,0xefeeea)
 car('E','12-600','12-691',8,16.5,2.49,3.138,.80,1.435,3,1.30,silver,0xb82c61,0xd87192,0x972b53,0xb63968,0x444b60,0xefede2)
 
+for(const [code,p] of Object.entries(privateStock)){
+  const [series,number,count,length,width,height,floor,gauge,doors,body,band,accent,seat]=p.stock
+  car(code,series,number,count,length,width,height,floor,gauge,doors,1.3,body,band,accent,seat,shade(seat,.85),0x676c74,0xe9e5d9)
+}
 export function getTrainSpec(code:string):TrainSpec {
   const spec=fleet[baseCode(code)]
   if(!spec) throw new RangeError('Unknown metro line '+code)

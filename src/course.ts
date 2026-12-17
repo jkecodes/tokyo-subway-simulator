@@ -1,3 +1,4 @@
+import {privateCoverZones} from './private-rail/cover.ts'
 import {clamp, mix, segment, type Dir, type Line, type Point, type Stop} from './lines.ts'
 
 export interface TrackStop {
@@ -52,7 +53,9 @@ export class Course {
   private tunnels:Uint8Array
   constructor(line:Line,dir:Dir,tracks:Tracks) {
     this.line=line;this.dir=dir
-    const data=this.track=tracks[line.code][dir>0?0:1]
+    const input=tracks[line.code][dir>0?0:1]
+    const zones=privateCoverZones(line.code,line.length,dir,input.zones)
+    const data=this.track=zones===input.zones?input:{...input,zones}
     this.length=data.stops.at(-1)!.d
     this.halfTrain=line.train.count*line.train.length/2
     this.lengthOfCar=line.train.length

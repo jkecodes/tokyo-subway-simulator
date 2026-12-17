@@ -1,3 +1,4 @@
+import {privateStock} from '../private-rail/catalog.ts'
 import type { TrainSpec } from './fleet'
 import {
   CoachMesh, alloy, chrome, clamp, gel, glassNote, glyph, ink, led, light, mix, paint, pane, rubber, sides,
@@ -30,6 +31,10 @@ const styles:Record<string,FaceStyle>={
   I:{width:.922,curve:.023,rake:.013,seams:[-.034,.535]},
   S:{width:.941,curve:.067,rake:.04,seams:[.431,.996]},
   E:{width:.996,curve:.263,rake:.019,seams:[.305,.993]}
+}
+for(const [code,p] of Object.entries(privateStock)){
+  const [width,curve,rake,left,right]=p.face
+  styles[code]={width,curve,rake,seams:[left,right]}
 }
 type Profile=(x:number)=>number
 export const drivingSide=(f:TrainSpec)=>f.code==='E'?-1:1
@@ -254,6 +259,22 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
       strip(trim,0x393b3e,-h+.03,h-.03,y-.019,y-.013,.016,36)
     }
   }
+  if(privateStock[c]){
+    // Original masks: glass and stamped sheet profiles remain real geometry.
+    if(c==='IN'){
+      strip(paint,band,-w,w,base+.06,low,.009,42)
+      strip(paint,accent,-w,w,base+.06,base+.115,.013,42)
+    }else if(c==='SW')strip(paint,band,-w,w,b+.23,b+.56,.011,40)
+    else if(c==='OT')strip(paint,band,-w,w,b+.42,b+.57,.011,40)
+    else if(c==='KA'){
+      strip(paint,accent,-w,w,b+.32,b+.59,.011,40)
+      strip(paint,band,-w,w,b+.39,b+.54,.015,40)
+    }else if(c==='KM'){
+      strip(paint,accent,-w,w,b+.38,b+.51,.011,40)
+      strip(paint,band,-w,w,b+.545,b+.62,.011,40)
+    }else if(c==='APV')strip(paint,band,-w,w,b+.69,b+.76,.014,40)
+    else strip(paint,band,-w,w,b+.44,b+.64,.012,40)
+  }
   if(c==='T') {
     strip(paint,band,-w,w,b-.019,b+.079,.007)
     strip(paint,accent,-w,w,b+.079,b+.12,.007)
@@ -380,6 +401,18 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
       m.round(chrome,0xbcbeb8,S(.028),x*.748,y,.376,.193,.086)
       m.round(rubber,0x19232a,S(.038),x*.748,y,.352,.17,.078)
       roundLamp(x*.687,y,c==='T'?.076:.055)
+    }else if(privateStock[c]){
+      const x0=x*(c==='OT'?.79:.74), y=b+(c==='IN'?.32:c==='SW'?.48:c==='KA'?.21:c==='KM'?.36:.43)
+      if(c==='APV'){
+        m.round(chrome,0xa8afb4,S(.03),x*.78,b+.37,.37,.19,.045)
+        roundLamp(x*.77,b+.37,.061);roundLamp(x*.77+d*.11,b+.37,.047,rear)
+      }else if(c==='SW'||c==='KA'){
+        roundLamp(x0,y,.091);roundLamp(x0+d*.16,y,.046,rear)
+      }else{
+        m.round(rubber,0x16232c,S(.03),x0,y,c==='AP'?.36:.30,.176,.038)
+        roundLamp(x0+d*.068,y,.058,true,.073)
+        roundLamp(x0-d*.07,y,c==='KM'?.048:.036,rear,.073)
+      }
     }else if('YF'.includes(c)){
       const y=b+.485
       m.round(rubber,0x141f23,S(.037),x*.759,y,.354,.296,.142)

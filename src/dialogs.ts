@@ -1,3 +1,4 @@
+import {privateCodes} from './private-rail/catalog.ts'
 import {lines,branches,isToei,operatorGroup,mainCode,routeName,jp,jst,terminal,destIndex,type Network,type Journey,type Vehicle,type Feed,type Dir} from './lines.ts'
 import {departures,stationRun,serviceName} from './services.ts'
 import {icon,$,action,badge,escape,dataBadge,rowText,jstatus,prefs,operatorLabel,type Preferences} from './ui.ts'
@@ -23,8 +24,9 @@ export function lineList(net:Network,codes=branches,sel='',extra=false){
     <span class="value"><strong>${routeName(l)}</strong><small>${subtitle}</small></span>
     <span class="sub">${modelName(l)}</span>${code===sel?icon('Check',18):icon('ChevronRight',15)}</button>`
   }).join('')
-  const groups=['G','A','J','TQ'].map(g=>codes.filter(c=>operatorGroup(c)===g))
-  return groups.map((list,i)=>!list.length?'':operatorHeading(['G','A','J','TQ'][i])+block(i===0?list.sort((a,b)=>branches.indexOf(mainCode(a))-branches.indexOf(mainCode(b))):list)).join('')
+  const keys=['G','A','J','TQ',...privateCodes]
+  const groups=keys.map(g=>codes.filter(c=>c===g||operatorGroup(c)===g))
+  return groups.map((list,i)=>!list.length?'':operatorHeading(keys[i])+block(i===0?list.sort((a,b)=>branches.indexOf(mainCode(a))-branches.indexOf(mainCode(b))):list)).join('')
 }
 function operatorHeading(code:string){
   const label=displayLine(code)
