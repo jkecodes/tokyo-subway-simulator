@@ -204,16 +204,9 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px
 .fictional #choose-line .line-name small{margin-top:1px;font-size:11px}
 .fictional #choose-line strong{font-size:20px}
 
-/* Two-letter insignia and an interrupted baseline match drawMark in 3D. */
-.fictional .badge{position:relative;background:var(--line);color:#0b1521;border:0;border-radius:18.25%;font-weight:850;font-size:calc(var(--size)*.447);padding-bottom:calc(var(--size)*.11);box-shadow:inset 0 0 0 .5px #ffffff50}
-.fictional .badge:after{content:"";position:absolute;inset:81.5% 14.75% 11.4%;background:currentColor;clip-path:polygon(0 0,65% 0,58% 100%,0 100%,0 0,74.5% 0,100% 0,100% 100%,67.5% 100%,74.5% 0)}
-.fictional .badge[data-mark=round]{border-radius:50%}
-.fictional .badge[data-mark=round]:after{inset:81.5% 21% 11.4%}
-.fictional .badge[data-mark=hex]{border-radius:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
-.fictional .badge[data-mark=diamond]{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.fictional .num.badge{flex-direction:column;padding-bottom:calc(var(--size)*.14);letter-spacing:-.02em}
-.fictional .num.badge b{font:800 calc(var(--size)*.286)/1 "Inter Variable",sans-serif}
-.fictional .num.badge i{font:830 calc(var(--size)*.379)/1 "Inter Variable",sans-serif}
+/* SVG uses the same plate, crown and lettering layout as the 3D atlas. */
+.fictional .badge{display:inline-flex;padding:0;border:0;background:transparent;border-radius:0;box-shadow:none}
+.wayfinding-mark{display:block;width:100%;height:100%;flex-shrink:0;overflow:visible}
 .fictional .line-buttons button{border-radius:21%}
 .fictional .line-buttons button[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--line),0 0 14px color-mix(in srgb,var(--line) 24%,transparent)}
 .fictional .line-buttons button[aria-pressed=true] .badge{transform:scale(1.02)}
