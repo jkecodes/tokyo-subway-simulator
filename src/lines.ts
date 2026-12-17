@@ -14,7 +14,7 @@ export type Line = {
   stops:Stop[]; path:Point[]; length:number
 }
 export type Network = Record<string,Line>
-export type Journey = { line:Line; start:number; dir:Dir; train?:Vehicle; service?:Service }
+export type Journey = { line:Line; hostCode?:string; stockCode?:string; start:number; dir:Dir; train?:Vehicle; service?:Service }
 export type Vehicle = {
   id:string; number:string; line:string; from:number; to:number|null; dir:Dir; destination:string; type:string
   delay:number|null; updatedAt:number; progress:number; segmentSeconds:number; destinationIndex:number

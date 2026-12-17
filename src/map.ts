@@ -1,13 +1,15 @@
+import {stationBadges,markOf} from './station-picker/badges.ts'
+import {containsLine,graphFor,type StationGraph,type StationMarker} from './station-picker/stations.ts'
 import {City,type Viewport} from './city.ts'
 import {displayCode,drawMark} from './identity.ts'
 import {tr,place,lineName,stationName,serviceType} from './i18n.ts'
-import {branches,isThrough,clamp,destIndex,mainCode,mix,pointAt,position,smoothstep,type Journey,type Line,type Network,type Stop,type Vehicle,type Dir} from './lines.ts'
+import {branches,isThrough,clamp,destIndex,mix,pointAt,position,smoothstep,type Journey,type Line,type Network,type Stop,type Vehicle,type Dir} from './lines.ts'
 import {serviceStops} from './services.ts'
 
-export type Pick={line:Line;index:number;train?:Vehicle}
+export type Pick={line:Line;index:number;train?:Vehicle;marker?:StationMarker}
 type Hit=Pick&{x:number;y:number;r:number}
 type Box=[x:number,y:number,w:number,h:number]
-type Candidate={line:Line;stop:Stop;index:number;priority:number}
+type Candidate={line:Line;stop:Stop;index:number;priority:number;marker:StationMarker}
 const hubs=new Set('東京 新宿 渋谷 池袋 銀座 上野 浅草 北千住 大手町 日本橋 新橋 六本木 飯田橋 九段下 表参道 押上 目黒 中野 和光市 荻窪 西船橋 門前仲町 代々木上原 西高島平 光が丘 本八幡 西馬込 新木場 中目黒 赤羽岩淵'.split(' '))
 const landmarks:[string,string,number,number][]=[
   ['皇居','Imperial Palace',70,-627],['新宿御苑','Shinjuku Gyoen',-3560,-566],
@@ -36,7 +38,7 @@ export class RailMap {
   private feed:Vehicle[]=[]
   private feedTime=0
   private lines=new Map<Line,Path2D>()
-  private candidates:Candidate[]=[]
+  private graph:StationGraph
   private hits:Hit[]=[]
   private trainHits:Hit[]=[]
   private texts:(Box&{hit?:Pick})[]=[]
@@ -53,9 +55,9 @@ export class RailMap {
   private fitted?:{line?:Line;trip:boolean}
   private animation?:{from:Viewport;to:{x:number;y:number;z:number};time:number}
   private mark={x:0,y:0}
+  private selectedRack=false
   private clock=0
   player?:{line:Line;d:number;dir:Dir}
-  private countNames=new Map<string,number>()
   private paths=new Map<Line,Path2D>()
   private lastHover=''
   trains:'all'|'live'|'off'='all'
@@ -69,7 +71,7 @@ export class RailMap {
   get cityVisible(){return this.city.visible}
   set cityVisible(yes:boolean){this.city.visible=yes}
   constructor(host:HTMLElement,network:Network,initial:Journey){
-    this.network=network;this.selected=initial
+    this.network=network;this.selected=initial;this.graph=graphFor(network)
     this.base=host.querySelector('#base-map')!
     this.overlay=host.querySelector('#markers')!
     this.tooltip=host.querySelector('#hover-map')!
@@ -81,13 +83,7 @@ export class RailMap {
       this.paths.set(line,p)
       if(isThrough(code))continue
       this.lines.set(line,p)
-      for(const st of line.stops)this.countNames.set(st.name,(this.countNames.get(st.name)||0)+1)
     }
-    for(const line of this.lines.keys())line.stops.forEach((stop,index)=>{
-      const count=this.countNames.get(stop.name)!
-      const priority=(hubs.has(stop.name)?12:0)+count+(index===0||index===line.stops.length-1?4:0)
-      this.candidates.push({line,stop,index,priority})
-    })
     new ResizeObserver(()=>this.resize()).observe(host)
     new ResizeObserver(([entry])=>{
       this.pinWidth=entry.contentRect.width
@@ -277,7 +273,8 @@ export class RailMap {
     this.overlay.style.cursor=hit?'pointer':'grab'
     if(!hit){this.hideTip();return}
     const {line,index,train}=hit
-    const name=lineName(line.code),sep=tr('　',' · ')
+    const m=hit.marker??this.graph.of(hit,train?.dir),host=m?.boardings.find(b=>b.line===line&&b.index===index)?.host??line
+    const name=lineName(host.code),sep=tr('　',' · ')
     const call=this.planned(line,index)
     const msg=train?[name,train.number,serviceType(train.type),tr(train.destination+'行','to '+place(train.destination)),train.basis==='live'?tr('実データ','Live'):tr('推定','Estimated')].join(sep):
       [displayCode(line.stops[index].code),stationName(line.stops[index]),name,call==='pass'?tr('通過','Pass'):call?tr('停車','Stop'):''].filter(Boolean).join(sep)
@@ -295,18 +292,18 @@ export class RailMap {
   private inView(x:number,y:number,pad=20){return x>-pad&&y>-pad&&x<this.v.w+pad&&y<this.v.h+pad}
   private marker(){
     const s=this.selected
-    return this.xy(s.train?pointAt(s.line.path,position(s.train,s.line,(Date.now()-this.feedTime)*.001)):s.line.stops[s.start])
+    return this.xy(s.train?pointAt(s.line.path,position(s.train,s.line,(Date.now()-this.feedTime)*.001)):this.graph.of({line:s.line,index:s.start},s.dir))
   }
   private paint(){
     const v=this.v, c=this.base.getContext('2d',{alpha:false})!
     c.setTransform(v.ratio,0,0,v.ratio,0,0)
     this.city.draw(c,v,this.moving||!!this.animation)
     const active=this.selected.line
-    const isFocus=(line:Line)=>line===active||mainCode(line.code)===mainCode(active.code)
+    const isFocus=(line:Line)=>line===active
     const z=v.z
     const thickness=clamp(Math.pow(z/.077,.36),.53,2.25)
     const others=[...this.lines.keys()].filter(l=>l!==active)
-    const all=[...others,active]
+    const all=this.solo?[active]:[...others,active]
     const preview=!!this.selected.service&&z<.027
     const alpha=(line:Line)=>isFocus(line)?1:this.solo?.115:preview?.33:.83
     c.save()
@@ -332,47 +329,97 @@ export class RailMap {
       if(r.width&&r.height)this.texts.push([r.x-bounds.x,r.y-bounds.y,r.width,r.height])
     }
     const dots:{x:number;y:number;big:boolean}[]=[]
-    for(const line of all){
-      if((this.solo||preview)&&!isFocus(line))continue
-      line.stops.forEach((s,index)=>{
-        const {x,y}=this.xy(s)
-        if(!this.inView(x,y))return
-        this.hits.push({x,y,line,index,r:9})
-        const big=(this.countNames.get(s.name)!>1||hubs.has(s.name)||index===0||index===line.stops.length-1)
-        if(!big&&z<.029&&!isFocus(line))return
-        const focus=isFocus(line)
-        const call=this.planned(line,index)
-        const size=call==='pass'?3.9:(big?4.95:3.55)*clamp(thickness,.7,1.4)+(focus?1:0)+(call?1:0)
-        if(!focus&&dots.some(a=>Math.hypot(a.x-x,a.y-y)<4))return
-        stationGlyph(c,x,y,size)
-        c.fillStyle=call==='pass'?'#101822':big||focus?'#f9fbff':'#17202c';c.fill()
-        c.strokeStyle=focus?'#201809':'#0c1219';c.lineWidth=1.7;c.stroke()
-        if(call==='pass'){
-          c.fillStyle='#d1dae6';c.fillRect(x-2.4,y-.8,4.8,1.6)
-        }else if(!big&&!focus){
-          stationGlyph(c,x,y,size-.45);c.lineWidth=1.5;c.strokeStyle=line.color;c.stroke()
-        }else if(focus||z>.12){
-          stationGlyph(c,x,y,size*.47);c.fillStyle=line.color;c.fill()
-        }
-        dots.push({x,y,big})
-      })
+    const badgeBoxes:Box[]=[]
+    const numbered=new Set<string>()
+    // A physical platform group is drawn and hit-tested once, even on an active through service.
+    // Solid/common marker = confirmed shared paid area. Out-of-gate walks stay separate.
+    const visible=(m:StationMarker)=>!(this.solo||preview)||containsLine(m,active)
+    if(z>=.045)for(const e of this.graph.links){
+      if(!visible(e.a)||!visible(e.b))continue
+      const a=this.xy(e.a),b=this.xy(e.b)
+      if(!this.inView(a.x,a.y,60)&&!this.inView(b.x,b.y,60))continue
+      c.save();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)
+      c.lineWidth=3.4;c.strokeStyle='#111926';c.stroke()
+      c.setLineDash(e.kind==='exit-gates'?[5,3]:[1.4,3]);c.lineWidth=2
+      c.strokeStyle=e.kind==='exit-gates'?'#ffe2ae':'#8adccd';c.stroke();c.restore()
     }
-    this.mark=this.marker()
+    const candidates:Candidate[]=[]
+    for(const marker of this.graph.markers){
+      if(!visible(marker))continue
+      const {x,y}=this.xy(marker)
+      if(!this.inView(x,y))continue
+      const board=marker.boardings.find(r=>r.line===active&&r.dir===this.selected.dir)??marker.boardings.find(r=>r.line===active)
+      const {line,index}=board??marker.primary,s=line.stops[index]
+      const shared=marker.platforms.some(p=>p.line!==marker.primary.line),focus=!!board
+      const big=shared||hubs.has(s.name)||index===0||index===line.stops.length-1
+      const priority=(hubs.has(s.name)?12:0)+(shared?3:1)+(index===0||index===line.stops.length-1?4:0)
+      candidates.push({line,index,stop:s,marker,priority})
+      if(!big&&z<.029&&!focus)continue
+      this.hits.push({x,y,line,index,r:9,marker})
+      const call=this.planned(line,index)
+      const size=call==='pass'?3.9:(big?4.95:3.55)*clamp(thickness,.7,1.4)+(focus?1:0)+(call?1:0)
+      stationGlyph(c,x,y,size);c.fillStyle=call==='pass'?'#101822':big||focus?'#f9fbff':'#17202c';c.fill()
+      c.strokeStyle=focus?'#201809':'#0c1219';c.lineWidth=1.7;c.stroke()
+      if(shared){
+        c.beginPath();c.arc(x,y,size*.51,0,2*Math.PI);c.lineWidth=1.5;c.strokeStyle='#29394a';c.stroke()
+      }else if(call==='pass'){
+        c.fillStyle='#d1dae6';c.fillRect(x-2.4,y-.8,4.8,1.6)
+      }else if(!big&&!focus){
+        stationGlyph(c,x,y,size-.45);c.lineWidth=1.5;c.strokeStyle=line.color;c.stroke()
+      }else if(focus||z>.12){
+        stationGlyph(c,x,y,size*.47);c.fillStyle=line.color;c.fill()
+      }
+      dots.push({x,y,big})
+    }
+    this.mark=this.marker();this.selectedRack=false
+    const selectedNode=this.graph.of({line:active,index:this.selected.start},this.selected.dir)
     const markerWidth=Math.max(116,this.pinWidth+10)
     this.texts.push([this.mark.x-markerWidth/2,this.mark.y-69,markerWidth,84])
+    // At overview scale keep cartographic dots where a readable code would obscure another
+    // stop. At close zoom draw full station-number badges. Multi-line clusters get a rack
+    // from ONE geographic anchor; all rack cells resolve to that same picker.
+    const bbox=this.overlay.getBoundingClientRect()
+    for(const {line,index,marker,priority} of [...candidates].sort((a,b)=>
+      Number(b.line===active)-Number(a.line===active)||b.priority-a.priority)){
+      const {x,y}=this.xy(marker),focus=line===active,detail=z>=.18
+      if(!detail&&(z<.065||(!focus&&priority<10)))continue
+      if(!this.inView(x,y,1))continue
+      const badges=stationBadges(marker,active,this.selected.dir)
+      const show=detail?badges:badges.slice(0,1),r=detail?16:13,stride=2*r+4
+      const cols=Math.min(show.length,4),rows=Math.ceil(show.length/cols)
+      const w=cols*stride,h=rows*stride
+      // Attach group badges above the station; choose a free side before falling back to one.
+      const spaces:Box[]=show.length===1?[[x-w/2,y-h/2,w,h]]:
+        [[x-w/2,y-h-8,w,h],[x-w/2,y+20,w,h],[x+8,y-h/2,w,h],[x-w-8,y-h/2,w,h]]
+      const free=(box:Box)=>box[0]>=0&&box[1]>=0&&box[0]+box[2]<=bbox.width&&box[1]+box[3]<=bbox.height
+        &&!badgeBoxes.some(r=>collision(r,box,2))&&!this.texts.some(r=>collision(r,box,1))
+        &&!dots.some(d=>(d.x!==x||d.y!==y)&&inBox(box,d.x,d.y))
+      const box=spaces.find(free)??([x-stride/2,y-stride/2,stride,stride] as Box)
+      if(!free(box))continue
+      const count=box[2]===w&&box[3]===h?show.length:1
+      if(count>1){
+        if(marker===selectedNode)this.selectedRack=true
+        c.beginPath();c.moveTo(x,y);c.lineTo(clamp(x,box[0],box[0]+w),clamp(y,box[1],box[1]+h))
+        c.strokeStyle='#ebf2f9';c.lineWidth=2;c.stroke()
+        c.beginPath();c.roundRect(...box,5);c.fillStyle='#172330';c.fill()
+      }
+      numbered.add(marker.id);badgeBoxes.push(box)
+      this.texts.push(Object.assign(box,{hit:{line,index,marker}}))
+      for(let j=0;j<count;j++){
+        const {raw,color}=markOf(show[j]),bx=box[0]+stride*((j%cols)+.5),by=box[1]+stride*(Math.floor(j/cols)+.5)
+        drawMark(c,raw,bx,by,r,color)
+      }
+    }
     if(this.player){
       const p=this.xy(pointAt(this.player.line.path,this.player.d))
       this.texts.push([p.x-40,p.y-53,80,70])
     }
     const order=(a:Candidate)=>a.priority+(a.line===active?16:0)+(this.planned(a.line,a.index)==='stop'?18:0)
-    const sorted=[...this.candidates].sort((a,b)=>order(b)-order(a))
-    const seen=new Set<string>()
+    const sorted=candidates.sort((a,b)=>order(b)-order(a))
     const dotBoxes:Box[]=dots.map(s=>[s.x-5,s.y-5,10,10])
     if(this.labels){
-      for(const {line,stop,index,priority} of sorted){
-        if((this.solo||preview)&&!isFocus(line))continue
-        if(seen.has(stop.name))continue
-        const {x,y}=this.xy(stop)
+      for(const {line,stop,index,priority,marker} of sorted){
+        const {x,y}=this.xy(marker)
         if(!this.inView(x,y,10))continue
         const focus=line===active,big=priority>=10,med=priority>=2
         if(!focus&&z<.037&&!big)continue
@@ -382,8 +429,9 @@ export class RailMap {
         c.font=(big||focus?'700 ':'550 ')+fontSize+'px '+labelFont
         const caption=stationName(stop)
         const w=c.measureText(caption).width+3,h=fontSize+3
-        const opts:Box[]=[[x+10,y-h/2,w,h],[x-w-10,y-h/2,w,h],[x-w/2,y-h-10,w,h],[x-w/2,y+10,w,h],
-          [x+8,y-h-7,w,h],[x-w-8,y-h-7,w,h],[x+8,y+7,w,h],[x-w-8,y+7,w,h]]
+        const gap=numbered.has(marker.id)?23:10,d=gap-2
+        const opts:Box[]=[[x+gap,y-h/2,w,h],[x-w-gap,y-h/2,w,h],[x-w/2,y-h-gap,w,h],[x-w/2,y+gap,w,h],
+          [x+d,y-h-d,w,h],[x-w-d,y-h-d,w,h],[x+d,y+d,w,h],[x-w-d,y+d,w,h]]
         const candidates=opts.filter(b=>!this.texts.some(r=>collision(b,r,5))&&!dotBoxes.some(r=>collision(b,r,1)))
         if(!candidates.length)continue
         const box=candidates.find(([bx,by])=>bx>=2&&by>=2&&bx+w<=v.w-2&&by+h<=v.h-2)
@@ -395,8 +443,7 @@ export class RailMap {
         const call=this.planned(line,index)
         c.fillStyle=call==='pass'?'#b0bfd1':call?'#ffe19a':big?'#f5f7fa':focus?'#ffdfa0':med?'#cdd6de':'#a3b0bd'
         c.fillText(caption,box[0]+1,box[1]+h/2+.5)
-        seen.add(stop.name)
-        this.texts.push(Object.assign(box,{hit:{line,index}}))
+        this.texts.push(Object.assign(box,{hit:{line,index,marker}}))
       }
       for(const [name,en,wx,wy] of landmarks){
         const caption=tr(name,en)
@@ -486,7 +533,13 @@ export class RailMap {
     c.fillStyle=s.line.color+'47';c.fill()
     c.shadowBlur=0
     c.beginPath();c.roundRect(x-12,y-12,24,24,5);c.fillStyle='#fff';c.fill()
-    drawMark(c,s.line.code,x,y,10.45,s.line.color)
+    if(this.selectedRack&&!s.train){
+      c.beginPath();c.arc(x,y,5.5,0,Math.PI*2);c.strokeStyle=s.line.color;c.lineWidth=3;c.stroke()
+    }else if(s.train)drawMark(c,s.line.code,x,y,10.45,s.line.color)
+    else{
+      const m=this.graph.of({line:s.line,index:s.start},s.dir),{raw,color}=markOf(stationBadges(m,s.line,s.dir)[0])
+      drawMark(c,raw,x,y,16,color)
+    }
   }
   private tick=(time:number)=>{
     requestAnimationFrame(this.tick)

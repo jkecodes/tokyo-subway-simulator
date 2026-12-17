@@ -40,8 +40,8 @@ export interface Train {
  * geometry and a correctly reversed trailing cab. Each array entry is an
  * independent local rail-level transform, ready to follow the sampled track.
  */
-export function makeTrain(code:string,destination:string,service:string,stops:readonly StopLabel[]=[],run?:RunLabels):Train {
-  const f=getTrainSpec(code)
+export function makeTrain(code:string,destination:string,service:string,stops:readonly StopLabel[]=[],run?:RunLabels,stockCode=code):Train {
+  const f=getTrainSpec(stockCode)
   const prints=printing(f,destination,service,stops,run,code)
   // Rotate complete print slots by line and coach. Keep the choice stable
   // across camera changes and the ordinary / photo identity switch.

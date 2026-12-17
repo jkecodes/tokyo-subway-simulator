@@ -151,7 +151,7 @@ export class RailWorld {
   private buildTrain(){
     const sim=this.sim
     this.train=makeTrain(this.course.line.code,sim.destination,sim.plan.train?.number??'21S',this.course.line.stops,
-      {calls:sim.calls.map(st=>st.stop),type:sim.service})
+      {calls:sim.calls.map(st=>st.stop),type:sim.service},this.course.line.train.code)
     this.train.setInteriorCar(this.listenerCar)
     this.scene.add(...this.train.cars)
     for(const car of this.train.cars)car.traverse(o=>{

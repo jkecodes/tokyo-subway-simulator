@@ -1,3 +1,4 @@
+import {trainForRun} from './station-picker/formation.ts'
 import type {Network,Journey,Vehicle} from './lines.ts'
 import type {Mode} from './simulation.ts'
 export interface Host {
@@ -56,8 +57,8 @@ export class Game {
   private quality=prefs.quality
   private light=prefs.light
   constructor(net:Network,plan:Journey,mode:Mode,audio:AudioContext|undefined,host:Host){
-    this.net=net;this.plan={...plan};this.mode=mode;this.host=host
-    this.audioContext=audio;this.audio=new RailAudio(audio,plan.line)
+    this.net=net;this.plan={...plan,line:trainForRun(net,plan)};this.mode=mode;this.host=host
+    this.audioContext=audio;this.audio=new RailAudio(audio,this.plan.line)
     this.game=$('#game')
   }
   async open(){
@@ -207,13 +208,13 @@ export class Game {
       case 'chart':
         if(this.stage==='on'){
           this.stage='chart';this.clearInput();this.playAudio()
-          this.host.chart(s.course.line,s.course.chainage(s.position),s.course.dir)
+          this.host.chart(this.net[s.course.line.code],s.course.chainage(s.position),s.course.dir)
         }
         return
       case 'line':this.route();return
       case 'route-close':this.resume();return
       case 'restart':this.host.restart(s.mode,this.plan);return
-      case 'turn':this.host.restart(s.mode,stationRun(this.plan.line,s.final.i,this.plan.dir===1?-1:1,this.plan.service?.id));return
+      case 'turn':this.host.restart(s.mode,{...stationRun(this.net[this.plan.line.code],s.final.i,this.plan.dir===1?-1:1,this.plan.service?.id),stockCode:this.plan.stockCode,hostCode:this.plan.hostCode});return
       case 'settings':this.host.settings();return
       case 'help':this.host.help();return
       case 'full':this.host.full();return

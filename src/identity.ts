@@ -123,6 +123,7 @@ export const markShape = (code:string):MarkShape => markShapes[displayLine(code)
 
 export function drawMark(c:CanvasRenderingContext2D, code:string, x:number, y:number,
   r:number, color:string, led = false) {
+  if(!(r>0))return
   const short = displayLine(code).short, number = code.match(/\d{2}$/)?.[0]
   const round = markShape(code) === 'round'
   c.save()
@@ -152,14 +153,17 @@ export function drawMark(c:CanvasRenderingContext2D, code:string, x:number, y:nu
   c.moveTo(.345*k,.63); c.lineTo(.705*k,.63); c.lineTo(.705*k,.772); c.lineTo(.245*k,.772)
   c.closePath(); c.fill()
   c.fillStyle = ink
+  // Keep text in real CSS pixels. Hinting .55px text before scaling can
+  // delete the first letter or a digit at otherwise readable 32px map sizes.
+  c.scale(1/r,1/r)
   if (number) {
-    c.font = '800 .55px ' + font
-    c.fillText(short,0,-.455,1.24)
-    c.font = '850 .77px ' + font
-    c.fillText(number,0,.188,1.31)
+    c.font = '800 '+(.55*r)+'px ' + font
+    c.fillText(short,0,-.455*r,1.24*r)
+    c.font = '850 '+(.77*r)+'px ' + font
+    c.fillText(number,0,.188*r,1.31*r)
   } else {
-    c.font = '850 .945px ' + font
-    c.fillText(short,0,-.06,1.62)
+    c.font = '850 '+(.945*r)+'px ' + font
+    c.fillText(short,0,-.06*r,1.62*r)
   }
   c.restore()
 }
