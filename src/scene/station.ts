@@ -1,7 +1,11 @@
+import {stationSurvey} from '../station-access/atlas.ts'
+import {placeStreetMarkers} from '../station-access/street.ts'
+import {coveredRoof} from '../station-access/canopy.ts'
+import {stairOpening,stationStairSpec,stationCeiling,isLuxuryStation} from '../station-access/geometry.ts'
 import * as T from 'three'
 import {Batch,HALF,PI,tint,random,type ProfilePoint} from './geometry.ts'
 import {type Course,type Platform} from '../course.ts'
-import {gapAt,gateOfTunnel,proportions} from './way.ts'
+import {gapAt,gateOfTunnel} from './way.ts'
 import {type Network,clamp} from '../lines.ts'
 import type {Surfaces} from './materials.ts'
 import {signs,type BoardService} from './signs.ts'
@@ -74,7 +78,7 @@ export class Station {
     this.seed=st.i*23+c.line.code.charCodeAt(0)*31
     this.palette=landmarks[st.stop.code]??themes[c.line.code]??stationTheme(c.line.color)
     this.stacked=st.layout==='stacked'
-    this.luxury=['銀座','表参道','日本橋','三越前','六本木','日比谷','大手町','新宿三丁目','東京'].includes(st.stop.name)
+    this.luxury=isLuxuryStation(st.stop.name)
     this.historic=['浅草','田原町','稲荷町','上野','門前仲町','浅草橋'].includes(st.stop.name)
     this.shibuya=st.stop.code==='G01'
     this.elevated=st.outside
@@ -82,7 +86,7 @@ export class Station {
     this.gap=gapAt(c,st.d)
     this.edge=st.edge
     this.floor=this.t.floor-.026
-    this.y=proportions(c).roof+(this.luxury?.46:.18)+(this.shibuya?1.25:0)
+    this.y=stationCeiling(c,st)
     this.wall=st.side===1?-2.48:-this.edge-clamp(st.width||5.3,4.1,7.7)
     this.farWall=this.stacked?(st.side>0?this.gap-this.edge:2.45):this.gap-this.wall
     this.batch=new Batch(c,kit,'Station / '+st.stop.name)
@@ -111,6 +115,8 @@ export class Station {
       this.jobs.push(()=>{key=paint()})
       if(renderer)this.jobs.push(()=>renderer.initTexture(kit.material(key).map!))
     }
+    const survey=stationSurvey(st.stop)
+    if(survey)this.jobs.push(()=>placeStreetMarkers(this.batch,st,survey))
     this.jobs.push(()=>this.platform(),()=>this.platformDoors(),()=>this.furniture(),
       ()=>this.canopy(),()=>this.ends())
     for(const b of [this.batch,this.slideA,this.slideB,this.steps])
@@ -317,14 +323,14 @@ export class Station {
     const round=!ginza&&!kyobashi&&(this.luxury||this.c.line.code==='E'||theme===1)
     const height=y-f
     const start=st.d-count*6.2
-    const stairs=st.d-9.5
+    const spec=stationStairSpec(this.c,st),stairs=spec.d
     for(let i=0;i<count*2+1;i++){
       const d=start+i*6.2
       const nearStair=d>stairs-1.5&&d<stairs+10.4
       const far=s<0?gap-column:gap-e-2.5
-      for(const x of this.stacked?[column]:[column,far]){
+      for(const x of this.shibuya?[]:this.stacked?[column]:[column,far]){
         if(s>0&&Math.abs(x-column)<1&&x!==column)continue
-        if(s>0&&nearStair&&Math.abs(x-center)<1.25)continue
+        if(nearStair&&Math.abs(x-spec.x)<spec.width*.5+.44)continue
         const radius=tochomae?.39:.274+(theme===3?.07:0)
         const paint=st.stop.code==='E23'?0x2c2b30:this.luxury?0xc1bab1:this.historic?0x963d2b:tiles
         const delta=x===column?-s:s
@@ -380,22 +386,21 @@ export class Station {
       if(i%5===0&&i<count*2-1)this.vending(d+2.06,s>0?center+.07:this.wall+.44,s)
       if(i%4===2&&i<count*2-1){
         const x=column+s*.24
-        b.box('paint',d+3.1,x,f+1.49,.132,1.12,4.15,0x3b4248)
-        b.face(this.labels.map,d+3.1,x-s*.075,f+1.49,4,1,-s*HALF)
+        const area=i%8===2?this.labels.area:undefined
+        b.box('paint',d+3.1,x,f+1.49,.132,area?1.72:1.12,area?3.35:4.15,0x3b4248)
+        b.face(area??this.labels.map,d+3.1,x-s*.075,f+1.49,area?3.2:4,area?1.6:1,-s*HALF)
         for(const o of [-1,1])b.box('steel',d+3.1+o*1.7,x,f+.52,.085,1.04,.085,0x636a70)
       }
     }
-    this.stairs(stairs,s>0?center:this.wall+1.26)
+    this.stairs(spec)
   }
-  private stairs(d:number,x:number){
+  private stairs({d,x,width,count,stepRise,stepRun}:ReturnType<typeof stationStairSpec>){
     const {batch:b,floor:f,y}=this
-    const count=Math.ceil((y-f)/.157)
-    const width=this.side>0?2.14:1.64
     for(let j=0;j<count;j++){
-      const h=(j+1)*.157
-      b.box('base',d+j*.292,x,f+h/2,width,h,.294,0xaaa49c)
-      b.box('steel',d+j*.292-.132,x,f+h,width,.014,.048,0xc0b9aa)
-      if(j%6===0)b.box('paint',d+j*.292-.112,x,f+h+.007,width,.014,.036,0xd9ad48)
+      const h=(j+1)*stepRise
+      b.box('base',d+j*stepRun,x,f+h/2,width,h,.294,0xaaa49c)
+      b.box('steel',d+j*stepRun-.132,x,f+h,width,.014,.048,0xc0b9aa)
+      if(j%6===0)b.box('paint',d+j*stepRun-.112,x,f+h+.007,width,.014,.036,0xd9ad48)
     }
     for(const o of [-1,1]){
       const xx=x+o*(width/2+.057)
@@ -445,18 +450,23 @@ export class Station {
   }
   private canopy(){
     const {batch:b,side:s,st,a,z,gap,wall,farWall,y,edge:e}=this
-    const ceiling=this.palette[3]
+    const ceiling=this.palette[3],opening=stairOpening(stationStairSpec(this.c,st))
+    const sweep=(key:string,a:number,z:number,pts:ProfilePoint[],color:number,tile=1,step=3.2)=>{
+      for(const [start,end,part] of coveredRoof(a,z,pts,opening))b.sweep(key,start,end,part,color,tile,step)
+    }
+    const inFlight=(d:number,x:number,halfX=0,halfD=0)=>d+halfD>opening.a&&d-halfD<opening.z&&x+halfX>opening.left&&x-halfX<opening.right
     const widths=farWall-wall
     const open=this.elevated&&!this.shibuya
     const ginza=st.stop.code==='G09',kyobashi=st.stop.code==='G10',tochomae=st.stop.code==='E28'
     if(!this.shibuya){
       const roofMin=open?Math.max(wall,-4.6):wall-.24,roofMax=open?Math.min(farWall,gap+4.6):farWall+.24
-      b.sweep('cement',a,z,[[roofMin,y+.24,.48],[(roofMin+roofMax)/2,y+.24,1],[roofMax,y+.24,.48]],ceiling,2.3)
+      sweep('cement',a,z,[[roofMin,y+.24,.48],[(roofMin+roofMax)/2,y+.24,1],[roofMax,y+.24,.48]],ceiling,2.3)
       const div=ginza?1.44:kyobashi?1.16:this.luxury?.207:this.metal?.38:.56
       for(let x=roofMin;x<roofMax;x+=div){
-        b.sweep('base',a,z,[[x,y+.1,.6],[x,y+.043],[x+div*(ginza||kyobashi?.992:.88),y+.043],[x+div,y+.107,.5]],ginza?0x202026:this.luxury?0xa69f8e:ceiling,1,4.2)
+        sweep('base',a,z,[[x,y+.1,.6],[x,y+.043],[x+div*(ginza||kyobashi?.992:.88),y+.043],[x+div,y+.107,.5]],ginza?0x202026:this.luxury?0xa69f8e:ceiling,1,4.2)
       }
       for(let d=a;d<z;d+=2.8){
+        if(d+1.41>opening.a&&d-1.41<opening.z)continue
         b.box('steel',d,gap/2,y-.037,roofMax-roofMin,.137,.082,ginza?0x343336:this.metal?0x77838a:0x858478)
         if(ginza||kyobashi){
           for(const x of [e+.96,gap-e-.96]){
@@ -479,9 +489,10 @@ export class Station {
         const h=4.67+Math.pow(Math.sin(PI*t),.54)*3.04+.79*Math.abs(Math.sin(t*2*PI))
         arch.push([x,h])
       }
-      b.sweep('porcelain',a,z,arch,0xfdffff,3.6,3)
+      sweep('porcelain',a,z,arch,0xfdffff,3.6,3)
       for(let d=a;d<z;d+=2.8)for(let i=1;i<arch.length;i++){
         const [x0,y0]=arch[i-1],[x1,y1]=arch[i]
+        if(inFlight(d,(x0+x1)/2,Math.abs(x1-x0)/2+.16,.16))continue
         b.rod('paint',b.coord(d,x0,y0-.14),b.coord(d,x1,y1-.14),.11,0xf4f6f6,.31)
       }
     }
@@ -490,8 +501,9 @@ export class Station {
     if(s>0)xs.push(gap/2)
     if(ginza||kyobashi)xs.splice(0,xs.length,e+.115,gap-e-.115,...(kyobashi?[gap/2]:[]))
     for(const x of xs){
-      b.sweep('steel',a,z,[[x-.145,lightY-.035],[x-.145,lightY+.091],[x+.145,lightY+.091],[x+.145,lightY-.035]],0x7b8081)
+      sweep('steel',a,z,[[x-.145,lightY-.035],[x-.145,lightY+.091],[x+.145,lightY+.091],[x+.145,lightY-.035]],0x7b8081)
       for(let d=st.d-Math.floor((st.half-1.4)/2.8)*2.8;d<z-1.16;d+=2.8){
+        if(inFlight(d,x,.19,1.4))continue
         b.box('lamp',d,x,lightY,.182,.072,ginza||tochomae?2.792:this.luxury?2.738:2.46,ginza||kyobashi?0xffebcf:this.luxury?0xffedc8:0xdbeaff)
         b.box('base',d+1.25,x,lightY-.013,.207,.085,.017,0x52565a)
       }
@@ -499,9 +511,10 @@ export class Station {
     if(!ginza&&!kyobashi)for(const x of this.stacked?[-s*1.2]:[-s*1.2,gap+s*1.2]){
       for(let i=0;i<4;i++){
         const xx=x+i*.13
-        b.sweep('steel',a,z,[[xx-.04,y-.24],[xx,y-.292],[xx+.046,y-.244],[xx+.04,y-.167],[xx-.04,y-.167]],i===0?0x91665c:0x77706a,1,3.3)
+        sweep('steel',a,z,[[xx-.04,y-.24],[xx,y-.292],[xx+.046,y-.244],[xx+.04,y-.167],[xx-.04,y-.167]],i===0?0x91665c:0x77706a,1,3.3)
       }
       for(let d=a+2;d<z;d+=4.2){
+        if(inFlight(d,x,.6,1.2))continue
         b.box('steel',d,x+.15,y-.318,.69,.065,.08,0x414447)
         b.box('strip',d,x-.28,y-.182,.089,.08,2.2,0xd9e9fb)
       }
@@ -512,6 +525,7 @@ export class Station {
     // centres. A cumulative phase error previously intersected end pillars.
     for(let d=st.d+1.97-Math.floor((st.half+.6)/12.4)*12.4;d<z-3.1;d+=12.4,j++){
       const x=s*(e+1.49)
+      if(inFlight(d+2,x,1.8,3.4))continue
       const h=Math.min(3.96,this.floor+2.57)
       const key=j%3===2?this.labels.exit:this.labels.platform
       const width=j%3===2?2.08:2.54
