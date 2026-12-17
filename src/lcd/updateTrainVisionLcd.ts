@@ -55,7 +55,10 @@ function createPainter(displaySide: LcdSide, canvas: HTMLCanvasElement) {
     const key = JSON.stringify([
       nextFontKey, state.lineColor, state.focus, state.passedBefore, state.phase, state.doorSide,
       state.carNumber, state.stations.map(s => [s.minutes ?? null, s.called]),
-      anim.langStep, anim.langFade, anim.slide, anim.blink, anim.notice,
+      anim.langStep, anim.langFade, anim.slide,
+      // Only the flags that change what is drawn may force a redraw.
+      state.phase === 'APPROACHING' ? anim.blink : null,
+      state.doorSide && state.doorSide !== 'both' && state.doorSide !== displaySide ? anim.notice : null,
     ]);
     if (key === lastKey) return false;
     lastKey = key;

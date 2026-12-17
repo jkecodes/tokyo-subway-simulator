@@ -1,7 +1,7 @@
 import {City,type Viewport} from './city.ts'
 import {displayCode,drawMark} from './identity.ts'
 import {tr,place,lineName,stationName,serviceType} from './i18n.ts'
-import {branches,clamp,destIndex,mainCode,mix,pointAt,position,smoothstep,type Journey,type Line,type Network,type Stop,type Vehicle,type Dir} from './lines.ts'
+import {branches,isThrough,clamp,destIndex,mainCode,mix,pointAt,position,smoothstep,type Journey,type Line,type Network,type Stop,type Vehicle,type Dir} from './lines.ts'
 import {serviceStops} from './services.ts'
 
 export type Pick={line:Line;index:number;train?:Vehicle}
@@ -56,6 +56,7 @@ export class RailMap {
   private clock=0
   player?:{line:Line;d:number;dir:Dir}
   private countNames=new Map<string,number>()
+  private paths=new Map<Line,Path2D>()
   private lastHover=''
   trains:'all'|'live'|'off'='all'
   solo=false
@@ -77,6 +78,8 @@ export class RailMap {
     for(const code of branches){
       const line=network[code],p=new Path2D()
       for(const [x,y] of line.path)p.lineTo(x,y)
+      this.paths.set(line,p)
+      if(isThrough(code))continue
       this.lines.set(line,p)
       for(const st of line.stops)this.countNames.set(st.name,(this.countNames.get(st.name)||0)+1)
     }
@@ -309,7 +312,7 @@ export class RailMap {
     c.save()
     c.translate(v.cx-v.x*z,v.cy-v.y*z);c.scale(z,z);c.lineCap='round';c.lineJoin='round'
     for(const line of all){
-      const p=this.lines.get(line)!
+      const p=this.paths.get(line)!
       const w=(isFocus(line)?5.3:3.55)*thickness/z
       c.globalAlpha=alpha(line)
       c.lineWidth=w+2.65*thickness/z;c.strokeStyle='#080f18';c.stroke(p)

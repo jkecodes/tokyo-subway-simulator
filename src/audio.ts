@@ -1,7 +1,7 @@
 import type { Line } from './lines.ts'
 import type { Simulation, EventName } from './simulation.ts'
 
-type Listener = 'cab' | 'passenger' | 'window' | 'exterior' | 'front'
+type Listener = 'cab' | 'passenger' | 'window' | 'exterior' | 'front' | 'platform'
 type Command = ReturnType<typeof acousticFrame> | { type:'event'; name:EventName; at:number; side:number; doors:number }
   | { type:'notch'; notch:number } | { type:'horn'; held:boolean } | { type:'dispose' }
 type Fallback = {

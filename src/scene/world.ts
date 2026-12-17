@@ -20,7 +20,7 @@ import {Rivers} from './rivers.ts'
 
 const worldUp=new T.Vector3(0,1,0)
 const len=60
-const viewSettings={passenger:65,cab:68,window:61,exterior:53,front:67}
+const viewSettings={passenger:65,cab:68,window:61,exterior:53,front:67,platform:68}
 const skyBlue=new T.Color(0x91b2ca),night=new T.Color(0x17283c),dusk=new T.Color(0xb38f88)
 const dark=new T.Color(0x060910),inside=new T.Color(0x101a23)
 const sunlit=new T.Color(0xfff4e5),sunset=new T.Color(0xffc8a0),moonlit=new T.Color(0x94b6ef)
@@ -49,7 +49,10 @@ export class RailWorld {
   private sitAt:{side:number;z:number}|null=null
   private aimSide=1
   get riding(){return this.mode==='passenger'||this.mode==='window'}
-  get listenerCar(){return this.riding?this.car:0}
+  get listenerCar(){return this.riding||this.mode==='platform'?this.car:0}
+  /** Standing on the platform: distance along the track from the middle of the car, and metres out from the platform edge. */
+  private stroll={along:0,out:.9}
+  get onPlatform(){return this.mode==='platform'}
   private ambient=new T.HemisphereLight(0xe1edff,0x887568,1.1)
   private direct=new T.DirectionalLight(0xfff2d8,1.39)
   private lamp=new T.SpotLight(0xfff4dd,240,147,.38,.64,1.23)
@@ -87,7 +90,7 @@ export class RailWorld {
     this.renderer.toneMapping=T.NoToneMapping
     this.renderer.outputColorSpace=T.SRGBColorSpace
     this.film=new Film(this.renderer)
-    this.sim=sim;this.course=sim.course;this.net=net;this.mode=mode
+    this.sim=sim;this.course=sim.course;this.net=net;this.mode=mode;this.cursor()
     for(const [i,[at,under]] of sim.course.track.zones.entries()){
       if(i&&sim.course.track.zones[i-1][1]!==under)this.portals.push({at,out:under?-1:1})
     }
@@ -192,7 +195,14 @@ export class RailWorld {
     },{signal})
     c.addEventListener('pointermove',e=>{
       const p=pointers.get(e.pointerId)
-      if(!p)return
+      if(!p){
+        // First-person views: simply moving the mouse turns the head, no button needed.
+        if(e.pointerType==='mouse'&&e.buttons===0&&this.mode!=='exterior'&&(e.movementX||e.movementY)){
+          const flip=this.mode==='platform'?-this.sim.current.side:1
+          this.look(-e.movementX*flip,-e.movementY);this.onDrag()
+        }
+        return
+      }
       const dx=e.clientX-p[0],dy=e.clientY-p[1]
       pointers.set(e.pointerId,[e.clientX,e.clientY])
       if(pointers.size===2){
@@ -209,15 +219,39 @@ export class RailWorld {
     c.addEventListener('wheel',e=>{e.preventDefault();this.fov=clamp(this.fov+e.deltaY*.029,-29,22);this.onDrag()},{signal,passive:false})
     c.addEventListener('dblclick',()=>{this.reset();this.onDrag()},{signal})
   }
+  /** The pointer turns the head in first-person views, so hide it over the picture. */
+  private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'':'none'}
   look(dx:number,dy:number){
     this.rot.x+=dx*.00435;this.rot.y=clamp(this.rot.y+dy*.0038,-1.18,1.18)
     if(this.mode==='cab'||this.mode==='front')this.rot.x=clamp(this.rot.x,-1.46,1.46)
   }
   switchTo(mode:CameraType){
-    this.mode=mode;this.fov=0;this.rot={x:0,y:0};this.offset=0;this.seat=0
+    this.mode=mode;this.cursor();this.fov=0;this.rot={x:0,y:0};this.offset=0;this.seat=0
     this.train?.setInteriorCar(this.listenerCar)
     this.sitting=false
     this.aimSide=(this.sim.stopped?this.sim.current:this.sim.target).side
+  }
+  /** Step off through the nearest door onto the platform. Only while the doors are open at a station. */
+  getOff(){
+    if(!this.riding||!this.sim.stopped||this.sim.phase!=='open')return false
+    const doors=this.train.doors,z=(this.mode==='window'?doors.at(-1)!-.08:this.train.passenger.z)+this.offset
+    const door=doors.reduce((best,d)=>Math.abs(d-z)<Math.abs(best-z)?d:best,doors[0])
+    this.switchTo('platform');this.stroll={along:-door,out:.9}
+    return true
+  }
+  /** Walk along the platform; `forward` is along the train's heading. */
+  walkPlatform(forward:number,across:number){
+    if(this.mode!=='platform')return
+    this.stroll.along+=forward
+    this.stroll.out=clamp(this.stroll.out-across,.55,3.2)
+  }
+  /** Board again when near a door of the car you left. */
+  getOn(){
+    if(this.mode!=='platform')return false
+    const doors=this.train.doors,near=doors.some(d=>Math.abs(-d-this.stroll.along)<3.2)
+    if(!near&&this.sim.phase==='open')return false
+    this.switchTo('passenger')
+    return true
   }
   /** Make `index` the visible, audible car without touching the walking position. */
   private enterCar(index:number){
@@ -385,7 +419,18 @@ export class RailWorld {
     const face=sim.stopped?sim.current.side:mix(sim.current.side,sim.target.side,smoothstep(.24,.76,sim.progress))
     const turn=this.rot.x
     const tilt=this.rot.y
-    if(mode==='exterior'){
+    if(mode==='platform'){
+      const here=front-t.length*(this.car+.5),at=c.nearest(here)
+      const along=clamp(here+this.stroll.along,at.d-at.half+1,at.d+at.half-1)
+      this.stroll.along=along-here
+      const side=sim.current.side,lat=side*(at.edge+this.stroll.out),h=t.floor+1.62
+      this.eyeDistance=along
+      const e=c.place(along,lat,h)
+      const dir=this.rot.x,pitch=clamp(this.rot.y*.9,-1.2,1.2)
+      const f=c.place(along+Math.sin(dir)*9,lat-side*Math.cos(dir)*9,h+Math.sin(pitch)*9)
+      this.point.set(e.x,e.y,e.z);this.focus.set(f.x,f.y,f.z)
+      camera.position.copy(this.point);camera.up.copy(worldUp);camera.lookAt(this.focus)
+    }else if(mode==='exterior'){
       const {x:delta,d:pd,height}=exterior(c,front,face,turn,tilt,small)
       this.eyeDistance=pd
       const p=c.place(pd,delta,height)

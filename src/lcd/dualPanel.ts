@@ -336,13 +336,13 @@ export class DualPanelCanvas {
 
   private englishHeader(input: DualPanelInput, relation: 'same' | 'opposite' | 'unknown', anim: DualAnimation) {
     const ctx = this.ctx;
-    fitText(ctx, `For ${input.destEn}`, 14, 90, 22, 190, INK, 'left', 700);
+    fitText(ctx, `For ${input.destEn}`, 14, 90, 22, 168, INK, 'left', 700);
     this.slideHeader(input, anim, (focus, phase) => {
       const target = input.stations[Math.max(0, focus)];
       const word = phase === 'PASSING' ? 'Passing'
         : phase === 'APPROACHING' ? 'Arriving at' : AT_STATION.includes(phase) ? '' : 'Next';
-      fitText(ctx, word, 316, 32, 24, 130, INK, 'center', 700);
-      fitText(ctx, target?.nameEn ?? '', 316, 84, 46, 320, INK, 'center', 800);
+      fitText(ctx, word, 338, 32, 24, 130, INK, 'center', 700);
+      fitText(ctx, target?.nameEn ?? '', 338, 84, 46, 268, INK, 'center', 800);
     });
     this.doorNotice(relation === 'same' ? 'Doors on this side will open' : 'Doors on the opposite side will open', relation, anim);
     const target = input.stations[Math.max(0, input.focus)];

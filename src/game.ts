@@ -11,7 +11,7 @@ export interface Host {
   sound:()=>void
   vehicles:()=>{vehicles:Vehicle[];now:number}
 }
-export type CameraType='cab'|'passenger'|'window'|'exterior'|'front'
+export type CameraType='cab'|'passenger'|'window'|'exterior'|'front'|'platform'
 
 import {loadTracks,Course} from './course.ts'
 import {Simulation} from './simulation.ts'
@@ -104,8 +104,11 @@ export class Game {
     }
     if(this.keys.size){
       const n=(k:string)=>Number(this.keys.has(k))
-      if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
+      if(this.world.onPlatform)this.world.walkPlatform((n('KeyW')-n('KeyS'))*dt*1.9,(n('KeyD')-n('KeyA'))*dt*1.2)
+      else if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     }
+    // The train leaves when its doors close, so a passenger left on the platform is taken back aboard.
+    if(this.world.onPlatform&&s.phase!=='open'&&s.phase!=='opening')this.view('passenger')
     s.step(dt*this.rate)
     this.world.render(t)
     if(t-this.lastUiTime>40||dt===0){
@@ -274,6 +277,12 @@ export class Game {
     if(code==='KeyK'||((ev.target as HTMLElement).id==='horn'&&(code==='Space'||code==='Enter'))){
       ev.preventDefault()
       if(!ev.repeat)this.startHorn(code)
+      return
+    }
+    if(this.sim.mode==='ride'&&code==='KeyG'&&!ev.repeat&&(this.world.riding||this.world.onPlatform)){
+      // G: step off at an open door, or climb back aboard.
+      const ok=this.world.onPlatform?this.world.getOn():this.world.getOff()
+      if(ok){this.keys.clear();this.hud.view(this.world.mode,this.world.car,false)}
       return
     }
     if(this.sim.mode==='ride'&&code==='KeyE'&&!ev.repeat&&this.world.riding){

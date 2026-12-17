@@ -3,7 +3,8 @@ import '@fontsource-variable/noto-sans-jp'
 import '@fontsource/barlow-condensed/600.css'
 import './style.css'
 import './language.css'
-import {lines,loadNetwork,mainCode,home,jst,optionsAt,terminal,routeName,destName,destIndex,progressAt,type Feed,type Journey,type Vehicle,type Dir,type Line} from './lines.ts'
+import {baseCode} from './through.ts'
+import {lines,throughCodes,operatorGroup,loadNetwork,mainCode,home,jst,optionsAt,terminal,routeName,destName,destIndex,progressAt,type Feed,type Journey,type Vehicle,type Dir,type Line} from './lines.ts'
 import {RailMap,type Pick} from './map.ts'
 import {icon,$,all,action,badge,jstatus,prefs,savePrefs,toast,escape,basis,rowText,volumeIcon,clockText,operatorLabel,type Preferences} from './ui.ts'
 import {displayCode,displayLine,displayText} from './identity.ts'
@@ -34,7 +35,8 @@ async function init(){
   new ResizeObserver(()=>{
     const list=$('.line-buttons')
     if(!list||list.scrollWidth<=list.clientWidth)return
-    const current=$('[aria-pressed=true]',list)
+    const current=$('[aria-pressed=true]',list) as HTMLElement|null
+    if(!current)return
     const x=current.offsetLeft-list.offsetLeft
     if(x<list.scrollLeft||x+current.offsetWidth>list.scrollLeft+list.clientWidth){
       list.scrollLeft=x-(list.clientWidth-current.offsetWidth)/2
@@ -134,6 +136,14 @@ async function init(){
     }
   }
 
+  /** Lines with a photograph; the others get a drawn train in the line colour. */
+  const photoCodes=new Set(['G','M','H','T','C','Y','Z','N','F','A','I','S','E'])
+  const trainArt=(color:string,cars:number)=>{
+    const w=1000/cars,body=(i:number)=>`<g transform="translate(${i*w+6} 0)"><rect x="0" y="112" width="${w-12}" height="92" rx="10" fill="#d9dee5"/><rect x="0" y="150" width="${w-12}" height="14" fill="${color}"/><rect x="${w*.1}" y="124" width="${w*.18}" height="40" rx="4" fill="#27333f"/><rect x="${w*.4}" y="124" width="${w*.18}" height="40" rx="4" fill="#27333f"/><rect x="${w*.7}" y="124" width="${w*.18}" height="40" rx="4" fill="#27333f"/><rect x="0" y="196" width="${w-12}" height="8" fill="#3a4654"/></g>`
+    return `<svg class="train-photo" viewBox="0 -110 1000 540" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${tr('車両イメージ','Train illustration')}"><defs><linearGradient id="art-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101923"/><stop offset="1" stop-color="#1d2a38"/></linearGradient></defs><rect y="-110" width="1000" height="540" fill="url(#art-sky)"/><rect y="204" width="1000" height="226" fill="#0c131b"/><rect y="214" width="1000" height="3" fill="${color}" opacity=".7"/>${Array.from({length:cars},(_,i)=>body(i)).join('')}</svg>`
+  }
+  /** Line group shown in the bottom bar; null follows the selected line. */
+  let railGroup:string|null=null
   function renderCard(){
     const scroller=$('.line-buttons')
     const old=Number(scroller?.scrollLeft||0)
@@ -148,7 +158,7 @@ async function init(){
     const short=place(rawDest)
     const through=rawDest!==destination.name
     document.documentElement.style.setProperty('--route',line.color)
-    const img='/art/photo/'+line.code+'.webp'
+    const photo=photoCodes.has(baseCode(line.code))?'/art/photo/'+baseCode(line.code)+'.webp':''
     const title=lineName(line.code)
     const type=escape(serviceType(serviceName(journey)))
     const vehicleText=train?`<button data-do="trains" class="journey-source" title="${escape(train.number)} · ${type}">${icon('Radio',15)}<b>${escape(train.number)} · ${type}</b> <span>${basis(train)}${train.basis==='live'?'　'+jst(train.updatedAt):''}</span>${icon('ChevronRight',14)}</button>`:
@@ -161,7 +171,7 @@ async function init(){
         ${action('collapse','X',tr('車両パネルを閉じる','Collapse train panel'),17,'hide-card')}
       </div>
       <div class="art">
-        <img class="train-photo" src="${img}" alt="${operatorName(line.code)} ${model}${tr(' 車両イメージ',' train')}" fetchpriority="high">
+        ${photo?`<img class="train-photo" src="${photo}" alt="${operatorName(line.code)} ${model}${tr(' 車両イメージ',' train')}" fetchpriority="high">`:trainArt(line.color,Math.min(line.train.count,5))}
         <div class="art-label"><strong>${model}</strong><span>${line.train.count}${tr('両編成',' cars')}</span></div>
         <button class="switch-model" data-do="trains" title="${tr('運行中の列車を選択','Pick a train on this line')}">${icon('TrainFront',15)}${tr('列車選択','Pick train')}${icon('ChevronRight',13)}</button>
       </div>
@@ -188,15 +198,16 @@ async function init(){
       </div>`
     $('#selected-marker button').innerHTML=`<span class="mark-label">${train?icon('TrainFront',16):'<span>'+displayCode(origin.code)+'</span>'}<b>${train?escape(train.number):stationName(origin)}</b></span>`
     $('#selected-marker button').dataset.do=train?'trains':'stations'
-    $('#railbar').innerHTML=`<button class="line-menu" data-do="lines">${icon('List',17)}<span>${tr('路線','Lines')}</span></button><div class="line-buttons">${lines.map(k=>
+    const group=railGroup??operatorGroup(code)
+    $('#railbar').innerHTML=`<button class="line-menu" data-do="lines">${icon('List',17)}<span>${tr('路線','Lines')}</span></button><div class="rail-groups">${[['G',tr('メトロ','Metro')],['A',tr('都営','Toei')],['J','JR'],['TQ',tr('東急','Tokyu')]].map(([g,name])=>`<button data-group="${g}" aria-pressed="${g===group}">${name}</button>`).join('')}</div><div class="line-buttons">${lines.filter(k=>operatorGroup(k)===group).map(k=>
       `<button data-line="${k}" title="${routeName(net[k])}" aria-label="${routeName(net[k])}" aria-pressed="${code===k}" class="${k==='A'?'toei':''}" style="--line:${net[k].color}">${badge(net[k],k)}</button>`).join('')}</div>`
     $('#expand').innerHTML=badge(line)+title+icon('ChevronRight',16)
     const list=$('.line-buttons')
     if(list.scrollWidth>list.clientWidth){
       if(code===previous)list.scrollLeft=old
       else{
-        const current=$('[aria-pressed=true]',list)
-        list.scrollLeft=current.offsetLeft-list.offsetLeft-list.clientWidth/2+current.offsetWidth/2
+        const current=$('[aria-pressed=true]',list) as HTMLElement|null
+        if(current)list.scrollLeft=current.offsetLeft-list.offsetLeft-list.clientWidth/2+current.offsetWidth/2
       }
     }
   }
@@ -364,7 +375,7 @@ async function init(){
       case 'cancel-load':back();break
     }
   }
-  function branchesSorted(){const a=[...lines];a.splice(2,0,'Mb');return a}
+  function branchesSorted(){const a=[...lines];a.splice(2,0,'Mb');return [...a,...throughCodes]}
   app.addEventListener('click',ev=>{
     const el=ev.target as HTMLElement
     if(el===dlg){const b=dlg.getBoundingClientRect();if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)close();return}
@@ -374,7 +385,8 @@ async function init(){
     const a=button.dataset
     if(a.lang==='en'||a.lang==='ja')changeLanguage(a.lang)
     else if(a.do)execute(a.do)
-    else if(a.line)select(home(net[a.line]),'fit')
+    else if(a.group){railGroup=a.group;renderCard()}
+    else if(a.line){railGroup=null;select(home(net[a.line]),'fit')}
     else if(a.branch)stationDialog(net,home(net[a.branch]))
     else if(a.stop){
       const [code,index]=a.stop.split(',')
