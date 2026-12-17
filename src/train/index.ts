@@ -1,4 +1,5 @@
 import { Group, Mesh, Vector3, type BufferGeometry, type Camera, type Vector2 } from 'three'
+import {stockBody,stockLivery} from './commuter-stock'
 import { getTrainSpec } from './fleet'
 import { CoachMesh, clamp } from './geometry'
 import { makeCoatings } from './coatings'
@@ -43,6 +44,14 @@ export interface Train {
 export function makeTrain(code:string,destination:string,service:string,stops:readonly StopLabel[]=[],run?:RunLabels):Train {
   const f=getTrainSpec(code)
   const prints=printing(f,destination,service,stops,run,code)
+  const design=stockBody(f.code,f.series)
+  if(design){
+    const [band,accent]=stockLivery(f.code,f.band,f.accent)
+    f.band=band; f.accent=accent
+    if(f.code==='J')f.grip=0x8dbf51
+    if(f.code==='JQ'){f.seat=0x477caa;f.back=0x528ab7}
+    if(design.saloon==='high-back'){f.seat=0x676361;f.back=0x716765;f.deck=0xa5a098}
+  }
   // Rotate complete print slots by line and coach. Keep the choice stable
   // across camera changes and the ordinary / photo identity switch.
   const rotation:Record<string,number>={G:1,M:7,Mb:4,H:2,T:6,C:3,Y:4,Z:5,N:2,F:6,A:7,I:1,S:3,E:0,J:5}
@@ -67,7 +76,7 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
     sidesAndDoors(m,f,g,cab,type==='rear')
     roof(m,f,g)
     passengerSpace(m,f,g,cab)
-    equipment(m,f,g,cab)
+    equipment(m,f,g,cab,type==='rear')
     if(cab){
       nose(m,f,g,type==='rear')
       if(detailed&&type==='lead')driverCab(m,f,g)
@@ -100,7 +109,7 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
     const model=role(i)==='coach'?remember(middle.clone()):buildCoach(role(i))
     base.push(model)
     anchor.add(model)
-    if(collector&&i%3===1&&i<f.count-1)anchor.add(collector.clone())
+    if(collector&&(f.count===2?i===0:i%3===1&&i<f.count-1))anchor.add(collector.clone())
     cars.push(anchor)
   }
   function setInteriorCar(index:number) {

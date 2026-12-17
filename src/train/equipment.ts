@@ -242,14 +242,14 @@ function connector(m:CoachMesh,f:TrainSpec,z:number,sign:number){
   m.box(trim,frame,[0,b-.211,z+sign*.18],[.333,.242,.4])
   for(const d of sides)m.box(rubber,0x1b2225,[d*(f.width/2-.067),b+.733,z+sign*.093],[.069,1.841,.23])
 }
-export function equipment(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean){
+export function equipment(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean,rear=false){
   const b=f.floor,L=f.length
   m.box(trim,frame,[0,b-.198,(g.front+g.back)/2],[f.width-.106,.182,g.back-g.front])
+  const bogies=f.code==='SG'?(rear?[-L/2+2.25]:[-L/2+2.25,L/2]):null
   if(m.distant){
     m.box(trim,0x40474b,[0,b-.411,0],[f.width-.419,.372,L-7.5])
     const radius=f.code==='E'?.305:.398
-    for(const d of sides){
-      const center=d*(L/2-2.87)
+    for(const center of bogies??sides.map(d=>d*(L/2-2.87))){
       m.box(trim,0x383c40,[0,b-.386,center],[1.83,.277,2.847])
       for(const v of sides)for(const s of sides){
         const x=s*(f.gauge/2+.023),z=center+v*.998
@@ -261,8 +261,8 @@ export function equipment(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean){
     if(f.wire&&f.code!=='E')m.box(trim,steel,[0,f.height+.111,0],[1.492,.337,5.432])
     return
   }
+  for(const center of bogies??sides.map(d=>(L/2-(L<18?2.627:3.036))*d))bogie(m,f,center)
   for(const d of sides) {
-    bogie(m,f,(L/2-(L<18?2.627:3.036))*d)
     m.box(trim,dark,[(g.half-.16)*d,b-.221,0],[.19,.143,L-.671])
   }
   const packs=L<18?4:5

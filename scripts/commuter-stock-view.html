@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Rolling stock inspection</title>
+<style>body{margin:0}</style><body>
+<script type="module">
+  import {inspect} from './commuter-stock-view.ts';
+  const code=new URLSearchParams(location.search).get('line')||'J';
+  window.stockReady=inspect(code);
+</script>
+</body></html>

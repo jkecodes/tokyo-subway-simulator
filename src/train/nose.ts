@@ -1,3 +1,4 @@
+import {stockBody} from './commuter-stock'
 import type { TrainSpec } from './fleet'
 import {
   CoachMesh, alloy, chrome, clamp, gel, glassNote, glyph, ink, led, light, mix, paint, pane, rubber, sides,
@@ -20,11 +21,7 @@ const styles:Record<string,FaceStyle>={
   H:{width:.988,curve:.20,rake:.055,seams:[-.059,.474]},
   T:{width:.93,curve:.14,rake:.058,seams:[-.107,.449]},
   C:{width:.929,curve:.178,rake:.096,seams:[-.085,.436]},
-  Y:oval,F:oval,Z:oval,J:oval,JK:oval,JC:oval,JB:oval,JA:oval,JL:oval,JJ:oval,JE:oval,JM:oval,JN:oval,JH:oval,JO:oval,JS:oval,JT:oval,JU:oval,TQ:oval,DT:oval,OM:oval,IK:oval,TM:oval,SG:oval,KD:oval,MG:oval,SH:oval,
- 
-  JI:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},JD:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},JP:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},JV:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},JR:{width:.93,curve:.18,rake:.06,seams:[-.1,.45]},
-  JW:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JX:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JZ:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JG:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JQ:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},JY:{width:.9,curve:.12,rake:.11,seams:[-.08,.42]},
-  JF:{width:.95,curve:.1,rake:.15,seams:[-.06,.5]},
+  Y:oval,F:oval,Z:oval,
   N:{width:.976,curve:.188,rake:.048,seams:[-.086,.462]},
   A:{width:.912,curve:.131,rake:.174,seams:[.24,.995]},
   I:{width:.922,curve:.023,rake:.013,seams:[-.034,.535]},
@@ -100,7 +97,7 @@ function oedoPocket(m:CoachMesh,S:(depth?:number)=>Surface,side:number,
  * layer conforms to the bodyshell, including the lights, LED masks and wipers. */
 export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
   const {code:c,body,band,accent,floor:b}=f
-  const style=styles[c],h=g.half,w=h*style.width,front=-f.length/2+.135
+  const stock=stockBody(c,f.series),style=stock??styles[c],h=g.half,w=h*style.width,front=-f.length/2+.135
   const sign=drivingSide(f),base=b-.225,skin=painted(f)
   const face = (x:number,y:number) => {
     const n=Math.abs(x)/h
@@ -125,6 +122,9 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
   }
   const low=(x:number)=>{
     const q=Math.abs(x/w)
+    if(stock?.paint==='smile')return b-.09+.68*q**4
+    if(stock?.paint==='tram')return b+.82
+    if(stock?.paint==='doors'||stock?.paint==='pixel')return b+.22+.15*q**4
     switch(c) {
       case 'G':return b+.586
       case 'M':return b+.329+.19*q*q+.52*q**5
@@ -164,8 +164,8 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
       return surface(x,mix(a,b,v))
     },m.detailed?n:Math.max(2,Math.ceil(n/2)),k)
   }
-  const lowerColor=c==='E'?band:c==='I'?band:body
-  const topColor=c==='G'?band:c==='I'?band:c==='E'?band:body
+  const lowerColor=c==='E'||c==='I'?band:body
+  const topColor=c==='G'||c==='I'||c==='E'||stock?.paint==='tram'||stock?.paint==='doors'?band:body
   const rimColor=c==='I'||c==='T'||c==='Y'||c==='F'||c==='Z'?band:body
   const mask=c==='G'?0x241d22:c==='H'?0x14212d:maskBlack
   if(c==='E'){
@@ -210,12 +210,12 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
   // Header, anti-glare pillars and metal/rubber window flange.
   const [l,r]=style.seams.map(x=>x*w)
   const centerHeader=c==='I'||c==='A'||c==='E'||c==='M'
-  const bounds=[-w,l,...(r<.97*w?[r]:[]),w]
+  const bounds=[-w,...(l>-.97*w?[l]:[]),...(r<.97*w?[r]:[]),w]
   for(let i=1;i<bounds.length;i++){
     const left=bounds[i-1],right=bounds[i]
     const a=left+(i===1?.048:.032),v=right-(i===bounds.length-1?.048:.032)
     const edge=i===1||i===bounds.length-1
-    const raisedHead=(x:number)=>i===2&&!centerHeader&&c!=='S'?Math.min(top(x)-.043,head(x)+.234):head(x)
+    const raisedHead=(x:number)=>!stock&&i===2&&!centerHeader&&c!=='S'?Math.min(top(x)-.043,head(x)+.234):head(x)
     const y0=(x:number)=>Math.min(raisedHead(x)-.24,Math.max(sill(x),low(x)+.028))
     strip(paint,mask,left,right,low,y0,0,16,2)
     strip(paint,mask,left,right,raisedHead,top,0,16,2)
@@ -233,15 +233,15 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
     if(i===1)strip(rubber,0x122027,a+seal,v-seal,x=>raisedHead(x)-.074,x=>raisedHead(x)-.024,-.035,12)
   }
   const doorBase=c==='E'?b+.151:base+.032
-  for(const x of [l,r]) {
-    if(x>h*.96)continue
+  for(const x of stock&&!stock.gangway?[]:[l,r]) {
+    if(Math.abs(x)>=w*.97)continue
     strip(rubber,0x242426,x-.006,x+.006,doorBase,x=>top(x)-.012,.014,1,6)
     strip(chrome,0x858986,x+.006,x+.009,doorBase+.006,x=>top(x)-.037,.0145,1,6)
   }
   if(c==='E'){
     strip(trim,0x332730,l,w-.054,doorBase-.004,doorBase+.007,.012,24)
     strip(trim,0x342b2c,w-.058,w-.05,doorBase,x=>low(x)-.021,.014,2)
-  }else strip(trim,0x393637,l,Math.min(r,w-.012),base+.029,base+.041,.012,10)
+  }else if(!stock||stock.gangway)strip(trim,0x393637,l,Math.min(r,w-.012),base+.029,base+.041,.012,10)
   if(c==='G'){
     strip(paint,0xfff2d5,-w,w,b+.519,b+.555,.011,42)
     strip(paint,band,-w,w,b+.467,b+.519,.011,42)
@@ -301,6 +301,34 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
       },6,8)
     }
   }
+  if(stock) {
+    if(stock.paint==='smile'){
+      const smile=(x:number)=>base+.13+.22*(x/w)**4
+      strip(paint,0xf5f4ed,-w,w,base,smile,.013)
+      strip(paint,band,-w,w,smile,x=>smile(x)+.035,.016)
+      strip(chrome,0xc9ced1,-.73*w,.73*w,x=>b+.44+.18*(x/w)**2,x=>b+.46+.18*(x/w)**2,.022)
+    }else if(stock.paint==='pixel'||stock.paint==='doors'){
+      strip(paint,band,-w,w,base,b+.29,.015)
+      for(const d of sides)strip(paint,band,d*w*.978,d*w,base,top,.012,5,4)
+      // A regular matrix, not a copyrighted bitmap; dot size fades toward the glass.
+      for(let row=0;row<4;row++)for(let col=0;col<25;col++){
+        const x=(col-12)*w/13, y=b-.15+row*.095, rad=.021+row*.005
+        m.round(paint,stock.paint==='doors'?0x26352e:accent,S(.023),x,y,rad*2,rad*2,rad,2)
+      }
+    }else if(stock.paint==='tram'){
+      // The 301 cab has white scallops pinching a green centre at mid-height.
+      strip(paint,band,-w,w,base,b-.005,.014)
+      m.patch(paint,band,(u,v)=>{
+        const half=w*(.08+.63*(2*v-1)**2)
+        return S(.017)(mix(-half,half,u),mix(b-.005,b+.82,v))
+      },4,14)
+      strip(paint,band,-w,w,b+.785,b+.82,.014)
+    }else{
+      const y=b+.49
+      strip(paint,band,-w,w,y-.127,y+.024,.015)
+      strip(paint,accent,-w,w,y-.18,y-.127,.015)
+    }
+  }
   // LED signs are mounted on the curved header. Subdivide to avoid a flat
   // panel floating above or slicing through the ends of a bowed front.
   const signCard=(rect:[number,number,number,number],x:number,y:number,width:number,height:number,depth=.031)=>{
@@ -314,9 +342,9 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
   }
   const displayY=head(0)+(c==='G'?.122:.138)
   const split=['I','M','A','E'].includes(c)
-  const dx=split?-.208:-.55*w, dw=split?1.082:.848*w
+  const dx=stock?-.18*w:split?-.208:-.55*w, dw=stock?.79*w:split?1.082:.848*w
   signCard(placard.destination,dx,displayY,dw,c==='G'?.209:.239)
-  const sx=split?.517:.704*w
+  const sx=stock?.43*w:split?.517:.704*w
   signCard(placard.service,sx,displayY,split?.317:.354,c==='G'?.173:.196)
   if(c==='G')signCard(placard.number,(l+r)/2,b+.177,.388,.127)
   else if(c==='M')signCard(placard.number,(l+r)/2,b+.858,.391,.127)
@@ -324,10 +352,11 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
   else if(c==='I'||c==='A')signCard(placard.number,-.83,b+1.769,.434,.103)
   else if(c==='S')signCard(placard.number,.912,b+.677,.382,.101)
   else if(c==='N')signCard(placard.number,(l+r)/2,displayY,.486,.161)
-  else signCard(placard.number,(l+r)/2,b+(c==='C'?.327:c==='T'?.355:.539),.422,.12)
+  else signCard(placard.number,stock?.56*w:(l+r)/2,b+(c==='C'?.327:c==='T'?.355:.539),.422,.12)
   if(c==='A'||c==='I')signCard(placard.emblem,-.552,b+1.768,.104,.104)
   if(c==='E')signCard(placard.emblem,.737,b+.414,.14,.14)
   if(c==='S')signCard(placard.emblem,.937,b+.418,.18,.18)
+  if(stock)signCard(placard.emblem,-.42*w,b+.32,.122,.122)
   // Paired linkage and swept-rubber windscreen blades.
   const wipe=(x:number,y:number,dx:number,len:number)=>{
     const p=S(.044)
@@ -362,7 +391,17 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
   }
   for(const d of sides) {
     const x=d*h
-    if(c==='G'){
+    if(stock){
+      const high=stock.lamp==='high'||stock.lamp==='paired'||stock.lamp==='smile'
+      const xx=(high?.83:.79)*x, yy=high?displayY:(stock.lamp==='square'?b+.20:b+.31)
+      m.round(rubber,0x17232a,S(.04),xx,yy,high?.19:.244,high?.15:.143,high?.064:.022)
+      roundLamp(xx,yy,high?.050:.051,!rear,.066)
+      if(stock.lamp==='smile'||stock.lamp==='paired'){
+        const ly=b+(stock.lamp==='smile'?.49:.082)
+        m.round(rubber,0x192328,S(.041),x*.78,ly,.21,.117,.047)
+        for(const k of sides)roundLamp(x*.78+.046*k,ly,.028,rear||stock.lamp==='smile',.067)
+      }else if(rear)roundLamp(xx,yy,.048,true,.078)
+    }else if(c==='G'){
       m.round(rubber,0x24252a,S(.026),.083*d,g.eave+.138,.202,.208,.084)
       if(!rear)roundLamp(.084*d,g.eave+.138,.071,true,.085)
       roundLamp(.789*x,b+.175,.051,rear,.073)
