@@ -3,6 +3,7 @@
 // Ginza line display; no artwork is copied. Station data and ETAs come from the simulator.
 import type { LcdDoorSide, LcdInput, LcdPhase, LcdSide, LcdStop } from './lcdTypes.ts';
 import { MainTrainVisionCanvas } from './mainTrainVisionCanvas.ts';
+import { displayCode, drawMark } from '../identity.ts';
 
 export const DUAL_PANEL_WIDTH = 1184;
 export const DUAL_PANEL_HEIGHT = 320;
@@ -148,12 +149,6 @@ export function dualDoorRelation(input: DualPanelInput): 'same' | 'opposite' | '
   return input.doorSide === input.displaySide ? 'same' : 'opposite';
 }
 
-function lineLabel(code: string, lineCode: string): string {
-  const flat = code.replace(/-/g, '');
-  return lineCode && flat.startsWith(lineCode) && flat.length > lineCode.length
-    ? `${lineCode}-${flat.slice(lineCode.length)}` : code;
-}
-
 const INK = '#16212c';
 const MUTED = '#8b98a5';
 const PANEL = '#dce8f3';
@@ -280,22 +275,8 @@ export class DualPanelCanvas {
       fitText(ctx, relation === 'same' ? 'Doors on this side will open' : 'Doors on the opposite side will open',
         14, 117, 14, 330, '#b3261e', 'left', 700);
     }
-    const code = target?.code ?? '';
-    const flat = code.replace(/-/g, '');
-    const letters = /^[A-Za-z]+/.exec(flat)?.[0] ?? '';
-    const digits = flat.slice(letters.length);
-    const cx = PANEL_W - 54, cy = 52;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 37, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff';
-    ctx.fill();
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = input.lineColor;
-    ctx.stroke();
-    if (digits) {
-      fitText(ctx, letters, cx, cy - 3, 22, 44, INK, 'center', 800);
-      fitText(ctx, digits, cx, cy + 25, 30, 44, INK, 'center', 800);
-    } else fitText(ctx, flat, cx, cy + 9, 26, 50, INK, 'center', 800);
+    // Same line mark and fictional station code as the rest of the game.
+    if (target?.code) drawMark(ctx, target.code, PANEL_W - 54, 52, 36, input.lineColor);
   }
 
   private japaneseHeader(input: DualPanelInput, relation: 'same' | 'opposite' | 'unknown') {
@@ -359,7 +340,7 @@ export class DualPanelCanvas {
         ctx.fillStyle = input.lineColor;
         ctx.fill();
       }
-      fitText(ctx, lineLabel(station.code, input.lineCode), cx, 182, 15, SLOT - 4, passed ? MUTED : INK, 'center', 800);
+      fitText(ctx, displayCode(station.code), cx, 182, 15, SLOT - 4, passed ? MUTED : INK, 'center', 800);
       const lines = splitStationName(station.nameEn);
       const colour = passed ? MUTED : INK;
       ctx.save();
