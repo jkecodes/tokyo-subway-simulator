@@ -14,6 +14,7 @@ try{
   assert(await page.evaluate(()=>{const gl=window.streetQA.renderer.getContext();return !gl.isContextLost()&&window.streetQA.renderer.info.render.triangles>100}))
   if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.CAPTURE_DIR+'/'+start+'-mid.png'})}
   const end=await move('KeyW',120);assert.equal(end.distance,end.length);assert.equal(end.start,start)
+  if(process.env.CAPTURE_DIR)await page.screenshot({path:process.env.CAPTURE_DIR+'/'+start+'-destination.png'})
   const back=await move('KeyS',125);assert.equal(back.distance,0);console.log('PASS:',start,'street view rendered in WebGL; keys walked',end.length.toFixed(1),'m each way; no endpoint overshoot')
  }
  assert.deepEqual(errors,[])

@@ -9,6 +9,7 @@ export class StreetScene{
   look=0;pitch=0
   private materials=new Map<number,T.MeshLambertMaterial>()
   private box=new T.BoxGeometry()
+  private glass?:T.InstancedMesh
   private extra:T.BufferGeometry[]=[];private textures:T.Texture[]=[];private labels:T.Material[]=[]
   constructor(data:StreetData,start:StreetEnd){
     this.walk=new StreetWalk(data,start)
@@ -55,7 +56,7 @@ export class StreetScene{
         }
       }
     }
-    if(panes.length){const windows=new T.InstancedMesh(this.box,mat(0x66828a),panes.length);panes.forEach((m,i)=>windows.setMatrixAt(i,m));scene.add(windows)}
+    if(panes.length){const windows=this.glass=new T.InstancedMesh(this.box,mat(0x66828a),panes.length);panes.forEach((m,i)=>windows.setMatrixAt(i,m));scene.add(windows)}
     data.edges.forEach((e,i)=>{
       const a=data.nodes[i].xy,b=data.nodes[i+1].xy
       const crossing=e.kind==='crossing'&&e.surface==='asphalt'
@@ -66,17 +67,26 @@ export class StreetScene{
       }
     })
     for(const n of data.nodes)if(n.kerb==='lowered')box(n.xy[0],.045,n.xy[1],1.1,.024,.56,0xe4b44d)
-    const mark=(p:Point,tag:StreetEnd)=>{
-      const [x,z]=p;box(x,1.17,z,.09,2.34,.09,0x3e504f)
+    const mark=(p:Point,next:Point,tag:StreetEnd)=>{
+      // Architectural marker, not a copied headhouse. Set back from the reachable endpoint:
+      // the player's head must never occupy the sign or a wall. No onward travel is implied.
+      const len=Math.hypot(p[0]-next[0],p[1]-next[1]),fx=(p[0]-next[0])/len,fz=(p[1]-next[1])/len
+      const x=p[0]+fx*2.35,z=p[1]+fz*2.35,yaw=Math.atan2(fx,fz)
+      for(const side of [-1,1]){
+        box(x+fz*side*1.3,1.22,z-fx*side*1.3,.15,2.44,.27,0x5b6a69,yaw)
+        box(x+fx*.76+fz*side*1.3,1.02,z+fz*.76-fx*side*1.3,.15,2.04,1.4,0xa5afaf,yaw)
+      }
+      box(x+fx*.55,2.57,z+fz*.55,2.88,.26,1.68,0x526566,yaw)
+      box(x+fx*1.5,1.15,z+fz*1.5,2.48,2.3,.13,0x455252,yaw)
       const c=document.createElement('canvas');c.width=448;c.height=176;const ctx=c.getContext('2d')!
       ctx.fillStyle='#1d333c';ctx.fillRect(0,0,448,176);ctx.fillStyle=tag==='A4'?'#ed8295':'#b95396';ctx.fillRect(0,0,15,176)
       ctx.fillStyle='#fff';ctx.font='bold 72px sans-serif';ctx.fillText(tag+'  蔵前',32,85)
       ctx.font='29px sans-serif';ctx.fillText(tag==='A4'?'Asakusa Line · A17':'Oedo Line · E11',32,140)
       const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;this.textures.push(texture)
       const material=new T.SpriteMaterial({map:texture});this.labels.push(material);const sign=new T.Sprite(material)
-      sign.position.set(x,2.56,z);sign.scale.set(2.55,1,1);scene.add(sign)
+      sign.position.set(x-fx*.22,2.12,z-fz*.22);sign.scale.set(2.42,.94,1);scene.add(sign)
     }
-    mark(data.nodes[0].xy,'A4');mark(data.nodes.at(-1)!.xy,'A6')
+    mark(data.nodes[0].xy,data.nodes[1].xy,'A4');mark(data.nodes.at(-1)!.xy,data.nodes.at(-2)!.xy,'A6')
   }
   render(renderer:T.WebGLRenderer,aspect:number){
     const p=this.walk.sample(),camera=this.camera
@@ -86,5 +96,5 @@ export class StreetScene{
     camera.rotation.set(this.pitch,Math.atan2(a.x-b.x,a.z-b.z)+this.look,0,'YXZ')
     renderer.setRenderTarget(null);renderer.render(this.scene,camera)
   }
-  dispose(){this.box.dispose();this.extra.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());this.labels.forEach(m=>m.dispose());this.scene.clear()}
+  dispose(){this.glass?.dispose();this.box.dispose();this.extra.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());this.labels.forEach(m=>m.dispose());this.scene.clear()}
 }

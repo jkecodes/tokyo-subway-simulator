@@ -16,6 +16,17 @@ try{
   if(process.env.STREET_TEST_TEXTURE_DIR)await page.route('**/materials/*.jpg',r=>r.fulfill({path:resolve(process.env.STREET_TEST_TEXTURE_DIR,basename(new URL(r.request().url()).pathname)),contentType:'image/jpeg'}))
   await page.route('**/api/live*',r=>r.fulfill({status:503,body:'{}'}))
   await page.addInitScript(()=>{localStorage.setItem('ts:prefs:v1',JSON.stringify({quality:'low',muted:true}));localStorage.setItem('ts:language:v1','en')})
+  if(process.argv.includes('--flat-station'))await page.route(/\/src\/scene\/post\.ts(\?|$)/,async r=>{
+    const response=await r.fetch(),body=await response.text()
+    await r.fulfill({response,body:body+`
+      const __flatMaterial=new T.MeshBasicMaterial({color:0x89a4b1})
+      Film.prototype.prepare=async()=>{}
+      Film.prototype.render=function(scene,camera){
+        const previous=scene.overrideMaterial;scene.overrideMaterial=__flatMaterial
+        try{this.renderer.setRenderTarget(null);this.renderer.render(scene,camera)} finally{scene.overrideMaterial=previous}
+      }
+    `})
+  })
   await page.route(/\/src\/game\.ts(\?|$)/,async r=>{
     const resp=await r.fetch(),body=await resp.text()
     await r.fulfill({response:resp,body:body+`
