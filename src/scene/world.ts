@@ -410,7 +410,7 @@ export class RailWorld {
       contact.rotation.set(p.pitch-PI/2,yaw,0,'YXZ')
     }
     t.update(sim.velocity,sim.notch,sim.left,sim.right,time,sim.stopped?sim.current.stop.name:sim.target.stop.name,sim.stopped,sim.lineSpeed)
-    updateTrainVisionLcd(t,sim,this.riding?this.car+1:undefined)
+    updateTrainVisionLcd(t,sim,this.riding?this.car+1:undefined,this.net)
     const a=t.cars[this.listenerCar]
     const camera=this.camera,mode=this.mode
     const small=Math.max(0,1.28-camera.aspect)
