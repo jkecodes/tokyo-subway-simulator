@@ -61,6 +61,47 @@ export interface DualSimulationSnapshot {
   };
 }
 
+/** Seconds each language stays on the route-strip names before the panels swap. */
+export const LANG_SECONDS = 4;
+/** Cross-fade length of that swap, and of the header slide when the target station changes. */
+export const LANG_FADE_SECONDS = .5;
+export const SLIDE_SECONDS = .6;
+
+/** What the painter needs to know about time. All fields are quantised so a redraw is only needed when one changes. */
+export interface DualAnimation {
+  /** Counts language swaps; even = English on the left panel, odd = Japanese on the left panel. */
+  langStep: number;
+  /** 0..1 progress of the cross-fade that started at the last swap (1 once finished). */
+  langFade: number;
+  /** 0..1 progress of the header slide after the target station changed (1 once finished). */
+  slide: number;
+  /** Station index and phase shown before the last change; used while sliding. */
+  previous?: { focus: number; phase: LcdPhase };
+  /** Pointer visibility while the train is arriving. */
+  blink: boolean;
+  /** The red 'opposite doors' notice: shown 1.0 s, hidden 0.5 s. */
+  notice: boolean;
+}
+export const STATIC_ANIMATION: DualAnimation = { langStep: 0, langFade: 1, slide: 1, blink: true, notice: true };
+
+const ease = (t: number) => t * t * (3 - 2 * t);
+const steps = 12; // fade/slide frames per second of progress; keeps redraws cheap
+const quant = (t: number) => Math.round(Math.min(1, Math.max(0, t)) * steps) / steps;
+
+/** Pure timing function. `time` and `sinceChange` are in seconds. */
+export function dualAnimation(time: number, sinceChange: number, previous?: DualAnimation['previous']): DualAnimation {
+  const t = Math.max(0, time);
+  const langStep = Math.floor(t / LANG_SECONDS);
+  return {
+    langStep,
+    langFade: quant((t - langStep * LANG_SECONDS) / LANG_FADE_SECONDS),
+    slide: quant(sinceChange / SLIDE_SECONDS),
+    ...(previous ? { previous } : {}),
+    blink: Math.floor(t * 2) % 2 === 0,
+    notice: t % 1.5 < 1,
+  };
+}
+
 const AT_STATION: readonly LcdPhase[] = ['STOPPED', 'BOARDING', 'DOORS_CLOSING', 'TERMINUS'];
 
 function phaseOf(sim: DualSimulationSnapshot): LcdPhase {
@@ -235,7 +276,7 @@ export class DualPanelCanvas {
     } satisfies LcdInput);
   }
 
-  draw(input: DualPanelInput): boolean {
+  draw(input: DualPanelInput, anim: DualAnimation = STATIC_ANIMATION): boolean {
     const ctx = this.ctx;
     ctx.save();
     ctx.fillStyle = '#05070a';
@@ -252,10 +293,10 @@ export class DualPanelCanvas {
       ctx.fillRect(0, 0, PANEL_W, PANEL_H);
       ctx.fillStyle = HEAD;
       ctx.fillRect(0, 0, PANEL_W, 100);
-      if (side === 'left') this.englishHeader(input, relation); else this.japaneseHeader(input, relation);
+      if (side === 'left') this.englishHeader(input, relation, anim); else this.japaneseHeader(input, relation, anim);
       ctx.fillStyle = input.lineColor;
       ctx.fillRect(0, 100, PANEL_W, 3);
-      this.strip(input, cells.filter(c => c.left === (side === 'left')), side);
+      this.strip(input, cells.filter(c => c.left === (side === 'left')), side, anim);
       if (side === 'right') fitText(ctx, 'Estimated time required.', PANEL_W - 12, PANEL_H - 6, 13, 200, '#33414f', 'right', 600);
       ctx.restore();
     }
@@ -263,34 +304,63 @@ export class DualPanelCanvas {
     return true;
   }
 
-  private englishHeader(input: DualPanelInput, relation: 'same' | 'opposite' | 'unknown') {
+  /** Draws `paint` as the old content sliding out and the new content sliding in while `anim.slide` < 1. */
+  private slideHeader(input: DualPanelInput, anim: DualAnimation, paint: (focus: number, phase: LcdPhase) => void) {
     const ctx = this.ctx;
-    const target = input.stations[Math.max(0, input.focus)];
+    if (anim.slide >= 1 || !anim.previous) { paint(input.focus, input.phase); return; }
+    const e = ease(anim.slide);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, PANEL_W, 100);
+    ctx.clip();
+    ctx.globalAlpha = 1 - e;
+    ctx.translate(0, -18 * e);
+    paint(anim.previous.focus, anim.previous.phase);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, PANEL_W, 100);
+    ctx.clip();
+    ctx.globalAlpha = e;
+    ctx.translate(0, 18 * (1 - e));
+    paint(input.focus, input.phase);
+    ctx.restore();
+  }
+
+  /** Red door notice: steady for the same side, blinking for the opposite side like the real displays. */
+  private doorNotice(text: string, relation: 'same' | 'opposite' | 'unknown', anim: DualAnimation) {
+    if (relation === 'unknown') return;
+    if (relation === 'opposite' && !anim.notice) return;
+    fitText(this.ctx, text, 14, 117, 14, 330, '#b3261e', 'left', 700);
+  }
+
+  private englishHeader(input: DualPanelInput, relation: 'same' | 'opposite' | 'unknown', anim: DualAnimation) {
+    const ctx = this.ctx;
     fitText(ctx, `For ${input.destEn}`, 14, 90, 22, 190, INK, 'left', 700);
-    const word = input.phase === 'PASSING' ? 'Passing'
-      : input.phase === 'APPROACHING' ? 'Arriving at' : input.atStation ? '' : 'Next';
-    fitText(ctx, word, 316, 32, 24, 130, INK, 'center', 700);
-    fitText(ctx, target?.nameEn ?? '', 316, 84, 46, 320, INK, 'center', 800);
-    if (relation !== 'unknown') {
-      fitText(ctx, relation === 'same' ? 'Doors on this side will open' : 'Doors on the opposite side will open',
-        14, 117, 14, 330, '#b3261e', 'left', 700);
-    }
+    this.slideHeader(input, anim, (focus, phase) => {
+      const target = input.stations[Math.max(0, focus)];
+      const word = phase === 'PASSING' ? 'Passing'
+        : phase === 'APPROACHING' ? 'Arriving at' : AT_STATION.includes(phase) ? '' : 'Next';
+      fitText(ctx, word, 316, 32, 24, 130, INK, 'center', 700);
+      fitText(ctx, target?.nameEn ?? '', 316, 84, 46, 320, INK, 'center', 800);
+    });
+    this.doorNotice(relation === 'same' ? 'Doors on this side will open' : 'Doors on the opposite side will open', relation, anim);
+    const target = input.stations[Math.max(0, input.focus)];
     // Same line mark and fictional station code as the rest of the game.
     if (target?.code) drawMark(ctx, target.code, PANEL_W - 54, 52, 36, input.lineColor);
   }
 
-  private japaneseHeader(input: DualPanelInput, relation: 'same' | 'opposite' | 'unknown') {
+  private japaneseHeader(input: DualPanelInput, relation: 'same' | 'opposite' | 'unknown', anim: DualAnimation) {
     const ctx = this.ctx;
-    const target = input.stations[Math.max(0, input.focus)];
-    const word = input.phase === 'PASSING' ? '通過' : input.phase === 'APPROACHING' ? 'まもなく'
-      : input.atStation ? '' : 'つぎは';
-    fitText(ctx, word, 14, 38, 26, 130, INK, 'left', 700);
-    fitText(ctx, target?.nameJa ?? '', 14, 92, 58, 372, INK, 'left', 800);
+    this.slideHeader(input, anim, (focus, phase) => {
+      const target = input.stations[Math.max(0, focus)];
+      const word = phase === 'PASSING' ? '通過' : phase === 'APPROACHING' ? 'まもなく'
+        : AT_STATION.includes(phase) ? '' : 'つぎは';
+      fitText(ctx, word, 14, 38, 26, 130, INK, 'left', 700);
+      fitText(ctx, target?.nameJa ?? '', 14, 92, 58, 372, INK, 'left', 800);
+    });
     fitText(ctx, `${input.destJa} ゆき`, 494, 94, 22, 100, INK, 'right', 700);
-    if (relation !== 'unknown') {
-      fitText(ctx, relation === 'same' ? 'こちら側のドアが開きます' : '反対側のドアが開きます',
-        14, 117, 14, 330, '#b3261e', 'left', 700);
-    }
+    this.doorNotice(relation === 'same' ? 'こちら側のドアが開きます' : '反対側のドアが開きます', relation, anim);
     if (input.carNumber !== undefined) {
       roundRect(ctx, PANEL_W - 76, 8, 64, 80, 6);
       ctx.fillStyle = '#cdd5dc';
@@ -304,7 +374,7 @@ export class DualPanelCanvas {
     }
   }
 
-  private strip(input: DualPanelInput, cells: { index: number; left: boolean }[], side: LcdSide) {
+  private strip(input: DualPanelInput, cells: { index: number; left: boolean }[], side: LcdSide, anim: DualAnimation) {
     if (!cells.length) return;
     const ctx = this.ctx;
     const barY = 122, barH = 38;
@@ -341,18 +411,16 @@ export class DualPanelCanvas {
         ctx.fill();
       }
       fitText(ctx, displayCode(station.code), cx, 182, 15, SLOT - 4, passed ? MUTED : INK, 'center', 800);
-      const lines = splitStationName(station.nameEn);
       const colour = passed ? MUTED : INK;
-      ctx.save();
-      ctx.translate(cx, 194);
-      ctx.rotate(Math.PI / 2);
-      lines.forEach((line, row) => {
-        const offset = lines.length === 1 ? 6 : row === 0 ? -2 : 14;
-        fitText(ctx, line, 0, offset, 16, 90, colour, 'left', 700);
-      });
-      ctx.restore();
+      // The two panels always show opposite languages and swap every few seconds with a cross-fade.
+      const now: 'en' | 'ja' = (anim.langStep % 2 === 0) === (side === 'left') ? 'en' : 'ja';
+      const before: 'en' | 'ja' = now === 'en' ? 'ja' : 'en';
+      const fading = anim.langStep > 0 && anim.langFade < 1;
+      if (fading) this.stationName(station, before, cx, colour, 1 - ease(anim.langFade));
+      this.stationName(station, now, cx, colour, fading ? ease(anim.langFade) : 1);
       // Pointer on the boundary behind the cell the train is heading for or standing at.
-      if (index === input.focus) {
+      // It blinks while the train is arriving.
+      if (index === input.focus && (input.phase !== 'APPROACHING' || anim.blink)) {
         const px = x + SLOT;
         ctx.beginPath();
         ctx.moveTo(px - 12, barY + barH / 2);
@@ -363,5 +431,19 @@ export class DualPanelCanvas {
         ctx.fill();
       }
     });
+  }
+
+  private stationName(station: DualStation, lang: 'en' | 'ja', cx: number, colour: string, alpha: number) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, 194);
+    ctx.rotate(Math.PI / 2);
+    const lines = lang === 'en' ? splitStationName(station.nameEn) : [station.nameJa];
+    lines.forEach((line, row) => {
+      const offset = lines.length === 1 ? 6 : row === 0 ? -2 : 14;
+      fitText(ctx, line, 0, offset, lang === 'en' ? 16 : 18, 90, colour, 'left', 700);
+    });
+    ctx.restore();
   }
 }

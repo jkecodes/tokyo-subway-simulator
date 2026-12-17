@@ -89,3 +89,28 @@ test('long English names split into two readable lines', () => {
   assert.deepEqual(splitStationName('Ueno-hirokoji'), ['Ueno', 'hirokoji'])
   for (const name of names) assert.equal(splitStationName(name).join(''), name.replace(/[ -]/g, ''))
 })
+
+import { dualAnimation, LANG_SECONDS, SLIDE_SECONDS, STATIC_ANIMATION } from '../src/lcd/dualPanel.ts'
+
+test('animation: the panels swap language every LANG_SECONDS and cross-fade at the start', () => {
+  assert.equal(dualAnimation(0, 99).langStep, 0)
+  assert.equal(dualAnimation(LANG_SECONDS - .01, 99).langStep, 0)
+  assert.equal(dualAnimation(LANG_SECONDS, 99).langStep, 1)
+  assert.ok(dualAnimation(LANG_SECONDS + .1, 99).langFade < 1)
+  assert.equal(dualAnimation(LANG_SECONDS + 1, 99).langFade, 1)
+})
+
+test('animation: header slide runs for SLIDE_SECONDS after a change then rests', () => {
+  assert.equal(dualAnimation(10, 0).slide, 0)
+  const mid = dualAnimation(10, SLIDE_SECONDS / 2).slide
+  assert.ok(mid > 0 && mid < 1)
+  assert.equal(dualAnimation(10, SLIDE_SECONDS).slide, 1)
+  assert.equal(dualAnimation(10, Infinity).slide, 1)
+})
+
+test('animation: opposite-door notice is on 1.0 s and off 0.5 s', () => {
+  assert.equal(dualAnimation(.5, 99).notice, true)
+  assert.equal(dualAnimation(1.2, 99).notice, false)
+  assert.equal(dualAnimation(1.6, 99).notice, true)
+  assert.equal(STATIC_ANIMATION.notice, true)
+})
