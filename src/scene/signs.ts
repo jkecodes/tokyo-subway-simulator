@@ -6,7 +6,7 @@ import type {Course,Platform} from '../course.ts'
 import {type Network,isThrough,throughRoutes,type Line,type Stop,mainCode} from '../lines.ts'
 import {canvasMap,font,latin,type Surfaces} from './materials.ts'
 import {displayLine,drawMark,drawOperator} from '../identity.ts'
-import {codeLine,directionPlan,englishList,fitText,markRow,throughJunctions,throughMarks,throughPartners,type Junction} from './through-signs.ts'
+import {boardHeads,codeLine,directionPlan,englishList,fitText,throughTag,markRow,throughJunctions,throughMarks,throughPartners,type Junction} from './through-signs.ts'
 import {latinName,operatorSignStyle,type OperatorSignStyle} from './operator-sign-style.ts'
 import {reviewedLevels} from '../station-realism/levels.ts'
 import {isEnglish,tr} from '../i18n.ts'
@@ -150,7 +150,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   // Direction board. On a through service it names the cross-line terminus
   // (渋谷・横浜方面) and the line the train runs onto, not just this line's end.
   const plan=directionPlan(net,junctions,line.code,c.stations.map(s=>s.stop),st.index)
-  const heads:{name:string;en:string}[]=plan?plan.names:next&&next.name!==last.name?[next,last]:[next??last]
+  const heads:{name:string;en:string}[]=boardHeads(plan,next,last)
   const paintPlatform=(p:Ctx,w:number,h:number)=>{
     p.fillStyle=dark;p.fillRect(0,0,w,h)
     p.fillStyle=own.color;p.fillRect(0,211,w,45);p.fillRect(0,0,174,h)
@@ -165,11 +165,11 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
     if(plan?.via.length){
       // 直通 tag: partner marks and the line names in the player's language.
       const names=plan.via.map(v=>displayLine(v))
-      const label=tr(names.map(n=>n.name).join('・')+' 直通','Through to '+englishList(names.map(n=>n.en)),'直通 '+names.map(n=>n.name).join('・'))
+      const tag=throughTag(names),label=tr(tag.ja,tag.en,tag.zh)
       const en=isEnglish(),weight=en?sty.latinWeight+120:sty.jaWeight+50,room=520-14-plan.via.length*42
-      const measure=measurer(p,sty,en,weight),tag=fitText([label],'','',measure,room,27,16,1)
-      face(p,sty,label,w-25,233,tag.size,dark,room,'right',en,weight)
-      const left=w-25-Math.min(room,measure(label,tag.size))-14
+      const measure=measurer(p,sty,en,weight),fit=fitText([label],'','',measure,room,27,16,1)
+      face(p,sty,label,w-25,233,fit.size,dark,room,'right',en,weight)
+      const left=w-25-Math.min(room,measure(label,fit.size))-14
       plan.via.forEach((v,i)=>{const m=net[v];if(m)drawMark(p,v,left-19-i*42,233,19,m.color)})
     }else face(p,sty,route.en,w-25,233,27,dark,544,'right',true,sty.latinWeight+120)
   }

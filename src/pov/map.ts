@@ -1,5 +1,6 @@
 import {tr} from '../i18n.ts'
 import {currentMap,project,type PositionSource} from './location.ts'
+import {CAMERA_ARROW,DOT_R,RAIL_ARROW,layoutMap} from './map-layout.ts'
 import './map.css'
 
 /** Draw at 8 Hz, pause entirely behind M/H or settings. No third-party tiles or DOM pointer target. */
@@ -44,29 +45,21 @@ export class PovMap{
     g.strokeStyle=m.color;g.lineWidth=3;g.lineJoin='round';g.beginPath()
     m.path.forEach((v,i)=>{const q=p(v);if(i)g.lineTo(q.x,q.y);else g.moveTo(q.x,q.y)});g.stroke()
     g.font='bold 10px system-ui,sans-serif';g.textBaseline='middle';g.textAlign='left'
-    const occupied:{x:number;y:number;w:number}[]=[]
-    // The north marker owns the top-left corner; reserve it so labels never print over it.
-    if(m.geographic)occupied.push({x:2,y:8,w:g.measureText('N ↑').width+8})
-    for(const v of m.marks){
-      const q=p(v);if(q.x<3||q.x>width-3||q.y<3||q.y>height-3)continue
-      g.fillStyle='#e9f0f6';g.beginPath();g.arc(q.x,q.y,3.2,0,Math.PI*2);g.fill()
-      const w=g.measureText(v.name).width+5,x=Math.min(width-w-2,Math.max(2,q.x+5))
-      // Prefer above the point; fall back to below it when something (e.g. the N marker) is in the way.
-      const y=[q.y-8,q.y+9].map(y=>Math.min(height-8,Math.max(8,y)))
-        .find(y=>!occupied.some(a=>Math.abs(a.y-y)<13&&x<a.x+a.w&&x+w>a.x))
-      if(y===undefined)continue
-      occupied.push({x,y,w});g.fillStyle='#101b29';g.fillRect(x,y-6,w,12);g.fillStyle='#e8f3fd';g.fillText(v.name,x+2,y)
-    }
+    // All labels, the arrows and the scale are laid out as boxes first so nothing overlaps (#7).
+    const L=layoutMap(m,width,height,k,t=>g.measureText(t).width,p)
+    g.fillStyle='#e9f0f6'
+    for(const q of L.dots){g.beginPath();g.arc(q.x,q.y,DOT_R,0,Math.PI*2);g.fill()}
+    for(const b of L.labels){g.fillStyle='#101b29';g.fillRect(b.x,b.y,b.w,b.h);g.fillStyle='#e8f3fd';g.fillText(b.name,b.x+2,b.y+b.h/2)}
     const arrow=(angle:number,len:number,base:number,fill:string)=>{
       g.save();g.translate(width/2,height/2);g.rotate(angle)
       g.beginPath();g.moveTo(0,-len);g.lineTo(base,base);g.lineTo(0,base*.4);g.lineTo(-base,base);g.closePath()
       g.lineWidth=2;g.strokeStyle='#08111c';g.stroke();g.fillStyle=fill;g.fill();g.restore()
     }
-    if(m.railAngle!==undefined)arrow(m.railAngle,13,3.5,m.color)
-    arrow(m.angle,8,4.5,'#fff')
-    g.fillStyle='#ebf2fb';if(m.geographic)g.fillText('N ↑',5,8)
-    const bar=m.span>200?200:m.span>=100?20:5,bx=width-5,by=height-5
-    g.textAlign='right';g.fillText(bar+' m',bx,by-7)
-    g.strokeStyle='#c9d5e1';g.lineWidth=1;g.beginPath();g.moveTo(bx-bar*k,by-2);g.lineTo(bx-bar*k,by);g.lineTo(bx,by);g.lineTo(bx,by-2);g.stroke()
+    if(m.railAngle!==undefined)arrow(m.railAngle,RAIL_ARROW.len,RAIL_ARROW.base,m.color)
+    arrow(m.angle,CAMERA_ARROW.len,CAMERA_ARROW.base,'#fff')
+    g.fillStyle='#ebf2fb';if(L.north)g.fillText(L.north.text,L.north.tx,L.north.ty)
+    const sc=L.scale
+    g.textAlign='right';g.fillText(sc.text,sc.bx,sc.ty)
+    g.strokeStyle='#c9d5e1';g.lineWidth=1;g.beginPath();g.moveTo(sc.bx-sc.px,sc.by-2);g.lineTo(sc.bx-sc.px,sc.by);g.lineTo(sc.bx,sc.by);g.lineTo(sc.bx,sc.by-2);g.stroke()
   }
 }
