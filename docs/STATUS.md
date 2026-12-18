@@ -1,5 +1,13 @@
 # Tokyo simulator: integration and independent player QA
 
+## Dot 接手第一輪 · 2026-12-18
+
+從 codex/tokyo-kamata-surface-geography（aa655b4e2219237eed10d834d7ae7b685d4d06d7）另開 codex/tokyo-dot-tickets。測試提交 bdb727a0cd41075991f234eebe2a98521c8fc53a。未合併其他本機分支。
+
+- 銀座線 G08 新橋往 G09 銀座及反向，乘客下車後沿樓梯刷出閘，在閘外讀卡區選「售票機」。可買成人普通券或加值，關閉面板後 E 使用 IC，已購票則優先插票。通過閘線才使用車票。依[東京 Metro 公布區間](https://www.tokyometro.jp/info/files/20260414_jp.pdf)及[普通券表](https://www.tokyometro.jp/ticket/types/regular/index.html)，普通券 ¥180，IC 到對站出閘扣 ¥178。
+- 每場練習金 ¥2,000、每次加值 ¥1,000 為遊戲設定。保留免費遊玩，其他站出閘結束練習、不推算票價。售票機為三語 HUD，未建模實際機台位置。無真實交易、跨場存檔、補票或退票。此版本未提供新幹線或特急劃位，沒有發售未實作班次的票。[指定席使用規則](https://www.jreast.co.jp/ryokaku/02_hen/04_syo/07_setsu/)留待有可核對的車次與座位資料時套用。
+- npm test 370/370，npm run build 成功（既有大檔警告）。npm run dev 後設定 PORT、CHROME、HARDWARE=1，可選 CAPTURE_DIR。執行 node scripts/passenger/walk-browser.mjs --tickets --left（[新橋](qa-tickets/shimbashi.png)）與不加 --left（[銀座](qa-tickets/ginza.png)）。Windows Chrome 600×410，英文，原材質低畫質，控制模擬步進。兩端皆驗證出閘、加值、購票、插票進站、原站出閘及 IC 再進站。跨站扣款及不重複扣款只做單元測試，尚未連續乘車跨站實測，日文及繁中畫面未驗。
+
 **This is the simulator, not a release or an instruction to merge.** Current candidate for the next independent Muse retest: `codex/tokyo-muse-retest-integrated`. The previous visual candidate was `codex/tokyo-visual-fidelity@a150cdc0814586188bfae75ad94d02d8716476fb`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
 
 ## Independent Muse findings vs. the new candidate
