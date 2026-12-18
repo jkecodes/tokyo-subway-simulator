@@ -1,3 +1,4 @@
+import {visualProfile,awajichoWallRuns} from '../station-realism/visual-profile.ts'
 import {StationFurniture,boxAt} from '../station-realism/furniture.ts'
 import {kandaFace,jrDecks} from '../station-realism/kanda.ts'
 import {stationSurvey} from '../station-access/atlas.ts'
@@ -76,7 +77,7 @@ export class Station {
   private wallArea=false
   private last=0
   private jobs:(()=>void)[]=[]
-  constructor(c:Course,kit:Surfaces,st:Platform,net:Network,scene:T.Scene,renderer?:T.WebGLRenderer,run?:BoardService){
+  constructor(c:Course,kit:Surfaces,st:Platform,net:Network,scene:T.Scene,renderer?:T.WebGLRenderer,run?:BoardService,groundAt?:(x:number,z:number)=>number|null){
     this.st=st;this.c=c;this.t=c.line.train
     this.a=st.d-st.half;this.z=st.d+st.half
     this.side=st.side;this.kanda=kandaFace(st.stop.code,c.dir)
@@ -121,7 +122,7 @@ export class Station {
       if(renderer)this.jobs.push(()=>renderer.initTexture(kit.material(key).map!))
     }
     const survey=stationSurvey(st.stop)
-    if(survey)this.jobs.push(()=>placeStreetMarkers(this.batch,st,survey))
+    if(survey)this.jobs.push(()=>placeStreetMarkers(this.batch,st,survey,groundAt))
     if(this.kanda?.jr)this.jobs.push(()=>this.kandaJR(),()=>this.platformDoors())
     else this.jobs.push(()=>this.platform(),()=>this.platformDoors(),()=>this.furniture(),()=>this.canopy(),()=>this.ends())
     this.jobs.push(()=>this.installVendors())
@@ -191,15 +192,27 @@ export class Station {
     else {apron(wall,-e);if(!this.stacked)apron(gap+e,farWall)}
     b.sweep('bed',a,z,[[wall,-.41],[farWall,-.41]],0x4f4e4c,2.8)
     const ginza=st.stop.code==='G09',kyobashi=st.stop.code==='G10'
-    const wallMat=this.wallFinish()
+    const wallMat=this.wallFinish(),profile=visualProfile(st.stop)
     for(const [x,sign] of [[wall,1],[farWall,-1]]){
       const high=this.elevated?(this.shibuya?1.68:f+1.63):y
       const finish=landmarks[st.stop.code]?tiles:this.luxury?0xb8c1ce:tiles
-      b.sweep(wallMat,a,z,[[x,-.36,.19],[x,.86,.52],[x,1.36,.83],[x,2.7,1.19],[x,high,.53]],finish,b.kit.tile[wallMat],1.6,undefined,luminous)
+      const section:ProfilePoint[]=[[x,-.36,.50],[x,.86,.72],[x,1.36,.91],[x,2.7,1.08],[x,high,.77]]
+      if(profile?.wall==='showa-windows'){
+        b.sweep('sf-kanda-glass',a,z,section,0xffffff,4,1.6,undefined,luminous)
+        b.sweep('sf-granite',a,z,[[x+.008*sign,-.25],[x+.008*sign,.85]],0x858582)
+      }else if(profile?.wall==='awajicho-panels'){
+        const toward=this.c.stations.find(p=>p.stop.name==='大手町')?.d
+        for(const r of awajichoWallRuns(a,z,toward,st.d)){
+          b.sweep(r.brick?'sf-terracotta':'paint',r.a,r.z,section,r.brick?0xc6a681:0xe8e8e1,1,1.6,undefined,luminous)
+          if(!r.brick)for(let at=r.a+.59;at<r.z;at+=.59){
+            b.box('base',at,x+.009*sign,(f+high)/2,.014,high-f,.012,0xa4a6a3)
+          }
+        }
+      }else b.sweep(wallMat,a,z,[[x,-.36,.19],[x,.86,.52],[x,1.36,.83],[x,2.7,1.19],[x,high,.53]],finish,b.kit.tile[wallMat],1.6,undefined,luminous)
       const bands=ginza?[[.89,.2,dark],[3.91,.255,trim],[3.73,.052,0x908a7c]]:
         kyobashi?[[f+.11,.22,dark],[3.53,.17,0x795d41],[3.76,.27,0xb6a28a]]:[[f+.11,.22,dark],[f+.48,.056,trim],[3.34,.11,trim],[3.5,.03,dark]]
       if(kyobashi)b.sweep('strip',a,z,[[x+.037*sign,3.35],[x+.037*sign,3.53]],0xffb260)
-      for(const [height,size,color] of bands){
+      for(const [height,size,color] of (profile?.wall?[]:bands)){
         if(height<high)b.sweep('paint',a,z,[[x+.022*sign,height-size/2],[x+.022*sign,height+size/2]],color)
       }
       if(this.elevated){
@@ -308,7 +321,9 @@ export class Station {
       }
       // No broad wall enclosing neighbouring tracks. Each island has its own pitched canopy.
       const roofProfile:ProfilePoint[]=[[l-.55,roof-.20],[l+.8,roof+.09],[m,roof+.31],[r-.8,roof+.09],[r+.55,roof-.20]]
-      b.sweep('paint',a,z,roofProfile,0x9a9f99,1.8)
+      b.sweep('sf-roof-sheet',a,z,roofProfile,0xc0c2bb,1)
+      // Roof purlins follow each pitched run; the section stays open between islands.
+      for(let x=l+.30;x<r+.2;x+=1.05)b.sweep('steel',a,z,[[x-.034,roof-.12],[x-.034,roof-.22],[x+.034,roof-.22],[x+.034,roof-.12]],0x7a7e79)
       for(const x of [l+.76,r-.76]){
         const p:ProfilePoint[]=[[x-.065,roof-.35],[x+.065,roof-.35]]
         b.sweep('lamp',a,z,p,0xe4e4cc)
@@ -320,7 +335,13 @@ export class Station {
         this.placement.reserve('column',boxAt(d,m,.36,.26))
         for(const dx of [-1,1]){
           const x=dx<0?l+.08:r-.08
-          b.rod('steel',b.coord(d,m,roof-.79),b.coord(d,x,roof-.16),.075,0x848b87,.12)
+          if(first===3||first===5){
+            // Reused rail canopy supports on the two inner JR islands: straight stem
+            // bending out into the roof rafter. Silhouette, not an as-built section.
+            const p=(t:number)=>b.coord(d,m+(x-m)*t*t,roof-1.18+.98*(2*t-t*t))
+            for(let n=0;n<4;n++)b.rod('steel',p(n/4),p((n+1)/4),.084,0x788181,.12)
+            b.rod('steel',b.coord(d,m,roof-.14),b.coord(d,x,roof-.17),.053,0x7c8583,.078)
+          }else b.rod('steel',b.coord(d,m,roof-.79),b.coord(d,x,roof-.16),.075,0x848b87,.12)
         }
         if(j%3===1){
           // The rectangular board has two printed faces, not a solid coloured texture.

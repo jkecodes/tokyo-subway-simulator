@@ -7,6 +7,8 @@ import {arakawa} from '../scene/riverside.ts'
 import {drape,roadEdges,roadPatches,footprintLevels,type StreetIndex,type StreetTile} from './geometry.ts'
 import {UrbanPacks,type UrbanIndex} from './urban.ts'
 const key=(x:number,z:number)=>x+','+z
+type SiteTile=StreetTile&{p?:[number,number[]][]}
+type SiteData={sites:Record<string,Record<string,SiteTile>>}
 type Entry={group:T.Group;walls?:T.Mesh}
 const ground=(col:number)=>new T.MeshStandardMaterial({color:col,roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
 /** Bounded offline stream for surveyed street scenery. One mesh per material per
@@ -18,6 +20,10 @@ export class StreetCorridor{
  private skyline:Skyline
  private asphalt=ground(0x41474b)
  private roof=ground(0x9fa09f)
+ private foot=ground(0xbeb8b0)
+ private siteData?:SiteData
+ private requested=false
+ private selected?:number
  private base=new Set<string>();private packs=new UrbanPacks();
  private available=new Set<string>();private wanted=new Set<string>()
  private sectors=new Map<string,Entry>();private inflight=new Map<string,AbortController>()
@@ -28,7 +34,7 @@ export class StreetCorridor{
   this.scene=scene;this.course=c;this.landscape=surface;this.skyline=city
  }
  async load(){
-  if(!this.course.track.zones.some(([,tube])=>!tube))return
+  if(!this.course.track.zones.some(([,tube])=>!tube)&&!this.course.stations.some(p=>p.stop.name==='銀座'||p.stop.name==='神田'))return
   try{
    const [idx,dense]=await Promise.all([
     fetch('/data/streets/index.json').then(r=>r.ok?r.json() as Promise<StreetIndex>:null).catch(()=>null),
@@ -61,7 +67,7 @@ export class StreetCorridor{
   if(uv)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   g.computeVertexNormals();g.computeBoundingSphere();return g
  }
- private make(id:string,data:StreetTile,mode:LightMode):Entry{
+ private make(id:string,data:SiteTile,mode:LightMode):Entry{
   const [a,b]=id.split(',').map(Number),x0=a*256,z0=b*256
   const group=new T.Group();group.name='Corridor tile '+id
   const road:number[]=[],walls:number[]=[],uv:number[]=[],tops:number[]=[]
@@ -71,6 +77,13 @@ export class StreetCorridor{
    for(const patch of roadPatches(edges,(x,z)=>{const h=sample(x,z);return h===null||this.roadBlocked(x,z,h,width*.5)}))
     road.push(...drape(patch,sample))
   }
+  const foot:number[]=[]
+  for(const [width,line] of data.p??[]){
+    for(const q of roadPatches(roadEdges(line,width,x0,z0),()=>false)){
+      const v=drape(q,sample);for(let j=1;j<v.length;j+=3)v[j]+=.023;foot.push(...v)
+    }
+  }
+  if(foot.length){const m=new T.Mesh(this.geometry(foot),this.foot);m.name='Public approach pavement';group.add(m)}
   if(road.length){const m=new T.Mesh(this.geometry(road),this.asphalt);m.name='Surveyed streets';m.receiveShadow=true;group.add(m)}
   for(const [reported,...src] of data.b){
    const rings=src.map(r=>{
@@ -107,15 +120,31 @@ export class StreetCorridor{
   this.scene.add(group);return entry
  }
  private drop(e:Entry){e.group.removeFromParent();e.group.traverse(m=>{if(m instanceof T.Mesh)m.geometry.dispose()})}
- update(d:number,quality:string,mode:LightMode){
-  if(this.dead||!this.available.size)return
-  const c=this.course,p=c.frame(d),i=Math.floor(p.x/256),j=Math.floor(p.z/256)
-  const active=(!c.tunnel(d)||!c.tunnel(d+260)||!c.tunnel(d-260))&&!arakawa(c,d),radius=quality==='low'?1:2
+ update(d:number,quality:string,mode:LightMode,streetEye?:{x:number;z:number;node:number}){
+  if(this.dead)return
+  if(streetEye&&!this.requested){
+    this.requested=true
+    void fetch('/data/stations/entrance-blocks-odbl.json').then(r=>r.ok?r.json():null).then(a=>{
+      if(!this.dead&&a?.sites){this.siteData=a;this.previous=''}
+    }).catch(()=>{})
+  }
+  const site=streetEye&&this.siteData?.sites[streetEye.node]
+  const node=site?streetEye?.node:undefined
+  if(this.selected!==node){
+    const old=this.siteData?.sites[this.selected??0]??{}
+    for(const id of new Set([...Object.keys(old),...Object.keys(site??{})])){
+      const e=this.sectors.get(id);if(e){this.drop(e);this.sectors.delete(id)}
+    }
+    this.selected=node;this.previous=''
+  }
+  if(!this.available.size&&!site)return
+  const c=this.course,p=streetEye??c.frame(d),i=Math.floor(p.x/256),j=Math.floor(p.z/256)
+  const active=(!!streetEye||!c.tunnel(d)||!c.tunnel(d+260)||!c.tunnel(d-260))&&!arakawa(c,d),radius=quality==='low'?1:2
   const state=key(i,j)+':'+active+':'+radius
   if(this.previous!==state){
    this.previous=state;const near:{id:string;dist:number}[]=[]
    if(active)for(let a=i-radius;a<=i+radius;a++)for(let b=j-radius;b<=j+radius;b++){
-    const id=key(a,b);if(this.available.has(id))near.push({id,dist:(a+.5-p.x/256)**2+(b+.5-p.z/256)**2})
+    const id=key(a,b);if(this.available.has(id)||site?.[id])near.push({id,dist:(a+.5-p.x/256)**2+(b+.5-p.z/256)**2})
    }
    near.sort((a,b)=>a.dist-b.dist);this.ordered=near.map(n=>n.id);this.wanted=new Set(this.ordered)
    for(const [id,e] of this.sectors)if(!this.wanted.has(id)){this.drop(e);this.sectors.delete(id)}
@@ -125,8 +154,8 @@ export class StreetCorridor{
   if(mode!==this.mode){this.mode=mode;for(const e of this.sectors.values())if(e.walls)e.walls.material=this.skyline.wallMaterial(mode)}
   let uploaded=false
   for(const id of this.ordered){
-   if(this.sectors.has(id)||this.failed.has(id)||this.inflight.has(id))continue
-   const data=this.ready.get(id)
+   if(this.sectors.has(id)||!site?.[id]&&(this.failed.has(id)||this.inflight.has(id)))continue
+   const data=site?.[id]??this.ready.get(id)
    if(data){if(!uploaded){this.sectors.set(id,this.make(id,data,mode));this.ready.delete(id);uploaded=true}continue}
    if(this.inflight.size>=3)continue
    const req=new AbortController();this.inflight.set(id,req)
@@ -141,5 +170,5 @@ export class StreetCorridor{
   }
  }
  dispose(){this.dead=true;this.packs.dispose();for(const q of this.inflight.values())q.abort();for(const e of this.sectors.values())this.drop(e)
-  this.ready.clear();this.sectors.clear();this.asphalt.dispose();this.roof.dispose()}
+  this.ready.clear();this.sectors.clear();this.foot.dispose();this.asphalt.dispose();this.roof.dispose()}
 }

@@ -2,6 +2,10 @@
 
 **This is the simulator, not a release or an instruction to merge.** Current follow-up candidate: `codex/tokyo-followup-integrated` (new branch). Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
 
+## Station appearance: independent branch (3 complexes)
+
+Candidate: `codex/tokyo-station-visual-fidelity`. [Source register, walk-through and matched-camera A/B screenshots](stations/visual-fidelity.md). Kanda JR/Metro, Awajicho M19 and three Ginza gate zones; Kanda north and Ginza A3 street details only. **Not** a survey of all stations, not on main. Compare an identifiable feature at the correct platform/gate, not just the station name.
+
 ## Follow-up integration: what a player can check
 
 The original nightly is preserved. These corrections belong to the new candidate; individual patch results and combined observations are different evidence.

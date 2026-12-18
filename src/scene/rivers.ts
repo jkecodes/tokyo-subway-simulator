@@ -174,8 +174,8 @@ export class Rivers{
     this.mapped=new Riverside(this.c,this.kit,this.material,data,atlas)
     this.scene.add(this.mapped.root)
   }
-  update(d:number,time:number,mode:LightMode){
-    this.landscape.update(d)
+  update(d:number,time:number,mode:LightMode,streetEye?:{x:number;z:number}){
+    this.landscape.update(d,streetEye)
     this.mapped?.update(this.c.frame(d).x,mode==='day'?.9:mode==='dusk'?.36:.029)
     this.material.uniforms.phase.value=time%2056
     this.material.uniforms.tint.value.set(mode==='day'?0xe0efff:mode==='dusk'?0xc5a18e:0x223043)

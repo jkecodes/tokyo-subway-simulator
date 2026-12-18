@@ -1,3 +1,5 @@
+import {streetViewpoint} from '../station-realism/visual-profile.ts'
+import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
 import {KandaView} from '../kanda/view.ts'
 import {DoorwayView} from './doorway-view.ts'
@@ -73,6 +75,22 @@ export class RailWorld {
   get riding(){return this.mode==='passenger'||this.mode==='window'}
   get listenerCar(){return this.riding||this.mode==='platform'?this.car:0}
   walker?:Walker
+  private preview?:{node:number;x:number;z:number;eye:number;yaw:number;startYaw:number;startPitch:number}
+  private entrance?:{site:NonNullable<ReturnType<typeof streetViewpoint>>;x:number;z:number}
+  get exteriorPreview(){return !!this.preview}
+  get verifiableEntrance(){
+    const st=this.footStation
+    if(!this.onPlatform||!st||this.walker?.positionName!=='exit-top'||this.walker.paid||st.ground===undefined)return
+    return this.entrance?.site
+  }
+  toggleExteriorView(){
+    if(this.preview){this.preview=undefined;return}
+    const v=this.verifiableEntrance,st=this.footStation
+    if(!v||!st||st.ground===undefined)return
+    const e=this.entrance
+    if(e)this.preview={node:v.node,x:e.x-v.back*Math.sin(v.yaw)+2*Math.cos(v.yaw),z:e.z-v.back*Math.cos(v.yaw)-2*Math.sin(v.yaw),
+      eye:(this.rivers.landscape.surface(e.x,e.z)??st.ground)+1.65,yaw:v.yaw+Math.PI-Math.atan2(2,v.back),startYaw:this.rot.x,startPitch:this.rot.y}
+  }
   footStation?:Platform
   dispatch!:Dispatch
   clockStart=Date.now()/1000
@@ -434,7 +452,7 @@ export class RailWorld {
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
     const pitch=this.rot.y+(this.mode==='window'?-.04:-.089),fov=this.fov+viewSettings[this.mode]-viewSettings.platform
-    this.switchTo('platform');this.rot={x:yaw,y:pitch};this.fov=fov;this.footStation=st
+    this.preview=undefined;this.switchTo('platform');this.rot={x:yaw,y:pitch};this.fov=fov;this.footStation=st
     this.doorwayView.capture(this.camera,this.poseTime)
     this.facilities.reset()
     this.makeFootWalker(st,d,near,near,far)
@@ -443,9 +461,11 @@ export class RailWorld {
   }
   private makeFootWalker(st:Platform,d:number,x:number,near:number,far:number){
     const c=this.course
+    const site=streetViewpoint(st.stop.name),mapped=site&&entranceSurvey(st.stop)?.exits.find(e=>e.node===site.node)
+    this.entrance=site&&mapped?{site,x:mapped.xy[0],z:mapped.xy[1]}:undefined
     const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
-    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w);this.accessScene.update(w)
+    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop);this.accessScene.update(w)
     void this.prepareStreet();return w
   }
   /** Enter only the destination's public stair landing after walking its full street approach.
@@ -630,7 +650,7 @@ export class RailWorld {
       for(const s of c.stations)if(s.d>=d-290&&s.d<d+680&&!this.stations.has(s.index)){
         const run=s.index>=this.sim.calls[0].index&&s.index<=this.sim.final.index?
           {type:this.sim.service,destination:this.sim.final.stop,pass:!this.sim.calls.includes(s)}:undefined
-        const station=new Station(c,this.kit,s,this.net,this.scene,this.renderer,run)
+        const station=new Station(c,this.kit,s,this.net,this.scene,this.renderer,run,(x,z)=>this.rivers.landscape.surface(x,z))
         this.stations.set(s.index,station)
       }
     }
@@ -657,9 +677,9 @@ export class RailWorld {
         }
       }
     }
-    this.city.update(d,this.day)
-    this.rivers.update(d,this.sim.elapsed,this.day)
-    this.corridorStreet.update(d,prefs.quality,this.day)
+    this.city.update(d,this.day,this.preview)
+    this.rivers.update(d,this.sim.elapsed,this.day,this.preview)
+    this.corridorStreet.update(d,prefs.quality,this.day,this.preview)
   }
   private locate(now=performance.now()){
     this.poseTime=now
@@ -695,6 +715,12 @@ export class RailWorld {
       const e=c.place(along,lat,h),frame=c.frame(along)
       this.point.set(e.x,e.y,e.z);camera.position.copy(this.point)
       camera.rotation.set(this.rot.y,frame.yaw+this.rot.x,0,'YXZ')
+      if(this.preview&&!this.verifiableEntrance)this.preview=undefined
+      const preview=this.preview
+      if(preview){
+        camera.position.set(preview.x,preview.eye,preview.z)
+        camera.rotation.set(.09+this.rot.y-preview.startPitch,preview.yaw+this.rot.x-preview.startYaw,0,'YXZ')
+      }
     }else if(mode==='exterior'){
       const {x:delta,d:pd,height}=exterior(c,front,face,turn,tilt,small)
       this.eyeDistance=pd
@@ -761,6 +787,7 @@ export class RailWorld {
       if(Math.abs(ray)<28)outside=smoothstep(-19,17,ray)
       if(underground&&ray<=1)sky=Math.max(sky,smoothstep(-210,-42,ray))
     }
+    if(this.preview){outside=1;sky=1}
     const skyMap=light==='day'?this.kit.sky:this.kit.darkSky
     this.scene.background=sky>0?skyMap:dark
     this.scene.backgroundIntensity=(nightTime?.022:twilight?.72:.64)*sky

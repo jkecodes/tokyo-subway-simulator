@@ -281,6 +281,7 @@ export class Game {
         return
       }
       case 'access-tap':if(!this.world.surface)this.world.walker?.tap();return
+      case 'access-exterior':world.toggleExteriorView();return
       case 'access-wait':this.world.skipToApproach();return
       case 'access-link':{
         const end=this.world.adjoiningPortal
