@@ -226,7 +226,8 @@ Report format (one row per reproducible result):
 
 ### 出口・街道・轉乘（branch `claude/p7-exits`，基於 `claude/p6-platform-layouts`）
 - 所有站（渋谷、神田除外，保留原手作）：出站後在非付費區選真實出口，走到出口實際座標，上樓到街道（GSI DEM 地形、面向外），沿 OSM／底圖人行道走到同站另一出口再下樓。出口連到建物／地下街／他站時，誠實標示「內部未實作」並停止。
-- 出口來源：docs/stations/exits/exits.csv（另一個 agent 撰寫中，本分支未提交）→ `node scripts/stations/build-exits.mjs` 產生 src/station-access/exits.generated.ts；目前為空表，改用 OSM atlas（2,014 個出口、417 站）。
-- 轉乘：表参道 G/Z 同方向對面月台、赤坂見附 G/M 上下層、九段下 Z→押上／S→新宿 對面月台為有出處的付費區內轉乘；其他 148 個多線站為「示意：出一條線的閘門、經非付費區、進另一條線的閘門」。transfers.csv 提交後可覆寫。
-- npm test 457/457、build 成功；**沒有瀏覽器，未實玩、未截圖**。**待 Muse QA**：表参道出口與 G↔Z 轉乘、赤坂見附 G↔M、九段下 Z↔S、任意站出口上街；渋谷／神田／蔵前／銀座回歸。
-- 仍簡化：站內通道為示意（只有兩端位置真實）；街道建物只有 urban pack 範圍（145 個出口）有，其他只有街道線；294 個出口沒有街道資料（12 m 平台）。完整說明見 docs/stations/exits-system.md。
+- 資料：docs/stations/exits/（exits.csv 2,656 列、transfers.csv 292 列、research.json、build.py；說明見其 README）已提交 → `node scripts/stations/build-exits.mjs` 產生 src/station-access/exits.generated.ts。
+- 出口（實際資料）：**417 站有出口步行**、**2,014 個有座標的出口**（1,290 有編號、724 為無 ref 的 OSM 節點；740 個低可信度標「要確認」）；只有 54 個有研究補的名稱／去向。另有 225 站的 592 列沒有座標，不能走、不猜位置。
+- 轉乘（實際資料）：148 個多線站、2,952 個方向別月台間轉乘；**有出處的版面路線 18**（表参道、赤坂見附、九段下），**轉乘表 2,934**，**示意 0**；付費區內 1,860、經兩道閘門 1,092；392 個（規則預設 low 或註明 verify）標「要確認」。轉乘表的 paid 覆寫示意預設；轉乘只用兩條線自己的閘門與連絡，不借第三條線。到不同名車站的 9 列（有楽町→日比谷 等）只保留參考、未做站外步行；遊戲沒有的路線 14 列（東京モノレール 等）捨棄並註記。
+- 程式 SHA `c9656a1f80114956c554d37b824abb8917fb5f02`；npm test 458/458、build 成功；**沒有瀏覽器，未實玩、未截圖**。**待 Muse QA**：表参道出口與 G↔Z／G↔C 轉乘、赤坂見附 G↔M、九段下 Z↔S／T、新橋 G↔A（經兩閘門）與地下街出口 7、任意站出口上街；渋谷／神田／蔵前／銀座回歸。
+- 仍簡化／缺口：592 個出口沒有座標；多數出口 connects_to 未知（當作上街）；站內通道為示意（只有兩端位置真實）；街道建物只有 urban pack 範圍有，其他只有街道線；Metro↔Toei 不在東京 Metro 改札外清單者預設 paid（low）。完整說明見 docs/stations/exits-system.md。
