@@ -33,3 +33,6 @@ The distribution includes notices under `public/licenses/` in source and `licens
 The independent [public passenger station atlas](public/data/stations/README.md) is an adapted ODbL 1.0 database (© OpenStreetMap contributors, Geofabrik Kanto). It is not licensed under the software MIT license.
 
 **Taiwan UI Subset** (`public/fonts/taiwan-ui-{regular,bold}.woff`): a renamed Traditional Chinese glyph subset of Noto Sans CJK TC Regular and Bold, from the Noto CJK project (https://github.com/notofonts/noto-cjk). Source: Debian fonts-noto-cjk, Regular and Bold TTCs, face 3. Subset with fonttools for the simulator's controls, not a new design. SIL Open Font License 1.1: `public/licenses/Taiwan-UI.txt`.
+
+### Two named entrance surroundings
+`public/data/stations/entrance-blocks-odbl.json` is a separately attributed Open Database Licence 1.0 extract, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). See [source list, original API bounds, generation and limitations](docs/stations/visual-fidelity.md). Do not relicense the data under the code's MIT license. The geometry generator, original finish patterns and texture/plate artwork contain no operator or field photographs.

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {createStationSurface,isStationSurface} from './station-surfaces.ts'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {random} from './geometry.ts'
 import type {Preferences} from '../ui.ts'
@@ -96,6 +97,8 @@ export class Surfaces{
     }
   }
   material(key:string,vertex=false):Mat{
+    if(!this.released&&!this.items.has(key)&&isStationSurface(key))
+      this.set(key,createStationSurface(key,t=>this.keep(t)))
     const mat=this.items.get(key)
     if(!mat)throw Error('Unknown material '+key)
     if(!vertex)return mat

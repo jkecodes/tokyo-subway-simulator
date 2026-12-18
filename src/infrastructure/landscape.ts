@@ -95,10 +95,10 @@ export class CorridorLandscape{
   if(wp.length){const water=new T.BufferGeometry();water.setAttribute('position',new T.Float32BufferAttribute(wp,3));group.add(new T.Mesh(water,this.river))}
   return group
  }
- update(d:number){
+ update(d:number,streetEye?:{x:number;z:number}){
   if(this.disabled||!terrain||!this.hydro)return
-  const c=this.c,p=c.frame(d),i=Math.floor(p.x/1024),j=Math.floor(p.z/1024)
-  const active=!c.tunnel(d)||!c.tunnel(d+300)||!c.tunnel(d-300)
+  const c=this.c,p=streetEye??c.frame(d),i=Math.floor(p.x/1024),j=Math.floor(p.z/1024)
+  const active=!!streetEye||!c.tunnel(d)||!c.tunnel(d+300)||!c.tunnel(d-300)
   // The existing detailed Tozai model includes engineered banks, water, roads and terrain here.
   const special=c.line.code==='T'&&arakawa(c,d),k=i+','+j+':'+active+':'+special
   if(this.key===k)return

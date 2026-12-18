@@ -6,7 +6,8 @@ import {chromium} from 'playwright'
 import {basename,resolve} from 'node:path'
 import {mkdir,writeFile} from 'node:fs/promises'
 async function verify(){
-const passageQA=process.argv.includes('--public-passage')
+const passageQA=process.argv.includes('--public-passage'),kanda=process.argv.includes('--kanda-north')
+const entranceName=kanda?'kanda-north':'ginza-a3-on-foot',frontMaterial=kanda?'field-front-kanda-north':'field-front-ginza-a3'
 const left=process.argv.includes('--left'), waiting=process.argv.includes('--waiting')
 const base='http://127.0.0.1:'+Number(process.env.PORT||5287),original=process.argv.includes('--baseline')
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
@@ -42,14 +43,20 @@ try{
           window.requestAnimationFrame=()=>0;game.world.render=()=>{}
           for(let i=0;i<Math.ceil(seconds*30);i++)tick(game.last+1000/30)
         } finally{game.world.render=draw;window.requestAnimationFrame=raf}
-        draw.call(game.world,performance.now())
+        // Optional software-GPU audit: still run scene advance, poses and lighting on
+        // every input, but draw the expensive final film only at explicit captures.
+        const film=game.world.film, paint=film?.render
+        try{
+          if(${!!process.env.INSPECT_CAPTURE_ONLY}&&film)film.render=()=>{}
+          draw.call(game.world,performance.now())
+        }finally{if(film)film.render=paint}
       }
     };`})
   })
   await page.goto(base+'/?photo=0'+(process.argv.includes('--clock-tw')?'&lang=zh-Hant':''),{waitUntil:'domcontentloaded'})
   const act=v=>page.locator('[data-do="'+v+'"]:visible').first().click()
-  await page.waitForSelector('#card');await act('search');await page.locator('#query').fill(left?'Shimbashi':'Ginza')
-  await boardTestStation(page,'G',left?7:8);await act('ride')
+  await page.waitForSelector('#card');await act('search');await page.locator('#query').fill(kanda?'Kanda':left?'Shimbashi':'Ginza')
+  await boardTestStation(page,kanda?'J':'G',kanda?1:left?7:8);await act('ride')
   await page.waitForFunction(()=>window.__ride?.stage==='on',null,{timeout:180000})
   assert(await page.locator('#view').evaluate(el=>el.getContext('webgl2')?.drawingBufferWidth>0))
   const snap=()=>page.evaluate(()=>{const {sim:s,world:k}=window.__ride,w=k.walker
@@ -57,6 +64,15 @@ try{
   const tick=s=>page.evaluate(n=>window.__tick(n),s)
   const move=async(code,s)=>{await page.keyboard.down(code);await tick(s);await page.keyboard.up(code)}
   const capture=async(name)=>{if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.locator('#view').screenshot({path:process.env.CAPTURE_DIR+'/'+name+'.png',timeout:90000})}}
+  const inspectCapture=async(name)=>{
+    if(!process.env.INSPECT_DIR)return
+    const png=await page.evaluate(()=>{
+      const {world}=window.__ride;world.render(performance.now())
+      return world.canvas.toDataURL('image/png').split(',')[1]
+    })
+    await mkdir(process.env.INSPECT_DIR,{recursive:true})
+    await writeFile(resolve(process.env.INSPECT_DIR,name+'.png'),Buffer.from(png,'base64'))
+  }
   const init=await snap(),out=init.side>0?'KeyD':'KeyA',back=init.side>0?'KeyA':'KeyD'
   console.log('initial',init)
   if(original){
@@ -135,7 +151,12 @@ try{
     }
     await capture('platform')
     // Follow the landing, not the track. Speak to the real keyboard handler; inspect local metre coordinates only to plan directions.
-    w=await snap();await go(w.stair.d-1.0);await go(undefined,w.stair.x);await go(w.gate-.45)
+    w=await snap();if(kanda)await go(undefined,w.stair.x-1.6);await go(w.stair.d-1.0);await go(undefined,w.stair.x)
+    if(process.argv.includes('--entrance-preview')){
+      await go(w.top+.9);await page.waitForTimeout(650);await tick(.03)
+      await inspectCapture(kanda?'kanda-gate':'ginza-gate')
+    }
+    await go(w.gate-.45)
     w=await snap();assert.equal(w.zone,'paid-concourse');assert(w.paid)
     await move('KeyW',.7);w=await snap();assert(w.paid);assert.equal(w.notice,'tap')
     await capture('inside-gate');await page.keyboard.press('KeyE');await move('KeyW',.48);w=await snap();assert(!w.paid);assert.equal(w.permit,0)
@@ -167,10 +188,42 @@ try{
       }else await move('KeyD',9);
       w=await snap();assert.equal(w.zone,'public-passage');assert(w.visited.length>=2,'walk to named connected node')
       await capture('underground-passage');await move('KeyA',(w.x-w.stair.x)/2.35);w=await snap();assert.equal(w.zone,'unpaid-concourse')
-    }else assert(left,'Ginza should have a verified unpaid link')
+    }else assert(left||kanda,'Ginza should have a verified unpaid link')
     await go(w.top+22);w=await snap();assert.equal(w.zone,'exit-top');const limit=w.d;await move('KeyW',2);assert.equal((await snap()).d,limit)
-    await capture('exit-landing');await go(w.gate+.5);await page.keyboard.press('KeyE');await go(w.stair.d-1);assert.equal((await snap()).zone,'platform')
-    console.log('PASS: wrong side blocked; walk out/back; train departs independently; denial and taps both ways; upper landing cap and return to platform. Public passage tested:',!left)
+    await capture('exit-landing')
+    if(process.argv.includes('--entrance-preview')){
+      const ex=page.locator('[data-act=access-exterior]')
+      assert.match(await ex.innerText(),kanda?/北口/:/A3/);await ex.click();await tick(.08)
+      // Let offline street tile reads settle; production uploads at most one tile per frame.
+      for(let i=0;i<10;i++){await page.waitForTimeout(65);await tick(.04)}
+      const state=await page.evaluate(async frontMaterial=>{
+        const k=window.__ride.world,T=await import('/node_modules/.vite/deps/three.js')
+        const ray=new T.Raycaster(),matches=[]
+        k.scene.updateMatrixWorld(true)
+        const projected=[]
+        k.scene.traverse(mesh=>{
+          if(mesh.material?.name!==frontMaterial||!mesh.isInstancedMesh)return
+          for(let i=0;i<mesh.count;i++){
+            const m=new T.Matrix4(),pt=new T.Vector3();mesh.getMatrixAt(i,m)
+            pt.setFromMatrixPosition(m.premultiply(mesh.matrixWorld)).project(k.camera)
+            projected.push(pt.toArray());if(Math.abs(pt.x)>1||Math.abs(pt.y)>1||pt.z>1||pt.z< -1)continue
+            ray.setFromCamera(pt,k.camera)
+            const hit=ray.intersectObjects(k.scene.children,true).find(h=>{let obj=h.object;while(obj){if(!obj.visible)return false;obj=obj.parent}return true})
+            if(hit)matches.push(hit.object.material?.name)
+          }
+        })
+        ray.set(k.camera.position,new T.Vector3(0,-1,0))
+        const ground=ray.intersectObjects(k.scene.children,true).find(h=>h.object.parent?.name?.startsWith('Survey terrain'))
+        return {pavement:!!k.scene.getObjectByName('Public approach pavement'),blocks:!!k.scene.getObjectByName('Surveyed buildings'),ground:ground?.distance,preview:k.exteriorPreview,paid:k.walker.paid,d:k.walker.d,projected,matches:[...new Set(matches)],cam:k.camera.position.toArray()}
+      },frontMaterial)
+      console.log(entranceName+' player exterior:',state)
+      assert(state.preview&&!state.paid);assert.equal(state.d,limit);assert(state.pavement&&state.blocks,'real approach and building footprint layer is visible')
+      assert(state.ground>.9&&state.ground<2.8,'standing above actual streamed DEM; entrance cannot float in empty sky')
+      assert(state.matches.includes(frontMaterial),'actual entrance sign visible')
+      await inspectCapture(entranceName);await capture(entranceName);await ex.click();await tick(.08);assert.equal((await snap()).d,limit)
+    }
+    await go(w.gate+.5);await page.keyboard.press('KeyE');await go(w.stair.d-1);assert.equal((await snap()).zone,'platform')
+    console.log('PASS: wrong side blocked; walk out/back; train departs independently; denial and taps both ways; upper landing cap and return to platform. Public passage tested:',!left&&!kanda)
   }
   assert.deepEqual(errors,[])
 }finally{await browser.close()}

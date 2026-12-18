@@ -9,7 +9,7 @@ import {facilityButtons,facilityPanel,facilityDirections} from '../station-facil
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div>
-<button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}
+<button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
@@ -18,6 +18,10 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const door=el.querySelector<HTMLButtonElement>('[data-act=access-door]')!,tap=el.querySelector<HTMLButtonElement>('[data-act=access-tap]')!,link=el.querySelector<HTMLButtonElement>('[data-act=access-link]')!
   el.hidden=s.mode!=='ride'||(!w&&(!world.riding||s.doors<.99||s.phase!=='open'));if(el.hidden)return
   const wait=el.querySelector<HTMLButtonElement>('[data-act=access-wait]')!
+  const exhibit=el.querySelector<HTMLButtonElement>('[data-act=access-exterior]')!
+  const site=world.verifiableEntrance
+  exhibit.hidden=!site
+  if(site)exhibit.textContent=world.exteriorPreview?tr('出口踊り場に戻る','Back to landing','回到出口平台'):tr('出口外観を見る：','View entrance: ','查看出口外觀：')+site.tag
   wait.hidden=true
   if(showKanda(el,world))return
   if(facilityPanel(el,world))return
@@ -51,6 +55,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
       wait.textContent=tr('次の接近まで待つ','Wait until approach')+' '+plateTime(r.dep)+' (J)'
     }
   }
+  if(site)hint=tr('確認済みの出口外観・周辺（徒歩移動ではありません）','Documented entrance view, not a walking link','已核對的出口外觀，非步行連通道')+' · © OpenStreetMap contributors · ODbL'
   const facilities=facilityDirections(world)
   label('#foot-directions',facilities?hint+' · '+facilities:hint)
   door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')

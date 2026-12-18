@@ -1,3 +1,5 @@
+import {visualProfile} from '../station-realism/visual-profile.ts'
+import {ginzaGate} from '../station-realism/gate-architecture.ts'
 import * as T from 'three'
 import type {Course} from '../course.ts'
 import {Batch} from '../scene/geometry.ts'
@@ -11,7 +13,7 @@ import {drawPassage} from './passage-view.ts'
 export class AccessScene{
   private shell:Batch;private paddle:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>
   private publicHall?:Batch;private hallKey=''
-  constructor(privateCourse:Course,kit:Surfaces,scene:T.Scene,private w:Walker){
+  constructor(privateCourse:Course,kit:Surfaces,scene:T.Scene,private w:Walker,stop?:{name:string;code:string}){
     w.onChoice=()=>this.update(w)
     const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,atGrade=s.rise<0,h=s.floor+s.rise+(atGrade?0:.36)
     const floor=(a:number,z:number,y:number)=>b.box('base',d+(a+z)/2,x,y-.09,2.64,.18,z-a,0xc4c3b6)
@@ -60,6 +62,8 @@ export class AccessScene{
     b.box('steel',d+endOfExit+.20,x,h2+.48,2.66,.96,.10,0x5d716d)
     b.box('strip',d+endOfExit+.13,x,h2+.86,2.3,.05,.029,0xffcd68)
     placard(atGrade?'foot-grade-limit':'foot-limit',atGrade?'1F　地上出口':'出口階段  ／  終点',atGrade?'1F · street exit':'End of walkable area',d+endOfExit+.12,h2+.72,0,1.8)
+    const profile=stop&&visualProfile(stop)
+    if(profile?.gate&&profile.accent)ginzaGate(b,d+flight.gate,x,h,profile.gate,profile.accent)
     scene.add(b.finish().group)
     const p=this.paddle=new T.Mesh(new T.BoxGeometry(.99,.49,.08),new T.MeshBasicMaterial({color:0xb04c47}));scene.add(p)
     p.position.copy(b.coord(d+flight.gate,x,h+.63));p.rotation.y=b.frame(d+flight.gate).yaw

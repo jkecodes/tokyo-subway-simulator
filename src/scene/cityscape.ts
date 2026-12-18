@@ -119,7 +119,7 @@ export class Skyline{
   private trackRoof=(x:number,z:number,w:number,l:number,angle:number)=>this.envelope.floor(x,z,w,l,angle)
   constructor(scene:T.Scene,kit:Surfaces,c:Course,surface:Surface){this.scene=scene;this.kit=kit;this.c=c;this.renderedSurface=surface}
   async load(){
-    if(!this.c.track.zones.some(z=>!z[1]))return
+    if(!this.c.track.zones.some(z=>!z[1])&&!this.c.stations.some(p=>p.stop.name==='銀座'||p.stop.name==='神田'))return
     this.envelope=new Clearance(this.c)
     const [all,sky]=await Promise.all([cached??=parse(),unzip('/data/sky.bin')])
     this.all=all;this.distant=JSON.parse(new TextDecoder().decode(sky))
@@ -213,11 +213,11 @@ export class Skyline{
     this.scene.add(b.finish().group)
     this.horizon.group.traverse(o=>{o.castShadow=false;o.receiveShadow=false})
   }
-  update(d:number,mode:LightMode){
+  update(d:number,mode:LightMode,streetEye?:{x:number;z:number}){
     if(!this.all.size)return
-    const p=this.c.frame(d)
+    const f=this.c.frame(d),p=streetEye?{...f,x:streetEye.x,z:streetEye.z}:f
     const i=Math.floor(p.x/tile),j=Math.floor(p.z/tile)
-    const active=!this.c.tunnel(d)||!this.c.tunnel(d+300)||!this.c.tunnel(d-300)
+    const active=!!streetEye||!this.c.tunnel(d)||!this.c.tunnel(d+300)||!this.c.tunnel(d-300)
     const aboveWater=this.c.track.water?.some(([a,b])=>a-225<d&&d<b+220)
     const special=arakawa(this.c,d),missing=terrain?.at(p.x,p.z)==null
     const state=special?'river':missing?'fallback':'dem'

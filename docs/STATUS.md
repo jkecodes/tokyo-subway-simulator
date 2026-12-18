@@ -1,8 +1,20 @@
 # Tokyo simulator: integration and independent player QA
 
-**This is the simulator, not a release or an instruction to merge.** Current follow-up candidate: `codex/tokyo-followup-integrated` (new branch). Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
+**This is the simulator, not a release or an instruction to merge.** Current visual candidate: `codex/tokyo-visual-fidelity`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
 
-## Follow-up integration: what a player can check
+## Visual fidelity: what to inspect
+
+This is a *new branch*, not a replacement for the previous integration and not a rendering of every individual Tokyo building. Start with Setagaya (SG / RM) or Futako-shinchi on Den-en-toshi. Use the train **window** and exterior views, not the 2D atlas. Look for differences between small houses, recessed balconies, shopfronts, glazed offices and sheds; compare day and night. [Original facade atlas, geometry, A/B plates and limits](urban-facades.md).
+
+The appearance rules were applied to 249,405 existing mapped footprint components; they add **zero** to geographic coverage. 1,222 have matched source wall-colour hints and 2,904 have a mapped land-use hint. The six families / 24 palette or phase variants, floors, windows and roof forms are representative, not 249,405 individually surveyed designs. Legacy skyline and named landmark renderers are separate. Keep original data licence and source details intact.
+
+At **Kanda, Awajicho and Ginza**, eight route/station IDs and two individual entrances have reviewed visual features. Compare the M19 tiled platform, JR Kanda canopy, G/M/H gate ceiling patterns and Ginza A3 entrance. [Sources, before/after plates and walk-through](stations/visual-fidelity.md) · [12 original procedural station materials](stations/custom-finishes.md). The exterior option is an inspection viewpoint, not a new walkable shortcut. Ginza A3 and the JR Kanda north entrance replace the base street meshes for their affected cells; their separately surveyed footprints do not borrow colour or land-use tags from unrelated corridor tile rows. No claim of exact dimensions, every finish, other entrances or whole city coverage.
+
+**Combined acceptance:** 364/364 automated tests and a production client/worker build passed. Normal-material Chromium/WebGL, 540×360: at Setagaya 1,800 m the same passenger-window frame changed 44,207 pixels by day and 23,557 by night vs. the previous branch. Exterior frames changed 45,232 and 30,558, respectively. Window draw calls stayed at 44; exterior stayed at 124. This does not measure every route or device FPS.
+
+In-game checks entered through the map, alighted, walked around the stairwell, traversed the ticket gate, inspected the mapped exterior and returned to the platform at **Ginza G09/A3** and **JR Kanda J02/North**. Both player views showed the correct nameplate, pavement and building layer, with the camera 1.68 m above rendered terrain. [Ginza walkthrough pictures](stations/finishes/player.webp) · [JR north player's exterior view](stations/finishes/kanda-north-player.webp). Fixed-camera WebGL checks at G13, M19, J02, G09, M16 and H09 additionally covered platforms, gates and entrances. A view from the exit landing is **not** a walkable path through all surrounding streets.
+
+## Prior follow-up integration: what a player can check
 
 The original nightly is preserved. These corrections belong to the new candidate; individual patch results and combined observations are different evidence.
 
@@ -89,11 +101,11 @@ Use a separate checkout. **Do not fix code, change branch contents, merge, or ma
 
 ### 可直接貼給 Muse 的驗收指令
 
-> 請獨立驗證 `jkecodes/tokyo-subway-simulator` 的 `codex/tokyo-followup-integrated`。先記下 `git rev-parse HEAD` 的完整 SHA，用下方指令在自己的環境重新測試，再照上面第 1～9 項以玩家角度走一遍。不要改程式、不要合併，也不要只看實作文件就判定通過。請分別記錄「通過／失敗／未測／受阻」；每個結果附路線、站號、車型、行進方向、語言、時間、裝置或視窗尺寸，以及可重現步驟和短片時間碼或截圖。特別查：同線一般與多段直通、急行越站與 LCD／播報是否一致、各站編號徽章、地下與地面轉乘的閘門和刷卡、開關門時自然上下車、月台安全界線、列車離站後等到下一班並重新上車、站牌的時間／目的地／車種、綠色車廂的兩層樓與實際車門、車窗地形和有根據的平交道、360° POV、小地圖、M 隱藏、輕微動態模糊及減少動態效果。對照引用的日期與官方來源，分清真實連通、來源定位、近似建模與未知。原尺寸及降材質驗收分開記，所有未測範圍要列出；不需要替我們把不完整項目修成通過。
+> 請獨立驗證 `jkecodes/tokyo-subway-simulator` 的 `codex/tokyo-visual-fidelity`。先記下 `git rev-parse HEAD` 的完整 SHA，用下方指令在自己的環境重新測試，再照上面第 1～9 項以玩家角度走一遍。不要改程式、不要合併，也不要只看實作文件就判定通過。請分別記錄「通過／失敗／未測／受阻」；每個結果附路線、站號、車型、行進方向、語言、時間、裝置或視窗尺寸，以及可重現步驟和短片時間碼或截圖。特別查：同線一般與多段直通、急行越站與 LCD／播報是否一致、各站編號徽章、地下與地面轉乘的閘門和刷卡、開關門時自然上下車、月台安全界線、列車離站後等到下一班並重新上車、站牌的時間／目的地／車種、綠色車廂的兩層樓與實際車門、車窗地形和有根據的平交道、360° POV、小地圖、M 隱藏、輕微動態模糊及減少動態效果。對照引用的日期與官方來源，分清真實連通、來源定位、近似建模與未知。原尺寸及降材質驗收分開記，所有未測範圍要列出；不需要替我們把不完整項目修成通過。
 
 ### Reproduce and report
 
-    git fetch origin codex/tokyo-followup-integrated
+    git fetch origin codex/tokyo-visual-fidelity
     git switch --detach FETCH_HEAD
     git rev-parse HEAD
     npm ci
@@ -113,7 +125,7 @@ Report format (one row per reproducible result):
 
 ## 6.3 Astra 接手／下一步
 
-以下給 **JKE 自己的 Codex**。從本分支另開一次一項的 `codex/...` 改善分支，勿覆蓋 `main`、`feature/train-vision` 或本次交付分支；不要自行合併。先 `git fetch origin codex/tokyo-followup-integrated`、`git switch --detach FETCH_HEAD`、`git rev-parse HEAD HEAD^{tree}`。以本次 **351 項測試**的 follow-up 分支為起點；原 nightly 的 319 項測試只作歷史比較，而不是拿私人的 Train-Display 主程式整份貼過來。建議從 P0 依序處理：
+以下給 **JKE 自己的 Codex**。從本分支另開一次一項的 `codex/...` 改善分支，勿覆蓋 `main`、`feature/train-vision` 或本次交付分支；不要自行合併。先 `git fetch origin codex/tokyo-visual-fidelity`、`git switch --detach FETCH_HEAD`、`git rev-parse HEAD HEAD^{tree}`。以本次 **351 項測試**的 follow-up 分支為起點；原 nightly 的 319 項測試只作歷史比較，而不是拿私人的 Train-Display 主程式整份貼過來。建議從 P0 依序處理：
 
 1. **P0 完整遊戲與效能。** 在有硬體加速的 Windows 瀏覽器從首頁選 JT 普通列車→第 4/5 車→上下層→出站→等下一班→再上車。用原始材質和實際 GPU 記錄時間、顯存、截圖（再獨立測低畫質）。雲端 JT 完整進站載入 150 秒逾時，不能算已驗證。看 `src/scene/world.ts`、`src/game.ts`、`src/train/green-layout.ts`、`src/station-access/`、`src/platform-service/`。
 2. **P1 逐車型 LCD 與廣播。** 在同一站、班種、開門側、語言和相同模擬秒數錄兩支片；比較字型、行距、圖示、翻頁、轉場和門側，再修一種車型。從 ZD 的 18000/2020、M/Mb、J、JK 開始，沿 TB 穿兩個直通接點，確認 LCD、月台看板與語音的「車種／真實命名／通過站／物理路線」一致；針對同名異站比對 `src/lcd/connections.ts` 與 `src/pa/journey.ts`，不要用距離猜轉乘。看 `src/lcd/{dualPanel,passengerPages,updateTrainVisionLcd}.ts`、`src/platform-service/board.ts`、`src/station-picker/`。用有日、英語音的實機檢查音量、停頓、切換語言和靜音；3D 放大、斜視時站號字不可擠扁。原始 reference 僅私下比對，不公開私有素材或未授權字型、錄音、影格。

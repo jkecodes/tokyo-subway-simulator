@@ -35,6 +35,7 @@ try{
    await page.waitForFunction(v=>window.streetWorld?.mode===v,view)
   }
   const errors=[],requests=[]
+  if(process.env.FACADE_COMPARE)page.on('console',m=>{if(/GL_INVALID|shader error|VALIDATE_STATUS/i.test(m.text())){console.error(m.text());errors.push(m.text())}})
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.url().includes('/data/streets/')&&!r.ok())requests.push([r.status(),r.url()])})
   page.on('crash',()=>console.error('Browser tab crashed',sample.code))
@@ -94,6 +95,7 @@ try{
     const complete=stream?.wanted.size>0&&[...stream.wanted].every(k=>stream.sectors.has(k)||stream.failed.has(k))
     return road&&building&&complete
   },null,{timeout:90000,polling:400})
+  if(process.env.FACADE_COMPARE)await (await import('./face-probe.mjs')).compareFacades(page,chooseView,sample)
   if(process.env.DENSE_COMPARE){
    for(const view of ['window','exterior']){
     await chooseView(view)
