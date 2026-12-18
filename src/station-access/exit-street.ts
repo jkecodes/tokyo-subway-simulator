@@ -1,6 +1,7 @@
 import type {StreetTile} from '../streets/geometry.ts'
 import {unpackCells,footwayGraph,footwayPath,type XY,type Way,type Footprint} from '../shibuya/footways.ts'
 import type {RealExit} from './exits.ts'
+import {exitStyle,widestNear,type HouseStyle} from './headhouse-style.ts'
 
 /** Surfacing at a real exit, for every station (docs/stations/exits-system.md).
  *
@@ -80,7 +81,7 @@ export const edgeDistance=(p:XY,a:XY,b:XY)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=d
 export function inside(p:XY,r:XY[]){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,zi]=r[i],[xj,zj]=r[j];if((zi>p[1])!==(zj>p[1])&&p[0]<(xj-xi)*(p[1]-zi)/(zj-zi)+xi)c=!c}return c}
 /** Plan distance from a point to a polygon (0 inside). */
 export function ringDistance(p:XY,r:XY[]){return inside(p,r)?0:Math.min(...r.map((a,i)=>edgeDistance(p,a,r[(i+1)%r.length])))}
-function ringsOverlap(a:XY[],b:XY[]){
+export function ringsOverlap(a:XY[],b:XY[]){
   if(a.some(p=>inside(p,b))||b.some(p=>inside(p,a)))return true
   for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++){
     const p=a[i],q=a[(i+1)%a.length],r=b[j],s=b[(j+1)%b.length]
@@ -107,6 +108,8 @@ export interface Headhouse{
   osm?:number
   /** Why no structure stands here, when kind is 'none'. */
   reason?:string
+  /** Every clear orientation enters an estimated carriageway (or the exit point lies in one). */
+  roadConflict?:boolean
 }
 export function wellContains(h:Headhouse,x0:number,z0:number,px:number,pz:number,margin=0){
   if(!h.length)return false
@@ -124,9 +127,26 @@ export function hitsTrack(ring:XY[],bottom:number,top:number,tracks:TrackIndex){
   return tracks.near(cx,cz,r).some(s=>s.top>bottom&&s.bottom<top&&ringDistance([s.x,s.z],ring)<s.half)
 }
 export const WELL_DEPTH=4.6
+/** Carriageway polygons of the mapped ways wider than 4 m (avenues), each segment a rectangle
+ * of the estimated road width. Narrower ways are walked in the carriageway, as in most Tokyo
+ * side streets, so they do not exclude a structure. */
+export function carriageways(ways:readonly Way[]):XY[][]{
+  const out:XY[][]=[]
+  for(const w of ways){
+    if(w.width<=4)continue
+    for(let i=1;i<w.path.length;i++){
+      const a=w.path[i-1],b=w.path[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue
+      const ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l,h=w.width/2
+      out.push([[a[0]-uz*h,a[1]+ux*h],[b[0]-uz*h,b[1]+ux*h],[b[0]+uz*h,b[1]-ux*h],[a[0]+uz*h,a[1]-ux*h]])
+    }
+  }
+  return out
+}
+/** Does a plan outline enter a carriageway? */
+export const onCarriageway=(ring:XY[],roads:readonly XY[][])=>ring.length>=3&&roads.some(r=>ringsOverlap(ring,r))
 /** Choose the exit's structure. `rises`: the walk comes up a stair from below (underground
  * concourse) — a covered stair well; otherwise a shallow doorway portal on the ground. */
-export function placeHeadhouse(exit:{x:number;z:number},inward:[number,number],rises:boolean,buildings:Footprint[],tracks:TrackIndex,ground:Ground):Headhouse{
+export function placeHeadhouse(exit:{x:number;z:number},inward:[number,number],rises:boolean,buildings:Footprint[],tracks:TrackIndex,ground:Ground,roads:readonly XY[][]=[]):Headhouse{
   const p:XY=[exit.x,exit.z],top=ground(exit.x,exit.z)
   const span=(ring:XY[],depth:number,height:number)=>{const hs=ring.map(([x,z])=>ground(x,z));return {bottom:Math.min(...hs)-depth,top:Math.max(...hs)+height}}
   // 1. The small mapped structure whose outline the entrance node lies on (OSM building way).
@@ -146,18 +166,29 @@ export function placeHeadhouse(exit:{x:number;z:number},inward:[number,number],r
     if(!inside([p[0]+ux*.8,p[1]+uz*.8],r)){ux=-ux;uz=-uz}
     return {kind:'none',ux,uz,ring:[],length:0,width:0,height:0,bottom:top,top,osm:(host as Footprint&{osm?:number}).osm,reason:'the entrance is a doorway in a mapped building; its stair is inside that building'}
   }
-  // 2. A procedural surround: try the preferred direction first, then turned.
+  // 2. A procedural surround: try the preferred direction first, then turned. It stays clear of
+  // mapped buildings, train envelopes and avenue carriageways (a structure stands on the pavement).
+  // If the exit point itself is inside an estimated carriageway (the road widths are estimates),
+  // the road test is dropped rather than losing the structure; `roadConflict` says so.
   const [ix,iz]=inward,others=buildings.filter(b=>b!==shelter&&b.ring.length>=3)
-  for(const turn of [0,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4,Math.PI]){
+  const length=rises?7.4:1.6,width=rises?2.8:3,height=rises?2.9:3.1
+  const conflict=roads.some(r=>inside(p,r))
+  for(const useRoads of conflict?[false]:[true,false])for(const turn of [0,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4,Math.PI]){
     const c=Math.cos(turn),s=Math.sin(turn),ux=ix*c-iz*s,uz=ix*s+iz*c
-    const length=rises?7.4:1.6,width=rises?2.8:3,height=rises?2.9:3.1
     const ring=rect(exit.x,exit.z,ux,uz,-.15,length+.35,width+.5)
     if(others.some(b=>ringsOverlap(ring,b.ring)))continue
+    if(useRoads&&onCarriageway(ring,roads))continue
     const v=span(ring,rises?WELL_DEPTH+.6:.4,height+.3)
     if(hitsTrack(ring,v.bottom,v.top,tracks))continue
-    return {kind:'procedural',ux,uz,ring,length:rises?length:0,width:rises?width:0,height,...v}
+    return {kind:'procedural',ux,uz,ring,length:rises?length:0,width:rises?width:0,height,...v,...(useRoads?{}:{roadConflict:true})}
   }
   return {kind:'none',ux:ix,uz:iz,ring:[],length:0,width:0,height:0,bottom:top,top,reason:'every orientation meets a train envelope or a mapped building'}
+}
+/** The structure an exit gets before its street data is loaded: a procedural surround straight
+ * along the stair (the walk's own direction), with nothing around it to avoid. */
+export function provisionalHouse(exit:{x:number;z:number},inward:[number,number],rises:boolean):Headhouse{
+  const [ux,uz]=inward,length=rises?7.4:1.6,width=rises?2.8:3,height=rises?2.9:3.1
+  return {kind:'procedural',ux,uz,ring:rect(exit.x,exit.z,ux,uz,-.15,length+.35,width+.5),length:rises?length:0,width:rises?width:0,height,bottom:-WELL_DEPTH-.6,top:height+.3}
 }
 /** Stair well inside a mapped outline: straight in through the edge the entrance lies on. */
 function wellIn(p:XY,r:XY[]){
@@ -181,30 +212,40 @@ function wellIn(p:XY,r:XY[]){
 export const SPAWN_OUT=2.2
 export interface ExitStreet{
   exit:RealExit;house:Headhouse
+  /** Headhouse archetype and materials (headhouse-style.ts), shared with the view up the stair. */
+  style:HouseStyle
   /** Street point just outside the exit where the player stands on arrival, facing out. */
   spawn:XY
   /** Walkable guided path: spawn → out of the door → along mapped footways → the target's spawn. */
   path:XY[]
   /** Another street exit of the same station the path leads to, if a mapped footway reaches one. */
-  target?:{exit:RealExit;house:Headhouse;spawn:XY}
+  target?:{exit:RealExit;house:Headhouse;style:HouseStyle;spawn:XY}
   /** Where the street line work came from. */
   data:'urban'|'basemap'|'none'
   mapped:boolean
   ways:Way[];buildings:Footprint[]
 }
-type Side={inward:(e:RealExit)=>[number,number];rises:(e:RealExit)=>boolean}
+type Side={inward:(e:RealExit)=>[number,number];rises:(e:RealExit)=>boolean
+  /** Station or line code of the line the exit's corridor leaves from (operator of the headhouse). */
+  code?:(e:RealExit)=>string}
+/** Archetype and materials of one exit, from what the data says about it. */
+export function styleFor(e:RealExit,house:Headhouse,rises:boolean,code:string,ways:readonly Way[]|undefined){
+  return exitStyle({exit:e,code,rises,house,street:ways&&ways.length?widestNear(ways,e.x,e.z):undefined})
+}
 /** The street model at one exit. `others` are the station's other exits. */
 export function exitStreet(o:Side&{exit:RealExit;others:RealExit[];ways:Way[];buildings:Footprint[];data:ExitStreet['data'];tracks:TrackIndex;ground:Ground}):ExitStreet{
-  const {exit}=o,house=placeHeadhouse(exit,o.inward(exit),o.rises(exit),o.buildings,o.tracks,o.ground)
+  const roads=carriageways(o.ways),code=o.code??(()=>'G')
+  const place=(e:RealExit)=>placeHeadhouse(e,o.inward(e),o.rises(e),o.buildings,o.tracks,o.ground,roads)
+  const {exit}=o,house=place(exit),style=styleFor(exit,house,o.rises(exit),code(exit),o.ways)
   const spawn=spawnOf(exit,house),out:XY=[spawn[0]-house.ux*1.5,spawn[1]-house.uz*1.5]
   const graph=footwayGraph(sidewalks(o.ways),Infinity,1.6)
-  const base={exit,house,spawn,data:o.data,ways:o.ways,buildings:o.buildings}
+  const base={exit,house,style,spawn,data:o.data,ways:o.ways,buildings:o.buildings}
   if(graph.nodes.size>1){
     const near=o.others.filter(t=>t.key!==exit.key&&t.connects==='street').map(t=>({t,d:Math.hypot(t.x-exit.x,t.z-exit.z)})).filter(q=>q.d>25&&q.d<450).sort((a,b)=>a.d-b.d)
     for(const {t} of near){
-      const th=placeHeadhouse(t,o.inward(t),o.rises(t),o.buildings,o.tracks,o.ground),ts=spawnOf(t,th)
+      const th=place(t),ts=spawnOf(t,th)
       const r=footwayPath(graph,out,ts)
-      if(r&&r.gaps[0]<25&&r.gaps[1]<25&&r.length<900)return {...base,path:clean([spawn,out,...r.path,ts]),target:{exit:t,house:th,spawn:ts},mapped:true}
+      if(r&&r.gaps[0]<25&&r.gaps[1]<25&&r.length<900)return {...base,path:clean([spawn,out,...r.path,ts]),target:{exit:t,house:th,style:styleFor(t,th,o.rises(t),code(t),o.ways),spawn:ts},mapped:true}
     }
     // No other exit reachable: a stroll to the mapped footway point about 60 m out.
     const aim:XY=[exit.x-house.ux*60,exit.z-house.uz*60]

@@ -10,7 +10,7 @@ import {Complex,staysBelow} from './complex.ts'
 import {complexPlan,coursesAt,faceAt,handBuilt,landingNear,COMPLEX_RADIUS} from './complex-plan.ts'
 import {isThrough} from '../through.ts'
 import {ComplexTrip,type ComplexTarget} from './complex-trip.ts'
-import {cityStreets,exitStreet,groundOf,TrackIndex,urbanNear,cellsNear} from './exit-street.ts'
+import {carriageways,cityStreets,exitStreet,groundOf,placeHeadhouse,TrackIndex,urbanNear,cellsNear} from './exit-street.ts'
 import type {RealExit} from './exits.ts'
 import {flight,type Walker} from './walker.ts'
 
@@ -35,12 +35,18 @@ export class ComplexControl{
     if(this.dead||this.key!==key)return
     const centre={x:st.stop.x,y:st.stop.y},ground=(x:number,z:number)=>terrain?.at(x,z)??null
     const survey=stationSurvey({name:st.stop.name,x:centre.x,y:centre.y})
+    let current:{course:Course;st:Platform}[]=[]
     const build=(courses:{course:Course;st:Platform}[])=>{
-      this.complex=new Complex(complexPlan({name:st.stop.name,centre,courses,origin:{course,st},survey,ground}));this.face=faceAt(course,st,ground).id
+      current=courses
+      const plan=complexPlan({name:st.stop.name,centre,courses,origin:{course,st},survey,ground})
+      if(this.orient.size)plan.inward=Object.fromEntries(this.orient)
+      this.complex=new Complex(plan);this.face=faceAt(course,st,ground).id
     }
     // Exits first (they need only this course); other lines' courses follow, one per frame,
     // so stepping off at a big interchange never freezes the game.
+    this.orient.clear()
     build([])
+    void this.orientExits(key,()=>[{course,st},...current],build)
     const wanted:[string,1|-1][]=[]
     for(const [code,line] of Object.entries(net))if(!isThrough(code)&&line.stops.some(s=>s.name===st.stop.name&&Math.hypot(s.x-centre.x,s.y-centre.y)<=COMPLEX_RADIUS))for(const dir of [1,-1] as const)wanted.push([code,dir])
     for(const [code,dir] of wanted){
@@ -52,6 +58,25 @@ export class ComplexControl{
     }
     const make=(code:string,dir:1|-1)=>code===course.line.code&&dir===course.dir?course:this.courses.get(code+dir)??undefined
     build(coursesAt(net,st.stop.name,centre,make))
+  }
+  /** Exit key → direction of its stair, chosen once from the street data (the same placement the
+   * street walk uses: the mapped shelter outline, else a surround clear of buildings, avenues and
+   * train envelopes), so the stair the player climbs is the stair the headhouse covers. */
+  private orient=new Map<string,[number,number]>()
+  private async orientExits(key:string,courses:()=>{course:Course;st:Platform}[],build:(c:{course:Course;st:Platform}[])=>void){
+    const c=this.complex;if(!c)return
+    const ground=groundOf((x,z)=>terrain?.at(x,z)??null,0)
+    for(const e of c.plan.exits){
+      if(staysBelow(e)||e.connects!=='street'&&e.connects!=='building'&&e.connects!=='pedestrian_deck'&&e.connects!=='other')continue
+      let data
+      try{data=await this.streetData(e.x,e.z)}catch{return}
+      if(this.dead||this.key!==key)return
+      const now=this.complex!,inward=now.inward.get(e.key)??[1,0],rises=(now.net.nodes['F:'+e.key]?.[2]??0)<0
+      const tracks=new TrackIndex(courses().map(q=>q.course),{x:e.x,z:e.z,r:60})
+      const h=placeHeadhouse(e,inward,rises,data.buildings,tracks,ground,carriageways(data.ways))
+      if(h.kind!=='none'||h.osm!==undefined)this.orient.set(e.key,[h.ux,h.uz])
+    }
+    if(this.orient.size&&!this.dead&&this.key===key)build(courses().slice(1))
   }
   get originFace(){return this.face?this.complex?.face(this.face):undefined}
   /** Other lines' departing platforms. */
@@ -93,15 +118,16 @@ export class ComplexControl{
       const index=new TrackIndex(near,{x:e.x,z:e.z,r:600})
       const ground=groundOf((x,z)=>terrain?.at(x,z)??null,0)
       trip.model=exitStreet({exit:e,others:c.plan.exits,ways:data.ways,buildings:data.buildings,data:data.data,tracks:index,ground,
-        inward:q=>c.inward.get(q.key)??[1,0],rises:q=>!staysBelow(q)&&(c.net.nodes['F:'+q.key]?.[2]??0)<0})
+        inward:q=>c.inward.get(q.key)??[1,0],rises:q=>!staysBelow(q)&&(c.net.nodes['F:'+q.key]?.[2]??0)<0,
+        code:q=>c.plan.faces.find(f=>f.line===c.exitLine.get(q.key))?.code??'G'})
     }catch{/* the panel keeps reporting that the street is loading */}
   }
   net?:Network
-  private async streetData(x:number,z:number){
+  private async streetData(x:number,z:number,radius=260){
     this.urban??=fetch('/data/urban/index.json').then(r=>r.ok?r.json() as Promise<UrbanIndex>:null).catch(()=>null)
     const idx=await this.urban
     const packs=new Set<string>()
-    if(idx)for(const k of cellsNear(x,z,260))for(const [pack,keys] of Object.entries(idx.packs))if(keys.includes(k))packs.add(pack)
+    if(idx)for(const k of cellsNear(x,z,radius))for(const [pack,keys] of Object.entries(idx.packs))if(keys.includes(k))packs.add(pack)
     if(packs.size){
       const cells:Record<string,StreetTile>={}
       for(const p of packs){
@@ -109,12 +135,12 @@ export class ComplexControl{
         if(!load){load=unzip('/data/urban/'+p+'.bin').then(b=>JSON.parse(new TextDecoder().decode(b)) as Record<string,StreetTile>).catch(()=>null);this.packs.set(p,load)}
         Object.assign(cells,await load??{})
       }
-      const {ways,buildings}=urbanNear(cells,x,z,260)
+      const {ways,buildings}=urbanNear(cells,x,z,radius)
       if(ways.length)return {ways,buildings,data:'urban' as const}
     }
     this.city??=unzip('/data/city13.bin').then(b=>new Int16Array(b)).catch(()=>null)
     const city=await this.city
-    const ways=city?cityStreets(city,x,z,260):[]
+    const ways=city?cityStreets(city,x,z,radius):[]
     return {ways,buildings:[],data:ways.length?'basemap' as const:'none' as const}
   }
   faceIdAt(course:Course,st:Platform){return faceAt(course,st,(x,z)=>terrain?.at(x,z)??null).id}

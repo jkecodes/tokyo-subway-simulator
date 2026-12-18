@@ -2,6 +2,9 @@ import * as T from 'three'
 import type {StreetTile} from '../streets/geometry.ts'
 import {unpackCells,footwayGraph,footwayPath,type XY,type Way,type Footprint} from './footways.ts'
 import {shibuyaNet,type ShibuyaExit} from './plan.ts'
+import type {Headhouse} from '../station-access/exit-street.ts'
+import {exitStyle,widestNear,type HouseStyle} from '../station-access/headhouse-style.ts'
+import {addHouse,HouseMaterials,outdoorLight,type Light} from '../station-access/exit-scene.ts'
 
 /** Street cells (256 m, "i,j") around the Hachiko square / Dogenzaka exits. */
 export const shibuyaCells=['-19,8','-19,9','-18,8','-18,9','-17,8','-17,9']
@@ -45,6 +48,14 @@ export function exitWell(e:ShibuyaExit,buildings:Footprint[]){
     return u>-margin&&u<length+margin&&Math.abs(v)<width/2+margin
   }}
 }
+/** The exit's headhouse in the shared form (exit-scene.ts): the mapped outline, its well, and a
+ * Tokyo Metro style (both exits are Metro's), so the view up the stair draws the same structure. */
+export function shibuyaHouse(e:ShibuyaExit,buildings:Footprint[],ways:Way[],ground:(x:number,z:number)=>number):{exit:{x:number;z:number};house:Headhouse;style:HouseStyle}{
+  const w=exitWell(e,buildings),r=w.shelter.ring,hs=r.map(([x,z])=>ground(x,z)),height=Math.max(3,w.shelter.height)
+  const house:Headhouse={kind:'osm',ux:w.ux,uz:w.uz,ring:r,length:w.length,width:w.width,height,bottom:Math.min(...hs)-5.2,top:Math.max(...hs)+height+.3,osm:(w.shelter as Footprint&{osm?:number}).osm}
+  const style=exitStyle({exit:{key:'shibuya:'+e,id:e,connects:'street'},code:'F16',rises:true,house,street:widestNear(ways,w.x,w.z)})
+  return {exit:{x:w.x,z:w.z},house:{...house,height:style.height},style}
+}
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v))
 export class PathWalk{
   readonly stations:number[]=[0];readonly length:number;distance=0
@@ -80,12 +91,13 @@ export class ShibuyaStreetView{
   private disposables:{dispose():void}[]=[]
   private mats=new Map<number,T.MeshLambertMaterial>();private geom=new T.BoxGeometry()
   readonly ground:(x:number,z:number)=>number
-  constructor(model:StreetModel,from:ShibuyaExit,to:ShibuyaExit,sample:Sampler,labels:Record<ShibuyaExit,{ja:string;en:string}>){
+  constructor(model:StreetModel,from:ShibuyaExit,to:ShibuyaExit,sample:Sampler,labels:Record<ShibuyaExit,{ja:string;en:string}>,light:Light='day'){
     this.from=from;this.to=to;this.walk=new PathWalk(model.path)
-    const ground=this.ground=groundOf(sample,19.4),scene=this.scene
-    scene.background=new T.Color(0xb9d3db);scene.fog=new T.Fog(0xc1d2d4,80,260)
-    scene.add(new T.HemisphereLight(0xfffaf0,0xc7bfad,1.85))
-    const sun=new T.DirectionalLight(0xfff1d2,1.25);sun.position.set(-80,130,-32);scene.add(sun)
+    const ground=this.ground=groundOf(sample,19.4),scene=this.scene,lit=outdoorLight(light)
+    scene.background=new T.Color(lit.sky);scene.fog=new T.Fog(lit.fog,80,260)
+    scene.add(new T.HemisphereLight(lit.hemi.sky,lit.hemi.ground,lit.hemi.i))
+    const sun=new T.DirectionalLight(0xfff1d2,lit.sun);sun.position.set(-80,130,-32);scene.add(sun)
+    const houseMats=new HouseMaterials({light,fog:true});this.disposables.push(houseMats)
     const mat=(c:number)=>{let m=this.mats.get(c);if(!m){m=new T.MeshLambertMaterial({color:c});this.mats.set(c,m)}return m}
     const buckets=new Map<number,T.Matrix4[]>(),tmp=new T.Object3D()
     const box=(x:number,y:number,z:number,w:number,h:number,d:number,c:number,yaw=0)=>{
@@ -126,26 +138,20 @@ export class ShibuyaStreetView{
     // Exit structures: the mapped headhouse outline as walls and a roof, open where the entrance
     // node meets it, with the stair or escalator well descending inside it.
     for(const [k,e] of ([from,to] as const).entries()){
-      const w=wells[k],top=ground(w.x,w.z),yaw=Math.atan2(w.ux,w.uz),depth=4.6,h=Math.max(3,w.shelter.height),r=w.shelter.ring
+      const w=wells[k],top=ground(w.x,w.z),yaw=Math.atan2(w.ux,w.uz),depth=4.6
       const at=(u:number,v:number):[number,number]=>[w.x+w.ux*u-w.uz*v,w.z+w.uz*u+w.ux*v]
-      const floor=Math.max(...r.map(([x,z])=>ground(x,z)))+.02
-      for(let i=0;i<r.length;i++){
-        const a=r[i],b=r[(i+1)%r.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.2)continue
-        const ex=(b[0]-a[0])/l,ez=(b[1]-a[1])/l,s0=(w.x-a[0])*ex+(w.z-a[1])*ez,door=edgeDistance([w.x,w.z],a,b)<.6
-        const gaps:[number,number][]=door?[[0,s0-w.width/2-.5],[s0+w.width/2+.5,l]]:[[0,l]]
-        for(const [s1,s2] of gaps)if(s2-s1>.1){const m=(s1+s2)/2;box(a[0]+ex*m,floor+h/2,a[1]+ez*m,.22,h,s2-s1,0x6d7676,Math.atan2(ex,ez))}
-        if(door){const m=s0;box(a[0]+ex*m,floor+h-.3,a[1]+ez*m,.24,.6,w.width+1,0x6d7676,Math.atan2(ex,ez))}
-      }
-      const roof=new T.ExtrudeGeometry(new T.Shape(r.map(([x,z])=>new T.Vector2(x,-z))),{depth:.25,bevelEnabled:false})
-      roof.rotateX(-Math.PI/2);roof.translate(0,floor+h,0);this.disposables.push(roof);scene.add(new T.Mesh(roof,mat(e==='A8'?0x8fa6ad:0x5f6a6a)))
+      // Walls, glazing, roof and the lit exit sign: the shared headhouse (same as the stair view).
+      addHouse(scene,{...shibuyaHouse(e,model.buildings,model.ways,ground),label:{title:e,sub:labels[e].ja}},ground,houseMats,{where:'outside'},this.disposables)
       // Paving over the terrain cells left open around the well (cells are cut within 0.75 m of it).
       for(const [u,v,l,wd] of [[w.length/2,-(w.width/2+.82),w.length+3.3,1.64],[w.length/2,w.width/2+.82,w.length+3.3,1.64],[w.length+.82,0,1.64,w.width+3.3],[-.82,0,1.64,w.width+3.3]] as const){
         const [x,z]=at(u,v);box(x,top+.02,z,wd,.08,l,0xbdb5a6,yaw)
       }
       for(const side of [-1,1]){
-        const [x,z]=at(w.length/2,side*(w.width/2+.1));box(x,top-depth/2+.5,z,.2,depth+1,w.length,0x8d9493,yaw)
+        // Well walls end just under the ground beside them: nothing of the stair box shows above it.
+        const [x,z]=at(w.length/2,side*(w.width/2+.1)),cap=Math.min(...[0,w.length/2,w.length].map(u=>{const [px,pz]=at(u,side*(w.width/2+.1));return ground(px,pz)}))-.02
+        box(x,(cap+top-depth-.5)/2,z,.2,cap-top+depth+.5,w.length,0x8d9493,yaw)
       }
-      {const [x,z]=at(w.length+.1,0);box(x,top-depth/2+.5,z,w.width+.4,depth+1,.2,0x8d9493,yaw)}
+      {const [x,z]=at(w.length+.1,0),cap=Math.min(...[-1,1].map(v=>{const [px,pz]=at(w.length+.1,v*w.width/2);return ground(px,pz)}))-.02;box(x,(cap+top-depth-.5)/2,z,w.width+.4,cap-top+depth+.5,.2,0x8d9493,yaw)}
       // Steps (A6b) or the pair of escalators (A8) descending away from the entrance.
       const n=Math.round(depth/.17)
       for(let i=0;i<n;i++){
@@ -155,11 +161,6 @@ export class ShibuyaStreetView{
       }
       {const [x,z]=at(w.length-.15,0);box(x,top-depth+1.2,z,w.width-.2,2.4,.05,0xf2efe2,yaw)}
       for(const side of [-1,1]){const [x,z]=at(w.length/2,side*(w.width/2+.12));box(x,top+.55,z,.08,1.1,w.length,0x9aa3a6,yaw)}
-      const c=document.createElement('canvas');c.width=448;c.height=176;const ctx=c.getContext('2d')!
-      ctx.fillStyle='#22272b';ctx.fillRect(0,0,448,176);ctx.fillStyle='#d8a23a';ctx.fillRect(0,0,15,176)
-      ctx.fillStyle='#fff';ctx.font='bold 70px sans-serif';ctx.fillText(e,32,82);ctx.font='30px sans-serif';ctx.fillText(labels[e].ja,32,128,400);ctx.fillText(labels[e].en,32,164,400)
-      const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const sm=new T.SpriteMaterial({map:t});this.disposables.push(t,sm)
-      const sign=new T.Sprite(sm);const [sx,sz]=at(-.5,0);sign.position.set(sx,floor+h+.75,sz);sign.scale.set(2.4,.94,1);scene.add(sign)
     }
     for(const [c,arr] of buckets){const mesh=new T.InstancedMesh(this.geom,mat(c),arr.length);arr.forEach((m,i)=>mesh.setMatrixAt(i,m));this.disposables.push(mesh);scene.add(mesh)}
   }

@@ -239,7 +239,7 @@ export class RailWorld {
       label:t=>t.kind==='face'
         ?{ja:lineName(t.code)+'　'+shibuyaFaceTowards(t.face)+'方面',en:lineName(t.code)+' · for '+shibuyaFaceTowards(t.face,true),accent:this.net[t.code]?.color??'#888888'}
         :{ja:tr('出口 ','Exit ','出口 ')+t.exit+'　'+exitLabel(t.exit).ja,en:'Exit '+t.exit+' · '+exitLabel(t.exit).en,accent:'#d8a23a'},
-      exitLabel,
+      exitLabel,light:this.day,
     })
     if(target.kind==='exit')void this.prepareShibuyaStreet()
     return true
@@ -270,7 +270,7 @@ export class RailWorld {
     if(!this.onPlatform||!w||!st||!c||this.shibuya||this.kanda||this.surface||this.facilities.active)return false
     const code=st.stop.code,dir=this.course.dir
     return this.complexes.begin(target,w,{...ComplexControl.signs(this.net,c),onCross:entering=>this.fares.cross(code,dir,entering),
-      ground:groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0)})
+      ground:groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0),light:this.day})
   }
   /** Back where the trip started (concourse or platform): same train, same walker. */
   endComplex(){this.complexes.end();if(this.walker)this.accessScene?.update(this.walker)}
@@ -543,7 +543,7 @@ export class RailWorld {
     this.fares.open=false
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
     w.onCross=entering=>this.fares.cross(st.stop.code,c.dir,entering)
-    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop);this.accessScene.update(w)
+    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop,this.day,st);this.accessScene.update(w)
     void this.prepareStreet();void this.complexes.prepare(this.net,c,st);return w
   }
   /** Enter only the destination's public stair landing after walking its full street approach.
