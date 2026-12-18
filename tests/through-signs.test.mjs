@@ -80,6 +80,9 @@ test('direction boards name the cross-line terminus', () => {
   assert.deepEqual(plan('FT', '和光市', 1), { names: ['渋谷', '横浜'], via: ['TQ'] })
   assert.deepEqual(plan('FT', '代官山', -1), { names: ['渋谷', '和光市'], via: ['F'] })
   assert.deepEqual(plan('ZD', '押上', -1), { names: ['渋谷', '中央林間'], via: ['DT'] })
+  // At the hand-over station itself: the first stop on the partner line, then the terminus.
+  assert.deepEqual(plan('FT', '渋谷', 1), { names: ['代官山', '横浜'], via: ['TQ'] })
+  assert.deepEqual(plan('ZD', '渋谷', 1), { names: ['表参道', '押上'], via: ['Z'] })
   // Away from the junction, the ordinary board stays.
   assert.equal(plan('F', '渋谷', -1), undefined)
   assert.equal(plan('Z', '押上', 1), undefined)

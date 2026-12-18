@@ -90,7 +90,11 @@ export function directionPlan(net:SignNetwork,junctions:readonly Junction[],line
       const j=junctions.find(j=>j.route===lineCode&&(j.name===from.name||j.name===to.name))
       if(!j)continue
       const at=travel.find(s=>s.name===j.name)!
-      return {names:dedupe([at,last],here.name),via:[codeLine(to.code)]}
+      // At the hand-over station itself the junction is "here", so the board names the first
+      // stop on the partner line instead, as the ordinary next・terminal board does
+      // (渋谷 F16 toward 横浜: 代官山・横浜方面, not a bare 横浜方面).
+      const first=at.name===here.name?travel[index+1]:at
+      return {names:dedupe([first,last],here.name),via:[codeLine(to.code)]}
     }
     return
   }
@@ -144,6 +148,15 @@ export function markRow(count:number,left:number,right:number,maxRadius:number,g
 }
 
 /** English destination list: "Shibuya & Yokohama", "A, B & C". */
+/** Destinations a platform direction board names: the through plan, else next・terminal. */
+export function boardHeads(plan:DirectionPlan|undefined,next:SignStop|undefined,last:SignStop):SignStop[]{
+  return plan?plan.names:next&&next.name!==last.name?[next,last]:[next??last]
+}
+/** 直通 tag text for a direction board in each UI language; `lines` are display labels. */
+export function throughTag(lines:readonly {name:string;en:string}[]){
+  const ja=lines.map(n=>n.name).join('・')
+  return {ja:ja+' 直通',en:'Through to '+englishList(lines.map(n=>n.en)),zh:'直通 '+ja}
+}
 export const englishList=(names:readonly string[])=>names.length<2?names.join(''):names.slice(0,-1).join(', ')+' & '+names.at(-1)
 
 /** Lines a nameplate, exit sign or route map lists as のりかえ at this station: every other
