@@ -211,3 +211,9 @@ Report format (one row per reproducible result):
 - **Not done.** G01 transfer, other exits, the TQ/FT course platform alignment (about 20–50 m off OSM), and browser screenshots.
 - Sources and unknowns: [stations/shibuya-real.md](stations/shibuya-real.md).
 - 程式 SHA `e73e0f2c286488cf027b092d6ec65dd2d2df39f2`（基於 `449bc3e`）；npm test 408/408、build 成功；本環境沒有瀏覽器，未實玩截圖。**待 Muse QA**：渋谷 B3↔B5 步行轉乘、A8／A6b 出口與地面街道、Z/F/FT/DT/TQ 經過渋谷不再穿模、G08↔G09 售票機回歸。
+
+### 隧道口地面穿模修正（branch `claude/p5-portals`，基於 `claude/p4-shibuya`）
+- 原因：地形是 64 m 網格，只在明挖段每 20 m 壓低地面，跨隧道口的三角形把地面拉回軌道上方，列車進出地下時穿過地面。**原本就有**（8e806fd 已有 521 個隧道口地面高過軌面，43 個高過車頂）；渋谷調高程只多了代官山 TQ02 下行一處。
+- 修正：隧道口附近地形細分成 4 m，軌道帶上不准有地面；明挖段加擋土牆、隧道口洞門、薄覆土段加頂板。新測試逐 1 m 檢查開放側 150 m。
+- 程式 SHA `a6648e05a4d62d10e1131a3802f93ae7ea810846`；npm test 412/412、build 成功；未實玩截圖。**待 Muse QA**：日比谷線中目黒→恵比寿、北千住附近、東橫代官山、田園都市 DT18 一帶的隧道口。
+- 未做：placeholder 平坦路線（IN、SW、KA、OT、KM、AP）與 ZD 田園都市段沒有洞門；圓形隧道口對向列車仍會穿過最前幾圈襯砌（M、Y、DT、ZD、JJ、JZ、JD，原本就有）。
