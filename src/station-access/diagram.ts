@@ -1,8 +1,10 @@
+import {paintKanda} from '../kanda/map.ts'
 import type {ComplexSurvey} from './atlas.ts'
 import {font} from '../scene/materials.ts'
 /** Original, north-up orientation board. No claim that the dots connect to any particular stair;
  * omit overlapping labels before shrinking type. Grey footprints can include other operators. */
 export function paintStationDiagram(p:CanvasRenderingContext2D,w:number,h:number,st:{name:string;x:number;y:number},s:ComplexSurvey){
+  if(st.name==='神田')return paintKanda(p,w,h,s)
   p.fillStyle='#f7f6f0';p.fillRect(0,0,w,h);p.fillStyle='#132b37';p.fillRect(0,0,w,h*.15)
   p.textAlign='left';p.textBaseline='middle';p.font='700 '+h*.078+'px '+font;p.fillStyle='white';p.fillText(st.name+'　駅周辺図 / Station area',w*.025,h*.073,w*.88)
   p.fillStyle='#344450';p.font='600 '+h*.047+'px '+font;p.fillText('N ↑',w*.92,h*.23)

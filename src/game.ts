@@ -1,3 +1,4 @@
+import {faces,type KandaLanding} from './kanda/walk.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
 import {showAccess} from './station-access/panel.ts'
@@ -7,7 +8,7 @@ import type {Mode} from './simulation.ts'
 export interface Host {
   back:()=>void
   chart:(line:Journey['line'],d:number,dir:Journey['dir'])=>void
-  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number})=>void
+  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding)=>void
   help:()=>void
   settings:()=>void
   message:(text:string)=>void
@@ -69,7 +70,7 @@ export class Game {
     this.audioContext=audio;this.audio=new RailAudio(audio,this.plan.line)
     this.game=$('#game')
   }
-  async open(landing?:{portal:StreetEnd;at:number}){
+  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
@@ -93,7 +94,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!this.world.enterLanding(landing.portal))throw Error('This entrance does not serve the selected platform')
+      if(!('kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -125,6 +126,7 @@ export class Game {
       if(this.world.onPlatform){if(this.world.walkPlatform((n('KeyW')-n('KeyS'))*dt*2.35,(n('KeyD')-n('KeyA'))*dt*2.35))this.hud.view(this.world.mode,this.world.car)}
       else if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     }
+    this.world.kanda?.walk.tick(dt)
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
     this.world.stepService(dt*this.rate)
@@ -255,6 +257,23 @@ export class Game {
     if(this.stage!=='on')return
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
+    const world=this.world,kanda=world.kanda
+    if(kanda&&k.startsWith('access-')){
+      if(k==='access-tap')kanda.walk.tap()
+      if(k==='access-link'){
+        if(kanda.walk.end&&kanda.walk.paid){
+          const dest=faces.find(f=>f.id===kanda.walk.to)!,line=this.net[dest.code],i=line.stops.findIndex(s=>s.name==='神田')
+          if(i>=0){this.keys.clear();this.host.restart('ride',stationRun(line,i,dest.dir),{kanda:dest.id,at:world.clockNow})}
+        }else if(kanda.walk.distance<=.05){kanda.dispose();world.kanda=undefined}
+      }
+      return
+    }
+    if(k==='kanda-start'||(k==='access-link'&&world.kandaFace&&!world.walker?.upper)){
+      const value=this.game.querySelector<HTMLSelectElement>('[name=kanda-platform]')?.value
+      const mode=this.game.querySelector<HTMLSelectElement>('[name=kanda-mode]')?.value
+      if(value)world.beginKanda(value,mode==='lift'||mode==='escalator'?mode:'stairs')
+      return
+    }
     switch(k){
       case 'access-door':{
         const ok=this.world.onPlatform?this.world.getOn():this.world.getOff()

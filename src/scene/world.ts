@@ -1,3 +1,5 @@
+import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
+import {KandaView} from '../kanda/view.ts'
 import {Dispatch,rearmSeconds,runPose,approachSeconds,type Run} from '../platform-service/dispatch.ts'
 import {endOfExit} from '../station-access/walker.ts'
 import * as T from 'three'
@@ -169,6 +171,23 @@ export class RailWorld {
     this.clockNow+=t;this.schedulePoll=-1;this.stepService(.001);return true
   }
   private accessScene?:AccessScene
+  kanda?:KandaView
+  private kandaD=0
+  get kandaFace(){return this.footStation&&faceAt(this.footStation.stop.name,this.course.line.code,this.course.dir)}
+  get kandaOffset(){return this.kandaD-(this.walker?.d??0)}
+  beginKanda(to:string,mode:Access='stairs'){
+    const from=this.kandaFace,w=this.walker
+    if(!this.onPlatform||!from||!w||w.upper||!w.paid||this.kanda||Math.abs(this.kandaOffset)>2.1||!faces.some(f=>f.id===to)||to===from)return false
+    this.kanda=new KandaView(from,to as Face,mode);return true
+  }
+  enterKanda(face:Face){
+    const st=this.sim.current
+    if(faceAt(st.stop.name,this.course.line.code,this.course.dir)!==face)return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    this.makeFootWalker(st,landingD(this.course,st,face),near+(far-near)*.55,near,far)
+    return true
+  }
   surface?:StreetScene
   streetState:'idle'|'loading'|'ready'|'unavailable'='idle'
   private streetData?:StreetData
@@ -380,6 +399,7 @@ export class RailWorld {
   /** Keep a visible pointer until mouse capture succeeds. */
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
+    if(this.kanda){this.kanda.look+=dx*.00435;this.kanda.pitch=clamp(this.kanda.pitch+dy*.0038,-1.18,1.18);return}
     if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     // All first-person views turn fully; exterior collision-aware orbit has its own limits.
     this.rot=lookAngles(this.rot,dx,dy,this.mode!=='exterior')
@@ -411,6 +431,7 @@ export class RailWorld {
   }
   private makeFootWalker(st:Platform,d:number,x:number,near:number,far:number){
     const c=this.course
+    const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w);this.accessScene.update(w)
     void this.prepareStreet();return w
@@ -429,6 +450,7 @@ export class RailWorld {
   get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
   /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
+    if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
     if(!this.onPlatform||!w||!st)return false
@@ -792,6 +814,7 @@ export class RailWorld {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
     this.advance();this.locate();this.lights()
@@ -804,7 +827,7 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()

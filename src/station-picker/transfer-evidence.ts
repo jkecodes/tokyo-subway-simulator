@@ -18,6 +18,7 @@ export const sharedAreas=[
   group('綾瀬','C JL',metro+'ayase/yardmap/index_print.html'),
   group('中野','T JB JC',metro+'nakano/yardmap/index_print.html'),
   group('白金高輪','N I',metro+'shirokane-takanawa/yardmap/index_print.html'),
+  group('神田','J JK JC','https://www.jreast.co.jp/estation/stations/538.html'),
   group('東京','J JK JC JE JO JT JU','https://www.jreast.co.jp/estation/stations/1039.html'),
   group('新宿','J JC JB JA JS','https://www.jreast.co.jp/estation/stations/866.html'),
 ]
@@ -28,6 +29,7 @@ export interface TransferEdge {a:LineStop;b:LineStop;kind:LinkKind;source:string
 const links=(a:string,nameA:string,b:string,nameB=nameA,kind:LinkKind='exit-gates',source=time):TransferEdge[]=>
   a.split(' ').flatMap(l=>b.split(' ').map(r=>({a:at(l,nameA),b:at(r,nameB),kind,source})))
 export const transferEdges:TransferEdge[]=[
+  ...links('G','神田','J JK JC','神田','exit-gates',metro+'kanda/yardmap/index_print.html'),
   ...links('G','上野','H'),...links('G','三越前','Z'),...links('G','上野広小路','H','仲御徒町'),
   ...links('M','大手町','T C Z I'),...links('T','大手町','C Z I'),...links('C','大手町','Z I'),...links('Z','大手町','I'),
   ...links('M','池袋','F Y'),...links('F','池袋','Y'),...links('T','飯田橋','Y N E'),
