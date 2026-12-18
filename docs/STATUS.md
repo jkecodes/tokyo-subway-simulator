@@ -4,6 +4,8 @@
 
 ## Visual fidelity: what to inspect
 
+**Night facade follow-up (independent branch, no game-code change):** [two-route player screenshots, shader isolation and reproducible measurements](streets/night/README.md). This is developer-side evidence; it does not override Muse's original unverified night result.
+
 This is a *new branch*, not a replacement for the previous integration and not a rendering of every individual Tokyo building. Start with Setagaya (SG / RM) or Futako-shinchi on Den-en-toshi. Use the train **window** and exterior views, not the 2D atlas. Look for differences between small houses, recessed balconies, shopfronts, glazed offices and sheds; compare day and night. [Original facade atlas, geometry, A/B plates and limits](urban-facades.md).
 
 The appearance rules were applied to 249,405 existing mapped footprint components; they add **zero** to geographic coverage. 1,222 have matched source wall-colour hints and 2,904 have a mapped land-use hint. The six families / 24 palette or phase variants, floors, windows and roof forms are representative, not 249,405 individually surveyed designs. Legacy skyline and named landmark renderers are separate. Keep original data licence and source details intact.

@@ -95,7 +95,25 @@ try{
     const complete=stream?.wanted.size>0&&[...stream.wanted].every(k=>stream.sectors.has(k)||stream.failed.has(k))
     return road&&building&&complete
   },null,{timeout:90000,polling:400})
-  if(process.env.FACADE_COMPARE)await (await import('./face-probe.mjs')).compareFacades(page,chooseView,sample)
+  if(process.env.FACADE_COMPARE){
+   try{await (await import('./face-probe.mjs')).compareFacades(page,chooseView,sample)}
+   catch(error){
+    // A diagnostic of the visible UI is useful even if we never reached a
+    // valid nighttime frame. Label it as a failure; never count it as a pass.
+    if(process.env.EVIDENCE){
+     await mkdir(process.env.EVIDENCE,{recursive:true})
+     const stem=join(process.env.EVIDENCE,sample.code+'-failure')
+     const state=await page.evaluate(()=>{
+      const w=window.streetWorld
+      return {mode:w?.mode,lighting:w?.day,distance:w?.sim.position,requestedCells:w?.corridorStreet?.wanted.size,
+       activeCells:w?.corridorStreet?.sectors.size,modal:document.querySelector('#modal')?.open}
+     }).catch(()=>null)
+     await writeFile(stem+'.json',JSON.stringify({sample,state,errors,requests,error:String(error?.stack??error)},null,2))
+     await page.screenshot({path:stem+'.png',timeout:15000}).catch(()=>{})
+    }
+    throw error
+   }
+  }
   if(process.env.DENSE_COMPARE){
    for(const view of ['window','exterior']){
     await chooseView(view)
