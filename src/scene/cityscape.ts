@@ -1,7 +1,8 @@
+import {terrain} from '../infrastructure/ground.ts'
 import * as T from 'three'
 import {unzip} from '../city.ts'
 import {Clearance} from './clearance.ts'
-import {riverData} from './riverside.ts'
+import {arakawa,riverData} from './riverside.ts'
 import {Batch,random,PI,tint} from './geometry.ts'
 import {canvasMap,type LightMode, type Surfaces} from './materials.ts'
 import type {Course} from '../course.ts'
@@ -163,7 +164,7 @@ export class Skyline{
     if(active)this.distanceBlocks(p.x,p.z,mode)
     if(this.horizon)this.horizon.group.visible=active
     if(this.floor){
-      this.floor.position.set(p.x,aboveWater?Math.min(-5,p.y-10):p.y-8.4,p.z)
+      this.floor.position.set(p.x,terrain?.at(p.x,p.z)!=null&&!arakawa(this.c,d)?-550:(aboveWater?Math.min(-5,p.y-10):p.y-8.4),p.z)
     }
     const k=key(i,j)+mode+active
     if(k===this.last)return
@@ -174,7 +175,7 @@ export class Skyline{
     this.last=k
     const need=new Set<string>()
     if(active){
-      this.floor!.position.set(p.x,aboveWater?Math.min(-5,p.y-10):p.y-8.4,p.z)
+      this.floor!.position.set(p.x,terrain?.at(p.x,p.z)!=null&&!arakawa(this.c,d)?-550:(aboveWater?Math.min(-5,p.y-10):p.y-8.4),p.z)
       for(let a=i-3;a<=i+3;a++)for(let z=j-3;z<=j+3;z++){
         const id=key(a,z)
         need.add(id)
@@ -204,6 +205,7 @@ export class Skyline{
     for(const [key,b] of this.built)if(!need.has(key)){b.dispose();this.built.delete(key)}
   }
   private ground(x:number,y:number){
+    const dem=terrain?.at(x,y);if(dem!=null)return dem-.4
     let best=Infinity,h=0
     for(const p of this.c.track.path){
       const r=(p[0]-x)**2+(p[1]-y)**2

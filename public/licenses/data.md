@@ -81,3 +81,7 @@
 ### Playable road/rail crossing sites
 
 `data/crossing-sites.json` is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Geofabrik Kanto](https://download.geofabrik.de/asia/japan/kanto.html), and is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The database, source hash, original node/way references, generator and additional sources are described in [the crossing documentation](https://github.com/jkecodes/tokyo-subway-simulator/blob/codex/tokyo-level-crossings/docs/level-crossings.md). The procedural meshes and synthetic audio are original; no reference photos or recordings are redistributed.
+
+### Corridor terrain, hydrology and alignments
+
+The offline terrain (`infrastructure/ground.bin`) is an original adaptation of the Geospatial Information Authority of Japan's [elevation tiles](https://maps.gsi.go.jp/development/demtile.html), subject to [GSI usage terms](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html). The hydrology and rail alignment data in `infrastructure/water.bin`, `rail-evidence.bin` and `routes.json` are adapted from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), combined with the game's existing geographic and elevation data. Source IDs, hashes, transformations and modelling limitations are documented in `docs/rail-infrastructure-terrain.md`. Neither railhead estimates nor bridge clearance are surveyed values.
