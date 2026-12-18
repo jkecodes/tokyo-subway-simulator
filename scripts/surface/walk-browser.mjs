@@ -6,7 +6,7 @@ import {mkdir} from 'node:fs/promises'
 import {basename,resolve} from 'node:path'
 const oedo=process.argv.includes('--oedo')
 const base='http://127.0.0.1:'+Number(process.env.PORT||5287)
-const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--in-process-gpu']})
+const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
 try{
   const page=await browser.newPage({viewport:{width:640,height:400},locale:'en-US'}),errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -71,10 +71,36 @@ try{
   await move('KeyW',40);w=await snap();assert(w.street.distance>85&&w.street.distance<100)
   await page.keyboard.press('KeyE');await page.keyboard.press('KeyF');assert(!((await snap()).paid));assert((await snap()).street)
   await capture('street-mid');await move('KeyW',85);w=await snap();assert(w.street.atEnd)
-  assert(await page.locator('#foot-directions').textContent().then(t=>t.includes('No onward platform connection')))
-  await capture('other-exit');await page.keyboard.press('KeyF');assert((await snap()).street,'cannot teleport at destination')
-  await move('KeyS',114);w=await snap();assert.equal(w.street.distance,0);await page.keyboard.press('KeyF');assert(!(await snap()).street)
-  await go(w.gate-.9);assert(!(await snap()).paid);await page.keyboard.press('KeyE');await go(w.stair.d-1.2)
-  assert.equal((await snap()).zone,'platform');assert((await snap()).paid);assert.deepEqual(errors,[])
-  console.log('PASS',oedo?'A6 → A4 → A6':'A4 → A6 → A4','~260 m each way: real Ride/WASD, paid gate denial/tap, road start, middle, terminal, cannot warp, reverse, retap to original platform.')
+  assert((await page.locator('#foot-directions').textContent()).includes('unpaid landing'))
+  await capture('other-exit')
+  const end= oedo?'A17':'E11',originClock=await page.evaluate(()=>window.__ride.world.clockNow)
+  await page.keyboard.press('KeyF')
+  await page.waitForFunction(code=>window.__ride?.stage==='on'&&window.__ride.world.footStation?.stop.code===code,end,{timeout:180000})
+  w=await snap();assert.equal(w.zone,'exit-top');assert(!w.paid);assert.equal(w.station,end)
+  assert.equal(await page.evaluate(()=>window.__ride.world.clockNow),originClock)
+  // At the remote entrance the camera faces *into* the station. W walks down the stairs.
+  await move('KeyW',14);w=await snap();assert(!w.paid);assert.equal(w.notice,'tap')
+  await page.keyboard.press('KeyE');await move('KeyW',14);w=await snap();assert(w.paid);assert.equal(w.zone,'platform')
+  // Find the closest real doorway along this actual consist. These are observations
+  // only: walk there in camera space, wait, then enter with a lateral WASD movement.
+  const berth=await page.evaluate(()=>{const k=window.__ride.world,st=k.footStation,w=k.walker
+    const ds=k.train.cars.flatMap((_,i)=>k.train.doors.map(z=>st.d+k.course.halfTrain-(i+.5)*k.train.length-z))
+    return {side:st.side,x:st.side*(st.edge+.46),d:ds.reduce((a,b)=>Math.abs(a-w.d)<Math.abs(b-w.d)?a:b)}
+  })
+  w=await snap()
+  if(Math.abs(w.x-berth.x)>.04)await move(w.x>berth.x?'KeyD':'KeyA',Math.abs(w.x-berth.x)/2.35)
+  w=await snap();if(Math.abs(w.d-berth.d)>.04)await move(w.d>berth.d?'KeyW':'KeyS',Math.abs(w.d-berth.d)/2.35)
+  assert.equal((await snap()).zone,'platform')
+  let reached=false
+  for(let attempt=0;attempt<3&&!reached;attempt++){
+    await page.keyboard.press('KeyJ');await tick(.15)
+    const q=await page.evaluate(()=>{const k=window.__ride.world,r=k.timedRun||k.upcoming;return r?{until:r.arr+2.1-k.clockNow,dep:r.dep-k.clockNow}:null})
+    assert(q);if(q.until>0)await tick(q.until)
+    w=await snap()
+    if(w.phase==='open'){await move(berth.side>0?'KeyD':'KeyA',.6);reached=(await snap()).mode==='passenger'}
+    if(!reached)await tick(Math.max(1,q.dep-q.until+2))
+  }
+  assert(reached,'onward train is physically boardable from the new platform')
+  assert.deepEqual(errors,[])
+  console.log('PASS',oedo?'A6 → A4':'A4 → A6','~260 m: tap out, walk all street edges, enter unpaid remote landing, IC tap in, wait and board the next train on the other line without G.')
 }finally{await browser.close()}

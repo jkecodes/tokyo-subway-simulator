@@ -291,7 +291,7 @@ async function init(){
     map.setVisible(false);$('#game').hidden=false;$('#hub').hidden=true
     active.fromMap()
   }
-  async function play(mode:Mode,plan=journey){
+  async function play(mode:Mode,plan=journey,landing?:{portal:import('./surface-transfer/corridor.ts').StreetEnd;at:number}){
     close()
     if(plan===journey&&plan.train&&feed){
       plan={...plan,train:{...plan.train,progress:progressAt(plan.train,(Date.now()-feed.now)/1000)}}
@@ -312,7 +312,7 @@ async function init(){
       const {Game}=await import('./game.ts')
       if(token!==request){void audio?.close();return}
       const game=new Game(net,plan,mode,audio,{
-        back,chart,restart:(m,p)=>void play(m,p),
+        back,chart,restart:(m,p,l)=>void play(m,p,l),
         settings:()=>{settings();tools()},help,
         message:text=>$('#loading-message').textContent=displayText(text),
         full,sound,vehicles:()=>({vehicles,now:feed?.now??0})
@@ -320,7 +320,7 @@ async function init(){
       active=game
       map.setVisible(false)
       $('#hub').hidden=true;$('#game').hidden=false
-      await game.open()
+      await game.open(landing)
       if(token!==request)return
       $('#loading').hidden=true;tools()
       game.begin()

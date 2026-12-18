@@ -209,6 +209,9 @@ export class Hud {
     let el=this.text.get(id);if(!el){el=$('#'+id,this.root);this.text.set(id,el)}
     if(el.textContent!==value)el.textContent=value
   }
+  setService(sim:Simulation){
+    this.sim=sim;this.prev='';this.mode();this.view('platform');this.update(1)
+  }
   mode(){
     const sim=this.sim,ride=sim.mode==='ride'
     this.root.dataset.mode=sim.mode

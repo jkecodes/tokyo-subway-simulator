@@ -2,14 +2,28 @@
 // Chromium so slow shader compilation cannot consume the 5-second starting dwell before input.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
-import {mkdir} from 'node:fs/promises'
-const left=process.argv.includes('--left')
+import {basename,resolve} from 'node:path'
+import {mkdir,writeFile} from 'node:fs/promises'
+async function verify(){
+const left=process.argv.includes('--left'), waiting=process.argv.includes('--waiting')
 const base='http://127.0.0.1:'+Number(process.env.PORT||5287),original=process.argv.includes('--baseline')
-const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--in-process-gpu']})
+const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
 try{
-  const page=await browser.newPage({viewport:{width:680,height:430},locale:'en-US'}),errors=[]
+  const page=await browser.newPage({viewport:{width:600,height:410},locale:'en-US'}),errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503'))console.log('console',m.text().slice(0,150))})
+  // Optional software-GPU mode: only inherited station shading/textures change. The
+  // platform board still paints its production CanvasTexture, checked below.
+  if(process.env.WALK_TEXTURE_DIR)await page.route('**/materials/*.jpg',r=>r.fulfill({path:resolve(process.env.WALK_TEXTURE_DIR,basename(new URL(r.request().url()).pathname)),contentType:'image/jpeg'}))
+  if(process.argv.includes('--flat-station'))await page.route(/\/src\/scene\/post\.ts(\?|$)/,async r=>{
+    const response=await r.fetch();await r.fulfill({response,body:(await response.text())+`
+      const flat=new T.MeshBasicMaterial({color:0x89a4b1});Film.prototype.prepare=async()=>{};
+      Film.prototype.render=function(scene,camera){const prev=scene.overrideMaterial;scene.overrideMaterial=flat;try{this.renderer.setRenderTarget(null);this.renderer.render(scene,camera)}finally{scene.overrideMaterial=prev}}`})
+  })
+  if(process.argv.includes('--no-platform-screens'))await page.route(/\/src\/scene\/station\.ts(\?|$)/,async r=>{
+    const response=await r.fetch();await r.fulfill({response,body:(await response.text())+'\nStation.prototype.platformDoors=()=>{};'})
+  })
+  if(waiting)await page.addInitScript(()=>{Date.now=()=>Date.parse('2026-12-18T10:17:00+09:00')})
   await page.route('**/api/live*',r=>r.fulfill({status:503,body:'{}'}))
   await page.addInitScript(()=>{localStorage.setItem('ts:prefs:v1',JSON.stringify({quality:'low',muted:true}));localStorage.setItem('ts:language:v1','en')})
   await page.route(/\/src\/game\.ts(\?|$)/,async r=>{
@@ -60,6 +74,38 @@ try{
     await move(out,1.20);w=await snap();assert.equal(w.zone,'platform');const origin=w.station
     await tick(10);assert.equal((await snap()).phase,'driving');assert.equal((await snap()).station,origin)
     await page.keyboard.press('KeyG');assert.equal((await snap()).mode,'platform','cannot board moving train')
+    if(waiting){
+      const info=()=>page.evaluate(()=>{const k=window.__ride.world,st=k.footStation??k.sim.current
+        const sign=k.stations.get(st.index).labels,tex=k.kit.material(sign.led).map
+        return {clock:k.clockNow,active:k.timedRun?.id??null,number:k.activeNumber,rows:k.boardAt(st).map(v=>({id:v.id,dep:v.dep,arr:v.arr,basis:v.basis})),tex:tex.version,paint:tex.image.toDataURL(),phase:k.sim.phase,door:k.sim.doors,speed:k.sim.speed,position:k.sim.position,platform:st.d}
+      })
+      const before=await info(),next=before.rows[0];assert.equal(next.basis,'pattern')
+      assert(before.paint.length>1200)
+      await move(back,1.5);w=await snap();const edge=w.x;await move(back,.6);assert.equal((await snap()).x,edge)
+      assert.equal((await snap()).mode,'platform','track bounds hold without boarding regardless of platform screens')
+      if(process.argv.includes('--natural'))await tick(next.arr-30-(await info()).clock)
+      else await page.keyboard.press('KeyJ')
+      await tick(.1)
+      let shown=await info(),secs=next.arr-shown.clock
+      assert(secs>0,'the player sees an actual approach')
+      assert.equal(shown.active,next.id);assert(shown.position<shown.platform);assert(shown.speed>0)
+      const anchor=await snap();await move(back,.35);assert.equal((await snap()).mode,'platform','approaching train is not boardable')
+      await tick(Math.max(0,next.arr-(await info()).clock)+.3)
+      assert.equal((await info()).phase,'opening');await move(back,.25);assert.equal((await snap()).mode,'platform')
+      await tick(2);shown=await info();assert.equal(shown.phase,'open');assert.equal(shown.active,next.id)
+      assert.equal(shown.rows[0].id,next.id);assert.equal(shown.door,1);assert.equal(shown.position,shown.platform)
+      assert.equal((await snap()).d,anchor.d);assert.equal((await snap()).x,anchor.x)
+      await tick(5);const second=await info();assert.notEqual(second.paint,shown.paint,'physical LED canvas actually repainted in another language')
+      if(process.env.CAPTURE_DIR){
+        await mkdir(process.env.CAPTURE_DIR,{recursive:true})
+        for(const [name,data] of [['board-berthed',shown.paint],['board-language',second.paint]])await writeFile(resolve(process.env.CAPTURE_DIR,name+'.png'),Buffer.from(data.split(',')[1],'base64'))
+      }
+      await move(back,.55);assert.equal((await snap()).mode,'passenger','board a DIFFERENT scheduled train via the open, aligned doorway with WASD')
+      await tick(Math.max(0,next.dep-(await info()).clock)+2);assert.equal((await info()).phase,'driving')
+      assert.equal((await snap()).mode,'passenger');assert(!(await info()).rows.some(row=>row.id===next.id),'departed run no longer advertised')
+      console.log('PASS scheduled wait, approach, dock, board & depart; LED advanced:',next.id,'→',(await info()).rows.map(v=>v.id))
+      await capture('next-service');assert.deepEqual(errors,[]);return
+    }
     await capture('platform')
     // Follow the landing, not the track. Speak to the real keyboard handler; inspect local metre coordinates only to plan directions.
     w=await snap();await go(w.stair.d-1.0);await go(undefined,w.stair.x);await go(w.gate-.45)
@@ -79,3 +125,6 @@ try{
   }
   assert.deepEqual(errors,[])
 }finally{await browser.close()}
+
+}
+await verify()
