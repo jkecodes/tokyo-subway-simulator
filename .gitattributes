@@ -7,3 +7,4 @@
 *.bin -text
 *.woff2 -text
 *.hdr -text
+*.woff -text

@@ -1,3 +1,4 @@
+import {bellGain} from './crossings.ts'
 import type { Line } from './lines.ts'
 import type { Simulation, EventName } from './simulation.ts'
 
@@ -29,7 +30,7 @@ export function acousticFrame(sim:Simulation, camera:Listener, paused:boolean, v
   return {
     type:'frame' as const, at:sim.elapsed, speed:sim.speed, position:centre, camera,
     half:course.halfTrain, earOffset:ear - sim.position, passing,
-    rate, paused, volume, station, clearance, tunnel:Number(course.tunnel(ear)), curve,
+    crossingBell:bellGain(course,ear),rate, paused, volume, station, clearance, tunnel:Number(course.tunnel(ear)), curve,
     power:Math.min(1, traction), brake:Math.min(1.3, Math.max(braking, sim.autoBraking ? -sim.accel : 0)),
     side:nearest.side, doors:sim.doors, manual:sim.mode === 'drive',
   }

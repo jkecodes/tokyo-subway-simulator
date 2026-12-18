@@ -7,10 +7,10 @@ test('first visits start with a pull-to-power slider, existing drivers keep thei
   assert.equal(defaults.mascon,'slider')
   assert.equal(defaults.powerKey,'down')
   const existing={quality:'low',volume:.42,muted:true,assist:true,light:'night',shake:false}
-  assert.deepEqual(readPreferences(JSON.stringify(existing)),{...existing,mascon:'buttons',powerKey:'up'})
+  assert.deepEqual(readPreferences(JSON.stringify(existing)),{...defaults,...existing,mascon:'buttons',powerKey:'up'})
   for(const mascon of ['buttons','slider'])for(const powerKey of ['up','down']){
     const prefs={...existing,mascon,powerKey}
-    assert.deepEqual(readPreferences(JSON.stringify(prefs)),prefs)
+    assert.deepEqual(readPreferences(JSON.stringify(prefs)),{...defaults,...prefs})
   }
   for(const invalid of [null,'null','bad','[]','{}','{"mascon":"??","powerKey":"near"}']){
     assert.deepEqual(readPreferences(invalid),defaults)

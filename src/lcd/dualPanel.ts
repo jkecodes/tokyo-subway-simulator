@@ -3,7 +3,14 @@
 // Ginza line display; no artwork is copied. Station data and ETAs come from the simulator.
 import type { LcdDoorSide, LcdInput, LcdPhase, LcdSide, LcdStop } from './lcdTypes.ts';
 import { MainTrainVisionCanvas } from './mainTrainVisionCanvas.ts';
-import { displayCode, drawMark } from '../identity.ts';
+import { displayFamily, type Family, type Slot } from './presentation.ts';
+import { connectionsAt, type Connection } from './connections.ts';
+import {graphFor} from '../station-picker/stations.ts';
+import {baseCode,throughRoutes} from '../through.ts';
+import {jpServiceName,serviceEnglish} from '../i18n.ts';
+import type { Network } from '../lines.ts';
+import { paintBody, paintStockHeader, PAGE_GLYPHS } from './passengerPages.ts';
+import { displayCode, displayLine, drawMark } from '../identity.ts';
 
 export const DUAL_PANEL_WIDTH = 1184;
 export const DUAL_PANEL_HEIGHT = 320;
@@ -21,7 +28,15 @@ export interface DualStation {
 }
 
 export interface DualPanelInput {
+  family: Family;
+  cars?: number;
+  doorOpening: number;
+  guidanceSide: LcdDoorSide;
+  connections: readonly Connection[];
   lineCode: string;
+  // Distinguish the physical line at this stop from a through-running itinerary.
+  hostCode?: string;
+  service?: {ja:string;en:string};
   lineColor: string;
   /** The whole course in travel direction. */
   stations: readonly DualStation[];
@@ -42,13 +57,16 @@ export interface DualPanelInput {
 
 interface Platform {
   readonly index: number;
+  readonly i?: number;
   readonly side: -1 | 1;
   readonly d?: number;
-  readonly stop: { readonly id?: string; readonly code: string; readonly name: string; readonly en: string };
+  readonly stop: { readonly id?: string; readonly code: string; readonly name: string; readonly en: string; readonly x?: number; readonly y?: number };
 }
 export interface DualSimulationSnapshot {
   readonly phase: 'open' | 'closing' | 'closed' | 'driving' | 'stopped' | 'opening' | 'missed' | 'end';
+  readonly doors?: number;
   readonly speed: number;
+  readonly service?: string;
   readonly remaining: number;
   readonly current: Platform;
   readonly target: Platform;
@@ -56,7 +74,8 @@ export interface DualSimulationSnapshot {
   readonly passing: Platform | undefined;
   readonly calls: readonly Platform[];
   readonly course: {
-    readonly line: { readonly code: string; readonly color: string; readonly max?: number };
+    readonly dir?: 1 | -1;
+    readonly line: { readonly code: string; readonly color: string; readonly max?: number; readonly train?: {readonly code?:string; readonly count: number; readonly series:string} };
     readonly stations: readonly Platform[];
   };
 }
@@ -81,6 +100,7 @@ export interface DualAnimation {
   blink: boolean;
   /** The red 'opposite doors' notice: shown 1.0 s, hidden 0.5 s. */
   notice: boolean;
+  slot?: Slot;
 }
 export const STATIC_ANIMATION: DualAnimation = { langStep: 0, langFade: 1, slide: 1, blink: true, notice: true };
 
@@ -119,16 +139,17 @@ function phaseOf(sim: DualSimulationSnapshot): LcdPhase {
 }
 
 export function simulationToDualPanel(
-  sim: DualSimulationSnapshot, options: { carNumber?: number; displaySide?: LcdSide } = {},
+  sim: DualSimulationSnapshot, options: { carNumber?: number; displaySide?: LcdSide; network?: Network } = {},
 ): DualPanelInput {
   const phase = phaseOf(sim);
   const atStation = AT_STATION.includes(phase);
-  const list = sim.course.stations;
+  // A short turn must not display stations past this train's terminus, even if the course continues.
+  const list = sim.course.stations.filter(st => st.index <= sim.final.index);
   const find = (p: Platform | undefined) => (p ? list.findIndex(s => s.index === p.index) : -1);
   const currentIndex = find(sim.current);
   const nextIndex = find(sim.target);
   const called = new Set(sim.calls.map(p => p.index));
-  const focus = atStation || nextIndex < 0 ? currentIndex : nextIndex;
+  const focus = phase === 'PASSING' && sim.passing ? find(sim.passing) : atStation || nextIndex < 0 ? currentIndex : nextIndex;
   let passedBefore = atStation ? currentIndex : currentIndex + 1;
   const passingIndex = find(sim.passing);
   if (passingIndex >= 0) passedBefore = Math.max(passedBefore, passingIndex + 1);
@@ -160,9 +181,21 @@ export function simulationToDualPanel(
     ...(minutes.has(i) && i >= passedBefore ? { minutes: minutes.get(i)! } : {}),
   }));
   const doorPlatform = phase === 'APPROACHING' ? sim.target : atStation ? sim.current : undefined;
+  const guidePlatform = atStation ? sim.current : sim.target;
+  const route=sim.course.line.code, net=options.network, p=list[focus];
+  const dir=sim.course.dir??1, canonical=net?.[route];
+  const host=canonical && net && throughRoutes[route] && p?.i!==undefined
+    ? graphFor(net).of({line:canonical,index:p.i},dir)?.boardings.find(b=>b.line.code===route && b.index===p.i && b.dir===dir)?.host
+    : undefined;
+  const service=sim.service&&sim.service!=='種別不明'?{ja:jpServiceName(sim.service),en:serviceEnglish(sim.service)}:undefined;
   return {
+    guidanceSide: guidePlatform.side === -1 ? 'left' : guidePlatform.side === 1 ? 'right' : null,
+    family: displayFamily(sim.course.line.train?.code ?? route, sim.course.line.train?.series),
+    hostCode: host?.code ?? baseCode(route), service,
+    cars: sim.course.line.train?.count, doorOpening: Math.min(1, Math.max(0, sim.doors ?? 0)),
+    connections: list[focus] ? connectionsAt(options.network, sim.course.line.code, list[focus].stop) : [],
     lineCode: sim.course.line.code,
-    lineColor: sim.course.line.color,
+    lineColor: host?.color ?? sim.course.line.color,
     stations, focus, passedBefore, nextIndex, currentIndex, phase, atStation,
     destJa: sim.final.stop.name,
     destEn: sim.final.stop.en || sim.final.stop.name,
@@ -172,15 +205,18 @@ export function simulationToDualPanel(
   };
 }
 
-/** Cells shown on the strip, farthest-ahead first so the strip reads right to left in travel order. */
+/** Actual 2000-series layout reads forward; keep the Ginza-style fallback reading in reverse. */
 export function dualPanelCells(input: DualPanelInput): { index: number; left: boolean }[] {
   const n = input.stations.length;
-  const count = Math.min(n, DUAL_PANEL_MAX_CELLS);
+  const forward = input.family === 'm2000';
+  const count = Math.min(n, forward ? 16 : DUAL_PANEL_MAX_CELLS);
   const focus = Math.max(0, input.focus);
-  const start = Math.max(0, Math.min(focus - 7, n - count));
+  const first = forward ? input.currentIndex - (input.atStation && input.currentIndex > 0 ? 1 : 0) : focus - 7;
+  const start = Math.max(0, Math.min(first, n - count));
   const order: number[] = [];
   for (let i = start + count - 1; i >= start; i--) order.push(i);
-  const leftCount = Math.floor(count / 2);
+  if (forward) order.reverse();
+  const leftCount = forward ? Math.min(8, count) : Math.floor(count / 2);
   return order.map((index, k) => ({ index, left: k < leftCount }));
 }
 
@@ -271,7 +307,7 @@ export class DualPanelCanvas {
       id: String(i), code: s.code, nameJa: s.nameJa, nameEn: s.nameEn,
     }));
     return this.fonts.prepareFont({
-      stops, currentStopIndex: 0, nextStopIndex: 0, phase: 'RUNNING', activeDoorSide: null,
+      stops: [...stops, {id:'labels',nameJa:PAGE_GLYPHS+(input.service?.ja??'')+displayLine(input.hostCode??input.lineCode).name+input.connections.map(c=>displayLine(c.code).name).join('')}], currentStopIndex: 0, nextStopIndex: 0, phase: 'RUNNING', activeDoorSide: null,
       languageIndex: 0, lineColor: input.lineColor, lineCode: input.lineCode,
     } satisfies LcdInput);
   }
@@ -293,11 +329,18 @@ export class DualPanelCanvas {
       ctx.fillRect(0, 0, PANEL_W, PANEL_H);
       ctx.fillStyle = HEAD;
       ctx.fillRect(0, 0, PANEL_W, 100);
-      if (side === 'left') this.englishHeader(input, relation, anim); else this.japaneseHeader(input, relation, anim);
+      const stock = input.family !== 'baseline' && input.family !== 'm2000';
+      const bodyEn = stock ? (side === 'right' ? !!anim.slot?.en : !anim.slot?.en) : !!anim.slot?.en;
+      if (stock) {
+        paintStockHeader(ctx,input,PANEL_W,bodyEn);
+        this.slideHeader(input,anim,(focus,phase)=>paintStockHeader(ctx,input,PANEL_W,bodyEn,{focus,phase}));
+      } else if (side === 'left') this.englishHeader(input, relation, anim); else this.japaneseHeader(input, relation, anim);
       ctx.fillStyle = input.lineColor;
       ctx.fillRect(0, 100, PANEL_W, 3);
-      this.strip(input, cells.filter(c => c.left === (side === 'left')), side, anim);
-      if (side === 'right') fitText(ctx, 'Estimated time required.', PANEL_W - 12, PANEL_H - 6, 13, 200, '#33414f', 'right', 600);
+      const page = anim.slot?.[side] ?? 'strip';
+      if (page === 'strip') this.strip(input, cells.filter(c => c.left === (side === 'left')), side, anim);
+      else paintBody(ctx, page, input, PANEL_W, PANEL_H, bodyEn);
+      if (page === 'strip' && side === 'right') fitText(ctx, 'Estimated time required.', PANEL_W - 12, PANEL_H - 6, 13, 200, '#33414f', 'right', 600);
       ctx.restore();
     }
     ctx.restore();
@@ -336,6 +379,7 @@ export class DualPanelCanvas {
 
   private englishHeader(input: DualPanelInput, relation: 'same' | 'opposite' | 'unknown', anim: DualAnimation) {
     const ctx = this.ctx;
+    if(input.service)fitText(ctx,input.service.en,14,38,18,165,INK,'left',700);
     fitText(ctx, `For ${input.destEn}`, 14, 90, 22, 168, INK, 'left', 700);
     this.slideHeader(input, anim, (focus, phase) => {
       const target = input.stations[Math.max(0, focus)];
@@ -359,6 +403,7 @@ export class DualPanelCanvas {
       fitText(ctx, word, 14, 38, 26, 130, INK, 'left', 700);
       fitText(ctx, target?.nameJa ?? '', 14, 92, 58, 372, INK, 'left', 800);
     });
+    if(input.service)fitText(ctx,input.service.ja,494,37,18,142,INK,'right',700);
     fitText(ctx, `${input.destJa} ゆき`, 494, 94, 22, 100, INK, 'right', 700);
     this.doorNotice(relation === 'same' ? 'こちら側のドアが開きます' : '反対側のドアが開きます', relation, anim);
     if (input.carNumber !== undefined) {
@@ -378,30 +423,32 @@ export class DualPanelCanvas {
     if (!cells.length) return;
     const ctx = this.ctx;
     const barY = 122, barH = 38;
-    const x0 = side === 'left' ? PANEL_W - EDGE - cells.length * SLOT : EDGE;
+    const forward = input.family === 'm2000';
+    const pitch = forward ? (PANEL_W - 2*EDGE) / 8 : SLOT;
+    const x0 = !forward && side === 'left' ? PANEL_W - EDGE - cells.length * pitch : EDGE;
     // Continuous band: line colour ahead, grey behind.
     cells.forEach(({ index }, k) => {
       const passed = index < input.passedBefore;
-      const x = x0 + k * SLOT;
+      const x = x0 + k * pitch;
       ctx.fillStyle = passed ? '#b9c1c8' : input.lineColor;
-      ctx.fillRect(x, barY, SLOT + 1, barH);
+      ctx.fillRect(x, barY, pitch + 1, barH);
       ctx.fillStyle = passed ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.22)';
-      ctx.fillRect(x, barY, SLOT + 1, 5);
+      ctx.fillRect(x, barY, pitch + 1, 5);
     });
     // The band reaches the divider so both halves read as one strip.
-    if (side === 'left') {
+    if (side === 'left' && cells.length && (!forward || cells.length === 8)) {
       ctx.fillStyle = input.lineColor;
-      ctx.fillRect(x0 + cells.length * SLOT, barY, EDGE + DIVIDER, barH);
+      ctx.fillRect(x0 + cells.length * pitch, barY, EDGE + DIVIDER, barH);
     }
     cells.forEach(({ index }, k) => {
       const station = input.stations[index];
-      const x = x0 + k * SLOT, cx = x + SLOT / 2;
+      const x = x0 + k * pitch, cx = x + pitch / 2;
       const passed = index < input.passedBefore;
-      roundRect(ctx, x + 6, barY + 5, SLOT - 12, barH - 10, 6);
+      roundRect(ctx, x + 6, barY + 5, pitch - 12, barH - 10, 6);
       ctx.fillStyle = passed ? '#d6dce1' : '#fff';
       ctx.fill();
       if (!passed && station.minutes !== undefined) {
-        fitText(ctx, String(station.minutes), cx, barY + 27, 24, SLOT - 18, INK, 'center', 800);
+        fitText(ctx, String(station.minutes), cx, barY + 27, 24, pitch - 18, INK, 'center', 800);
       } else if (!passed && !station.called) {
         fitText(ctx, '×', cx, barY + 27, 22, 20, MUTED, 'center', 700);
       } else if (!passed && input.atStation && index === input.currentIndex) {
@@ -410,22 +457,23 @@ export class DualPanelCanvas {
         ctx.fillStyle = input.lineColor;
         ctx.fill();
       }
-      fitText(ctx, displayCode(station.code), cx, 182, 15, SLOT - 4, passed ? MUTED : INK, 'center', 800);
+      fitText(ctx, displayCode(station.code), cx, 182, 15, pitch - 4, passed ? MUTED : INK, 'center', 800);
       const colour = passed ? MUTED : INK;
       // The two panels always show opposite languages and swap every few seconds with a cross-fade.
-      const now: 'en' | 'ja' = (anim.langStep % 2 === 0) === (side === 'left') ? 'en' : 'ja';
+      const now: 'en' | 'ja' = forward ? (anim.slot?.en ? 'en' : 'ja') : (anim.langStep % 2 === 0) === (side === 'left') ? 'en' : 'ja';
       const before: 'en' | 'ja' = now === 'en' ? 'ja' : 'en';
-      const fading = anim.langStep > 0 && anim.langFade < 1;
+      const fading = !forward && anim.langStep > 0 && anim.langFade < 1;
       if (fading) this.stationName(station, before, cx, colour, 1 - ease(anim.langFade));
-      this.stationName(station, now, cx, colour, fading ? ease(anim.langFade) : 1);
+      this.stationName(station, now, cx, colour, fading ? ease(anim.langFade) : 1, forward);
       // Pointer on the boundary behind the cell the train is heading for or standing at.
       // It blinks while the train is arriving.
       if (index === input.focus && (input.phase !== 'APPROACHING' || anim.blink)) {
-        const px = x + SLOT;
+        const px = forward ? x : x + pitch;
+        const sign = forward ? -1 : 1;
         ctx.beginPath();
-        ctx.moveTo(px - 12, barY + barH / 2);
-        ctx.lineTo(px + 8, barY - 4);
-        ctx.lineTo(px + 8, barY + barH + 4);
+        ctx.moveTo(px - sign * 12, barY + barH / 2);
+        ctx.lineTo(px + sign * 8, barY - 4);
+        ctx.lineTo(px + sign * 8, barY + barH + 4);
         ctx.closePath();
         ctx.fillStyle = '#d3305c';
         ctx.fill();
@@ -433,11 +481,16 @@ export class DualPanelCanvas {
     });
   }
 
-  private stationName(station: DualStation, lang: 'en' | 'ja', cx: number, colour: string, alpha: number) {
+  private stationName(station: DualStation, lang: 'en' | 'ja', cx: number, colour: string, alpha: number, upright = false) {
     const ctx = this.ctx;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(cx, 194);
+    if (upright && lang === 'ja') {
+      const chars = [...station.nameJa], height = Math.min(19, 100 / Math.max(chars.length,1));
+      chars.forEach((c,i) => fitText(ctx,c,0,height*(i+1),height,40,colour,'center',700));
+      ctx.restore(); return;
+    }
     ctx.rotate(Math.PI / 2);
     const lines = lang === 'en' ? splitStationName(station.nameEn) : [station.nameJa];
     lines.forEach((line, row) => {

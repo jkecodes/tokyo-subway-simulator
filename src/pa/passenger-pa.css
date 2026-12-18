@@ -1,0 +1,7 @@
+/* Native HUD content, never a decal on the over-door LCD. No animated captions. */
+#heads-up .pa-caption{
+  position:absolute;z-index:1;left:50%;top:42%;transform:translate(-50%,-50%);
+  pointer-events:none;width:max-content;max-width:min(44em,calc(100% - 2rem));box-sizing:border-box;
+  padding:.45em .8em;border-radius:.5em;background:#08131fed;color:#fafcff;
+  text-align:center;text-wrap:pretty;overflow-wrap:anywhere;font-size:clamp(12px,1.35vw,17px);line-height:1.45
+}

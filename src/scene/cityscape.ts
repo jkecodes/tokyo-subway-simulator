@@ -1,7 +1,10 @@
+import {terrain} from '../infrastructure/ground.ts'
 import * as T from 'three'
 import {unzip} from '../city.ts'
+import {isLandmarkBlock,nearbyLandmarks} from './landmarks/catalog.ts'
+import {drawLandmark} from './landmarks/models.ts'
 import {Clearance} from './clearance.ts'
-import {riverData} from './riverside.ts'
+import {arakawa,riverData} from './riverside.ts'
 import {Batch,random,PI,tint} from './geometry.ts'
 import {canvasMap,type LightMode, type Surfaces} from './materials.ts'
 import type {Course} from '../course.ts'
@@ -99,6 +102,7 @@ function facade(kit:Surfaces,n:number,mode:LightMode){
 export class Skyline{
   private all=new Map<string,Block[]>()
   private distant:[...Block,number][]=[]
+  private landmarkGround=new Map<string,number>()
   private horizon?:Batch
   private farKey=''
   private built=new Map<string,Batch>()
@@ -142,7 +146,7 @@ export class Skyline{
     this.horizon?.dispose()
     const b=this.horizon=new Batch(this.c,this.kit,'Tokyo skyline')
     for(const [x,y,w,l,azimuth,h,ground] of this.distant){
-      if((x-cx)**2+(y-cz)**2>2480**2)continue
+      if((x-cx)**2+(y-cz)**2>2480**2||isLandmarkBlock(x,y,w,l))continue
       const id=facade(this.kit,h>34?3:h>17?2:h>10?1:0,mode)
       const ink=(Math.imul(x,43271)^Math.imul(y,41293))>>>0
       const colors=[0xedeef1,0xcac1b5,0xe2d6c9,0xbcb8aa,0xbac2c5]
@@ -150,6 +154,11 @@ export class Skyline{
       const bottom=Math.max(ground-extension,this.envelope.floor(x,y,w,l,azimuth*.001))
       const high=ground+h
       if(high>bottom+.18)b.block(id,x,(high+bottom)*.5,y,w,high-bottom,l,tint(colors[ink%colors.length],.68+(ink%300)*.001),-azimuth*.001)
+    }
+    for(const l of nearbyLandmarks(cx,cz)){
+      let ground=this.landmarkGround.get(l.id)
+      if(ground===undefined){ground=this.ground(l.x,l.z);this.landmarkGround.set(l.id,ground)}
+      drawLandmark(b,l,ground,this.envelope.floor(l.x,l.z,l.width,l.depth,-l.yaw))
     }
     this.scene.add(b.finish().group)
     this.horizon.group.traverse(o=>{o.castShadow=false;o.receiveShadow=false})
@@ -163,7 +172,7 @@ export class Skyline{
     if(active)this.distanceBlocks(p.x,p.z,mode)
     if(this.horizon)this.horizon.group.visible=active
     if(this.floor){
-      this.floor.position.set(p.x,aboveWater?Math.min(-5,p.y-10):p.y-8.4,p.z)
+      this.floor.position.set(p.x,terrain?.at(p.x,p.z)!=null&&!arakawa(this.c,d)?-550:(aboveWater?Math.min(-5,p.y-10):p.y-8.4),p.z)
     }
     const k=key(i,j)+mode+active
     if(k===this.last)return
@@ -174,7 +183,7 @@ export class Skyline{
     this.last=k
     const need=new Set<string>()
     if(active){
-      this.floor!.position.set(p.x,aboveWater?Math.min(-5,p.y-10):p.y-8.4,p.z)
+      this.floor!.position.set(p.x,terrain?.at(p.x,p.z)!=null&&!arakawa(this.c,d)?-550:(aboveWater?Math.min(-5,p.y-10):p.y-8.4),p.z)
       for(let a=i-3;a<=i+3;a++)for(let z=j-3;z<=j+3;z++){
         const id=key(a,z)
         need.add(id)
@@ -183,6 +192,7 @@ export class Skyline{
         const b=new Batch(this.c,this.kit,'City '+id)
         const rng=random(a*27217+z*19183)
         if(buildings)for(const [x,y,w,l,yaw,height] of buildings){
+          if(isLandmarkBlock(x,y,w,l))continue
           const area=w*l
           const h=height||Math.min(72,Math.round((area>160?2+rng()*Math.sqrt(area)/4:1+rng()*2)*3.1))
           const type=h<=8?0:h<16?1:h<34?2:3
@@ -204,6 +214,7 @@ export class Skyline{
     for(const [key,b] of this.built)if(!need.has(key)){b.dispose();this.built.delete(key)}
   }
   private ground(x:number,y:number){
+    const dem=terrain?.at(x,y);if(dem!=null)return dem-.4
     let best=Infinity,h=0
     for(const p of this.c.track.path){
       const r=(p[0]-x)**2+(p[1]-y)**2

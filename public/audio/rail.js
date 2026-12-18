@@ -667,6 +667,18 @@ export class RailMixer {
     this.position = next
     this.recordings(left, right, offset, size)
     this.traction(left, right, offset, size, dt)
+    // Original synthetic wayside bell, never a recording/controller. Shares
+    // the ride clock, cabin filtering, master volume and pause lifecycle.
+    if (!paused && g.crossingBell > 0 && volume) {
+      const gain = .115 * g.crossingBell
+      for (let j = 0; j < size; j++) {
+        const t = (this.time + j*rate/this.rate) % .48
+        const env = Math.min(1,t*160) * Math.exp(-t*12)
+        const tone = Math.sin(2*Math.PI*735*t) + .36*Math.sin(2*Math.PI*1533*t)
+        left[offset+j] += gain*env*tone
+        right[offset+j] += gain*env*tone
+      }
+    }
     if (this.horn.active) this.horn.listen(g, this.tunnel, this.station)
     this.space.process(left, right, offset, size, this.tunnel, this.station, this.outside, this.opening, this.level, this.horn)
     if (!paused) this.time += dt * rate

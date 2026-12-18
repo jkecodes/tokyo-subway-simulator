@@ -1,3 +1,8 @@
+import {loadInfrastructure,terrain,alignmentAt,type RouteAdditions} from './infrastructure/ground.ts'
+import {coverZones, structureAt, type StructureRun, type StructureTable} from './trackStructures.ts'
+import {reviewedStop} from './station-access/topology.ts'
+import {loadStationAtlas,stationSurvey} from './station-access/atlas.ts'
+import {privateCoverZones} from './private-rail/cover.ts'
 import {clamp, mix, segment, type Dir, type Line, type Point, type Stop} from './lines.ts'
 
 export interface TrackStop {
@@ -6,7 +11,7 @@ export interface TrackStop {
   ground?:number;railZ?:number;platformDepth?:number;elevationSource?:'toei'|'shared'|'published'|'model'
 }
 export type Platform = TrackStop & {stop:Stop; index:number; half:number; outside:boolean; edge:number}
-export type Track = {path:Point[];stops:TrackStop[];zones:[distance:number,tunnel:0|1,kmh:number][];profile:[d:number,altitude:number,half:number][];water?:[number,number][]}
+export type Track = {infra?:RouteAdditions;structures?:StructureRun[];path:Point[];stops:TrackStop[];zones:[distance:number,tunnel:0|1,kmh:number][];profile:[d:number,altitude:number,half:number][];water?:[number,number][]}
 export type Tracks = Record<string,[Track,Track]>
 export type Frame = {x:number;y:number;z:number;dx:number;dz:number;yaw:number;pitch:number}
 export type Profile = {tunnel:boolean;limit:number;curve:number;grade:number}
@@ -15,7 +20,31 @@ const margin=500
 
 let promise:Promise<Tracks>|null=null
 export function loadTracks(){
-  if(!promise) promise=fetch('/data/courses.json').then(r=>r.json()).catch(e=>{promise=null;throw e})
+  if(!promise) promise=Promise.all([
+    fetch('/data/courses.json').then(async r=>{if(!r.ok)throw new Error('Course data unavailable');return await r.json() as Tracks}),
+    fetch('/data/track-structures.json').then(async r=>{if(!r.ok)throw new Error('Track structure data unavailable');return await r.json() as StructureTable}),
+    loadInfrastructure(),loadStationAtlas()
+  ]).then(([tracks,table,infra])=>{
+    // The original 14 metro courses already contain direction-specific OSM
+    // tunnel portals. Keep those; replace only the added routes' placeholders.
+    const original=new Set([...'GMHTCYZNFAISE','Mb'])
+    for(const [code,pair] of Object.entries(tracks))for(const [i,t] of pair.entries()){
+      const runs=table.routes[code]?.[i]
+      const extra=t.infra=infra.routes[code]?.[i]
+      if(extra?.profile)t.profile=extra.profile
+      if(extra?.water&&!original.has(code))t.water=extra.water.filter(([a,b])=>{
+        const k=structureAt(runs,(a+b)/2);return k==='elevated'||k==='viaduct'
+      }).map(([a,b])=>[a,b])
+      if(extra?.profile)for(const stop of t.stops){
+        const p=extra.profile.find(s=>Math.abs(s[0]-stop.d)<.01)
+        if(p&&stop.elevationSource==='model')stop.railZ=p[1]
+      }
+      if(!runs)continue
+      t.structures=runs
+      if(!original.has(code))t.zones=coverZones(t.zones,runs)
+    }
+    return tracks
+  }).catch(e=>{promise=null;throw e})
   return promise!
 }
 const range=(arr:{d:number}[],d:number)=>segment(arr,d,s=>s.d)
@@ -52,7 +81,9 @@ export class Course {
   private tunnels:Uint8Array
   constructor(line:Line,dir:Dir,tracks:Tracks) {
     this.line=line;this.dir=dir
-    const data=this.track=tracks[line.code][dir>0?0:1]
+    const input=tracks[line.code][dir>0?0:1]
+    const zones=privateCoverZones(line.code,line.length,dir,input.zones)
+    const data=this.track=zones===input.zones?input:{...input,zones}
     this.length=data.stops.at(-1)!.d
     this.halfTrain=line.train.count*line.train.length/2
     this.lengthOfCar=line.train.length
@@ -70,6 +101,8 @@ export class Course {
       while(q+1<data.zones.length && data.zones[q+1][0]<=d)q++
       const a=data.path[j],b=data.path[j+1],f=(d-a[2])/(b[2]-a[2])
       X[i]=mix(a[0],b[0],f); Z[i]=mix(a[1],b[1],f)
+      const adj=alignmentAt(data.infra?.alignment,d)
+      if(adj){X[i]=mix(X[i],adj.x,adj.w);Z[i]=mix(Z[i],adj.z,adj.w)}
       V[i]=Math.min(line.max,data.zones[q][2]||line.max)
       T[i]=data.zones[q][1]
       Y[i]=elevation(data.profile,d)
@@ -99,7 +132,9 @@ export class Course {
       guide=Math.min(Math.sqrt((guide/3.6)**2+1.18*STEP)*3.6,upper)
       signs[i]=guide
     }
-    this.stations=data.stops.map((s,index)=>{
+    this.stations=data.stops.map((original,index)=>{
+      const stop=line.stops[original.i]
+      const s=reviewedStop(original,stop.code,stationSurvey(stop),d=>this.frame(d))
       const half=clamp((s.span||0)/2,this.halfTrain+5,this.halfTrain+16)
       return {...s,stop:line.stops[s.i],half,index,outside:!this.tunnel(s.d),edge:this.platformEdge(s,half)}
     })
@@ -139,6 +174,7 @@ export class Course {
   before(d:number){return this.stations[range(this.stations,d)]}
   nearest(d:number){const first=this.before(d),second=this.stations[first.index+1]; return d-first.d<second.d-d?first:second}
   surfaceLevel(d:number){
+    if(terrain){const p=this.frame(d),y=terrain.at(p.x,p.z);if(y!==null)return y}
     const a=this.before(d),b=this.stations[a.index+1]
     return mix(a.ground??0,b.ground??0,clamp((d-a.d)/(b.d-a.d),0,1))
   }
@@ -149,6 +185,7 @@ export class Course {
   }
   private ix(d:number){return clamp(Math.round((d+margin)/STEP),1,this.x.length-2)}
   limit(d:number){return this.speed[this.ix(d)]}
+  structure(d:number){return structureAt(this.track.structures,d)}
   tunnel(d:number){return !!this.tunnels[this.ix(d)]}
   suggested(d:number,through=false){
     const table=through?(this.throughAdvisory??=this.throughSpeeds()):this.advisory

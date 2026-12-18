@@ -1,3 +1,4 @@
+import {privateRail,privateCodes,stockRoute} from './private-rail/catalog.ts'
 /** Display identities only. Never use these strings as routing or feed keys. */
 // The shared build always renders fictional names, regardless of the URL or saved preferences.
 // Source names below only translate live messages. Feed identifiers remain unchanged.
@@ -74,8 +75,13 @@ for (const [code, name, en, short, photoName, photoEn] of routes) {
     operatorEn:jr ? 'Kanto Passenger Railway' : tokyu ? 'Josei Express Railway' : city ? 'Musashi City Transit' : 'Toshin Rapid Railway', short })
 }
 
+for(const code of privateCodes){
+  const p=privateRail[code], [short,name,en]=p.display
+  real.set(code,{name:p.actual[0],en:p.actual[1],operator:p.company[0],operatorEn:p.company[1],short:code})
+  fictional.set(code,{name,en,short,operator:p.brand[0],operatorEn:p.brand[1]})
+}
 const codePattern = new RegExp('(?<![A-Za-z0-9_])(?:' + [...real.keys()].sort((a, b) => b.length - a.length).join('|') + ')-?\\d{2}(?![A-Za-z0-9_])', 'g')
-const routeKey = (code:string) => code.replace(/-?\d{2}$/, '')
+const routeKey = (code:string) => stockRoute[code]??code.replace(/-?\d{2}$/, '')
 export function displayLine(code:string):Label {
   return fictional.get(routeKey(code)) ??
     { name:code, en:code, operator:'', operatorEn:'', short:code }
@@ -106,99 +112,126 @@ export function displayText(text:string) {
   return converted.replace(codePattern, displayCode)
 }
 
-const font = '"Inter Variable","Helvetica Neue",Arial,sans-serif'
-const dark = '#0b1521'
-function markInk(color:string) {
-  const rgb = /^#([0-9a-f]{6})$/i.exec(color)
-  if (!rgb) return dark
-  const value = parseInt(rgb[1],16)
-  const luma = .213 * (value >> 16) + .715 * (value >> 8 & 255) + .072 * (value & 255)
-  return luma < 103 ? '#fff' : dark
+// Original fictional wayfinding system. Geometry is shared by SVG and Canvas.
+// Route/feed IDs (including through services) are never inferred from the artwork.
+type Family = {
+  ink: string; plate: string; crest: string; emblem: string; type: 'sans' | 'condensed';
+}
+const families = {
+  // Two tunnel mouths: one rising over the other, with an open track between them.
+  portal: {
+    ink:'#075e64', type:'sans',
+    plate:'M3 91V43C3 17 23 3 50 3S97 17 97 43V91Q97 97 91 97H9Q3 97 3 91Z',
+    crest:'M25 27Q30 10 48 10Q59 10 65 17L59 21Q55 17 48 17Q37 17 33 27Z M43 27Q46 17 58 17Q70 17 76 27H67Q64 23 58 23Q54 23 52 27Z',
+    emblem:'M12 62C12 37 25 21 45 21C55 21 64 25 70 32L62 42C58 36 52 32 45 32C31 32 24 46 24 62V75H12Z M34 75V60C34 44 44 34 60 34C76 34 88 46 88 65V75H76V65C76 53 70 46 60 46C50 46 46 52 46 61V75Z',
+  },
+  // A stepped civic skyline held together by one continuous bridge deck.
+  terrace: {
+    ink:'#424675', type:'sans',
+    plate:'M3 15H24V5H76V15H97V88L87 97H13L3 88Z',
+    crest:'M22 26V18H34V12H46V7H54V12H66V18H78V26H68V22H58V17H42V22H32V26Z',
+    emblem:'M12 47H26V34H39V20H61V34H74V47H88V72H76V58H66V47H54V33H46V47H34V58H24V72H12Z M31 66H69V76H31Z',
+  },
+  // Two track ribbons leave a common trunk and fan out like a junction.
+  junction: {
+    ink:'#393450', type:'condensed',
+    plate:'M17 3H98L90 76L71 97H3L11 22Z',
+    crest:'M22 25L41 8H53L33 25Z M42 25L62 8H76L56 25Z M60 25L72 15H83L72 25Z',
+    emblem:'M10 76L53 26H70L27 76Z M37 76L76 31H90L59 68L51 76Z M13 52L34 27H47L26 52Z',
+  },
+  // Two offset swells follow the river valley; a long, low tail sets direction.
+  current: {
+    ink:'#8a3b34', type:'sans',
+    plate:'M3 29Q3 12 21 8L87 3Q97 3 97 14V71Q97 91 77 94L15 97Q3 97 3 85Z',
+    crest:'M20 23Q31 9 48 14Q63 19 78 8Q70 26 50 21Q35 16 28 25Z M46 26Q61 29 77 18Q69 31 54 31Z',
+    emblem:'M10 52C23 27 40 24 57 33C69 39 77 36 89 24C82 45 69 52 52 44C35 37 24 43 16 57Z M12 68C28 49 41 47 55 53C68 59 79 54 91 42C83 66 68 74 50 65C37 59 24 67 17 75Z',
+  },
+} as const satisfies Record<string, Family>
+export type BrandFamily = keyof typeof families
+const familyByOperator:Record<string,BrandFamily> = {
+  '都心高速鉄道':'portal', '武蔵都市交通':'terrace', '関東旅客鉄道':'junction', '城西急行電鉄':'current',
+}
+export const brandFamily = (code:string):BrandFamily => familyByOperator[displayLine(code).operator] ?? 'portal'
+const fonts = { sans:'"Inter Variable",Arial,sans-serif', condensed:'"Barlow Condensed","Arial Narrow",Arial,sans-serif' }
+const safeColor = (color:string) => /^#[0-9a-f]{6}$/i.test(color) ? color : '#526477'
+const xml = (s:string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&apos;")
+
+function luminance(hex:string) {
+  const channels = [1,3,5].map(i=>{
+    const s=parseInt(hex.slice(i,i+2),16)/255
+    return s<=.04045 ? s/12.92 : ((s+.055)/1.055)**2.4
+  })
+  return .2126*channels[0]+.7152*channels[1]+.0722*channels[2]
+}
+function markPalette(color:string, led:boolean) {
+  const line=safeColor(color), L=luminance(line)
+  // Pure black/white guarantees >=4.58:1 even for the worst midtone.
+  const ink = (L+.05)/.05 >= 1.05/(L+.05) ? '#000000' : '#ffffff'
+  return led ? {ground:'#090f15',ink:'#ffffff',crest:line,edge:line} :
+    {ground:line,ink,crest:ink,edge:ink}
 }
 
-/** Each operator draws its line marks in its own shape. A new operator only needs an entry here. */
-export type MarkShape = 'round' | 'square' | 'hex' | 'diamond'
-const markShapes: Record<string, MarkShape> = { '都心高速鉄道':'round', '武蔵都市交通':'square', '関東旅客鉄道':'hex', '城西急行電鉄':'diamond' }
-export const markShape = (code:string):MarkShape => markShapes[displayLine(code).operator] ?? 'square'
+type Lettering={ text:string; baseline:number; size:number; weight:number; width:number }
+// Sizes and alphabetic baselines are in a 100-unit badge. Line colors stay unchanged;
+// the operator motif occupies the crown, separate from the high-contrast code.
+function letters(code:string, family:BrandFamily):Lettering[] {
+  const label=displayLine(routeKey(code)).short, number=code.match(/\d{2}$/)?.[0]
+  const condensed=families[family].type==='condensed'
+  const weight=condensed?600:800
+  return number ? [
+    {text:label,baseline:57,size:condensed?34:31,weight,width:78},
+    {text:number,baseline:88,size:condensed?39:37,weight,width:78},
+  ] : [{text:label,baseline:77,size:condensed?55:47,weight,width:83}]
+}
 
+const pathCache = new Map<string,Path2D>()
+function path(d:string) {
+  let p=pathCache.get(d)
+  if(!p){p=new Path2D(d);pathCache.set(d,p)}
+  return p
+}
+
+/** Pass the original route or station ID, not its display alias. Center and radius
+ *  are in the caller's current logical pixels. Works inside an existing atlas transform. */
 export function drawMark(c:CanvasRenderingContext2D, code:string, x:number, y:number,
-  r:number, color:string, led = false) {
-  const short = displayLine(code).short, number = code.match(/\d{2}$/)?.[0]
-  const round = markShape(code) === 'round'
+  r:number, color:string, led=false) {
+  if(!(r>0))return
+  const key=brandFamily(code), f=families[key], pal=markPalette(color,led), scale=r/50
   c.save()
-  c.translate(x,y)
-  c.scale(r,r)
-  c.textAlign = 'center'
-  c.textBaseline = 'middle'
-  c.beginPath()
-  if (round) c.arc(0,0,1,0,Math.PI * 2)
-  else if (markShape(code) === 'diamond') { c.moveTo(0,-1.12); c.lineTo(1.12,0); c.lineTo(0,1.12); c.lineTo(-1.12,0); c.closePath() }
-  else if (markShape(code) === 'hex') { c.moveTo(-.5,-1); c.lineTo(.5,-1); c.lineTo(1,0); c.lineTo(.5,1); c.lineTo(-.5,1); c.lineTo(-1,0); c.closePath() }
-  else c.roundRect(-1,-1,2,2,.365)
-  c.fillStyle = led ? '#090f15' : color
-  c.fill()
-  if (led) {
-    c.lineWidth = .09
-    c.strokeStyle = color
-    c.stroke()
-  }
-  const ink = led ? '#f8fafc' : markInk(color)
-  c.fillStyle = led ? color : ink
-  c.beginPath()
-  // The interrupted baseline stays inside the circle, so it is shorter on round marks.
-  const k = round ? .78 : 1
-  c.moveTo(-.705*k,.63); c.lineTo(.21*k,.63); c.lineTo(.11*k,.772); c.lineTo(-.705*k,.772)
-  c.closePath()
-  c.moveTo(.345*k,.63); c.lineTo(.705*k,.63); c.lineTo(.705*k,.772); c.lineTo(.245*k,.772)
-  c.closePath(); c.fill()
-  c.fillStyle = ink
-  if (number) {
-    c.font = '800 .55px ' + font
-    c.fillText(short,0,-.455,1.24)
-    c.font = '850 .77px ' + font
-    c.fillText(number,0,.188,1.31)
-  } else {
-    c.font = '850 .945px ' + font
-    c.fillText(short,0,-.06,1.62)
+  c.translate(x-r,y-r)
+  c.save();c.scale(scale,scale)
+  c.fillStyle=pal.ground;c.fill(path(f.plate))
+  c.strokeStyle=pal.edge;c.lineWidth=led?3:1.3;c.stroke(path(f.plate))
+  const p=privateRail[routeKey(code)]
+  c.fillStyle=pal.crest
+  if(p){c.save();c.translate(29,-1);c.scale(.42,.42);c.fill(path(p.emblem));c.restore()}else c.fill(path(f.crest))
+  c.restore()
+  // Font hinting/rasterisation must see real pixel sizes, NOT a <1px font
+  // enlarged by a later CTM; otherwise AK19/GL05 can lose an entire column.
+  c.fillStyle=pal.ink;c.textAlign='center';c.textBaseline='alphabetic'
+  for (const row of letters(code,key)) {
+    c.font=row.weight+' '+(row.size*scale)+'px '+fonts[f.type]
+    c.fillText(row.text,50*scale,row.baseline*scale,row.width*scale)
   }
   c.restore()
 }
 
-// Independent insignia for the two fictional operators. Points use a 100-unit
-// drawing grid so the SVG used on the map and the printed canvas signs agree.
-const toshin = {
-  color:'#006c68',
-  paths:['M20 23H89L82 36H60L38 78H24L46 36H13Z', 'M66 42H79L60 78H47Z'],
+/** Decorative SVG; the HTML caller supplies the full accessible station/route label. */
+export function markSvg(code:string,color:string) {
+  const key=brandFamily(code), f=families[key], pal=markPalette(color,false)
+  const p=privateRail[routeKey(code)]
+  const rows=letters(code,key).map(row=>`<text x="50" y="${row.baseline}" fill="${pal.ink}" font-family="${xml(fonts[f.type])}" font-weight="${row.weight}" font-size="${row.size}" text-anchor="middle" letter-spacing="0">${xml(row.text)}</text>`).join('')
+  return `<svg class="wayfinding-mark" aria-hidden="true" viewBox="0 0 100 100"><path d="${f.plate}" fill="${pal.ground}" stroke="${pal.edge}" stroke-width="1.3"/><path d="${p?.emblem??f.crest}" ${p?'transform="translate(29,-1) scale(.42)"':''} fill="${pal.crest}"/>${rows}</svg>`
 }
-const musashi = {
-  color:'#384395',
-  paths:['M9 73L35 24H47L61 51L54 64L41 39L24 73Z', 'M38 73L64 24H74L92 73H78L68 42L52 73Z'],
-}
-const kanto = {
-  color:'#7a2f8f',
-  paths:['M50 14L84 33V67L50 86L16 67V33Z M50 30L30 41V59L50 70L70 59V41Z'],
-}
-const josei = {
-  color:'#b5541a',
-  paths:['M50 12L88 50L50 88L12 50Z M50 30L30 50L50 70L70 50Z'],
-}
-const symbol = (code:string) => {
-  const operator = fictional.get(routeKey(code))?.operator
-  return operator === '武蔵都市交通' ? musashi : operator === '関東旅客鉄道' ? kanto : operator === '城西急行電鉄' ? josei : toshin
-}
+
+const tile = 'M20 2H80Q98 2 98 20V80Q98 98 80 98H20Q2 98 2 80V20Q2 2 20 2Z'
 export function operatorSvg(code:string) {
-  const {color,paths} = symbol(code)
-  return `<svg class="operator-symbol" aria-hidden="true" width="18" height="18" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="20" fill="${color}" stroke="#ffffff80" stroke-width="3"/>${paths.map(path=>`<path d="${path}" fill="white"/>`).join('')}</svg>`
+  const p=privateRail[routeKey(code)], f=p?{ink:p.color,emblem:p.emblem}:families[brandFamily(code)]
+  return `<svg class="operator-symbol" aria-hidden="true" width="18" height="18" viewBox="0 0 100 100"><path d="${tile}" fill="${f.ink}" stroke="#ffffff80" stroke-width="3"/><path d="${f.emblem}" fill="white"/></svg>`
 }
-export function drawOperator(c:CanvasRenderingContext2D, code:string, x:number, y:number, halfSize:number) {
-  const {color,paths} = symbol(code)
-  c.save()
-  c.translate(x-halfSize, y-halfSize)
-  c.scale(halfSize/50,halfSize/50)
-  c.beginPath(); c.roundRect(2,2,96,96,20)
-  c.fillStyle = color; c.fill()
-  c.lineWidth = 3; c.strokeStyle = '#ffffffbc'; c.stroke()
-  c.fillStyle = '#fff'
-  for (const path of paths) c.fill(new Path2D(path))
-  c.restore()
+export function drawOperator(c:CanvasRenderingContext2D,code:string,x:number,y:number,halfSize:number) {
+  const p=privateRail[routeKey(code)], f=p?{ink:p.color,emblem:p.emblem}:families[brandFamily(code)]
+  c.save();c.translate(x-halfSize,y-halfSize);c.scale(halfSize/50,halfSize/50)
+  c.fillStyle=f.ink;c.fill(path(tile));c.lineWidth=3;c.strokeStyle='#ffffff80';c.stroke(path(tile))
+  c.fillStyle='#fff';c.fill(path(f.emblem));c.restore()
 }

@@ -195,3 +195,11 @@ html:lang(en) .loader span{font-size:13px;text-align:center}
 /* The line bar wraps onto a second row instead of running off the screen. */
 #geography #railbar{height:auto!important;min-height:43px;max-width:calc(100% - 24px)!important;flex-wrap:wrap;justify-content:center;row-gap:6px}
 #geography #railbar .line-buttons{flex-wrap:wrap!important;overflow:visible!important;justify-content:center;row-gap:5px;flex:1 1 auto;min-width:0}
+
+html:lang(zh-Hant){font-family:"Inter Variable","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC","Taiwan UI","Noto Sans JP Variable",sans-serif}
+@font-face{font-family:"Taiwan UI";src:url("/fonts/taiwan-ui-regular.woff") format("woff");font-weight:400;font-display:swap}
+@media(max-width:520px){
+  #topbar .languages button{padding-inline:4px;min-width:25px}
+  #topbar:has(.languages [lang=zh-Hant]) .tokyo-time{display:none}
+}
+@font-face{font-family:"Taiwan UI";src:url("/fonts/taiwan-ui-bold.woff") format("woff");font-weight:600 900;font-display:swap}

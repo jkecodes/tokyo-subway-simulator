@@ -1,0 +1,131 @@
+import {boardTestStation} from '../board-test-station.mjs'
+// Actual map → Ride → Game.key/frame → RailWorld/WebGL. Use deterministic frame time in software
+// Chromium so slow shader compilation cannot consume the 5-second starting dwell before input.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {basename,resolve} from 'node:path'
+import {mkdir,writeFile} from 'node:fs/promises'
+async function verify(){
+const left=process.argv.includes('--left'), waiting=process.argv.includes('--waiting')
+const base='http://127.0.0.1:'+Number(process.env.PORT||5287),original=process.argv.includes('--baseline')
+const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
+try{
+  const page=await browser.newPage({viewport:{width:600,height:410},locale:'en-US'}),errors=[]
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503'))console.log('console',m.text().slice(0,150))})
+  // Optional software-GPU mode: only inherited station shading/textures change. The
+  // platform board still paints its production CanvasTexture, checked below.
+  if(process.env.WALK_TEXTURE_DIR)await page.route('**/materials/*.jpg',r=>r.fulfill({path:resolve(process.env.WALK_TEXTURE_DIR,basename(new URL(r.request().url()).pathname)),contentType:'image/jpeg'}))
+  if(process.argv.includes('--flat-station'))await page.route(/\/src\/scene\/post\.ts(\?|$)/,async r=>{
+    const response=await r.fetch();await r.fulfill({response,body:(await response.text())+`
+      const flat=new T.MeshBasicMaterial({color:0x89a4b1});Film.prototype.prepare=async()=>{};
+      Film.prototype.render=function(scene,camera){const prev=scene.overrideMaterial;scene.overrideMaterial=flat;try{this.renderer.setRenderTarget(null);this.renderer.render(scene,camera)}finally{scene.overrideMaterial=prev}}`})
+  })
+  if(process.argv.includes('--no-platform-screens'))await page.route(/\/src\/scene\/station\.ts(\?|$)/,async r=>{
+    const response=await r.fetch();await r.fulfill({response,body:(await response.text())+'\nStation.prototype.platformDoors=()=>{};'})
+  })
+  if(waiting)await page.addInitScript(()=>{Date.now=()=>Date.parse('2026-12-18T10:17:00+09:00')})
+  await page.route('**/api/live*',r=>r.fulfill({status:503,body:'{}'}))
+  await page.addInitScript(()=>{localStorage.setItem('ts:prefs:v1',JSON.stringify({quality:'low',muted:true}));localStorage.setItem('ts:language:v1','en')})
+  await page.route(/\/src\/game\.ts(\?|$)/,async r=>{
+    const resp=await r.fetch(),body=await resp.text()
+    await r.fulfill({response:resp,body:body+`
+    const __originalBegin=Game.prototype.begin
+    Game.prototype.begin=function(){
+      window.__ride=this;const tick=this.frame,game=this
+      this.frame=()=>{} // tester owns frame cadence, not game state
+      __originalBegin.call(this)
+      window.__tick=(seconds)=>{
+        const draw=game.world.render, raf=window.requestAnimationFrame;
+        try{
+          window.requestAnimationFrame=()=>0;game.world.render=()=>{}
+          for(let i=0;i<Math.ceil(seconds*30);i++)tick(game.last+1000/30)
+        } finally{game.world.render=draw;window.requestAnimationFrame=raf}
+        draw.call(game.world,performance.now())
+      }
+    };`})
+  })
+  await page.goto(base+'/?photo=0',{waitUntil:'domcontentloaded'})
+  const act=v=>page.locator('[data-do="'+v+'"]:visible').first().click()
+  await page.waitForSelector('#card');await act('search');await page.locator('#query').fill(left?'Shimbashi':'Ginza')
+  await boardTestStation(page,'G',left?7:8);await act('ride')
+  await page.waitForFunction(()=>window.__ride?.stage==='on',null,{timeout:180000})
+  assert(await page.locator('#view').evaluate(el=>el.getContext('webgl2')?.drawingBufferWidth>0))
+  const snap=()=>page.evaluate(()=>{const {sim:s,world:k}=window.__ride,w=k.walker
+    return {mode:k.mode,phase:s.phase,side:s.current.side,elapsed:s.elapsed,rot:k.rot.x,seat:k.seat,station:k.footStation?.stop.code,zone:w?.positionName,d:w?.d,x:w?.x,paid:w?.paid,permit:w?.permit,notice:w?.notice,stair:w?.stair,gate:w?.top+4.6,top:w?.top,lat:w?.lateral,hub:w?.hub,visited:w?.publicTrail,branch:w?.top+8.2}})
+  const tick=s=>page.evaluate(n=>window.__tick(n),s)
+  const move=async(code,s)=>{await page.keyboard.down(code);await tick(s);await page.keyboard.up(code)}
+  const capture=async(name)=>{if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.locator('#view').screenshot({path:process.env.CAPTURE_DIR+'/'+name+'.png',timeout:90000})}}
+  const init=await snap(),out=init.side>0?'KeyD':'KeyA',back=init.side>0?'KeyA':'KeyD'
+  console.log('initial',init)
+  if(original){
+    await move(out,1.8);const result=await snap();assert.equal(result.mode,'passenger');console.log('REPRO: WASD at starting open door blocked; lateral offset',result.seat)
+    await page.keyboard.press('KeyG');assert.equal((await snap()).mode,'platform')
+    await tick(5);assert.equal((await snap()).mode,'passenger');console.log('REPRO: closing doors teleport passenger back onto train')
+  }else{
+    const go=async(d,x)=>{
+      let w=await snap()
+      if(x!==undefined&&Math.abs(x-w.x)>.035)await move(x>w.x?'KeyD':'KeyA',Math.abs(x-w.x)/2.35)
+      w=await snap()
+      if(d!==undefined&&Math.abs(d-w.d)>.035)await move(d>w.d?'KeyW':'KeyS',Math.abs(d-w.d)/2.35)
+    }
+    await move(back,.75);assert.equal((await snap()).mode,'passenger','wrong side is solid')
+    await move(out,1.95);let w=await snap();assert.equal(w.zone,'platform')
+    await move(back,.50);assert.equal((await snap()).mode,'passenger','can step aboard again')
+    await move(out,1.20);w=await snap();assert.equal(w.zone,'platform');const origin=w.station
+    await tick(10);assert.equal((await snap()).phase,'driving');assert.equal((await snap()).station,origin)
+    await page.keyboard.press('KeyG');assert.equal((await snap()).mode,'platform','cannot board moving train')
+    if(waiting){
+      const info=()=>page.evaluate(()=>{const k=window.__ride.world,st=k.footStation??k.sim.current
+        const sign=k.stations.get(st.index).labels,tex=k.kit.material(sign.led).map
+        return {clock:k.clockNow,active:k.timedRun?.id??null,number:k.activeNumber,rows:k.boardAt(st).map(v=>({id:v.id,dep:v.dep,arr:v.arr,basis:v.basis})),tex:tex.version,paint:tex.image.toDataURL(),phase:k.sim.phase,door:k.sim.doors,speed:k.sim.speed,position:k.sim.position,platform:st.d}
+      })
+      const before=await info(),next=before.rows[0];assert.equal(next.basis,'pattern')
+      assert(before.paint.length>1200)
+      await move(back,1.5);w=await snap();const edge=w.x;await move(back,.6);assert.equal((await snap()).x,edge)
+      assert.equal((await snap()).mode,'platform','track bounds hold without boarding regardless of platform screens')
+      if(process.argv.includes('--natural'))await tick(next.arr-30-(await info()).clock)
+      else await page.keyboard.press('KeyJ')
+      await tick(.1)
+      let shown=await info(),secs=next.arr-shown.clock
+      assert(secs>0,'the player sees an actual approach')
+      assert.equal(shown.active,next.id);assert(shown.position<shown.platform);assert(shown.speed>0)
+      const anchor=await snap();await move(back,.35);assert.equal((await snap()).mode,'platform','approaching train is not boardable')
+      await tick(Math.max(0,next.arr-(await info()).clock)+.3)
+      assert.equal((await info()).phase,'opening');await move(back,.25);assert.equal((await snap()).mode,'platform')
+      await tick(2);shown=await info();assert.equal(shown.phase,'open');assert.equal(shown.active,next.id)
+      assert.equal(shown.rows[0].id,next.id);assert.equal(shown.door,1);assert.equal(shown.position,shown.platform)
+      assert.equal((await snap()).d,anchor.d);assert.equal((await snap()).x,anchor.x)
+      await tick(5);const second=await info();assert.notEqual(second.paint,shown.paint,'physical LED canvas actually repainted in another language')
+      if(process.env.CAPTURE_DIR){
+        await mkdir(process.env.CAPTURE_DIR,{recursive:true})
+        for(const [name,data] of [['board-berthed',shown.paint],['board-language',second.paint]])await writeFile(resolve(process.env.CAPTURE_DIR,name+'.png'),Buffer.from(data.split(',')[1],'base64'))
+      }
+      await move(back,.55);assert.equal((await snap()).mode,'passenger','board a DIFFERENT scheduled train via the open, aligned doorway with WASD')
+      await tick(Math.max(0,next.dep-(await info()).clock)+2);assert.equal((await info()).phase,'driving')
+      assert.equal((await snap()).mode,'passenger');assert(!(await info()).rows.some(row=>row.id===next.id),'departed run no longer advertised')
+      console.log('PASS scheduled wait, approach, dock, board & depart; LED advanced:',next.id,'→',(await info()).rows.map(v=>v.id))
+      await capture('next-service');assert.deepEqual(errors,[]);return
+    }
+    await capture('platform')
+    // Follow the landing, not the track. Speak to the real keyboard handler; inspect local metre coordinates only to plan directions.
+    w=await snap();await go(w.stair.d-1.0);await go(undefined,w.stair.x);await go(w.gate-.45)
+    w=await snap();assert.equal(w.zone,'paid-concourse');assert(w.paid)
+    await move('KeyW',.7);w=await snap();assert(w.paid);assert.equal(w.notice,'tap')
+    await capture('inside-gate');await page.keyboard.press('KeyE');await move('KeyW',.48);w=await snap();assert(!w.paid);assert.equal(w.permit,0)
+    await move('KeyS',.8);w=await snap();assert(!w.paid);assert.equal(w.notice,'tap')
+    await page.keyboard.press('KeyE');await move('KeyS',.48);assert((await snap()).paid)
+    await page.keyboard.press('KeyE');await move('KeyW',.85);w=await snap();assert(!w.paid)
+    if(w.hub){
+      await go(w.branch);await move('KeyD',9);w=await snap();assert.equal(w.zone,'public-passage');assert(w.visited.length>=2,'walk to named connected node')
+      await capture('underground-passage');await move('KeyA',(w.x-w.stair.x)/2.35);w=await snap();assert.equal(w.zone,'unpaid-concourse')
+    }else assert(left,'Ginza should have a verified unpaid link')
+    await go(w.top+22);w=await snap();assert.equal(w.zone,'exit-top');const limit=w.d;await move('KeyW',2);assert.equal((await snap()).d,limit)
+    await capture('exit-landing');await go(w.gate+.5);await page.keyboard.press('KeyE');await go(w.stair.d-1);assert.equal((await snap()).zone,'platform')
+    console.log('PASS: wrong side blocked; walk out/back; train departs independently; denial and taps both ways; upper landing cap and return to platform. Public passage tested:',!left)
+  }
+  assert.deepEqual(errors,[])
+}finally{await browser.close()}
+
+}
+await verify()

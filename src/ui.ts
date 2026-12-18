@@ -5,7 +5,7 @@ import {TrainFront,TrainFrontTunnel, TramFront, Map as MapIcon, Activity, Volume
  Camera, Navigation, PersonStanding, MapPin, Keyboard, CircleAlert, Ellipsis, Eye, EyeOff, Zap, Move, ChevronsUp, ChevronsDown,
  ListFilter, Route, MousePointer2, PanelLeftClose, PanelLeftOpen, Sun, Moon, Sunset, CircleCheck, ExternalLink} from 'lucide'
 import {type Line,type Feed,type Vehicle} from './lines.ts'
-import {displayCode,displayText,markShape,operatorSvg} from './identity.ts'
+import {displayCode,displayText,markSvg,brandFamily,operatorSvg} from './identity.ts'
 import {tr,operatorName,stationName} from './i18n.ts'
 
 const icons={TrainFront,TrainFrontTunnel,TramFront,MapIcon,Activity,Volume2,VolumeOff,Fullscreen,Minimize,Megaphone,
@@ -22,9 +22,7 @@ export const action=(name:string,ico:Icon,title:string,size=19,cls='')=>`<button
 export const escape=(s:unknown)=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 export function badge(line:Line, code=line.code, cls=''){
   const label = displayCode(code)
-  const pair = /^([A-Z]{2})(\d{2})$/.exec(label)
-  const content = pair ? `<b>${pair[1]}</b><i>${pair[2]}</i>` : escape(label)
-  return `<span class="badge ${cls}" data-mark="${markShape(code)}" style="--line:${line.color}" aria-label="${escape(label)}">${content}</span>`
+  return `<span role="img" class="badge ${escape(cls)}" data-family="${brandFamily(code)}" aria-label="${escape(label)}">${markSvg(code,line.color)}</span>`
 }
 export const operatorLabel=(code:string)=>`${operatorSvg(code)}${operatorName(code)}`
 export const identityNotice=()=>`<small>${tr('非公式・個人制作','Unofficial fan project')}</small>`
@@ -39,10 +37,10 @@ export const dataBadge=(t:Vehicle)=>`<em class="src ${t.basis}">${basis(t)}</em>
 export const volumeIcon=(muted:boolean)=>icon(muted?'VolumeOff':'Volume2',19)
 export function clockText(t:string){return t.slice(0,5)+'<small>'+t.slice(5)+'</small>'}
 export type Preferences={
-  muted:boolean;volume:number;quality:'auto'|'high'|'low';light:'real'|'day'|'dusk'|'night';assist:boolean;shake:boolean
+  muted:boolean;volume:number;quality:'auto'|'high'|'low';light:'real'|'day'|'dusk'|'night';assist:boolean;shake:boolean;povBlur:boolean;povMap:boolean
   mascon:'slider'|'buttons';powerKey:'down'|'up'
 }
-export const defaults:Preferences={muted:false,volume:.74,quality:'auto',light:'real',assist:false,shake:true,mascon:'slider',powerKey:'down'}
+export const defaults:Preferences={muted:false,volume:.74,quality:'auto',light:'real',assist:false,shake:true,povBlur:true,povMap:true,mascon:'slider',powerKey:'down'}
 export function readPreferences(raw?:string|null):Preferences{
   try{
     const saved=JSON.parse((raw===undefined?localStorage.getItem('ts:prefs:v1'):raw)||'null')

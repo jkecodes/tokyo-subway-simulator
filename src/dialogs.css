@@ -141,3 +141,10 @@ dialog::backdrop{background:#050b1399;backdrop-filter:blur(5px)}
   #modal:lang(en) .sub{max-width:60px;text-align:right}
   #modal:lang(en) .pills button{font-size:12px}
 }
+.walk-key{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:.65rem 0;color:#c7d3e0;font-size:.76rem;line-height:1.45}
+.walk-key span:first-child{color:#eef3fa}.walk-key span:nth-child(2){color:#ffe2ae}.walk-key span:nth-child(3){color:#8adccd}
+.picker-mode{margin-top:1rem}
+.journey-chain{font-size:.72rem;color:#aebdce;line-height:1.35;margin:.25rem 0 .4rem;overflow-wrap:anywhere}
+.picker-reference{font-size:.76rem;color:#afc0d3}.picker-reference a{color:#9cddff}
+.art-label.formation-change{color:#fff;text-align:left;border-radius:5px;background:#0c10187d;padding:0 3px;cursor:pointer}
+.art-label.formation-change:hover,.art-label.formation-change:focus-visible{outline:2px solid var(--amber);outline-offset:2px}

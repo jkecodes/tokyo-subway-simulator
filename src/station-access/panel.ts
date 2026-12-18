@@ -1,0 +1,63 @@
+import type {RailWorld} from '../scene/world.ts'
+import {plateTime} from '../platform-service/dispatch.ts'
+import {tr} from '../i18n.ts'
+import {stationName} from '../i18n.ts'
+import {streetPortals} from '../surface-transfer/corridor.ts'
+import {passageNodes} from './passages.ts'
+import {facilityButtons,facilityPanel,facilityDirections} from '../station-facilities/panel.ts'
+import './panel.css'
+
+export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div>
+<button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}
+</div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
+export function showAccess(root:HTMLElement,world:RailWorld){
+  root.dataset.walking=String(world.onPlatform)
+  const el=root.querySelector<HTMLElement>('#foot');if(!el)return
+  const w=world.walker,s=world.sim,st=world.footStation
+  const door=el.querySelector<HTMLButtonElement>('[data-act=access-door]')!,tap=el.querySelector<HTMLButtonElement>('[data-act=access-tap]')!,link=el.querySelector<HTMLButtonElement>('[data-act=access-link]')!
+  el.hidden=s.mode!=='ride'||(!w&&(!world.riding||s.doors<.99||s.phase!=='open'));if(el.hidden)return
+  const wait=el.querySelector<HTMLButtonElement>('[data-act=access-wait]')!
+  wait.hidden=true
+  if(facilityPanel(el,world))return
+  const label=(id:string,text:string)=>{const node=el.querySelector(id)!;if(node.textContent!==text)node.textContent=text}
+  const street=world.surface?.walk
+  if(street){
+    const start=street.start,end=streetPortals[start].target
+    el.dataset.zone='surface-transfer'
+    label('#foot-zone','蔵前 '+start+' → '+end+' · '+tr('地上乗換（改札外）','Public street transfer'))
+    label('#foot-directions',(street.atEnd
+      ?end+tr(' 到着・Fで改札外の入口へ。Sで戻る。',' reached. Enter the unpaid landing with F, or walk back.')
+      :tr('W/Sで歩く・A/Dで見回す','W/S walk · A/D look')+' · '+Math.round(street.distance)+' / '+Math.round(street.length)+' m')+' · © OpenStreetMap contributors · ODbL')
+    tap.hidden=true;door.hidden=true;link.hidden=!street.atStart&&!street.atEnd;link.disabled=false;link.textContent=street.atEnd?tr('入口へ（F）','Enter landing (F)'):tr('元の出口へ戻る（F）','Return to original landing (F)');return
+  }
+  link.disabled=false
+  const zone=w?.positionName??'car';el.dataset.zone=zone
+  const names:Record<string,string>={car:tr('車内','On board'),platform:tr('ホーム','Platform'),'platform-stairs':tr('ホーム階段','Platform stairs'),'paid-concourse':tr('改札内','Inside gates'),'unpaid-concourse':tr('改札外','Outside gates'),'exit-stairs':tr('出口階段','Exit stairs'),'exit-top':tr('出口・歩行範囲の終点','Exit landing · walk boundary'),'public-passage':tr('地下連絡通路（模式）','Public passage · schematic')}
+  label('#foot-zone',(st?stationName(st.stop)+' · ':'')+names[zone])
+  const diff=w?w.stair.d-w.d:0,dx=w?w.stair.x-w.x:0
+  let hint=tr('開いたドアに向かって歩く（WASD）','Walk through the open doorway (WASD)')
+  if(w){
+    if(!w.upper)hint=tr('階段入口：','Stair foot: ')+(diff>=0?'↑':'↓')+Math.abs(diff).toFixed(1)+' m · '+(dx>=0?'→':'←')+Math.abs(dx).toFixed(1)+' m '+tr('（進行方向基準）','(relative to track)')
+    else if(w.nearJunction||w.inPassage)hint=w.passageLabel+(w.destination?' → '+passageNodes[w.destination].label:'')+tr('（模式通路・来た道を戻れます）',' · schematic; retrace to return')
+    else if(w.positionName==='exit-top')hint=tr('ここから先の地上は未実装です。振り返って戻れます。','Street ends here. Turn around to return.')
+    else hint=w.atReader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · cross now'):tr('入出場とも IC タッチ（E）が必要','Tap E before crossing in either direction')):tr('階段と改札に沿って進んでください','Follow the stairs and fare gate')
+  }
+  if(w&&!w.upper&&w.paid){
+    const r=world.upcoming
+    if(r&&!world.timedRun){
+      wait.hidden=false;wait.disabled=r.arr-40-world.clockNow<=1
+      wait.textContent=tr('次の接近まで待つ','Wait until approach')+' '+plateTime(r.dep)+' (J)'
+    }
+  }
+  const facilities=facilityDirections(world)
+  label('#foot-directions',facilities?hint+' · '+facilities:hint)
+  door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')
+  tap.hidden=!w?.atReader;tap.textContent=tr('IC タッチ（E）','Tap IC (E)')
+  if(world.streetPortal&&w?.positionName==='exit-top'&&!w.paid){
+    const p=world.streetPortal
+    label('#foot-zone','蔵前 · '+tr('出口踊り場（模式）','Exit landing (schematic)'))
+    label('#foot-directions',tr('実測経路の地上ビューへ切替：','Open mapped street walk: ')+p+' → '+streetPortals[p].target)
+    link.hidden=false;link.disabled=world.streetState!=='ready';link.textContent=world.streetState==='unavailable'?tr('地図データなし','Street data unavailable'):tr('地上を歩く（F）','Walk the street (F)');return
+  }
+  link.hidden=!w?.nearJunction||w.options.length<2;link.textContent=tr('通路を選ぶ（F）','Select passage (F)')
+}

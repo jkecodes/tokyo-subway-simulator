@@ -22,3 +22,5 @@ The project sampled and processed [GSI elevation tiles (DEM10B)](https://maps.gs
 `rail.json` and the extracted `server/data/stops.json` use the [2025 National Land Numerical Information Railway Data](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html) of Japan's Ministry of Land, Infrastructure, Transport and Tourism (国土交通省) and [Toei route data](https://ckan.odpt.org/dataset/r_route-toei) from 東京都交通局・公共交通オープンデータ協議会, both under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The project joined route segments, projected station locations, matched identifiers and applied published route distances.
 
 See [the geographic source notes](../licenses/data.md) for the full list of references, coverage, shared stations and model limitations.
+
+The `infrastructure/` subdirectory contains adapted GSI corridor elevations, OSM riverbanks and selected rail formations. For sources, ODbL/GSI notices, build commands and limitations, see [rail infrastructure and terrain](../../docs/rail-infrastructure-terrain.md).

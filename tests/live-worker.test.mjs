@@ -1,3 +1,4 @@
+import {privateCodes} from '../src/private-rail/catalog.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -14,7 +15,7 @@ test('generated Worker inputs match the map and the bundled Toei timetable', () 
   const file = path => readFileSync(new URL('../' + path, import.meta.url))
   const network = JSON.parse(file('public/data/rail.json'))
   // JR lines have no live feed or timetable, so the Worker data does not list them.
-  assert.deepEqual(stops, Object.fromEntries(Object.entries(network).filter(([code]) => !jrCodes.includes(code) && !tokyuCodes.includes(code) && !isThrough(code)).map(([code, line]) => [code, line.stops])))
+  assert.deepEqual(stops, Object.fromEntries(Object.entries(network).filter(([code]) => !privateCodes.includes(code) && !jrCodes.includes(code) && !tokyuCodes.includes(code) && !isThrough(code)).map(([code, line]) => [code, line.stops])))
   assert.deepEqual(timetable, JSON.parse(gunzipSync(file('server/data/toei.json.gz'))))
 })
 

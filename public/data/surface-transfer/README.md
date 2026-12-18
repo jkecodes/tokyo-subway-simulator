@@ -1,0 +1,3 @@
+## Kuramae pedestrian route and surrounding geographic features
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The adapted database in `kuramae.json` is available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Preserve this notice with redistributions. Coordinates are local metres east/south of the A4 entrance; `originLonLat` gives its geographic position. Source: [BBBike Tokyo](https://download.bbbike.org/osm/bbbike/Tokyo/), 2026-12-12T00:00:00Z. Geographic IDs point to original OSM ways/nodes. For how to regenerate this file, see `scripts/surface/import-kuramae.py` in the source distribution.

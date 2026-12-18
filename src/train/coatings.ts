@@ -376,7 +376,12 @@ const glazing=`
     outgoingLight*=mix(.88,.56,ceramic);
     diffuseColor.a=mix(diffuseColor.a,.94,ceramic);
   }
-  if(vRail.w>12.5){
+  if(vRail.w>13.5){
+    // Interior partition, not a windscreen or privacy frit. Two panes facing
+    // one another should still transmit the real lit saloon behind them.
+    diffuseColor.a=.065+.24*graze+.026*soil;
+    outgoingLight=reflection*cold+vec3(.04,.061,.068)+vec3(.16)*lightline;
+  }else if(vRail.w>12.5){
     // Printed privacy dots on the seat-end acrylic. Their pitch is in metres.
     vec2 p=vec2(abs(vCar.x),vHeight)*vec2(104.0,106.0);
     float aa=clamp(max(fwidth(p.x),fwidth(p.y)),.02,.8);

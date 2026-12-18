@@ -2,7 +2,7 @@
 
 [Play in English](https://tokyo-subway-sim-13r.virtualreality602693.chatgpt.site/?lang=en) · [日本語で遊ぶ](https://tokyo-subway-sim-13r.virtualreality602693.chatgpt.site/?lang=ja) · [日本語](README.ja.md) · [Contributing](CONTRIBUTING.md) · [Propose another city](docs/adding-a-city.md)
 
-Drive or ride Tokyo's 13 subway lines and the Hōnanchō branch in a browser. Pick a train from the map, walk through the carriage or take over in the cab. The map and controls are available in English and Japanese. The game uses real station names, fictional railway brands and one metre per 3D world unit.
+Drive or ride Tokyo's 13 subway lines and the Hōnanchō branch in a browser. Pick a train from the map, walk through the carriage or take over in the cab. The map and controls are available in English, Japanese and Traditional Chinese (Taiwan). The game uses real station names, fictional railway brands and one metre per 3D world unit.
 
 ![Driving on the Aoyama Line near Kyobashi](docs/images/en-cab.png)
 
@@ -19,7 +19,7 @@ In either ride or drive mode, tap the station name at the top left or press **L*
 
 ## Language
 
-Select **日本語** or **EN** on the map. During a trip, press **G** to open the map, switch language, then resume in the same seat or cab. The simulator remembers this choice on your device. A shared link ending in `?lang=en` or `?lang=ja` overrides it for that visit. Otherwise, the first visit follows your browser’s language preferences.
+Select **日本語**, **EN** or **繁中** on the map. During a trip, press **G** to open the map, switch language, then resume in the same seat or cab. The simulator remembers this choice on your device. A shared link ending in `?lang=en`, `?lang=ja` or `?lang=zh-Hant` overrides it for that visit. Otherwise, the first visit follows your browser’s language preferences.
 
 Search by English or Japanese station name, or use a station code like **AY09**. In English mode, the cab instruments, switches and stop list are in English. Station signs stay bilingual and the ads stay in Japanese. English status messages summarize service conditions.
 
@@ -44,10 +44,11 @@ In **Settings**, choose **Master controller** and **Power keys** independently. 
 | **N**, **B** | Coast or apply the emergency brake |
 | **1–5** or **V** | Cab, Interior, Window, Exterior and Front views |
 | **W A S D** | Walk while standing in the passenger area |
+| **Click first-person view** / **Esc** | Capture / release the mouse for 360° horizontal looking (vertical pitch remains limited) |
 | **Drag** / **wheel** / **R** | Look around, zoom or reset the view |
 | **G** / **L** | Map or route profile |
 | **T** | Cycle through 1×, 2× and 4× speed |
-| **P** / **H** / **M** | Pause, toggle HUD or mute |
+| **P** / **M** (or **H**) / **U** | Pause, hide/restore the HUD, or mute/unmute |
 
 <p><img src="docs/images/en-map.png" width="49%" alt="English network map with the Aoyama Line selected"> <img src="docs/images/en-train.png" width="49%" alt="Fukagawa Line crossing the river"></p>
 

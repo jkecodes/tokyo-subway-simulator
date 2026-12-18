@@ -1,3 +1,4 @@
+import {stockBody,stockStripes} from './commuter-stock'
 import type { TrainSpec } from './fleet'
 import {
   CoachMesh, alloy, chrome, desk, doorLamp, enamel, gel, glassNote, glyph, ink, lining, mix, monitor, paint, rail, rearLamp,
@@ -23,12 +24,20 @@ export function carSpace(f:TrainSpec,cab:boolean):CarSpace{
   const doorHeight=f.code==='E'?1.85:f.code==='G'?1.84:1.87
   return {front,back,cabBack,eave,ceiling,doorHeight,half:f.width/2}
 }
-export const painted=(f:TrainSpec)=>'GMA'.includes(f.code)?paint:alloy
+export const painted=(f:TrainSpec)=>['G','M','A','SG'].includes(f.code)?paint:alloy
 const gasket=0x182027
 const cream=0xe6e5df
 function bandProfile(f:TrainSpec):[number,number,number][]{
-  const a=f.band,b=f.accent
+  const a=f.band,b=f.accent,p=stockBody(f.code,f.series)
+  if(p)return stockStripes(p,a,b)
   switch(f.code){
+    case 'IN': return [[.41,.59,a],[.59,.62,b]]
+    case 'SW': return [[.23,.56,a],[.56,.61,b]]
+    case 'KA': return [[.32,.39,b],[.39,.54,a],[.54,.59,b]]
+    case 'OT': return [[.42,.57,a]]
+    case 'KM': return [[.38,.51,b],[.51,.545,0xdce2e4],[.545,.62,a]]
+    case 'APV': return [[.76,1.25,a]]
+    case 'AP': return [[.44,.64,a]]
     case 'G': return [[.473,.537,a],[.529,.568,b],[.565,.581,0x5c2221]]
     case 'M': return []
     case 'H': return [[.56,.65,0xf0f5f6],[.65,.70,b],[.70,.746,a]]
@@ -59,6 +68,9 @@ function roofBands(m:CoachMesh,f:TrainSpec,x:number,z0:number,z1:number,eave:num
   const {code,band,accent}=f
   const S=sideAt(x+Math.sign(x)*.003)
   const b=(lo:number,hi:number,color:number)=>m.sheet(paint,color,S,z0,eave-lo,z1,eave-hi)
+  const model=stockBody(code,f.series)
+  if(model?.paint==='tram'){b(.145,.005,band);return}
+  if(model?.paint==='pixel'||model?.paint==='belt'){b(.098,.049,band);return}
   if(code==='M'){
     b(.199,.027,0xe9e7e1)
     for(const sign of sides){
@@ -129,7 +141,8 @@ function carDoor(m:CoachMesh,f:TrainSpec,g:CarSpace,side:number,z:number,index:n
   const {half,doorHeight:dh,eave}=g
   const D=f.doorWidth,o=side*half,i=side*(half-.115),b=f.floor,top=b+dh
   const S=sideAt(o)
-  const doorColor=f.code==='A'?f.band:f.body
+  const model=stockBody(f.code,f.series)
+  const doorColor=f.code==='A'||model?.paint==='doors'?f.band:f.body
   const liningColor='GHM'.includes(f.code)?0xe8e4dd:0xe1e1dc
   m.sheet(painted(f),f.body,S,z-D/2,top,z+D/2,eave)
   m.sheet(lining,cream,sideAt(i),z-D/2,top,z+D/2,eave)
@@ -166,7 +179,15 @@ function carDoor(m:CoachMesh,f:TrainSpec,g:CarSpace,side:number,z:number,index:n
       m.sticker(glassNote,placard.doornote,sideAt(glass-side*.0007),center,wy+.125,side*.118,.151)
       m.sticker(glassNote,placard.doornote,sideAt(glass+side*.0007),center,wy+.125,-side*.118,.151)
     }
-    if(!'IAE'.includes(f.code))stripe(m,f,outer,lo+.003,hi-.003)
+    if(!'IAE'.includes(f.code)&&model?.paint!=='smile'&&model?.paint!=='tram'&&f.code!=='TQ')stripe(m,f,outer,lo+.003,hi-.003)
+    if(model?.paint==='doors'){
+      const sx=sideAt(outer+side*.001)
+      // The Yamanote door-field lightens upwards; stop the pixels below the window.
+      for(let j=0;j<4;j++)for(let k=0;k<6;k++){
+        const dz=(hi-lo)/6,sz=.022+(3-j)*.009,zc=lo+dz*(k+.5)
+        m.sheet(alloy,f.body,sx,zc-sz,b+.14+j*.117,zc+sz,b+.14+j*.117+sz*2)
+      }
+    }
     m.slide=[0,0]
   }
   // Two 16:9 panels with a bezel between them, about 3.7:1 overall like the real over-door display.
@@ -254,7 +275,7 @@ function crewSide(m:CoachMesh,f:TrainSpec,g:CarSpace,side:number){
 }
 export function sidesAndDoors(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean,reverse:boolean){
   const {front,back,cabBack,eave,half}=g
-  const D=f.doorWidth,b=f.floor,finish=painted(f)
+  const D=f.doorWidth,b=f.floor,finish=painted(f),model=stockBody(f.code,f.series)
   for(const side of sides){
     const o=side*half,i=side*(half-.115)
     if(cab)crewSide(m,f,g,side)
@@ -267,7 +288,7 @@ export function sidesAndDoors(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean,rev
       const width=Math.max(.0,Math.min(len-D-.106,end?1.19:2.34))
       const wy=b+1.277
       const porthole=f.code==='M'&&end&&width>.74
-      panel(m,{z0:a,z1:v,bottom:b-.225,top:eave,wy,ww:porthole?.73:width,wh:porthole?.73:.916,radius:porthole?.359:.054,
+      panel(m,{z0:a,z1:v,bottom:b-.225,top:eave,wy,ww:porthole?.73:width,wh:porthole?.73:.916,radius:porthole?.359:model?.windowRadius??.054,
         outer:o,inner:i,skin:finish,color:f.body,inside:['G','M'].includes(f.code)?0xf0e6df:0xe7e9e6})
       stripe(m,f,o,a,v)
       if(f.code==='I'||f.code==='E'||f.code==='A'){

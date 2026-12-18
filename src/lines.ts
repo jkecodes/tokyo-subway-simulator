@@ -1,3 +1,4 @@
+import {privateRail,privateCodes} from './private-rail/catalog.ts'
 import { getTrainSpec, type TrainSpec } from './train/fleet.ts'
 import type {Service} from './services.ts'
 import { lineName, registerStops } from './i18n.ts'
@@ -14,7 +15,7 @@ export type Line = {
   stops:Stop[]; path:Point[]; length:number
 }
 export type Network = Record<string,Line>
-export type Journey = { line:Line; start:number; dir:Dir; train?:Vehicle; service?:Service }
+export type Journey = { line:Line; hostCode?:string; stockCode?:string; start:number; dir:Dir; train?:Vehicle; service?:Service }
 export type Vehicle = {
   id:string; number:string; line:string; from:number; to:number|null; dir:Dir; destination:string; type:string
   delay:number|null; updatedAt:number; progress:number; segmentSeconds:number; destinationIndex:number
@@ -27,13 +28,13 @@ export type Feed = {
   feeds:Record<string,{state:'ok'|'stale'|'unavailable'|'disabled';fetchedAt:number|null;sourceAt:number|null;url:string}>
 }
 
-export const lines = [...'GMHTCYZNFAISE', ...jrCodes, ...tokyuCodes]
+export const lines = [...'GMHTCYZNFAISE', ...jrCodes, ...tokyuCodes,...privateCodes]
 export const branches = [...lines,'Mb',...throughCodes]
 export const isToei = (code:string) => ['A','I','S','E'].includes(baseCode(code))
 export const isJr = (code:string) => jrCodes.includes(baseCode(code))
 export const isTokyu = (code:string) => tokyuCodes.includes(baseCode(code))
 /** Operator group of a line, used to heading the line list. */
-export const operatorGroup = (code:string) => isToei(code) ? 'A' : isJr(code) ? 'J' : isTokyu(code) ? 'TQ' : 'G'
+export const operatorGroup = (code:string) => privateRail[code] ? 'PR' : isToei(code) ? 'A' : isJr(code) ? 'J' : isTokyu(code) ? 'TQ' : 'G'
 export const mainCode = (code:string)=>baseCode(code)
 export const home = (line:Line):Journey=>({line,start:line.home,dir:line.home===line.stops.length-1?-1:1})
 export const terminal = (line:Line,dir:Dir)=>dir>0 ? line.stops.length-1 : 0
@@ -108,6 +109,10 @@ export const meta:Record<string,[string,string,string,number,number,number,numbe
   TB:['中央総武・東西','Chuo-Sobu-Tozai','#ffd400',100,3.3,3.5,0],
   CJ:['千代田・常磐','Chiyoda-Joban','#04c796',95,3.3,3.5,0]
 }
+for(const code of privateCodes){
+  const p=privateRail[code]
+  meta[code]=[p.actual[0].replace(/線$/,''),p.actual[1].replace(/ Line$/,''),p.color,p.cap,2.8,3.4,0]
+}
 export function networkFrom(data:Record<string,Pick<Line,'path'|'stops'>>):Network {
   return Object.fromEntries(branches.map(code=>{
     const [ja,en,color,max,accel,brake,home]=meta[code]
@@ -115,8 +120,8 @@ export function networkFrom(data:Record<string,Pick<Line,'path'|'stops'>>):Netwo
     const {stops,path}=data[code]
     registerStops(stops)
     const name=ja+'線'
-    const model=train.series+(isToei(code)?'形':'系')
-    const operator=isToei(code)?'都営地下鉄':isJr(code)?'東日本旅客鉄道':isTokyu(code)?'東急電鉄':'東京メトロ'
+    const model=train.series+(privateRail[code]?.suffix??(isToei(code)?'形':'系'))
+    const operator=privateRail[code]?.company[0]??(isToei(code)?'都営地下鉄':isJr(code)?'東日本旅客鉄道':isTokyu(code)?'東急電鉄' :'東京メトロ')
     const rgb=parseInt(color.slice(1),16),luma=.213*(rgb>>16)+.715*(rgb>>8&255)+.072*(rgb&255)
     const ink=['M','Mb','I','E','F'].includes(code)||(code.length>1&&code!=='Mb'&&luma<142)?'#fff':'#11151c'
     return [code,{code,name,en:en+' Line',operator,color,ink,max,accel,brake,home,train,model,stops,path,length:stops.at(-1)!.d}]

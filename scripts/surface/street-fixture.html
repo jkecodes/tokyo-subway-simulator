@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Kuramae geographic street geometry QA</title><style>*{box-sizing:border-box}body{margin:0}canvas{display:block}output{position:absolute;left:8px;top:8px;background:#21343a;color:white;padding:.5em;font:12px sans-serif}</style><canvas></canvas><output>Loading</output><script type="module">
+import * as T from 'three'
+import {StreetScene} from '/src/surface-transfer/streetscape.ts'
+const data=await fetch('/data/surface-transfer/kuramae.json').then(r=>r.json())
+const view=new StreetScene(data,new URLSearchParams(location.search).get('from')==='A6'?'A6':'A4')
+const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true})
+renderer.setSize(innerWidth,innerHeight)
+const keys=new Set();window.addEventListener('keydown',e=>keys.add(e.code));window.addEventListener('keyup',e=>keys.delete(e.code))
+function tick(dt){view.walk.move(((+keys.has('KeyW'))-(+keys.has('KeyS')))*2.35*dt);view.look-=((+keys.has('KeyD'))-(+keys.has('KeyA')))*dt}
+function draw(){view.render(renderer,innerWidth/innerHeight);document.querySelector('output').textContent='蔵前 '+view.walk.start+' · '+Math.round(view.walk.distance)+' / '+Math.round(view.walk.length)+' m · © OpenStreetMap contributors'}
+let last=performance.now();function frame(now){tick(Math.min(.06,(now-last)/1000));last=now;draw();requestAnimationFrame(frame)}
+if(new URLSearchParams(location.search).has('manualClock')){draw();window.streetQA={advance(sec){for(let i=0;i<Math.ceil(sec*30);i++)tick(1/30);draw();return {distance:view.walk.distance,length:view.walk.length,start:view.walk.start}},renderer}}
+else requestAnimationFrame(frame)
+</script></html>

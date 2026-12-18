@@ -1,0 +1,11 @@
+# CC0 / Wikidata Query Service. Retain full result as JSON for the optional
+# --candidates flag. Classes are seed categories, not an official list of sites.
+SELECT DISTINCT ?item ?itemLabel ?coord ?kind WHERE {
+  SERVICE wikibase:box { ?item wdt:P625 ?coord .
+    bd:serviceParam wikibase:cornerSouthWest "Point(139.63 35.58)"^^geo:wktLiteral;
+      wikibase:cornerNorthEast "Point(139.90 35.81)"^^geo:wktLiteral. }
+  VALUES ?kind { wd:Q11303 wd:Q12518 wd:Q483110 wd:Q11315 wd:Q2360219 wd:Q7120 wd:Q24354 wd:Q16970 wd:Q32815 }
+  ?item wdt:P31 ?kind .
+  FILTER NOT EXISTS { ?item wdt:P576 ?closed }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,ja". }
+} ORDER BY ?item

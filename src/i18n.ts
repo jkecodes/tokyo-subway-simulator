@@ -2,17 +2,20 @@ import type {Feed,Line,Stop} from './lines.ts'
 import {pageMeta} from './page-meta.ts'
 import {displayLine,displayText} from './identity.ts'
 
-export type Language='ja'|'en'
+import {zhHant} from './zh-hant.ts'
+import {normalizeLocale} from './locale.ts'
+export type Language='ja'|'en'|'zh-Hant'
 const prefKey='ts:language:v1'
-const supported=(s:unknown):s is Language=>s==='en'||s==='ja'
+const supported=(s:unknown):s is Language=>s==='en'||s==='ja'||s==='zh-Hant'
 
 /** Share links override the saved preference for one visit. */
 export function resolveLanguage(query:string, saved:string|null, preferred:readonly string[]):Language {
-  const fromLink=new URLSearchParams(query).get('lang')?.toLowerCase()
+  const fromLink=normalizeLocale(new URLSearchParams(query).get('lang'))
   if(supported(fromLink))return fromLink
-  if(supported(saved))return saved
+  const selected=normalizeLocale(saved)
+  if(selected)return selected
   for(const tag of preferred){
-    const base=tag.split(/[-_]/)[0].toLowerCase()
+    const base=normalizeLocale(tag)
     if(supported(base))return base
   }
   return preferred.length?'en':'ja'
@@ -25,7 +28,9 @@ function initialLanguage():Language{
 }
 let language=initialLanguage()
 export const isEnglish=()=>language==='en'
-export const tr=(ja:string,en:string)=>isEnglish()?en:ja
+export const isTraditionalChinese=()=>language==='zh-Hant'
+/** Static labels share the Taiwanese catalogue; use the third argument for interpolated sentences. */
+export const tr=(ja:string,en:string,tw?:string)=>isEnglish()?en:isTraditionalChinese()?(tw??zhHant[en]??ja):ja
 export function applyDocumentLanguage(){
   document.documentElement.lang=language
   const meta=pageMeta[language]
@@ -57,8 +62,8 @@ export const operatorName=(code:string)=>{
   const s=displayLine(code)
   return tr(s.operator,s.operatorEn)
 }
-export const modelName=(line:Line)=>tr(line.model,line.train.series+' Series')
-export const stationName=(s:Pick<Stop,'name'|'en'>)=>tr(s.name,s.en||s.name)
+export const modelName=(line:Line)=>tr(line.model,line.train.series+' Series',line.model)
+export const stationName=(s:Pick<Stop,'name'|'en'>)=>isEnglish()?(s.en||s.name):s.name
 
 // A through train can have a destination outside the playable track.
 // Other entries are populated from the network without changing any stop.
@@ -85,16 +90,24 @@ const services=new Map(Object.entries({
   '準急':'Semi-Express','直通急行':'Through Express','座席指定急行':'Reserved-seat Express',
   '座席指定特急':'Reserved-seat Limited Express','種別不明':'Service type unavailable'
 }))
+// A service-category field is not free-form simulator copy: retain a genuine marketed name.
+const marketed:Record<string,string>={'Fライナー':'F-Liner','THライナー':'TH Liner','S-TRAIN':'S-TRAIN'}
+export const jpServiceName=(jp:string)=>{const key=jp.normalize('NFKC');return Object.hasOwn(marketed,key)?key:displayText(jp)}
 export function serviceType(jp:string){
-  const label=displayText(jp)
-  if(!isEnglish()||!label)return label
+  const label=jpServiceName(jp)
+  if(language==='ja'||!label)return label
+  if(isTraditionalChinese())return zhHant[serviceEnglish(label)]??label
   return serviceEnglish(label)
 }
-export const serviceEnglish=(jp:string)=>services.get(displayText(jp))??'Service type unavailable'
+export const serviceEnglish=(jp:string)=>marketed[jp.normalize('NFKC')]??services.get(displayText(jp))??'Service type unavailable'
 
 type Status=Feed['lines'][string]
 export function statusMessage(s?:Status){
-  if(!isEnglish())return displayText(s?.text||'情報未取得')
+  if(language==='ja')return displayText(s?.text||'情報未取得')
+  const message=statusCategory(s)
+  return isTraditionalChinese()?(zhHant[message]??message):message
+}
+function statusCategory(s?:Status){
   if(!s)return 'No service information'
   if(s.stale)return 'Last report out of date'
   if(s.closed)return 'Service has ended for the day'

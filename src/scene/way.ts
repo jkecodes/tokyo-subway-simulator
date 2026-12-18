@@ -3,10 +3,15 @@ import {Batch,PI,random,tint,type ProfilePoint} from './geometry.ts'
 import {canvasMap,latin,type Surfaces} from './materials.ts'
 import {clamp,smoothstep} from '../lines.ts'
 import {Course} from '../course.ts'
+import {sitesFor} from '../crossings.ts'
+import {adjacentWays,subduedFormation,trestle,riverTruss,landSupports} from '../infrastructure/formation.ts'
+import {mappedFormation,measuredGap} from '../infrastructure/ground.ts'
 import {spans,onTruss} from './bridges.ts'
 
 const offset=(x:number)=>()=>x
 export function gapAt(c:Course,d:number){
+  const actual=measuredGap(c.track.infra,d)
+  if(actual!==null)return actual
   const s=c.nearest(d)
   if(s.side<0)return 3.86
   const width=clamp(s.width||8,7.4,11.4)
@@ -270,6 +275,8 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
   const b=new Batch(c,kit,'Track '+Math.round(a))
   const split:number[]=[a,z]
   const transitions:number[]=[]
+  const openings=sitesFor(c).filter(s=>s.d+s.cut>a&&s.d-s.cut<z)
+  for(const s of openings)for(const bound of [s.d-s.cut,s.d+s.cut])if(bound>a&&bound<z)split.push(bound)
   if(c.line.code==='T')for(const span of spans(c))if(span.truss)for(const d of [span.a,span.b])if(d>a&&d<z)split.push(d)
   for(const st of c.stations){
     if(st.d-st.half>=z||st.d+st.half<=a)continue
@@ -281,6 +288,10 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
       split.push(d);transitions.push(d)
     }
   }
+  const extra=c.track.infra
+  const spansOfInterest=[...(extra?.truss??[]).map(s=>s.slice(0,2) as number[]),...(extra?.bridge?[extra.bridge]:[]),...(extra?.alignment??[]).map(r=>[r.range[0]+8,r.range[1]-8])]
+  for(const bounds of spansOfInterest)for(const d of bounds)if(d>a&&d<z)split.push(d)
+  for(const [d] of c.track.structures??[])if(d>a&&d<z)split.push(d)
   split.sort((x,y)=>x-y)
   for(let j=0;j<split.length-1;j++){
     const start=split[j],end=split[j+1],mid=(start+end)/2
@@ -289,10 +300,33 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
     const underground=c.tunnel(mid)
     const tube=isTube(c,mid)
     rails(b,start,end,false)
-    if((!underground||!tube||inPlatform)&&!(inPlatform&&st.layout==='stacked'))rails(b,start,end,true)
+    const mapped=mappedFormation(extra,mid)
+    const single=!!(extra?.bridge&&extra.bridge[0]<=mid&&mid<extra.bridge[1])
+    if(!mapped&&!single&&(!underground||!tube||inPlatform)&&!(inPlatform&&st.layout==='stacked'))rails(b,start,end,true)
+    const river=extra?.truss?.find(s=>s[0]<=mid&&mid<s[1])
+    if(river)riverTruss(b,start,end,river)
+    if(single)trestle(b,start,end,extra!.bridge!)
+    if(mapped)adjacentWays(b,start,end)
     if(!inPlatform){
       if(underground)tunnel(b,start,end,tube)
-      else viaduct(b,start,end)
+      else if(single||river)continue
+      else if(!openings.some(s=>Math.abs(mid-s.d)<s.cut)){
+        const kind=c.structure(mid)
+        if(extra?.profile&&(kind==='elevated'||kind==='viaduct'))landSupports(b,start,end)
+        if(extra?.profile&&(kind==='surface'||kind==='embankment'))subduedFormation(b,start,end,kind)
+        else if(mapped){
+          // Open formations: a twin-line viaduct wrapper here would run a
+          // synthetic central parapet through the adjacent mapped track.
+          if(kind==='viaduct'||kind==='elevated'){
+            b.sweep('cement',start,end,[[-2.3,-1.1],[-2.3,-.4],[2.3,-.4],[2.3,-1.1]],0x94948f,2)
+          }
+        }else viaduct(b,start,end)
+      }
+      else {
+        // Replace synthetic viaduct parapets and retaining walls with an open
+        // at-grade formation. Rails, gauge and wheel paths remain untouched.
+        b.sweep('stone',start,end,[[-26,-.36],[26,-.36]],0x777970,2,2.5)
+      }
     }
   }
   for(const d of transitions)portal(b,d,isTube(c,d))

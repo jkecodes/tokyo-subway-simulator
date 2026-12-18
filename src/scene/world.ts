@@ -1,10 +1,15 @@
+import {Dispatch,rearmSeconds,runPose,approachSeconds,type Run} from '../platform-service/dispatch.ts'
+import {endOfExit} from '../station-access/walker.ts'
 import * as T from 'three'
-import {type Course} from '../course.ts'
+import {type Course,type Platform} from '../course.ts'
 import type {CameraType} from '../game.ts'
 import {clamp, mix, smoothstep, type Network, type Vehicle} from '../lines.ts'
-import type {Simulation} from '../simulation.ts'
+import {Simulation} from '../simulation.ts'
+import {deckFloor,stairChoice,layout,type Deck} from '../train/green-layout.ts'
 import {updateTrainVisionLcd} from '../lcd/updateTrainVisionLcd.ts'
 import {makeTrain,preloadTrainAds,type Train} from '../train/index.ts'
+import {lookAngles} from '../pov-angle.ts'
+import {bindPovPointer} from '../pov-pointer.ts'
 import {prefs} from '../ui.ts'
 import {tr} from '../i18n.ts'
 import {Surfaces,lightingMode,type LightMode} from './materials.ts'
@@ -12,11 +17,21 @@ import {PI,type Batch} from './geometry.ts'
 import {gapAt,isTube,trackSection} from './way.ts'
 import {Station} from './station.ts'
 import {exterior} from './exterior.ts'
+import {MotionSample} from '../pov/motion.ts'
 import {Film} from './post.ts'
 import {ResolutionPolicy} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
 import {Traffic} from './traffic.ts'
+import {CrossingScenery} from './crossings.ts'
 import {Rivers} from './rivers.ts'
+
+import {stationStairSpec} from '../station-access/geometry.ts'
+import {doorAt,openAt,passageStart,Walker} from '../station-access/walker.ts'
+import {portalAt,streetPortals,type StreetData,type StreetEnd} from '../surface-transfer/corridor.ts'
+import {StreetScene} from '../surface-transfer/streetscape.ts'
+import {AccessScene} from '../station-access/scene.ts'
+import {FacilityControl} from '../station-facilities/controller.ts'
+import {baseCode} from '../through.ts'
 
 const worldUp=new T.Vector3(0,1,0)
 const len=60
@@ -40,6 +55,7 @@ export class RailWorld {
   private core=-999
   private nextPreparation=0
   private city:Skyline
+  private crossings:CrossingScenery
   private rivers:Rivers
   traffic?:Traffic
   private snapshot?:{vehicles:Vehicle[],now:number}
@@ -50,8 +66,139 @@ export class RailWorld {
   private aimSide=1
   get riding(){return this.mode==='passenger'||this.mode==='window'}
   get listenerCar(){return this.riding||this.mode==='platform'?this.car:0}
-  /** Standing on the platform: distance along the track from the middle of the car, and metres out from the platform edge. */
-  private stroll={along:0,out:.9}
+  walker?:Walker
+  footStation?:Platform
+  dispatch!:Dispatch
+  clockStart=Date.now()/1000
+  clockNow=this.clockStart
+  /** Only the visible consist occupies this same-direction track. Independently scheduled
+   * departure rows have stable ids and get a real approaching, berthing and departing train. */
+  timedRun?:Run
+  activeNumber?:string
+  absent=false
+  private floorTime=0
+  private terminalSince?:number
+  private lastVisit=-1
+  private schedulePoll=-1
+  private future:Run[]=[]
+  private boardPoll=new Map<number,number>()
+  onService:(s:Simulation)=>void=()=>{}
+  private rowsFor(st:Platform,from:number,n=3){return this.dispatch?.next(this.course.line,st.i,this.course.dir,from,n)??[]}
+  private refreshFuture(){
+    const st=this.footStation
+    if(!st)return
+    const tick=Math.floor(this.clockNow)
+    if(tick===this.schedulePoll&&this.lastVisit===st.index)return
+    this.lastVisit=st.index;this.schedulePoll=tick
+    this.future=this.rowsFor(st,Math.max(this.floorTime,this.clockNow),3)
+  }
+  get upcoming(){this.refreshFuture();return this.future[0]}
+  boardAt(st:Platform):Run[]{
+    const s=this.sim,now=this.clockNow,r=this.timedRun
+    let occupied:Run|undefined
+    if(r&&r.index===st.i&&now>=r.arr-approachSeconds&&now<r.dep)occupied=r
+    else if(!this.absent&&s.current.index===st.index&&s.current!==s.final&&['open','closing','closed'].includes(s.phase)){
+      const remain=s.phase==='open'?Math.max(0,s.dwell)+4.5:s.phase==='closing'?Math.max(0,3.6-s.stage)+.9:Math.max(0,.9-s.stage)
+      occupied={id:'current-'+s.current.index+'-'+s.service,code:s.course.line.code,index:st.i,dir:s.course.dir,number:this.activeNumber??'',type:s.service,calls:s.calls.map(v=>v.i),
+        dest:s.final.i,arr:now-1,dep:now+remain,basis:'current'}
+    }
+    if(this.footStation?.index===st.index){
+      this.refreshFuture();return occupied?[occupied,...this.future.filter(v=>v.id!==occupied.id)]:this.future
+    }
+    const next=this.rowsFor(st,occupied?Math.max(now,occupied.dep+rearmSeconds):now)
+    return occupied?[occupied,...next]:next
+  }
+  private startService(r:Run){
+    const st=this.footStation!
+    const old=this.sim,plan={line:this.course.line,start:st.i,dir:this.course.dir,service:{id:r.id,type:r.type,stopIndices:r.calls}}
+    const next=new Simulation(this.course,plan,'ride')
+    next.elapsed=this.clockNow-this.clockStart;next.driverAssist=old.driverAssist
+    this.sim=next;this.timedRun=r;this.activeNumber=r.number;this.absent=false
+    this.floorTime=r.dep+rearmSeconds;this.schedulePoll=-1
+    this.train.dispose();this.buildTrain();this.onService(next)
+  }
+  stepService(dt:number){
+    this.clockNow+=dt
+    const st=this.footStation
+    if(this.timedRun&&this.sim.mode!=='ride')this.timedRun=undefined
+    if(st&&!this.absent&&!this.timedRun&&this.sim.phase==='end'&&this.sim.current.index===st.index){
+      // A short-working train terminating at this platform must vacate it before a
+      // later through service. Do not delete an occupied train or move its passenger.
+      this.terminalSince??=this.clockNow
+      const t=this.clockNow-this.terminalSince
+      if(t>=12){
+        this.sim.doors=Math.max(0,1-(t-12)/2.5)
+        if(t>=15){this.sim.speed=.72*(t-15);this.sim.position=st.d+.36*(t-15)**2}
+        if(this.sim.position-st.d>st.half+this.course.halfTrain+80)this.absent=true
+      }
+    }else this.terminalSince=undefined
+    if(st&&!this.timedRun){
+      const r=this.upcoming
+      // Don't swap a consist out under a walker. Its last car must clear the platform and
+      // a sightline buffer, or it must be the hidden placeholder at a remote entrance.
+      const clear=this.absent||this.sim.position-st.d>st.half+this.course.halfTrain+80
+      if(r&&clear&&this.clockNow>=r.arr-approachSeconds&&this.clockNow<r.dep-4.5)this.startService(r)
+    }
+    const s=this.sim,r=this.timedRun
+    if(r){
+      if(this.clockNow>=r.dep){
+        this.timedRun=undefined;s.position=s.current.d;s.speed=0;s.doors=0;s.phase='closed';s.stage=.91
+        s.step(Math.min(dt,Math.max(.001,this.clockNow-r.dep)));return
+      }
+      const pose=runPose(this.clockNow,r)
+      if(pose){s.elapsed=this.clockNow-this.clockStart;s.position=s.current.d+pose.offset;s.speed=pose.speed;s.doors=pose.doors;s.notch=0
+        s.phase=pose.phase==='approach'?'driving':pose.phase==='opening'?'opening':pose.phase==='open'?'open':'closing'
+        s.stage=0;s.dwell=Math.max(0,r.dep-4.5-this.clockNow)}
+    }else if(!this.absent)s.step(dt)
+  }
+  /** Player-controlled wait is only offered to a stationary walker on the paid platform.
+   * Advance the service clock (never the walker, their gate state or their platform). */
+  skipToApproach(){
+    const w=this.walker,r=this.upcoming
+    if(!w||w.upper||!w.paid||this.timedRun||!r)return false
+    const delta=r.arr-approachSeconds-this.clockNow
+    if(delta<=1)return false
+    // Only integrate the departing consist while it can still be seen from the
+    // platform. The walker, gate and clocks are not coupled to its journey.
+    let t=delta
+    const st=this.footStation!
+    while(t>.0001&&!this.absent&&this.sim.position-st.d<=st.half+this.course.halfTrain+80){
+      const step=Math.min(1,t);this.stepService(step);t-=step
+      if(this.timedRun)return true
+    }
+    this.clockNow+=t;this.schedulePoll=-1;this.stepService(.001);return true
+  }
+  private accessScene?:AccessScene
+  surface?:StreetScene
+  streetState:'idle'|'loading'|'ready'|'unavailable'='idle'
+  private streetData?:StreetData
+  get streetPortal(){return this.footStation&&portalAt(this.footStation.stop.code,this.course.dir)}
+  private async prepareStreet(){
+    if(!this.streetPortal||this.streetState==='loading'||this.streetData)return
+    this.streetState='loading'
+    try{
+      const r=await fetch('/data/surface-transfer/kuramae.json',{signal:this.signal.signal})
+      if(!r.ok)throw Error(String(r.status))
+      this.streetData=await r.json();this.streetState='ready'
+    }catch{if(!this.closed)this.streetState='unavailable'}
+  }
+  /** Explicit change from illustrative station space to a geographically referenced public walk.
+   * Never switch service, mark IC as paid or move to a different station on arrival. */
+  toggleStreet(){
+    if(this.facilities.active)return false
+    if(this.surface){
+      if(!this.surface.walk.atStart)return false
+      this.surface.dispose();this.surface=undefined;return true
+    }
+    if(!this.walker||this.walker.paid||this.walker.positionName!=='exit-top'||!this.streetPortal||!this.streetData)return false
+    this.surface=new StreetScene(this.streetData,this.streetPortal);return true
+  }
+  readonly facilities=new FacilityControl()
+  facilityAction(which:'lift'|'escalator'){
+    const w=this.walker,st=this.footStation;if(this.surface||!this.onPlatform||!w||!st)return
+    const was=this.facilities.active
+    if(this.facilities.action(st.stop.code,st.stop.name,w,which)&&was!==this.facilities.active){this.rot={x:0,y:0};this.accessScene?.update(w)}
+  }
   get onPlatform(){return this.mode==='platform'}
   private ambient=new T.HemisphereLight(0xe1edff,0x887568,1.1)
   private direct=new T.DirectionalLight(0xfff2d8,1.39)
@@ -70,6 +217,10 @@ export class RailWorld {
   private rot={x:0,y:0}
   private fov=0
   private eyeDistance=0
+  get viewDistance(){return this.eyeDistance}
+  private motion=new MotionSample()
+  private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
+  private viewRay=new T.Vector3()
   private portals:{at:number;out:number}[]=[]
   private point=new T.Vector3()
   private focus=new T.Vector3()
@@ -78,8 +229,12 @@ export class RailWorld {
   private loaded=false
   private canvas:HTMLCanvasElement
   private offset=0
+  private deck:Deck='upper'
   private seat=0
   private signal=new AbortController()
+  private pov?:ReturnType<typeof bindPovPointer>
+  allowPov=()=>false
+  releasePov(){this.pov?.release()}
   onDrag:()=>void=()=>{}
   constructor(canvas:HTMLCanvasElement,sim:Simulation,net:Network,mode:CameraType,feed?:{vehicles:Vehicle[],now:number}){
     this.canvas=canvas;this.snapshot=feed
@@ -95,6 +250,7 @@ export class RailWorld {
       if(i&&sim.course.track.zones[i-1][1]!==under)this.portals.push({at,out:under?-1:1})
     }
     this.city=new Skyline(this.scene,this.kit,this.course)
+    this.crossings=new CrossingScenery(this.scene,this.course)
     this.rivers=new Rivers(this.course,this.kit,this.scene)
     this.scene.fog=this.fog
     this.direct.castShadow=true
@@ -114,7 +270,7 @@ export class RailWorld {
     const sim=this.sim
     await Promise.all([
       this.kit.load(v=>{if(!this.closed)progress(tr('照明とマテリアル　','Lighting and materials · ')+Math.round(v*100)+'%')},this.course.line.code==='G'),
-      this.city.load(),this.rivers.load(),preloadTrainAds(),
+      this.city.load(),this.rivers.load(),this.crossings.load(),preloadTrainAds(),
       document.fonts.load('700 45px "Noto Sans JP Variable"',sim.course.line.stops.map(s=>s.name).join('')+'出口停先発各駅停車方面号車優先席'),
       document.fonts.load('700 45px "Inter Variable"','1234567890 TOKYO SUBWAY'),
       document.fonts.load('600 30px "Barlow Condensed"','0123456789 ABC Ginza')
@@ -150,8 +306,8 @@ export class RailWorld {
   }
   private buildTrain(){
     const sim=this.sim
-    this.train=makeTrain(this.course.line.code,sim.destination,sim.plan.train?.number??'21S',this.course.line.stops,
-      {calls:sim.calls.map(st=>st.stop),type:sim.service})
+    this.train=makeTrain(this.course.line.code,sim.destination,this.activeNumber??sim.plan.train?.number??'21S',this.course.line.stops,
+      {calls:sim.calls.map(st=>st.stop),type:sim.service,dir:this.course.dir},this.course.line.train.code)
     this.train.setInteriorCar(this.listenerCar)
     this.scene.add(...this.train.cars)
     for(const car of this.train.cars)car.traverse(o=>{
@@ -190,19 +346,20 @@ export class RailWorld {
     const c=this.canvas
     const pointers=new Map<number,[number,number]>()
     let previous=0
+    this.pov=bindPovPointer(c,()=>this.allowPov()&&this.mode!=='exterior',(x,y)=>{
+      this.look(-x,-y);this.onDrag()
+    },signal)
+    document.addEventListener('pointerlockchange',()=>pointers.clear(),{signal})
     c.addEventListener('pointerdown',e=>{
-      c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);previous=0
+      if(this.pov?.owns())return
+      // Pointer Lock and pointer capture are mutually exclusive. Keep ordinary
+      // drag coordinates if the lock is denied; touch/exterior still use capture.
+      if(!this.pov?.pendingOrOwned())c.setPointerCapture(e.pointerId)
+      pointers.set(e.pointerId,[e.clientX,e.clientY]);previous=0
     },{signal})
     c.addEventListener('pointermove',e=>{
       const p=pointers.get(e.pointerId)
-      if(!p){
-        // First-person views: simply moving the mouse turns the head, no button needed.
-        if(e.pointerType==='mouse'&&e.buttons===0&&this.mode!=='exterior'&&(e.movementX||e.movementY)){
-          const flip=this.mode==='platform'?-this.sim.current.side:1
-          this.look(-e.movementX*flip,-e.movementY);this.onDrag()
-        }
-        return
-      }
+      if(!p||this.pov?.owns())return
       const dx=e.clientX-p[0],dy=e.clientY-p[1]
       pointers.set(e.pointerId,[e.clientX,e.clientY])
       if(pointers.size===2){
@@ -215,46 +372,87 @@ export class RailWorld {
       }
       this.onDrag()
     },{signal})
+    c.addEventListener('pointerleave',e=>{if(!c.hasPointerCapture(e.pointerId))pointers.delete(e.pointerId)},{signal})
     for(const k of ['pointerup','pointercancel'] as const)c.addEventListener(k,e=>pointers.delete(e.pointerId),{signal})
     c.addEventListener('wheel',e=>{e.preventDefault();this.fov=clamp(this.fov+e.deltaY*.029,-29,22);this.onDrag()},{signal,passive:false})
     c.addEventListener('dblclick',()=>{this.reset();this.onDrag()},{signal})
   }
-  /** The pointer turns the head in first-person views, so hide it over the picture. */
-  private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'':'none'}
+  /** Keep a visible pointer until mouse capture succeeds. */
+  private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
-    this.rot.x+=dx*.00435;this.rot.y=clamp(this.rot.y+dy*.0038,-1.18,1.18)
-    if(this.mode==='cab'||this.mode==='front')this.rot.x=clamp(this.rot.x,-1.46,1.46)
+    if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
+    // All first-person views turn fully; exterior collision-aware orbit has its own limits.
+    this.rot=lookAngles(this.rot,dx,dy,this.mode!=='exterior')
   }
   switchTo(mode:CameraType){
+    if(mode==='exterior')this.releasePov()
     this.mode=mode;this.cursor();this.fov=0;this.rot={x:0,y:0};this.offset=0;this.seat=0
     this.train?.setInteriorCar(this.listenerCar)
     this.sitting=false
     this.aimSide=(this.sim.stopped?this.sim.current:this.sim.target).side
   }
-  /** Step off through the nearest door onto the platform. Only while the doors are open at a station. */
-  getOff(){
-    if(!this.riding||!this.sim.stopped||this.sim.phase!=='open')return false
-    const doors=this.train.doors,z=(this.mode==='window'?doors.at(-1)!-.08:this.train.passenger.z)+this.offset
-    const door=doors.reduce((best,d)=>Math.abs(d-z)<Math.abs(best-z)?d:best,doors[0])
-    this.switchTo('platform');this.stroll={along:-door,out:.9}
+  private carCentre(car=this.car){return this.sim.position+this.course.halfTrain-this.train.length*(car+.5)}
+  private doorIsOpen(side:number){const s=this.sim;return openAt(s.phase,s.speed,s.doors,s.current.side,side)}
+  /** G is the accessible shortcut from a doorway; ordinary WASD passes the same checks. */
+  getOff(z?:number){
+    if(!this.riding||this.sitting||this.absent)return false
+    const st=this.sim.current,t=this.train,c=this.course
+    const local=z??((this.mode==='window'?t.doorPositions(this.car).at(-1)!-.08:t.passenger.z)+this.offset)
+    if(Math.abs(this.sim.position-st.d)>1.25||!this.doorIsOpen(st.side)||doorAt(local,t.doorPositions(this.car),c.line.train.doorWidth)===undefined)return false
+    const d=this.carCentre()-local
+    if(Math.abs(d-st.d)>st.half-.3)return false
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
+    const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
+    this.switchTo('platform');this.rot.x=yaw;this.footStation=st
+    this.facilities.reset()
+    this.makeFootWalker(st,d,near+st.side*.08,near,far)
+    this.floorTime=Math.max(this.timedRun?.dep??0,this.clockNow+Math.max(0,this.sim.dwell)+4.5)+rearmSeconds;this.schedulePoll=-1
     return true
   }
-  /** Walk along the platform; `forward` is along the train's heading. */
-  walkPlatform(forward:number,across:number){
-    if(this.mode!=='platform')return
-    this.stroll.along+=forward
-    this.stroll.out=clamp(this.stroll.out-across,.55,3.2)
+  private makeFootWalker(st:Platform,d:number,x:number,near:number,far:number){
+    const c=this.course
+    const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
+    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w);this.accessScene.update(w)
+    void this.prepareStreet();return w
   }
-  /** Board again when near a door of the car you left. */
+  /** Enter only the destination's public stair landing after walking its full street approach.
+   * Never spawn the player on a train or past a gate. */
+  enterLanding(portal:StreetEnd){
+    const st=this.sim.current
+    if(portalAt(st.stop.code,this.course.dir)!==portal)return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    const w=this.makeFootWalker(st,st.d,near,near,far)
+    w.upper=true;w.paid=false;w.d=w.top+endOfExit;w.x=w.stair.x;this.rot.x=Math.PI
+    return true
+  }
+  get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
+  /** Move in camera space, not relative to the moving body of the train. */
+  walkPlatform(forward:number,across:number){
+    if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
+    const w=this.walker,st=this.footStation
+    if(!this.onPlatform||!w||!st)return false
+    const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
+    if(this.facilities.active){this.facilities.active.move(along,lat);return false}
+    w.move(along,lat);this.accessScene?.update(w)
+    if(!w.upper&&lat*st.side<0&&(w.x+lat)*st.side<=st.edge+.21)return this.getOn()
+    return false
+  }
   getOn(){
-    if(this.mode!=='platform')return false
-    const doors=this.train.doors,near=doors.some(d=>Math.abs(-d-this.stroll.along)<3.2)
-    if(!near&&this.sim.phase==='open')return false
-    this.switchTo('passenger')
+    const w=this.walker,st=this.footStation,t=this.train
+    if(this.facilities.active||this.absent||!this.onPlatform||!w||!st||w.upper||!w.paid||this.sim.current.index!==st.index||Math.abs(this.sim.position-st.d)>1.25||!this.doorIsOpen(st.side)||w.x*st.side>st.edge+.65)return false
+    const i=Math.floor((this.sim.position+this.course.halfTrain-w.d)/t.length)
+    if(i<0||i>=t.cars.length)return false
+    const z=this.carCentre(i)-w.d
+    if(doorAt(z,t.doorPositions(i),this.course.line.train.doorWidth)===undefined)return false
+    const yaw=this.rot.x
+    this.footStation=undefined;this.walker=undefined;this.accessScene?.dispose();this.accessScene=undefined
+    this.enterCar(i);this.switchTo('passenger');this.offset=z-t.passenger.z;this.seat=st.side*.43;this.rot.x=yaw
     return true
   }
   /** Make `index` the visible, audible car without touching the walking position. */
   private enterCar(index:number){
+    if(this.car!==index)this.deck='upper'
     this.car=clamp(index,0,this.train.cars.length-1)
     this.train.setInteriorCar(this.car)
     this.train.cars[this.car].traverse(o=>{
@@ -272,6 +470,7 @@ export class RailWorld {
   }
   /** Seats of the current car. The trailing cab car is built turned around. */
   private seatsHere(){
+    if(this.train.green(this.car))return layout.rows.flatMap(z=>[-1,1].map(side=>({side,z})))
     const flip=this.car===this.train.cars.length-1
     return this.train.seats.map(s=>flip?{side:-s.side,z:-s.z}:s)
   }
@@ -289,17 +488,22 @@ export class RailWorld {
   sit(){
     if(!this.riding)return false
     const t=this.train
-    const base=this.mode==='window'?t.doors.at(-1)!-.08:t.passenger.z
+    const base=this.mode==='window'?t.doorPositions(this.car).at(-1)!-.08:t.passenger.z
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
     // A positive yaw turns towards -x, so looking right (yaw < 0) means the right-hand bench.
     const side=Math.sin(yaw)<0?1:-1
     const z=base+this.offset
+    if(t.green(this.car)&&Math.abs(z)>layout.inner)return false
     if(this.mode==='window')this.switchTo('passenger')
     const ok=this.sitDown(side,z)
     if(ok)this.rot={x:0,y:0}
     return ok
   }
-  stand(){this.sitting=false;this.sitAt=null;this.offset=0;this.seat=0}
+  stand(){
+    const z=this.sitAt?.z
+    this.sitting=false;this.sitAt=null;this.seat=0
+    this.offset=this.train.green(this.car)&&z!==undefined?z-this.train.passenger.z:0
+  }
   /** Move along the bench to the next seat; `step` is +1 towards the viewer's right. */
   shiftSeat(step:number){
     if(!this.sitting||!this.sitAt)return false
@@ -320,11 +524,27 @@ export class RailWorld {
   walk(forward:number,across:number):boolean{
     if(!this.riding||this.sitting)return false
     const t=this.train,last=t.cars.length-1
-    const base=this.mode==='window'?t.doors.at(-1)!-.08:t.passenger.z
+    const base=this.mode==='window'?t.doorPositions(this.car).at(-1)!-.08:t.passenger.z
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
-    this.seat=clamp(this.seat+across*Math.cos(yaw)+forward*Math.sin(yaw),-.56,.58)
+    const deltaX=across*Math.cos(yaw)+forward*Math.sin(yaw)
     let z=base+this.offset+forward*Math.cos(yaw)-across*Math.sin(yaw)
-    const x=(this.mode==='window'?.12*this.aimSide:t.passenger.x)+this.seat
+    const originX=this.mode==='window'?.12*this.aimSide:t.passenger.x
+    const side=this.sim.current.side,door=doorAt(z,t.doorPositions(this.car),this.course.line.train.doorWidth)
+    const allowed=door!==undefined&&this.doorIsOpen(side)
+    // The original aisle clamp never reached the door sill. Only open door bays extend it.
+    const cap=t.width/2-.13,desired=originX+this.seat+deltaX
+    if(allowed&&deltaX*side>0&&desired*side>=cap)return this.getOff(z)
+    if(Math.abs(originX+this.seat)>.65&&!allowed){z=base+this.offset}
+    this.seat=clamp(desired,allowed&&side===-1?-cap:-.56,allowed&&side===1?cap:.58)-originX
+    const x=originX+this.seat
+    if(t.green(this.car)){
+      const previousZ=base+this.offset
+      this.deck=stairChoice(this.deck,previousZ,x)
+      if(Math.abs(z)>layout.inner&&Math.abs(z)<layout.outer){
+        // Lane choice persists once off the vestibule; crossing floors mid-stair is impossible.
+        this.seat=(this.deck==='upper'?1:-1)*Math.max(.25,Math.abs(this.seat))
+      }else if(Math.abs(z)<=layout.inner)this.seat=clamp(this.seat,-.20,.20)
+    }
     const doorway=Math.abs(x)<.27
     let {lo,hi}=this.reach(this.car)
     let moved=false
@@ -357,7 +577,7 @@ export class RailWorld {
     this.resize()
   }
   private advance(){
-    const c=this.course,d=this.sim.position,key=Math.floor(d/len)
+    const c=this.course,d=this.footStation?.d??this.sim.position,key=Math.floor(d/len)
     if(key!==this.core){
       this.core=key
       const back=Math.ceil((c.halfTrain+105)/len),front=Math.ceil((c.halfTrain+330)/len)
@@ -368,7 +588,7 @@ export class RailWorld {
           this.track.set(i,b);this.scene.add(b.group)
         }
       }
-      for(const [i,b] of this.stations)if(b.st.d<d-340||b.st.d>d+740){b.dispose();this.stations.delete(i)}
+      for(const [i,b] of this.stations)if(b.st.d<d-340||b.st.d>d+740){b.dispose();this.stations.delete(i);this.boardPoll.delete(i)}
       for(const s of c.stations)if(s.d>=d-290&&s.d<d+680&&!this.stations.has(s.index)){
         const run=s.index>=this.sim.calls[0].index&&s.index<=this.sim.final.index?
           {type:this.sim.service,destination:this.sim.final.stop,pass:!this.sim.calls.includes(s)}:undefined
@@ -388,7 +608,16 @@ export class RailWorld {
           budget=false
         }
       }
-      if(!s.pending)s.update(s.st.index===this.sim.current.index?this.sim.doors:0)
+      if(!s.pending){
+        const at=!this.absent&&s.st.index===this.sim.current.index&&Math.abs(this.sim.position-s.st.d)<1.3
+        s.update(at?this.sim.doors:0)
+        const tick=Math.floor(this.clockNow)
+        if(this.boardPoll.get(s.st.index)!==tick){
+          this.boardPoll.set(s.st.index,tick)
+          const warn=!this.absent&&(this.sim.passing?.index===s.st.index?'passing':at&&this.sim.final===s.st?'terminus':undefined)
+          s.labels.updateBoard(this.boardAt(s.st),this.clockNow,warn||undefined)
+        }
+      }
     }
     this.city.update(d,this.day)
     this.rivers.update(d,this.sim.elapsed,this.day)
@@ -400,6 +629,7 @@ export class RailWorld {
     const strength=prefs.shake?moving:0
     for(let i=0;i<t.cars.length;i++){
       const car=t.cars[i],pos=front-t.length*(i+.5),p=c.coach(pos)
+      car.visible=!this.absent;this.contacts[i].visible=!this.absent
       const yaw=p.yaw
       const sway=strength*(Math.sin((time+i*.3)*4.7)*.003+Math.sin(pos*.59)*.0019+Math.sin(pos*.32)*.0015)
       const cant=clamp(c.curvature(pos)*sim.speed**2*.014,-.036,.036)
@@ -410,7 +640,7 @@ export class RailWorld {
       contact.rotation.set(p.pitch-PI/2,yaw,0,'YXZ')
     }
     t.update(sim.velocity,sim.notch,sim.left,sim.right,time,sim.stopped?sim.current.stop.name:sim.target.stop.name,sim.stopped,sim.lineSpeed)
-    updateTrainVisionLcd(t,sim,this.riding?this.car+1:undefined)
+    updateTrainVisionLcd(t,sim,this.riding?t.carNumber(this.car):undefined,this.net)
     const a=t.cars[this.listenerCar]
     const camera=this.camera,mode=this.mode
     const small=Math.max(0,1.28-camera.aspect)
@@ -419,17 +649,12 @@ export class RailWorld {
     const face=sim.stopped?sim.current.side:mix(sim.current.side,sim.target.side,smoothstep(.24,.76,sim.progress))
     const turn=this.rot.x
     const tilt=this.rot.y
-    if(mode==='platform'){
-      const here=front-t.length*(this.car+.5),at=c.nearest(here)
-      const along=clamp(here+this.stroll.along,at.d-at.half+1,at.d+at.half-1)
-      this.stroll.along=along-here
-      const side=sim.current.side,lat=side*(at.edge+this.stroll.out),h=t.floor+1.62
+    if(mode==='platform'&&this.walker){
+      const {d:along,x:lat,height}=this.walker,h=height+1.55
       this.eyeDistance=along
-      const e=c.place(along,lat,h)
-      const dir=this.rot.x,pitch=clamp(this.rot.y*.9,-1.2,1.2)
-      const f=c.place(along+Math.sin(dir)*9,lat-side*Math.cos(dir)*9,h+Math.sin(pitch)*9)
-      this.point.set(e.x,e.y,e.z);this.focus.set(f.x,f.y,f.z)
-      camera.position.copy(this.point);camera.up.copy(worldUp);camera.lookAt(this.focus)
+      const e=c.place(along,lat,h),frame=c.frame(along)
+      this.point.set(e.x,e.y,e.z);camera.position.copy(this.point)
+      camera.rotation.set(this.rot.y,frame.yaw+this.rot.x,0,'YXZ')
     }else if(mode==='exterior'){
       const {x:delta,d:pd,height}=exterior(c,front,face,turn,tilt,small)
       this.eyeDistance=pd
@@ -450,8 +675,14 @@ export class RailWorld {
           yaw=q.side*1.16;pitch=-.012
         }
       }
-      if(mode==='window'){this.point.set(.12*this.aimSide,t.floor+1.4,t.doors.at(-1)!-.08);yaw=-this.aimSide*1.32;pitch=-.04}
-      if(this.riding){{const r=this.reach(this.car);this.point.z=clamp(this.point.z+this.offset,r.lo,r.hi)};this.point.x+=this.seat}
+      if(mode==='window'){this.point.set(.12*this.aimSide,t.floor+1.4,t.doorPositions(this.car).at(-1)!-.08);yaw=-this.aimSide*1.32;pitch=-.04}
+      if(this.riding){{const r=this.reach(this.car);this.point.z=clamp(this.point.z+this.offset,r.lo,r.hi)};this.point.x+=this.seat
+        if(t.green(this.car)){
+          if(this.sitting&&this.sitAt){this.point.x=this.sitAt.side*.57;this.point.z=this.sitAt.z;yaw=0}
+          const flat=t.floor,walking=deckFloor(this.point.z,this.deck,flat)
+          this.point.y=walking+(this.sitting?1.12:1.50)
+        }
+      }
       this.eyeDistance=front-(this.listenerCar+.5)*t.length-this.point.z
       camera.position.copy(this.point).applyQuaternion(a.quaternion).add(a.position)
       camera.quaternion.copy(a.quaternion)
@@ -561,18 +792,23 @@ export class RailWorld {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
+    if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
     this.advance();this.locate();this.lights()
     this.traffic?.update(this.sim.position,this.sim.elapsed)
-    this.film.render(this.scene,this.camera)
+    this.crossings.update(this.sim.position,this.sim.elapsed,this.traffic?.consistCentres())
+    const ray=this.camera.getWorldDirection(this.viewRay),pos=this.camera.position
+    const blur=this.motion.update(now,this.mode,{x:pos.x,y:pos.y,z:pos.z,dx:ray.x,dy:ray.y,dz:ray.z},prefs.povBlur&&!this.reducedMotion.matches)
+    this.film.render(this.scene,this.camera,blur)
 
   }
   dispose(){
     if(this.closed)return
-    this.closed=true;this.signal.abort()
+    this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
-    this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.pmrem?.dispose()
+    this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
     this.kit.dispose();this.film.dispose();this.renderer.dispose()

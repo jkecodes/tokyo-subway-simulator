@@ -1,3 +1,4 @@
+import {CorridorLandscape} from '../infrastructure/landscape.ts'
 import * as T from 'three'
 import {type Course} from '../course.ts'
 import {Batch,PI,random} from './geometry.ts'
@@ -112,6 +113,7 @@ void main(){
   gl_FragColor=vec4(light*tint,1.);
 }`
 export class Rivers{
+  private landscape:CorridorLandscape
   private material:T.ShaderMaterial
   private mapped?:Riverside
   private disposed=false
@@ -124,11 +126,12 @@ export class Rivers{
   private kit:Surfaces
   private scene:T.Scene
   constructor(c:Course,kit:Surfaces,scene:T.Scene){
-    this.c=c;this.kit=kit;this.scene=scene;this.events=spans(c)
+    this.c=c;this.kit=kit;this.scene=scene;this.events=c.track.infra&&c.line.code!=='T'?[]:spans(c)
     this.material=new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterPixel,uniforms:{
       phase:{value:0},tint:{value:new T.Color(0xffffff)}
     }})
-    for(const [a,z] of c.track.water??[]){
+    this.landscape=new CorridorLandscape(c,scene,this.material)
+    for(const [a,z] of c.track.infra?[]:c.track.water??[]){
       if(arakawa(c,(a+z)/2))continue
       this.sections.push([a,z])
       const p=c.frame((a+z)/2)
@@ -164,13 +167,15 @@ export class Rivers{
     }
   }
   async load(){
-    if(this.c.line.code!=='T')return
+    await this.landscape.load()
+    if(this.c.line.code!=='T'||this.disposed)return
     const [data,atlas]=await Promise.all([riverData(),new T.TextureLoader().loadAsync('/art/riverside-trees.png')])
     if(this.disposed){atlas.dispose();return}
     this.mapped=new Riverside(this.c,this.kit,this.material,data,atlas)
     this.scene.add(this.mapped.root)
   }
   update(d:number,time:number,mode:LightMode){
+    this.landscape.update(d)
     this.mapped?.update(this.c.frame(d).x,mode==='day'?.9:mode==='dusk'?.36:.029)
     this.material.uniforms.phase.value=time%2056
     this.material.uniforms.tint.value.set(mode==='day'?0xe0efff:mode==='dusk'?0xc5a18e:0x223043)
@@ -191,6 +196,7 @@ export class Rivers{
   }
   dispose(){
     this.disposed=true
+    this.landscape.dispose()
     this.mapped?.dispose()
     this.material.dispose()
     for(const water of this.meshes){water.removeFromParent();water.geometry.dispose()}

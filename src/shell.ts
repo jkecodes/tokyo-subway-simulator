@@ -1,5 +1,5 @@
 import {$,action,icon,identityNotice} from './ui.ts'
-import {tr,isEnglish} from './i18n.ts'
+import {tr,isEnglish,isTraditionalChinese} from './i18n.ts'
 
 // Keep both map canvases, the running game, and any open audio context mounted.
 export const shell=`
@@ -52,11 +52,12 @@ export function renderChrome(onMap=false){
       <button id="online" data-do="status"><i></i><span>${tr('接続中','Connecting')}</span></button>
       <div class="tokyo-time"><time id="jst"></time><span>JST</span></div>
       <div class="languages" role="group" aria-label="${tr('表示言語','Language')}">
-        <button lang="ja" data-lang="ja" aria-label="日本語" aria-pressed="${!isEnglish()}">日本語</button>
+        <button lang="ja" data-lang="ja" aria-label="日本語" aria-pressed="${!isEnglish()&&!isTraditionalChinese()}">日本語</button>
         <button lang="en" data-lang="en" aria-label="English" aria-pressed="${isEnglish()}">EN</button>
+        <button lang="zh-Hant" data-lang="zh-Hant" aria-label="繁體中文" title="繁體中文" aria-pressed="${isTraditionalChinese()}">繁中</button>
       </div>
       <div class="toolset">
-        ${action('sound','Volume2',tr('サウンド切り替え（M）','Toggle sound (M)'),19,'sound')}
+        ${action('sound','Volume2',tr('サウンド切り替え（U）','Toggle sound (U)'),19,'sound')}
         ${action('settings','Settings',tr('設定','Settings'),19)}
         ${action('help','CircleHelp',tr('遊び方と操作','How to play'),20)}
         ${action('full','Fullscreen',tr('全画面（F）','Full screen (F)'),19,'full')}

@@ -1,7 +1,8 @@
+import {seatPitch,stockBody,tramSeatCenters} from './commuter-stock'
 import type { TrainSpec } from './fleet'
 import {pan as panCushion,back as backCushion} from './cushion-data'
 import {
-  CoachMesh, TAU, desk, flatAt, frit, light, lining, loop, mix, monitor, pane, plank, rail, rubber, sides, strap,
+  CoachMesh, TAU, doorGlass, desk, flatAt, frit, light, lining, loop, mix, monitor, pane, plank, rail, rubber, sides, strap,
   sticker, tint, topAt, upholstery, vinyl, window, type UV, type V
 } from './geometry'
 import {placard,screen} from './printing'
@@ -16,7 +17,8 @@ function divider(m:CoachMesh,f:TrainSpec,g:CarSpace,s:number,z:number) {
   const point=(depth:number,height:number,dist=0):V=>[s*(g.half-depth),f.floor+height,z+dist]
   const skinColor=f.code==='M'?0x514036:f.code==='H'?0xe2bf92:f.code==='G'?0xf0dcd7:ivory
   const skin=f.code==='M'||f.code==='H'?plank:lining
-  const wide='CYFZ'.includes(f.code)
+  const layout=stockBody(f.code,f.series)?.saloon
+  const wide='CYFZ'.includes(f.code)||layout==='glass'||layout==='high-back'
   const oedo=f.code==='E'
   if(!m.detailed){
     m.fill(skin,skinColor,point,[[.116,.114],[.56,.145],[.66,.219],[.639,.554],[.54,.915],[.407,1.049],[.116,1.09]])
@@ -73,9 +75,17 @@ function divider(m:CoachMesh,f:TrainSpec,g:CarSpace,s:number,z:number) {
 }
 /** Individual contoured seats with a recessed seam between cushions. */
 function bench(m:CoachMesh,f:TrainSpec,g:CarSpace,s:number,a:number,b:number) {
-  const count=Math.max(1,Math.round((b-a)/.457)),step=(b-a)/count
+  const count=Math.max(1,Math.round((b-a)/seatPitch(f.series))),step=(b-a)/count
   const x=(d:number)=>s*(g.half-d)
-  const floor=f.floor
+  const floor=f.floor,design=stockBody(f.code,f.series)
+  if(design?.saloon==='tram'&&s<0){
+    for(const z of tramSeatCenters(a,b)){
+      m.box(rail,0x909b98,[x(.38),floor+.23,z],[.10,.41,.14])
+      m.housing(upholstery,0x698e9c,[x(.38),floor+.435,z],[.43,.11,.44],.034,'y',2)
+      m.housing(upholstery,0x587781,[x(.38),floor+.68,z-.19],[.44,.45,.081],.035,'z',2)
+    }
+    return
+  }
   m.box(lining,0x756f68,[x(.297),floor+.305,(a+b)/2],[.346,.134,b-a])
   m.box(rail,0xc2c8ca,[x(.431),floor+.338,(a+b)/2],[.272,.031,b-a+.014])
   const seat:UV[]=[[.15,.371],[.478,.371],[.551,.378],[.589,.393],[.606,.422],[.593,.442],[.558,.454],[.444,.447],[.265,.427],[.175,.429]]
@@ -85,12 +95,14 @@ function bench(m:CoachMesh,f:TrainSpec,g:CarSpace,s:number,a:number,b:number) {
       const z=mix(a,b,j/count),end=mix(a,b,(j+1)/count)
       m.upholsteredPad(panCushion,f.seat,s,g.half,floor,z,end)
       m.upholsteredPad(backCushion,f.back,s,g.half,floor,z,end)
+      if(design?.saloon==='high-back')m.housing(upholstery,f.back,[x(.143),floor+.887,(z+end)/2],[.082,.203,end-z-.022],.032,'x',3)
     }
   } else {
     // Retain the original low-detail extrusions in the unoccupied cars.
     for(const [profile,color] of [[seat,f.seat],[back,f.back]] as const){
       const row=(z:number)=>profile.map(([d,y]):V=>[x(d),floor+y,z])
       m.loft(upholstery,color,row(a),row(b))
+      if(profile===back&&design?.saloon==='high-back')m.box(upholstery,f.back,[x(.143),floor+.887,(a+b)/2],[.082,.203,b-a])
     }
   }
   divider(m,f,g,s,a-.005);divider(m,f,g,s,b+.005)
@@ -236,7 +248,7 @@ function endWall(m:CoachMesh,f:TrainSpec,g:CarSpace,z:number,cab:boolean,side:nu
     const inner=flatAt(z+.012*side)
     m.ring(rail,0xbfc5c9,S,(l+r)/2,y,r-l,.856,.002,.019,inner,.027,3)
     m.ring(rubber,dark,inner,(l+r)/2,y,r-l-.038,.818,.027,.018,S,.018,3)
-    m.round(window,cab?0x152a33:0x314352,S,(l+r)/2,y,r-l-.073,.782,.018,4)
+    m.round(cab?window:doorGlass,cab?0x152a33:0xcbdde1,S,(l+r)/2,y,r-l-.073,.782,.018,4)
     if(cab)m.box(rail,0xaeb1ac,[(l+r)/2,lo+.148,z+side*.032],[r-l+.018,.023,.027])
     last=r
   }
@@ -259,7 +271,8 @@ function endWall(m:CoachMesh,f:TrainSpec,g:CarSpace,z:number,cab:boolean,side:nu
 export function seatSlots(f:TrainSpec,g:CarSpace):{side:number;z:number}[]{
   const out:{side:number;z:number}[]=[]
   const add=(side:number,a:number,b:number)=>{
-    const count=Math.max(1,Math.round((b-a)/.457))
+    if(f.code==='SG'&&side<0){for(const z of tramSeatCenters(a,b))out.push({side,z});return}
+    const count=Math.max(1,Math.round((b-a)/seatPitch(f.series)))
     for(let j=0;j<count;j++)out.push({side,z:mix(a,b,(j+.5)/count)})
   }
   for(const side of [-1,1]){
@@ -284,8 +297,9 @@ export function passengerSpace(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean){
       }
       m.box(light,0xfff7ee,[s*.55,g.ceiling-.045,(back+cabBack)/2],[.14,.034,back-cabBack])
     }
-    m.sheet(lining,ivory,flatAt(back-.028),-w,b,w,g.ceiling)
-    m.sheet(cab?desk:lining,cab?0x383e45:ivory,flatAt(cabBack),-w,b,w,g.ceiling)
+    endWall(m,f,g,back-.028,false,-1)
+    if(cab)m.sheet(desk,0x383e45,flatAt(cabBack),-w,b,w,g.ceiling)
+    else endWall(m,f,g,cabBack,false,1)
     return
   }
   for(const s of sides) {
@@ -293,6 +307,7 @@ export function passengerSpace(m:CoachMesh,f:TrainSpec,g:CarSpace,cab:boolean){
     m.sheet(rubber,tint(f.deck,.72),topAt(b+.001),s*.51,front,s*.513,back)
     for(const z of f.doors){
       const width=f.doorWidth+.077
+      if(f.code==='J')m.sheet(vinyl,0x9bbf6c,topAt(b+.004),s*.49,z-width/2,s*w,z+width/2)
       if(f.code==='E')m.sheet(vinyl,0xdfb338,topAt(b+.004),s*.691,z-width/2,s*w,z+width/2)
       m.sheet(vinyl,0xecc24b,topAt(b+.005),s*(w-.049),z-width/2,s*w,z+width/2)
       if(m.detailed&&s>0) {

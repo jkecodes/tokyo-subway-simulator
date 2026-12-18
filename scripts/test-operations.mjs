@@ -1,3 +1,4 @@
+import {boardTestStation} from './board-test-station.mjs'
 // Use the built game via the local preview. No credentials or live API needed.
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
@@ -20,7 +21,7 @@ try{
   const station=async (name,id)=>{
     await action('search')
     await at('#query').fill(name)
-    await tap('[data-stop="'+id+'"]')
+    const [code,index]=id.split(',');await boardTestStation(page,code,Number(index))
   }
   const visible=(s,t=30000)=>at(s).waitFor({state:'visible',timeout:t})
   const ready=async()=>{
@@ -69,7 +70,7 @@ try{
   await sounding(true)
   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
   await sounding(false)
-  for(const interrupt of ['KeyP','KeyG','KeyM','KeyC']){
+  for(const interrupt of ['KeyP','KeyG','KeyM','KeyU','KeyC']){
     await page.keyboard.down('KeyK');await sounding(true)
     await key(interrupt);await sounding(false)
     await page.keyboard.up('KeyK')

@@ -1,12 +1,13 @@
+import {privateStock} from '../private-rail/catalog.ts'
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from 'three'
 import {displayCode,displayLine,displayText,drawMark,drawOperator} from '../identity.ts'
-import {isEnglish,place,serviceEnglish,serviceType,tr} from '../i18n.ts'
+import {isEnglish,isTraditionalChinese,place,jpServiceName,serviceEnglish,serviceType,tr} from '../i18n.ts'
 import {emergency,fullPower,notchCode} from '../mascon.ts'
 import type { TrainSpec } from './fleet'
 import type { Rect } from './geometry'
 
 export interface StopLabel {name:string, code:string, en:string, d?:number}
-export interface RunLabels {calls?:readonly StopLabel[], type?:string, lowDetail?:boolean}
+export interface RunLabels {calls?:readonly StopLabel[], type?:string, lowDetail?:boolean; dir?:1|-1}
 type Ctx=CanvasRenderingContext2D
 type Region=[number,number,number,number]
 
@@ -60,7 +61,7 @@ function draw(c:Ctx,region:Region,bg:string,paint:(w:number,h:number)=>void){
 }
 function text(c:Ctx,s:string,x:number,y:number,size:number,ink='#fff',weight=700,width?:number) {
   c.fillStyle=ink
-  c.font=weight+' '+size+'px "Bahnschrift", "Inter Variable", "Noto Sans JP Variable", "Noto Sans JP", "Meiryo", sans-serif'
+  c.font=weight+' '+size+'px '+(isTraditionalChinese()?'"Inter Variable", "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "Taiwan UI", ':'"Bahnschrift", "Inter Variable", ')+'"Noto Sans JP Variable", "Noto Sans JP", "Meiryo", sans-serif'
   c.fillText(s,x,y,width)
 }
 // The English lettering has to fit the same physical panels. Use a real
@@ -95,6 +96,7 @@ function matrix(c:Ctx,w:number,h:number){
   for(let i=0;i<w;i+=5)c.fillRect(i,0,1.1,h)
 }
 const linePalette:Record<string,string>={G:'#ff9c19',M:'#ea1634',H:'#a5b6c6',T:'#009bd7',C:'#00a870',Y:'#c8a556',F:'#9e5b30',Z:'#8f77b8',N:'#00a6a0',A:'#e85a65',I:'#1681c8',S:'#75b73d',J:'#80c241',JK:'#00b2e5',JC:'#f15a22',JB:'#ffd400',JA:'#00ac9a',JL:'#808285',JJ:'#00b261',JE:'#c9242f',JM:'#f15a22',JN:'#ffd400',JH:'#76b82a',JO:'#0067c0',JS:'#e31e26',JT:'#f68b1e',JU:'#f68b1e',JR:'#f15a22',JI:'#00b2e5',JW:'#ffd400',JV:'#f15a22',JQ:'#ffd400',JG:'#009944',JY:'#a5a5a5',JD:'#00b261',JP:'#f68b1e',JX:'#e60012',JZ:'#00a0e9',JF:'#00a63c',TQ:'#da0442',DT:'#20a288',OM:'#f18c43',IK:'#ee86a7',TM:'#ae0378',SG:'#fcc800',KD:'#0071be',MG:'#009cd2',SH:'#890d84',E:'#c42e6c'}
+for(const [code,p] of Object.entries(privateStock))linePalette[code]=p.color
 const adsPath='/art/car-ads.png'
 let ads:HTMLImageElement|undefined
 let adsReady:Promise<void>|undefined
@@ -130,7 +132,7 @@ function decals(spec:TrainSpec,destination:string,service:string,stops:readonly 
     const old=spec.code==='S'
     if(run?.type&&!['各駅停車','普通','種別不明'].includes(run.type)){
       block(c,11,14,173,164,'#a22d16',7)
-      text(c,displayText(run.type),98,74,61,'#fff9ef',790,163)
+      text(c,jpServiceName(run.type),98,74,61,'#fff9ef',790,163)
       text(c,serviceEnglish(run.type),98,138,32,'#fff9ef',710,163)
     }else badge(c,st?.code||code,99,96,78,line,true)
     text(c,destination,464,st?.en?70:99,103,old?'#ff6331':'#fff9e2',650,540)
@@ -229,10 +231,10 @@ function decals(spec:TrainSpec,destination:string,service:string,stops:readonly 
 }
 
 function cabPrints(c:Ctx,spec:TrainSpec,destination:string,service:string,stops:readonly StopLabel[],run:RunLabels|undefined,code:string){
-  const en=isEnglish(),line=linePalette[spec.code],route=displayLine(code)
+  const en=isEnglish(),tw=isTraditionalChinese(),line=linePalette[spec.code],route=displayLine(code)
   draw(c,A.cabStrip,'#262e31',()=>{
     const labels=en?['HEADLIGHTS','LIGHTS','FAN','COOL','HEAT','PA','BUZZER','HORN']:
-      ['前照灯','室内灯','送 風','冷 房','暖 房','放 送','合 図','警 笛']
+      tw?['頭燈','室內燈','送風','冷氣','暖氣','廣播','蜂鳴器','鳴笛']:['前照灯','室内灯','送 風','冷 房','暖 房','放 送','合 図','警 笛']
     labels.forEach((s,i)=>{
       block(c,5+128*i,21,117,86,'#12171d',4)
       if(en)legend(c,s,64+128*i,65,34,'#e4e1d2',107)
@@ -242,7 +244,7 @@ function cabPrints(c:Ctx,spec:TrainSpec,destination:string,service:string,stops:
     })
   })
   draw(c,A.status,'#151b20',()=>{
-    const labels=en?['DOORS','BRAKE','NORMAL','REGEN','EMERGENCY','POWER']:['戸 閉','常 用','定 位','回 生','非 常','力 行']
+    const labels=en?['DOORS','BRAKE','NORMAL','REGEN','EMERGENCY','POWER']:tw?['車門','常用','定位','再生','緊急','動力']:['戸 閉','常 用','定 位','回 生','非 常','力 行']
     labels.forEach((s,i)=>{
       const x=12+i%3*164,y=15+113*Math.floor(i/3)
       block(c,x,y,151,96,['#1b7c5c','#3e4445','#704419','#1d312d','#592420','#273331'][i],5)
@@ -258,8 +260,8 @@ function cabPrints(c:Ctx,spec:TrainSpec,destination:string,service:string,stops:
       const dest=stops[units]?.en||place(destination)
       legend(c,displayText(service)+'   '+serviceType(run?.type||'各駅停車')+' to '+dest,w/2,82,24,'#1a3947',368)
     }else{
-      text(c,route.name+'    停車駅一覧',w/2,46,31,'#192124',750)
-      text(c,displayText(service)+'    '+displayText(run?.type||'')+'   '+destination+' 行',w/2,82,23,'#1a3947',750,370)
+      text(c,route.name+(tw?'　停靠站一覽':'    停車駅一覧'),w/2,46,31,'#192124',750)
+      text(c,displayText(service)+'    '+(tw?serviceType(run?.type||''):jpServiceName(run?.type||''))+'   '+(tw?'往'+destination:destination+' 行'),w/2,82,23,'#1a3947',750,370)
     }
     const arr=run?.calls?.length?run.calls:units===0?stops.slice().reverse():Array.from(stops)
     const cols=arr.length>15?2:1,n=Math.ceil(arr.length/cols)
@@ -271,7 +273,7 @@ function cabPrints(c:Ctx,spec:TrainSpec,destination:string,service:string,stops:
         legend(c,'STATION',x+(cols===1?175:118),110,17,'#313e40',90)
       }
       if(cols===1)legend(c,'km',346,110,17,'#313e40',44)
-    }else text(c,cols===1?'駅番号         駅　名         営業キロ':'駅番号       駅 名             駅番号       駅 名',w/2,113,16,'#313e40',650)
+    }else text(c,tw?(cols===1?'站號　　　　站名　　　　營業里程':'站號　　　　站名　　　　站號　　　　站名'):(cols===1?'駅番号         駅　名         営業キロ':'駅番号       駅 名             駅番号       駅 名'),w/2,113,16,'#313e40',650)
     arr.forEach((s,i)=>{
       const a=i%n,k=Math.floor(i/n),x=13+k*188,y=128+a*step
       const span=cols===1?374:185
@@ -322,7 +324,7 @@ function cabPrints(c:Ctx,spec:TrainSpec,destination:string,service:string,stops:
     text(c,tr('戸閉よし　進路よし','Check doors and route'),280,141,41,'#1d2632',700,532)
   })
   draw(c,A.breakers,'#cccbbd',()=>{
-    const labels=en?['Lights','Headlights','Markers','PA','Destination','Info']:['室内灯','前照灯','標識灯','車内放送','行先表示','案内表示']
+    const labels=en?['Lights','Headlights','Markers','PA','Destination','Info']:tw?['室內燈','頭燈','標誌燈','車內廣播','目的地','旅客資訊']:['室内灯','前照灯','標識灯','車内放送','行先表示','案内表示']
     block(c,10,14,404,99,'#262925')
     for(let i=0;i<labels.length;i++){
       const x=47+i*66
@@ -402,7 +404,7 @@ export function printing(spec:TrainSpec,destination:string,service:string,stops:
     if(oldKey===key)return
     oldKey=key
     const station=stops.find(s=>s.name===next)
-    const en=isEnglish()
+    const en=isEnglish(),tw=isTraditionalChinese()
     draw(c,D.speed,'#0c1522',()=>speedDial(c,speed,notch,spec.code==='N'||spec.code==='S',limit))
     draw(c,D.consist,'#101b25',()=>{
       block(c,0,0,512,44,'#38526f')
@@ -418,9 +420,9 @@ export function printing(spec:TrainSpec,destination:string,service:string,stops:
         legend(c,'DOORS',426,67,20,'#bfd2e4',145)
         legend(c,state,426,98,30,doorInk,147)
       }else{
-        text(c,atStation?'停車駅':'次駅',55,80,20,'#b7c3d4')
+        text(c,tw?(atStation?'本站':'下一站'):(atStation?'停車駅':'次駅'),55,80,20,'#b7c3d4')
         text(c,next,203,79,31,'#fff',600,190)
-        text(c,side?side+'開扉':'全閉',425,81,24,doorInk)
+        text(c,tw?(left>.01&&right>.01?'兩側開門':side?side+'開門':'全關'):(side?side+'開扉':'全閉'),425,81,24,doorInk)
       }
       const dx=456/spec.count
       for(let i=0;i<spec.count;i++){
@@ -435,7 +437,7 @@ export function printing(spec:TrainSpec,destination:string,service:string,stops:
         if(en)legend(c,side?'Open':'Closed',24+(i+.5)*dx,262,19,'#fff',dx-9)
         else text(c,side?'開':'閉',25+(i+.5)*dx,264,16)
       }
-      const tabs=en?['Status','Equip.','Info','A/C','Guide','Setup']:['状態','機器','情報','空調','案内','設定']
+      const tabs=en?['Status','Equip.','Info','A/C','Guide','Setup']:tw?['狀態','設備','資訊','空調','導覽','設定']:['状態','機器','情報','空調','案内','設定']
       tabs.forEach((label,i)=>{
         block(c,3+i*85,297,80,38,i===0?'#3375b6':'#36465b')
         text(c,label,43+i*85,317,18,'#fff',700,74)
@@ -453,7 +455,7 @@ export function printing(spec:TrainSpec,destination:string,service:string,stops:
       text(c,destination+' 行き',899,55,32,'#19243a',700,220)
       if(side)text(c,side+'のドア',899,114,25,'#29364d',700,215)
       else{
-        text(c,displayText(run?.type||'各駅停車'),899,103,26,'#29364d',700,215)
+        text(c,jpServiceName(run?.type||'各駅停車'),899,103,26,'#29364d',700,215)
         text(c,serviceEnglish(run?.type||'各駅停車'),899,140,21,'#29364d',650,215)
       }
       block(c,172,h-7,w-172,7,color)

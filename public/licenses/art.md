@@ -8,3 +8,5 @@
 - `public/mark.svg` は本作のアイコンです。車両と案内表示に使う事業者マークや路線シンボルも本作用の独自デザインです。
 
 自作の画像、マーク、編集音源はコードのMITライセンスの対象外です。単独での素材配布や別の作品での利用については、権利者の許諾を得るか、自作の素材に置き換えてください。第三者の素材はそれぞれの利用条件に従います。
+
+The IN, SW, KA, OT, KM and AP route card WebPs under /art/train-cards are original Three.js renders of this simulator's own procedural trains, with a modeled station set (MIT). No operator photograph, operator logo or private Train-Display art was imported; every render uses its registered route's stock and destination. See scripts/private-rail/card-studio.ts and docs/private-rail-playable.md.

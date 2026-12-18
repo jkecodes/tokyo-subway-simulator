@@ -73,3 +73,17 @@
 | [qwantani_dusk_1_puresky](https://polyhaven.com/a/qwantani_dusk_1_puresky) | Greg Zaal, Jarod Guest |
 
 車両の立体形状・表示は独自制作です。[車両のデータと出典](trains.md)、[音響・録音クレジット](audio.md)、[運行データ](live.md)、[画像制作記録](art.md)に詳細があります。使用ライブラリとフォントのライセンスは [このフォルダ](./) に同梱しています。
+
+## 追加路線の地上・地下判定と踏切
+
+走行区間の種別は**国土地理院最適化ベクトルタイル**（[仕様・更新履歴](https://github.com/gsi-cyberjapan/optimal_bvmap)、[国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)）を既存の上下別経路に照合した独自加工です。OSM の路線名と一致する旅客線の明示タグで掘割・盛土・高架橋を追加検証しています。地理院の「通常部」には地平・掘割・盛土を含み、「橋・高架」の区別はできません。照合できない箇所は不明です。地下の深さや駅間の勾配を測量したものではありません。踏切データは © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)、[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) で提供します。加工結果はゲームに同梱されます（`data/track-structures.json`、`data/road-rail-crossings.json`）。営業用の鉄道資料・ナビゲーションには使えません。
+
+### Playable road/rail crossing sites
+
+`data/crossing-sites.json` is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Geofabrik Kanto](https://download.geofabrik.de/asia/japan/kanto.html), and is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The database, source hash, original node/way references, generator and additional sources are described in [the crossing documentation](https://github.com/jkecodes/tokyo-subway-simulator/blob/codex/tokyo-level-crossings/docs/level-crossings.md). The procedural meshes and synthetic audio are original; no reference photos or recordings are redistributed.
+Private-rail expansion: six playable centreline and stop data sets derived from MLIT N02-25 (2025-12-31; CC BY 4.0), 出典：国土交通省「国土数値情報（鉄道データ）」を加工して作成。Separate cover runs © OpenStreetMap contributors, Geofabrik Kanto, ODbL 1.0. See [sources, transformations and limitations](https://github.com/jkecodes/tokyo-subway-simulator/blob/codex/tokyo-private-rail-expansion/docs/private-rail-playable.md).
+
+
+### Corridor terrain, hydrology and alignments
+
+The offline terrain (`infrastructure/ground.bin`) is an original adaptation of the Geospatial Information Authority of Japan's [elevation tiles](https://maps.gsi.go.jp/development/demtile.html), subject to [GSI usage terms](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html). The hydrology and rail alignment data in `infrastructure/water.bin`, `rail-evidence.bin` and `routes.json` are adapted from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), combined with the game's existing geographic and elevation data. Source IDs, hashes, transformations and modelling limitations are documented in `docs/rail-infrastructure-terrain.md`. Neither railhead estimates nor bridge clearance are surveyed values.

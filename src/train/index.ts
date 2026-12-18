@@ -1,4 +1,7 @@
 import { Group, Mesh, Vector3, type BufferGeometry, type Camera, type Vector2 } from 'three'
+import {coachNumber,isGreen,layout} from './green-layout'
+import {greenCoach} from './green-coach'
+import {stockBody,stockLivery} from './commuter-stock'
 import { getTrainSpec } from './fleet'
 import { CoachMesh, clamp } from './geometry'
 import { makeCoatings } from './coatings'
@@ -16,6 +19,9 @@ export type { RunLabels, StopLabel } from './printing'
 export interface Train {
   /** Independently positioned car centers, in consist order. Forward is -Z. */
   cars:Group[]
+  carNumber:(index:number)=>number
+  green:(index:number)=>boolean
+  doorPositions:(index:number)=>number[]
   length:number
   width:number
   height:number
@@ -40,9 +46,17 @@ export interface Train {
  * geometry and a correctly reversed trailing cab. Each array entry is an
  * independent local rail-level transform, ready to follow the sampled track.
  */
-export function makeTrain(code:string,destination:string,service:string,stops:readonly StopLabel[]=[],run?:RunLabels):Train {
-  const f=getTrainSpec(code)
+export function makeTrain(code:string,destination:string,service:string,stops:readonly StopLabel[]=[],run?:RunLabels,stockCode=code):Train {
+  const f=getTrainSpec(stockCode)
   const prints=printing(f,destination,service,stops,run,code)
+  const design=stockBody(f.code,f.series)
+  if(design){
+    const [band,accent]=stockLivery(f.code,f.band,f.accent)
+    f.band=band; f.accent=accent
+    if(f.code==='J')f.grip=0x8dbf51
+    if(f.code==='JQ'){f.seat=0x477caa;f.back=0x528ab7}
+    if(design.saloon==='high-back'){f.seat=0x676361;f.back=0x716765;f.deck=0xa5a098}
+  }
   // Rotate complete print slots by line and coach. Keep the choice stable
   // across camera changes and the ordinary / photo identity switch.
   const rotation:Record<string,number>={G:1,M:7,Mb:4,H:2,T:6,C:3,Y:4,Z:5,N:2,F:6,A:7,I:1,S:3,E:0,J:5}
@@ -59,15 +73,17 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
     })
     return group
   }
-  type CarType='lead'|'coach'|'rear'
+  const dir=run?.dir??1,green=(i:number)=>isGreen(f,i,dir),carNumber=(i:number)=>coachNumber(f,i,dir)
+  type CarType='lead'|'coach'|'rear'|'green'
   function buildCoach(type:CarType,detailed=false) {
     const m=new CoachMesh(detailed,distant,type==='rear')
+    if(type==='green'){greenCoach(m,f);return remember(m.build(materials.coatings,'Green double deck / '+f.series+(detailed?' / saloon':'')))}
     const cab=type!=='coach'
     const g=carSpace(f,cab)
     sidesAndDoors(m,f,g,cab,type==='rear')
     roof(m,f,g)
     passengerSpace(m,f,g,cab)
-    equipment(m,f,g,cab)
+    equipment(m,f,g,cab,type==='rear')
     if(cab){
       nose(m,f,g,type==='rear')
       if(detailed&&type==='lead')driverCab(m,f,g)
@@ -82,7 +98,8 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
   const base:Group[]=[]
   const saloons=new Map<CarType,Group>()
   const middle=buildCoach('coach')
-  const role=(index:number):CarType=>index===0?'lead':index===f.count-1?'rear':'coach'
+  let premium:Group|undefined
+  const role=(index:number):CarType=>green(index)?'green':index===0?'lead':index===f.count-1?'rear':'coach'
   let lever:Group|undefined
   let selected=-1
   let disposed=false
@@ -96,11 +113,11 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
   }
   for(let i=0;i<f.count;i++){
     const anchor=new Group()
-    anchor.name=f.series+' / '+(i+1)
-    const model=role(i)==='coach'?remember(middle.clone()):buildCoach(role(i))
+    anchor.name=f.series+' / '+carNumber(i)
+    const model=green(i)?remember((premium??=buildCoach('green')).clone()):role(i)==='coach'?remember(middle.clone()):buildCoach(role(i))
     base.push(model)
     anchor.add(model)
-    if(collector&&i%3===1&&i<f.count-1)anchor.add(collector.clone())
+    if(collector&&!green(i)&&(f.count===2?i===0:i%3===1&&i<f.count-1))anchor.add(collector.clone())
     cars.push(anchor)
   }
   function setInteriorCar(index:number) {
@@ -126,13 +143,13 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
     }
     cars[index].remove(base[index])
     cars[index].add(saloon)
-    prints.setCar(index)
+    prints.setCar(carNumber(index)-1)
     materials.motion.w=(firstCard+index)%8
     selected=index
   }
   setInteriorCar(0)
   return {
-    cars, length:f.length,width:f.width,height:f.height,floor:f.floor,doors:f.doors,
+    cars,carNumber,green,doorPositions:i=>green(i)?[-layout.door,layout.door]:f.doors, length:f.length,width:f.width,height:f.height,floor:f.floor,doors:f.doors,
     seats:seatSlots(f,carSpace(f,false)),
     // Standing at the last vestibule, just inside the doorway,
     // keeps the near straps and hanging cards at the scale of the real car.
