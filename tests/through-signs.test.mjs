@@ -3,10 +3,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { networkFrom } from '../src/lines.ts'
 import { throughRoutes } from '../src/through.ts'
-import { codeLine, directionPlan, englishList, fitText, markRow, throughJunctions, throughMarks, throughPartners } from '../src/scene/through-signs.ts'
+import { acrossLabel, acrossLines, alightHeading, alightOnly, bandTagRoom, codeLine, directionPlan, englishList, fitText, markRow, sharedTrack, sharedTransferStations, signHost, throughJunctions, throughMarks, throughPartners, transferLines } from '../src/scene/through-signs.ts'
 import { latinName, operatorSignStyle, signFamily } from '../src/scene/operator-sign-style.ts'
 import { operatorSignStyle as systemStyle } from '../src/wayfinding/sign-system.ts'
-import { displayCode } from '../src/identity.ts'
+import { displayCode, displayLine } from '../src/identity.ts'
+import { estimateWidth } from '../src/wayfinding/fit.ts'
+import { wikiLayouts } from '../src/station-access/wiki-layouts.generated.ts'
+import { pairs } from '../src/station-access/platform-layouts.ts'
+import { sharedAreas } from '../src/station-picker/transfer-evidence.ts'
 
 const net = networkFrom(JSON.parse(readFileSync(new URL('../public/data/rail.json', import.meta.url))))
 const junctions = throughJunctions(net)
@@ -126,4 +130,97 @@ test('each operator family has its own sign palette and typography', () => {
   assert.equal(operatorSignStyle('F').ground, systemStyle('F').palette.plate)
   assert.equal(latinName(operatorSignStyle('JB'), 'Nakano'), 'NAKANO')
   assert.equal(latinName(operatorSignStyle('TQ'), 'Shibuya'), 'Shibuya')
+})
+
+// 中目黒: 日比谷線↔東横線の直通は2013-03-16に終了 (docs/stations/through-signs.md). Shared
+// platforms, transfer only: no through data, no cross-line direction boards.
+const nextAt = (code, dir) => { const { stops, index } = at(code, '中目黒', dir); return stops[index + 1] }
+test('中目黒 is a shared transfer-only station, not a through junction', () => {
+  const nm = sharedTransferStations.find(s => s.name === '中目黒')
+  assert.ok(nm)
+  assert.deepEqual([...nm.lines], ['H', 'TQ'])
+  assert.equal(nm.throughEnded, '2013-03-16')
+  for (const src of nm.sources) assert.match(src, /^https:\/\//)
+  // No hand-listed shared station may also be a through junction in the data.
+  for (const s of sharedTransferStations) assert.equal(junctions.some(j => j.name === s.name), false, s.name)
+  // The survey data agree: both lines share the platforms, Hibiya inner, Toyoko outer.
+  assert.deepEqual(wikiLayouts['H:H01:中目黒'].shared, ['TQ'])
+  assert.deepEqual(wikiLayouts['TQ:TQ03:中目黒'].shared, ['H'])
+  assert.equal(pairs['H:H01'], 'inner')
+  assert.equal(pairs['TQ:TQ03'], 'outer')
+  assert.ok(sharedAreas.some(a => a.stops.includes('H/中目黒') && a.stops.includes('TQ/中目黒')))
+})
+
+test('中目黒 nameplates show each line its own number; the other line is a transfer', () => {
+  // Each platform's board carries only its own station number, as the real boards do.
+  for (const code of ['H', 'TQ', 'FT']) assert.deepEqual(marksAt(code, '中目黒'), [], code)
+  assert.equal(at('H', '中目黒').stop.code, 'H01')
+  assert.equal(at('TQ', '中目黒').stop.code, 'TQ03')
+  assert.equal(displayCode('H01'), 'EB01')
+  assert.equal(displayCode('TQ03'), 'YM03')
+  assert.deepEqual(transferLines(net, junctions, 'H', '中目黒').map(l => l.code), ['TQ'])
+  assert.deepEqual(transferLines(net, junctions, 'TQ', '中目黒').map(l => l.code), ['H'])
+  assert.deepEqual(transferLines(net, junctions, 'FT', '中目黒').map(l => l.code), ['H'])
+  assert.deepEqual(throughPartners(junctions, 'H', '中目黒'), [])
+  // Through partners elsewhere stay off the transfer list.
+  assert.ok(!transferLines(net, junctions, 'F', '渋谷').some(l => ['F', 'TQ', 'FT'].includes(l.code)))
+  assert.ok(transferLines(net, junctions, 'F', '渋谷').some(l => l.code === 'G'))
+  // Across the island: each line has the other line's track on the same platform.
+  assert.deepEqual(acrossLines('H', '中目黒'), ['TQ'])
+  assert.deepEqual(acrossLines('TQ', '中目黒'), ['H'])
+  assert.deepEqual(acrossLines('H', '恵比寿'), [])
+  assert.deepEqual(acrossLines('F', '渋谷'), [])
+})
+
+test('中目黒 direction boards name the line\'s own direction and real track numbers', () => {
+  // Hibiya platforms: Hibiya direction only, no cross-line terminus, no 直通 tag.
+  assert.equal(plan('H', '中目黒', 1), undefined)
+  assert.equal(plan('H', '中目黒', -1), undefined)
+  assert.equal(plan('TQ', '中目黒', 1), undefined)
+  assert.deepEqual(at('H', '中目黒', 1).stops.at(-1).name, '北千住')
+  // Track numbers: 1 東横線 横浜方面, 2 日比谷線 降車専用, 3 日比谷線 恵比寿・北千住方面, 4 東横線 渋谷方面.
+  assert.equal(nextAt('H', 1).name, '恵比寿')
+  assert.equal(sharedTrack('H', '中目黒', nextAt('H', 1)), '3')
+  assert.equal(sharedTrack('H', '中目黒', nextAt('H', -1)), '2')
+  assert.equal(sharedTrack('TQ', '中目黒', nextAt('TQ', 1)), '1')
+  assert.equal(sharedTrack('TQ', '中目黒', nextAt('TQ', -1)), '4')
+  assert.equal(sharedTrack(codeLine(at('FT', '中目黒').stop.code), '中目黒', nextAt('FT', 1)), '1')
+  assert.equal(sharedTrack(codeLine(at('FT', '中目黒').stop.code), '中目黒', nextAt('FT', -1)), '4')
+  assert.equal(sharedTrack('H', '恵比寿', nextAt('H', 1)), undefined)
+  // The Hibiya arrival track is for alighting only; it must not read "中目黒 方面".
+  assert.equal(alightOnly('H', '中目黒', nextAt('H', -1)), true)
+  assert.equal(alightOnly('H', '中目黒', nextAt('H', 1)), false)
+  assert.equal(alightOnly('TQ', '中目黒', undefined), false)
+  // Tokyu manages the station: Hibiya platforms there take Tokyu-family boards, elsewhere Metro.
+  assert.equal(signHost('H', '中目黒'), 'TQ')
+  assert.equal(signFamily(signHost('H', '中目黒')), 'tokyu')
+  assert.equal(signFamily(signHost('H', '恵比寿')), 'metro')
+  assert.equal(signHost('TQ', '中目黒'), 'TQ')
+})
+
+test('中目黒 band tag and headings fit in ja / en / zh-Hant without overlap or cutting', () => {
+  const style = operatorSignStyle(signHost('H', '中目黒'))
+  const width = (latin, weight) => (s, size) => estimateWidth(s, size, { condensed: /Barlow/.test(latin ? style.latinFont : style.jaFont) })
+  for (const own of ['H', 'TQ']) {
+    const across = acrossLines(own, '中目黒'), room = bandTagRoom(across.length)
+    const label = acrossLabel(across.map(v => displayLine(v)))
+    for (const [lang, text] of Object.entries(label)) {
+      const measure = width(lang === 'en'), fit = fitText([text], '', '', measure, room, 27, 16, 1)
+      assert.equal(fit.lines.join(''), text, `${own} ${lang} keeps every character`)
+      assert.ok(fit.size >= 16, `${own} ${lang} at ${fit.size}px`)
+      const w = measure(text, fit.size)
+      assert.ok(w <= room + 1e-6, `${own} ${lang} inside its room`)
+      // Marks sit left of the text; the leftmost must clear the 520 px route name at x=202.
+      const leftmost = 1280 - 25 - w - 14 - 19 - (across.length - 1) * 42 - 19
+      assert.ok(leftmost >= 202 + 520, `${own} ${lang} clear of the route name (${leftmost})`)
+    }
+    assert.match(label.ja, own === 'H' ? /横浜本線/ : /恵比寿線/)
+    assert.doesNotMatch(label.ja + label.en + label.zh, /日比谷|東横|Hibiya|Toyoko/)
+  }
+  const ja = fitText([alightHeading.ja], '', '', width(false), 842, 62, 44, 1)
+  assert.equal(ja.size, 62)
+  const en = fitText([alightHeading.en], '', '', width(true), 842, 36, 20, 1)
+  assert.ok(en.size >= 20 && en.lines[0] === alightHeading.en)
+  const heads = fitText(['恵比寿', '北千住'], '・', ' 方面', width(false), 842, 62, 44)
+  assert.deepEqual(heads, { size: 62, lines: ['恵比寿・北千住 方面'] })
 })

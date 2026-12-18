@@ -145,3 +145,73 @@ export function markRow(count:number,left:number,right:number,maxRadius:number,g
 
 /** English destination list: "Shibuya & Yokohama", "A, B & C". */
 export const englishList=(names:readonly string[])=>names.length<2?names.join(''):names.slice(0,-1).join(', ')+' & '+names.at(-1)
+
+/** Lines a nameplate, exit sign or route map lists as のりかえ at this station: every other
+ *  base line stopping here, minus through routes and the lines this course rides onto
+ *  without changing trains. A shared transfer-only station (中目黒) keeps its partner here. */
+export function transferLines<L extends SignLine>(net:Readonly<Record<string,L>>,junctions:readonly Junction[],lineCode:string,stationName:string):L[]{
+  const joined=new Set([...throughPartners(junctions,lineCode,stationName),...(throughRoutes[lineCode]??[])])
+  return Object.values(net).filter(l=>l.code!==lineCode&&l.code!=='Mb'&&!(l.code in throughRoutes)&&!joined.has(l.code)&&l.stops.some(s=>s.name===stationName))
+}
+
+/** Stations where two lines share the platforms but no train runs from one onto the other.
+ *  Hand-listed with sources because the network data cannot tell a former through junction
+ *  from an ordinary interchange. Each line's nameplate shows only its own station number (as
+ *  the real boards do); the partner is a transfer, across the same island platform.
+ *  See docs/stations/through-signs.md. */
+export type SharedTransfer={
+  name:string
+  /** Raw base codes sharing the platforms. */
+  lines:readonly string[]
+  /** Line whose operator manages the station; every platform sign here takes its sign family. */
+  host:string
+  /** Each island has one track of each line, so the change is across the platform. */
+  across:boolean
+  /** Date the former through service ended (none runs now). */
+  throughEnded:string
+  /** Track number per platform, keyed `line>next stop` (`line>` for trains ending here). */
+  tracks:Readonly<Record<string,string>>
+  /** Lines whose platform for trains ending here is for alighting only (降車専用). */
+  alightOnly:readonly string[]
+  sources:readonly string[]
+}
+export const sharedTransferStations:readonly SharedTransfer[]=[
+  // 日比谷線↔東横線の相互直通は2013年3月15日が最終日（16日に東横線が副都心線と直通開始）。
+  // 島式2面4線: 東横線は外側1・4番線, 日比谷線は内側2（降車）・3（乗車）番線. 東急管理駅.
+  {name:'中目黒',lines:['H','TQ'],host:'TQ',across:true,throughEnded:'2013-03-16',
+    tracks:{'TQ>祐天寺':'1','H>':'2','H>恵比寿':'3','TQ>代官山':'4'},alightOnly:['H'],sources:[
+    'https://ja.wikipedia.org/wiki/中目黒駅',
+    'https://wadattsu261.com/content/nakameguro-tokyutoyoko-metrohibiyahome-info/',
+    'https://ja.wikipedia.org/wiki/東京メトロ日比谷線',
+    'https://ja.wikipedia.org/wiki/東急東横線',
+  ]},
+]
+/** The shared transfer-only station entry for the platform's own base line, if any. */
+export const sharedTransfer=(stopLine:string,stationName:string)=>
+  sharedTransferStations.find(s=>s.name===stationName&&s.lines.includes(stopLine))
+/** Sign family to letter this platform's signs with: the managing operator's at a shared
+ *  station (中目黒's Hibiya platforms carry Tokyu-style boards), otherwise the line's own. */
+export const signHost=(stopLine:string,stationName:string)=>sharedTransfer(stopLine,stationName)?.host??stopLine
+/** Real track number of this platform at a shared station, from the station's own numbering. */
+export const sharedTrack=(stopLine:string,stationName:string,next?:{name:string})=>
+  sharedTransfer(stopLine,stationName)?.tracks[stopLine+'>'+(next?.name??'')]
+/** The platform for trains ending here is for alighting only: its board says so instead of
+ *  naming the station itself as the direction. */
+export const alightOnly=(stopLine:string,stationName:string,next?:{name:string})=>
+  !next&&!!sharedTransfer(stopLine,stationName)?.alightOnly.includes(stopLine)
+/** Direction-board heading of an alighting-only platform (the board's ja + en rows). */
+export const alightHeading={ja:'降車専用',en:'Arrival only · No boarding'}
+/** Lines a passenger changes to across the same platform (no through train). */
+export const acrossLines=(stopLine:string,stationName:string)=>{
+  const s=sharedTransfer(stopLine,stationName)
+  return s?.across?s.lines.filter(l=>l!==stopLine):[]
+}
+/** Direction-board band tag for a cross-platform transfer, in ja / en / zh-Hant. */
+export const acrossLabel=(names:readonly {name:string;en:string}[])=>({
+  ja:names.map(n=>n.name).join('・')+' 向かい側でのりかえ',
+  en:'Cross-platform: '+englishList(names.map(n=>n.en)),
+  zh:'對面月台轉乘 '+names.map(n=>n.name).join('・'),
+})
+/** Room, in direction-board pixels, for the band tag at the right: the 520 px left label and
+ *  14 px gutter are kept clear, and each mark takes 42 px. */
+export const bandTagRoom=(marks:number)=>520-14-marks*42
