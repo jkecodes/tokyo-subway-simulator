@@ -185,7 +185,7 @@ export class Station {
       b.sweep('cement',a,z,[[left,-.39,.17],[left,.37,.38],[left+.135,f-.15,.54],[right-.135,f-.15,.54],[right,.37,.38],[right,-.39,.17]],0xa4a39d,2)
       b.sweep('granite',a,z,[[left,f-.16,.55],[left,f],[left+.31,f,.9],[left+1.05,f,1.28],[(left+right)/2,f,1.1],[right-.45,f],[right,f],[right,f-.16,.38]],0xffffff,2.12,1.55,undefined,luminous)
       for(const x of [left+.3,right-.3]){
-        b.sweep('paint',a,z,[[x-.025,f+.003],[x+.025,f+.003]],0xebe7d6)
+        b.sweep('floor-line',a,z,[[x-.025,f+.003],[x+.025,f+.003]],0xebe7d6)
       }
       for(const s of [-1,1]){
         const x=s<0?left:right
@@ -195,7 +195,7 @@ export class Station {
         const x2=mark-s*.23
         b.sweep('ribs',a,z,[[x2-.068,f+.011],[x2+.068,f+.011]],0xffffff,.29,2)
         const strip=x-s*.042
-        b.sweep('base',a,z,[[strip-.034,f+.005],[strip+.034,f+.005]],0xe3e1d6)
+        b.sweep('floor-line',a,z,[[strip-.034,f+.005],[strip+.034,f+.005]],0xe3e1d6)
         b.sweep('steel',a,z,[[x+s*.01,.72],[x+s*.01,.77]],0xb3bcc5)
         b.sweep('reflection',a,z,[[x-s*1.27,f+.022],[x-s*2.48,f+.022]],0xe2ebff,1)
         for(let d=a+.3;d<z-.3;d+=.75){
@@ -344,6 +344,7 @@ export class Station {
       for(const edgeX of [l,r]){
         const s=edgeX===l?1:-1,mark=edgeX+s*.60
         b.sweep('bumps',a,z,[[mark-.15,f+.011],[mark+.15,f+.011]],0xffffff,.30)
+        b.sweep('floor-line',a,z,[[edgeX+s*.008,f+.005],[edgeX+s*.076,f+.005]],0xe3e1d6)
       }
       // No broad wall enclosing neighbouring tracks. Each island has its own pitched canopy.
       const roofProfile:ProfilePoint[]=[[l-.55,roof-.20],[l+.8,roof+.09],[m,roof+.31],[r-.8,roof+.09],[r+.55,roof-.20]]

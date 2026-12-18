@@ -1,3 +1,10 @@
+/** Vertical field of view per camera mode, degrees, before the narrow-screen widening. */
+export const viewSettings={passenger:65,cab:68,window:61,exterior:53,front:67,platform:68}
+/** A portrait or narrow screen (aspect under 1.28) widens the vertical view so the
+ * horizontal one does not collapse; same rule on every device. */
+export function cameraFov(base:number,aspect:number){
+  return Math.min(92,Math.max(25,base+Math.max(0,1.28-aspect)*17))
+}
 /** A single shader upload or a paused tab must not ratchet quality down.
  * Respond to sustained frame times, keeping a wider margin for recovery
  * than for a reduction. High/low presets bypass this policy. */

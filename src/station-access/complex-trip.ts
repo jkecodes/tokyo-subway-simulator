@@ -37,7 +37,7 @@ export class ComplexTrip{
   private view(from:string,to:string,toward:ComplexTarget){
     const walk=new ComplexWalk(this.complex,from,to);walk.onCross=this.ctx.onCross
     const c=this.complex,gates=walk.path.filter(n=>n.startsWith('G:'))
-    const slabs:Slab[]=[from,to].filter(n=>n.startsWith('P:')).map(n=>{const f=c.face(n.slice(2))!;return {x:f.x,z:f.z,floor:f.floor,ax:f.ax,az:f.az,length:60,width:7,track:f.side}})
+    const slabs:Slab[]=[from,to].filter(n=>n.startsWith('P:')).map(n=>{const f=c.face(n.slice(2))!;return {x:f.x,z:f.z,floor:f.floor,ax:f.ax,az:f.az,length:60,width:7,track:f.side,island:f.side>0}})
     const openings=[from,to].filter(n=>n.startsWith('E:')).map(n=>c.exit(n.slice(2))!).filter(e=>!staysBelow(e)).map(e=>[e.x,e.z] as [number,number])
     return new GuidedView(walk,{toward:this.ctx.label(toward),gate:gates.length?this.ctx.gate(gates[0].slice(2)):undefined},[],openings,slabs)
   }

@@ -1,11 +1,48 @@
 import * as T from 'three'
 import type {GuidedWalk} from './guided-walk.ts'
+import {createStationSurface} from '../scene/station-surfaces.ts'
 export type Sign={ja:string;en:string;accent:string}
 export type Level={floor:number;ring:[number,number][]}
 /** A schematic platform slab around a face landing: centre, direction along the track, length. */
 export type Slab={x:number;z:number;floor:number;ax:number;az:number;length:number;width:number;
   /** Which side the face's own track lies on: +1 = (az, −ax) of the slab direction, −1 = the other. */
-  track:1|-1}
+  track:1|-1
+  /** Island platform (the main scene's `side > 0`): a track on both long edges, else a wall on the far edge. */
+  island?:boolean}
+/** Yellow dot (点状) tactile tile, one 0.3 m block per repeat; generated, no canvas or download. */
+export function tactileDots(){
+  const n=64,px=new Uint8Array(n*n*4)
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    // 5 × 5 domes; light top-left, shaded lower-right, a dark joint at the block edge.
+    const cx=(x+.5)/n*5,cy=(y+.5)/n*5,dx=cx-Math.floor(cx)-.5,dy=cy-Math.floor(cy)-.5,r=Math.hypot(dx,dy)
+    const dome=r<.3?1-r/.3:0,lit=dome?(-dx-dy)*.9:0,joint=Math.min(x,y,n-1-x,n-1-y)<1?1:0
+    const k=1+.22*dome+.25*lit-.28*joint,p=(x+y*n)*4
+    px[p]=Math.min(255,232*k);px[p+1]=Math.min(255,176*k);px[p+2]=Math.min(255,38*k);px[p+3]=255
+  }
+  const t=new T.DataTexture(px,n,n,T.RGBAFormat)
+  t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping
+  t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4
+  t.needsUpdate=true
+  return t
+}
+/** Platform markings on a slab, in slab-local metres across (0 = centre, + toward `track`): which
+ * long edges face a track, where each edge's line and tactile row run. Shared with the tests. */
+export function slabMarkings(s:Slab){
+  const half=s.width/2,edges=s.island?[s.track,-s.track as 1|-1]:[s.track]
+  return {edges:edges.map(side=>({side,edge:side*half,line:side*(half-.04),tactile:side*(half-.8)})),
+    wall:s.island?undefined:-s.track*half}
+}
+/** Both faces of one island give a slab in the same place: draw it once (coplanar copies would flicker). */
+export function distinctSlabs(slabs:Slab[]){
+  const out:Slab[]=[]
+  for(const s of slabs){
+    const o=out.find(o=>o.floor===s.floor&&Math.abs(o.ax*s.ax+o.az*s.az)>.95&&
+      Math.abs((s.x-o.x)*o.az-(s.z-o.z)*o.ax)<o.width/2&&Math.abs((s.x-o.x)*o.ax+(s.z-o.z)*o.az)<o.length/2)
+    if(!o)out.push({...s})
+    else if(s.island)o.island=true
+  }
+  return out
+}
 /** Guided first-person view of one GuidedWalk (Shibuya, generic complexes). Plan positions passed
  * in are sourced by the caller; corridor widths, ceiling heights, materials and every
  * stair/escalator position are schematic. Real station finishes are not modelled here. */
@@ -13,7 +50,7 @@ export class GuidedView{
   walk:GuidedWalk;camera=new T.PerspectiveCamera(66,1,.05,420)
   private scene=new T.Scene();private geom=new T.BoxGeometry()
   private mats=new Map<number,T.MeshStandardMaterial>();private inst:T.InstancedMesh[]=[]
-  private extra:{g:T.BufferGeometry;m:T.Material;t?:T.Texture}[]=[]
+  private extra:{g?:T.BufferGeometry;m?:T.Material;t?:T.Texture}[]=[]
   look=0;pitch=0
   private plaque(ja:string,en:string,accent:string,width:number,height:number){
     const c=document.createElement('canvas');c.width=768;c.height=172;const p=c.getContext('2d')!
@@ -52,11 +89,16 @@ export class GuidedView{
       }
     }
     const level=(y:number)=>{for(const pf of ways)if(pf.floor*4===y)return pf;return undefined}
+    // A walk across a schematic platform (same-floor transfer) stays on its open floor, not in a corridor.
+    const onSlab=(p:{x:number;y:number;z:number})=>slabs.some(s=>{
+      const rx=p.x-s.x,rz=p.z-s.z
+      return Math.abs(p.y-s.floor*4)<.05&&Math.abs(rx*s.ax+rz*s.az)<=s.length/2&&Math.abs(rx*s.az-rz*s.ax)<=s.width/2
+    })
     for(let i=1;i<walk.metres.length;i++){
       const a=walk.sample(walk.metres[i-1]),b=walk.sample(walk.metres[i]),dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,run=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz)
       const x=(a.x+b.x)/2,z=(a.z+b.z)/2,y=(a.y+b.y)/2
       const kind=walk.equipment.find(e=>e.i===i-1)?.kind
-      const slope=Math.abs(dy)>.12,onPlatform=!slope&&!!level(a.y)&&!!level(b.y)
+      const slope=Math.abs(dy)>.12,onPlatform=!slope&&((!!level(a.y)&&!!level(b.y))||(onSlab(a)&&onSlab(b)))
       const width=slope?2.6:4.4
       if(slope){
         const n=Math.ceil(Math.abs(dy)/.18)
@@ -96,14 +138,38 @@ export class GuidedView{
       const p=this.plaque(signs.toward.ja,signs.toward.en,signs.toward.accent,2.3,.52)
       p.position.set(s.x,s.y+2.55,s.z);p.rotation.y=walk.sample(d-.5).yaw;scene.add(p)
     }
-    // Schematic platform slabs: floor, a tactile line 0.8 m from the track edge, and the trackbed.
-    for(const s of slabs){
-      const y=s.floor*4,yaw=Math.atan2(s.ax,s.az),px=s.az,pz=-s.ax
-      box(s.x,y-.175,s.z,s.width,.35,s.length,0xc9c6bd,yaw)
-      box(s.x,y+3.7,s.z,s.width,.2,s.length,0xe9e6de,yaw)
-      const o=s.track*(s.width/2-.8),t=s.track*(s.width/2+1.6)
-      box(s.x+px*o,y+.012,s.z+pz*o,.3,.024,s.length,0xd8b540,yaw)
-      box(s.x+px*t,y-1.1,s.z+pz*t,3,.2,s.length,0x4a4744,yaw)
+    // Schematic platform slabs: a textured stone floor; along every track edge the edge line, a
+    // dotted tactile row 0.8 m in and the trackbed; a wall behind a side platform.
+    if(slabs.length){
+      const floor=createStationSurface('sf-granite',t=>{this.extra.push({t});return t})
+      floor.color.set(0xd9d6cc);floor.name='guided-platform-floor'
+      const dots=tactileDots(),tactile=new T.MeshStandardMaterial({map:dots,roughness:.55,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4})
+      tactile.name='guided-tactile'
+      const line=new T.MeshStandardMaterial({color:0xeeece4,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4})
+      line.name='guided-edge-line'
+      this.extra.push({m:floor},{m:tactile,t:dots},{m:line})
+      // A flat strip on the floor, `across` metres from the slab centre, with UVs in `tile`-metre repeats.
+      const strip=(s:Slab,across:number,width:number,lift:number,m:T.Material,tile:number,name:string)=>{
+        const g=new T.PlaneGeometry(width,s.length),uv=g.getAttribute('uv') as T.BufferAttribute
+        for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*width/tile,uv.getY(i)*s.length/tile)
+        const mesh=new T.Mesh(g,m);mesh.name=name
+        mesh.rotation.set(-Math.PI/2,0,Math.atan2(s.ax,s.az),'YXZ')
+        mesh.position.set(s.x+s.az*across,s.floor*4+lift,s.z-s.ax*across)
+        this.extra.push({g});scene.add(mesh)
+      }
+      for(const s of distinctSlabs(slabs)){
+        const y=s.floor*4,yaw=Math.atan2(s.ax,s.az),px=s.az,pz=-s.ax,mark=slabMarkings(s)
+        box(s.x,y-.177,s.z,s.width,.35,s.length,0xb9b6ad,yaw)
+        box(s.x,y+3.7,s.z,s.width,.2,s.length,0xe9e6de,yaw)
+        strip(s,0,s.width,0,floor,1,'guided-platform-floor')
+        for(const e of mark.edges){
+          strip(s,e.line,.08,.004,line,1,'guided-edge-line')
+          strip(s,e.tactile,.3,.008,tactile,.3,'guided-tactile')
+          const t=e.side*(s.width/2+1.6)
+          box(s.x+px*t,y-1.1,s.z+pz*t,3,.2,s.length,0x4a4744,yaw)
+        }
+        if(mark.wall!==undefined){const w=mark.wall+Math.sign(mark.wall)*.08;box(s.x+px*w,y+1.85,s.z+pz*w,.16,3.7,s.length,0xd8d4ca,yaw)}
+      }
     }
     // Street opening at an exit: sky light through the top of the escalator or stair.
     for(const [x,z] of openings){
@@ -118,5 +184,5 @@ export class GuidedView{
     this.camera.rotation.set(this.pitch*.75+Math.atan2(b.y-a.y,Math.hypot(a.x-b.x,a.z-b.z))*.35,Math.atan2(a.x-b.x,a.z-b.z)+this.look,0,'YXZ')
     r.setRenderTarget(null);r.render(this.scene,this.camera)
   }
-  dispose(){this.extra.forEach(e=>{e.t?.dispose();e.m.dispose();e.g.dispose()});this.inst.forEach(m=>m.dispose());this.mats.forEach(m=>m.dispose());this.geom.dispose();this.scene.clear()}
+  dispose(){this.extra.forEach(e=>{e.t?.dispose();e.m?.dispose();e.g?.dispose()});this.inst.forEach(m=>m.dispose());this.mats.forEach(m=>m.dispose());this.geom.dispose();this.scene.clear()}
 }
