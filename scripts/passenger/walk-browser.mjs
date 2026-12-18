@@ -8,7 +8,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 async function verify(){
 const passageQA=process.argv.includes('--public-passage'),kanda=process.argv.includes('--kanda-north')
 const entranceName=kanda?'kanda-north':'ginza-a3-on-foot',frontMaterial=kanda?'field-front-kanda-north':'field-front-ginza-a3'
-const left=process.argv.includes('--left'), waiting=process.argv.includes('--waiting')
+const left=process.argv.includes('--left'), waiting=process.argv.includes('--waiting'),roundTrip=process.argv.includes('--reboard-after-walk')
 const base='http://127.0.0.1:'+Number(process.env.PORT||5287),original=process.argv.includes('--baseline')
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
 try{
@@ -26,7 +26,7 @@ try{
   if(process.argv.includes('--no-platform-screens'))await page.route(/\/src\/scene\/station\.ts(\?|$)/,async r=>{
     const response=await r.fetch();await r.fulfill({response,body:(await response.text())+'\nStation.prototype.platformDoors=()=>{};'})
   })
-  if(waiting)await page.addInitScript(()=>{Date.now=()=>Date.parse('2026-12-18T10:17:00+09:00')})
+  if(waiting||roundTrip)await page.addInitScript(t=>{Date.now=()=>Date.parse(t)}, roundTrip?'2026-12-18T10:15:00+09:00':'2026-12-18T10:17:00+09:00')
   await page.route('**/api/live*',r=>r.fulfill({status:503,body:'{}'}))
   await page.addInitScript(()=>{localStorage.setItem('ts:prefs:v1',JSON.stringify({quality:'low',muted:true}));localStorage.setItem('ts:language:v1','en')})
   await page.route(/\/src\/game\.ts(\?|$)/,async r=>{
@@ -60,7 +60,7 @@ try{
   await page.waitForFunction(()=>window.__ride?.stage==='on',null,{timeout:180000})
   assert(await page.locator('#view').evaluate(el=>el.getContext('webgl2')?.drawingBufferWidth>0))
   const snap=()=>page.evaluate(()=>{const {sim:s,world:k}=window.__ride,w=k.walker
-    return {mode:k.mode,phase:s.phase,side:s.current.side,elapsed:s.elapsed,rot:k.rot.x,seat:k.seat,station:k.footStation?.stop.code,zone:w?.positionName,d:w?.d,x:w?.x,paid:w?.paid,permit:w?.permit,notice:w?.notice,stair:w?.stair,gate:w?.top+4.6,top:w?.top,lat:w?.lateral,hub:w?.hub,visited:w?.publicTrail,branch:w?.top+8.2}})
+    return {mode:k.mode,phase:s.phase,side:s.current.side,elapsed:s.elapsed,rot:k.rot.x,seat:k.seat,station:k.footStation?.stop.code,zone:w?.positionName,d:w?.d,x:w?.x,paid:w?.paid,permit:w?.permit,notice:w?.notice,stair:w?.stair,apron:w?.apron,gate:w?.top+4.6,top:w?.top,lat:w?.lateral,hub:w?.hub,visited:w?.publicTrail,branch:w?.top+8.2}})
   const tick=s=>page.evaluate(n=>window.__tick(n),s)
   const move=async(code,s)=>{await page.keyboard.down(code);await tick(s);await page.keyboard.up(code)}
   const capture=async(name)=>{if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.locator('#view').screenshot({path:process.env.CAPTURE_DIR+'/'+name+'.png',timeout:90000})}}
@@ -89,10 +89,10 @@ try{
     await move(back,.75);assert.equal((await snap()).mode,'passenger','wrong side is solid')
     await move(out,1.95);let w=await snap();assert.equal(w.zone,'platform')
     await move(back,.50);assert.equal((await snap()).mode,'passenger','can step aboard again')
-    await move(out,1.20);w=await snap();assert.equal(w.zone,'platform');const origin=w.station
+    await move(out,1.20);w=await snap();assert.equal(w.zone,'platform');const origin=w.station,doorD=w.d
     await tick(10);assert.equal((await snap()).phase,'driving');assert.equal((await snap()).station,origin)
     await page.keyboard.press('KeyG');assert.equal((await snap()).mode,'platform','cannot board moving train')
-    if(waiting){
+    const checkNextTrain=async()=>{
       const info=()=>page.evaluate(()=>{const k=window.__ride.world,st=k.footStation??k.sim.current
         const sign=k.stations.get(st.index).labels,tex=k.kit.material(sign.led).map
         return {clock:k.clockNow,active:k.timedRun?.id??null,number:k.activeNumber,rows:k.boardAt(st).map(v=>({id:v.id,dep:v.dep,arr:v.arr,basis:v.basis})),tex:tex.version,paint:tex.image.toDataURL(),phase:k.sim.phase,door:k.sim.doors,speed:k.sim.speed,position:k.sim.position,platform:st.d}
@@ -147,11 +147,29 @@ try{
       await tick(Math.max(0,next.dep-(await info()).clock)+2);assert.equal((await info()).phase,'driving')
       assert.equal((await snap()).mode,'passenger');assert(!(await info()).rows.some(row=>row.id===next.id),'departed run no longer advertised')
       console.log('PASS scheduled wait, approach, dock, board & depart; LED advanced:',next.id,'→',(await info()).rows.map(v=>v.id))
-      await capture('next-service');assert.deepEqual(errors,[]);return
+      await inspectCapture('next-service');await capture('next-service');assert.deepEqual(errors,[])
     }
+    if(waiting){await checkNextTrain();return}
     await capture('platform')
     // Follow the landing, not the track. Speak to the real keyboard handler; inspect local metre coordinates only to plan directions.
-    w=await snap();if(kanda)await go(undefined,w.stair.x-1.6);await go(w.stair.d-1.0);await go(undefined,w.stair.x)
+    // After alighting, a rider can be anywhere across the platform. Walking
+    // straight toward the rear of a stair enclosure does not enter its flight.
+    // Choose a legal side aisle, walk past the stairs, then approach their foot.
+    w=await snap()
+    const stair=w.stair,apron=w.apron,margin=.22
+    const aisles=[[apron.minX,stair.x-stair.width/2-margin],[stair.x+stair.width/2+margin,apron.maxX]]
+      .filter(([a,b])=>b-a>.18)
+      .filter(([a,b])=>w.d<stair.d||w.d>w.top+.12||(w.x-stair.x)*((a+b)/2-stair.x)>0)
+      .sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))
+    assert(aisles.length,'there must be a clear side aisle to the stair foot')
+    const lane=(aisles[0][0]+aisles[0][1])/2,foot=stair.d-1
+    // go() uses key events quantized to 30 Hz, i.e. at most 7.84 cm per tick.
+    const reached=(value,target,label)=>assert(Math.abs(value-target)<.081,label+': '+value+' vs '+target)
+    await go(undefined,lane);reached((await snap()).x,lane,'platform side aisle')
+    await go(foot);w=await snap();reached(w.d,foot,'passed the stair enclosure');assert.equal(w.zone,'platform')
+    await go(undefined,stair.x);reached((await snap()).x,stair.x,'aligned before first step')
+    await go(stair.d+stair.run/2);w=await snap();assert.equal(w.zone,'platform-stairs')
+    await inspectCapture('stair-midpoint')
     if(process.argv.includes('--entrance-preview')){
       await go(w.top+.9);await page.waitForTimeout(650);await tick(.03)
       await inspectCapture(kanda?'kanda-gate':'ginza-gate')
@@ -223,6 +241,13 @@ try{
       await inspectCapture(entranceName);await capture(entranceName);await ex.click();await tick(.08);assert.equal((await snap()).d,limit)
     }
     await go(w.gate+.5);await page.keyboard.press('KeyE');await go(w.stair.d-1);assert.equal((await snap()).zone,'platform')
+    if(roundTrip){
+      // Walk back through the same safe aisle to the actual doorway, then
+      // re-use the complete scheduled-train/door/track-edge assertions.
+      await go(undefined,lane);reached((await snap()).x,lane,'return side aisle')
+      await go(doorD);reached((await snap()).d,doorD,'original door bay')
+      await checkNextTrain()
+    }
     console.log('PASS: wrong side blocked; walk out/back; train departs independently; denial and taps both ways; upper landing cap and return to platform. Public passage tested:',!left&&!kanda)
   }
   assert.deepEqual(errors,[])
