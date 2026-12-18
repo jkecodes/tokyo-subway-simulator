@@ -36,11 +36,15 @@ export function mappedWidth(survey:ComplexSurvey|undefined,frames:Frame[],side:n
   }
   return candidates.length===1?Math.round(candidates[0]*10)/10:undefined
 }
+/** Model-default stops (src 0) take a reviewed override and a mapped platform width. A hand- or
+ * source-matched stop keeps its data, unless the layout survey moved its platform to the other
+ * side (`relaid`): its width was measured for the old face, so it is measured again or dropped. */
 export function reviewedStop(s:TrackStop,code:string,survey:ComplexSurvey|undefined,at:(d:number)=>Frame):TrackStop{
-  if(s.src!==0)return s // an existing hand- or source-matched course wins
-  const layout=reviewedLayouts[code]
+  if(s.src!==0&&!s.relaid)return s
+  const layout=s.src===0?reviewedLayouts[code]:undefined
   const side=layout==='island'?1:layout==='side'?-1:s.side
   const width=survey?.platforms.length?mappedWidth(survey,[-8,0,8].map(offset=>at(s.d+offset)),side,s.level):undefined
+  if(s.src!==0&&width===undefined){const {width:_,...rest}=s;return rest}
   if(!layout&&width===undefined)return s
   return {...s,side,...layout&&{layout},...width!==undefined&&{width}}
 }
