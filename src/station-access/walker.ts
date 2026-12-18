@@ -29,6 +29,7 @@ export class Walker{
   permit=0
   notice:''|'tap'|'swiped'|'top'=''
   publicTrail:string[]=[]
+  onChoice?:()=>void
   choice=0
   d:number; x:number; readonly apron:Apron; readonly stair:Stair
   constructor(d:number,x:number,apron:Apron,stair:Stair,origin?:string){this.d=d;this.x=x;this.apron=apron;this.stair=stair;if(origin)this.publicTrail=[origin]}
@@ -51,7 +52,7 @@ export class Walker{
   get options(){return passages.filter(([a,b])=>(a===this.hub&&!this.publicTrail.includes(b))||(b===this.hub&&!this.publicTrail.includes(a))).map(([a,b,e]:PassageEdge)=>({node:a===this.hub?b:a,source:e}))}
   get intersection(){return 1.24+(this.publicTrail.length-1)*passageLength}
   get nearJunction(){return !!this.hub&&!this.paid&&this.upper&&Math.abs(this.u-flight.branch)<1.05&&Math.abs(this.lateral-this.intersection)<1.3}
-  choose(){if(this.nearJunction&&this.options.length){this.choice=(this.choice+1)%this.options.length;return true}return false}
+  choose(){if(this.nearJunction&&this.options.length){this.choice=(this.choice+1)%this.options.length;this.onChoice?.();return true}return false}
   get destination(){return this.options[this.choice]?.node}
   get passageLabel(){return this.hub?passageNodes[this.hub].label:''}
   move(along:number,across:number){

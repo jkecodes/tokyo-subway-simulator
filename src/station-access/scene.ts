@@ -2,14 +2,17 @@ import * as T from 'three'
 import type {Course} from '../course.ts'
 import {Batch} from '../scene/geometry.ts'
 import {canvasMap,font,type Surfaces} from '../scene/materials.ts'
-import {endOfExit,flight,passageLength,type Walker} from './walker.ts'
+import {endOfExit,flight,type Walker} from './walker.ts'
+
+import {drawPassage} from './passage-view.ts'
 
 /** Lightweight, procedural demonstration of passenger circulation. No real fare system,
  * street, store interiors or claim of surveyed mezzanine/exit geometry. */
 export class AccessScene{
   private shell:Batch;private paddle:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>
-  private publicHall?:Batch;private extent=0
-  constructor(privateCourse:Course,kit:Surfaces,scene:T.Scene,w:Walker){
+  private publicHall?:Batch;private hallKey=''
+  constructor(privateCourse:Course,kit:Surfaces,scene:T.Scene,private w:Walker){
+    w.onChoice=()=>this.update(w)
     const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,h=s.floor+s.rise+.36
     const floor=(a:number,z:number,y:number)=>b.box('base',d+(a+z)/2,x,y-.09,2.64,.18,z-a,0xc4c3b6)
     const placard=(key:string,ja:string,en:string,distance:number,height:number,direction:number,width=2.1)=>{
@@ -63,21 +66,12 @@ export class AccessScene{
   update(w:Walker){
     this.paddle.visible=!w.permit
     if(!w.hub)return
-    const length=w.intersection+(w.destination?passageLength:0)
-    if(this.extent===length)return
-    this.extent=length;this.publicHall?.dispose()
+    const key=w.publicTrail.length+':'+w.hub+'>'+ (w.destination??'')
+    if(this.hallKey===key)return
+    this.hallKey=key;this.publicHall?.dispose()
     const b=this.publicHall=new Batch(this.shell.course,this.shell.kit,'Public underground connection • schematic')
-    const d=w.top+flight.branch,x=w.stair.x,h=w.stair.floor+w.stair.rise+.36
-    const a=1.2,z=length+.32,mid=x+(a+z)/2
-    b.box('base',d,mid,h-.085,z-a,.17,2.03,0xb8b3a5)
-    for(const dir of [-1,1]){
-      b.box('porcelain',d+dir*1.10,mid,h+1.15,z-a,2.3,.14,0xbeb9a9)
-      b.box('strip',d+dir*1.01,mid,h+1.70,z-a,.06,.025,0xb69353)
-    }
-    b.box('base',d,mid,h+2.38,z-a,.12,2.3,0xbfc4c3)
-    for(let i=a+1;i<z;i+=4)b.box('strip',d,x+i,h+2.296,1.45,.04,.12,0xfff1cf)
-    b.box('paint',d,x+z,h+1.12,.12,2.3,2.20,0x5f716d)
+    drawPassage(b,w,w.destination?[...w.publicTrail,w.destination]:w.publicTrail)
     this.shell.group.parent?.add(b.finish().group)
   }
-  dispose(){this.publicHall?.dispose();this.shell.dispose();this.paddle.removeFromParent();this.paddle.geometry.dispose();this.paddle.material.dispose()}
+  dispose(){this.w.onChoice=undefined;this.publicHall?.dispose();this.shell.dispose();this.paddle.removeFromParent();this.paddle.geometry.dispose();this.paddle.material.dispose()}
 }

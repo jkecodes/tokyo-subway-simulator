@@ -6,11 +6,12 @@ import {chromium} from 'playwright'
 import {basename,resolve} from 'node:path'
 import {mkdir,writeFile} from 'node:fs/promises'
 async function verify(){
+const passageQA=process.argv.includes('--public-passage')
 const left=process.argv.includes('--left'), waiting=process.argv.includes('--waiting')
 const base='http://127.0.0.1:'+Number(process.env.PORT||5287),original=process.argv.includes('--baseline')
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
 try{
-  const page=await browser.newPage({viewport:{width:600,height:410},locale:'en-US'}),errors=[]
+  const page=await browser.newPage({viewport:passageQA?{width:1180,height:800}:{width:600,height:410},locale:'en-US'}),errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503'))console.log('console',m.text().slice(0,150))})
   // Optional software-GPU mode: only inherited station shading/textures change. The
@@ -117,7 +118,29 @@ try{
     await page.keyboard.press('KeyE');await move('KeyS',.48);assert((await snap()).paid)
     await page.keyboard.press('KeyE');await move('KeyW',.85);w=await snap();assert(!w.paid)
     if(w.hub){
-      await go(w.branch);await move('KeyD',9);w=await snap();assert.equal(w.zone,'public-passage');assert(w.visited.length>=2,'walk to named connected node')
+      await go(w.branch);
+      if(passageQA){
+        // Same rightward strafe and unchanged look direction as the ordinary walk fixture.
+        await move('KeyD',3.5)
+        assert.equal((await snap()).zone,'public-passage')
+        const ray=()=>page.evaluate(async()=>{
+          const k=window.__ride.world,T=await import('/node_modules/.vite/deps/three.js')
+          k.scene.updateMatrixWorld(true)
+          const hit=(x,y)=>{
+            const ray=new T.Raycaster();ray.setFromCamera({x,y},k.camera)
+            return ray.intersectObjects(k.scene.children,true).filter(h=>{let o=h.object;while(o){if(!o.visible)return false;o=o.parent}return true}).slice(0,1).map(h=>[h.object.parent?.name,h.object.material?.name,+h.distance.toFixed(2)])[0]??null
+          }
+          return {center:hit(0,0),left:hit(-.6,0),right:hit(.6,0),floor:hit(0,-.9),cam:k.camera.position.toArray(),hub:k.walker.hub,dest:k.walker.destination,paid:k.walker.paid}
+        })
+        const sideView=await ray();console.log('STRAFE:',sideView);assert.equal(sideView.paid,false);assert.equal(sideView.dest,'hibiya-arcade');
+        assert.equal(sideView.center[1],process.argv.includes('--before-passage')?'porcelain':'passage-way:hibiya-arcade:→');await capture('passage-strafe')
+        // Use production free-look; no forced auto-turn when walking sideways.
+        await page.evaluate(()=>window.__ride.world.look(-Math.PI/2/.00435,0));await tick(.04)
+        console.log('AXIAL:',await ray());await capture('passage-axial')
+        await page.evaluate(()=>window.__ride.world.look(Math.PI/2/.00435,0));await tick(.04)
+        await move('KeyD',5.5)
+      }else await move('KeyD',9);
+      w=await snap();assert.equal(w.zone,'public-passage');assert(w.visited.length>=2,'walk to named connected node')
       await capture('underground-passage');await move('KeyA',(w.x-w.stair.x)/2.35);w=await snap();assert.equal(w.zone,'unpaid-concourse')
     }else assert(left,'Ginza should have a verified unpaid link')
     await go(w.top+22);w=await snap();assert.equal(w.zone,'exit-top');const limit=w.d;await move('KeyW',2);assert.equal((await snap()).d,limit)
