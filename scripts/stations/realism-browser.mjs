@@ -8,6 +8,7 @@ if(out)await mkdir(out,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
  for(const [line,stationName] of [['M','淡路町'],['G','神田'],['J','神田']]){
+  if(process.env.SAMPLE_LINE&&process.env.SAMPLE_LINE!==line)continue
   const page=await browser.newPage({viewport:{width:900,height:560}});page.setDefaultTimeout(120000)
   await page.route('**/__station_realism__',r=>r.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><body style="margin:0;background:#333">'}))
   await page.goto(url+'/__station_realism__')

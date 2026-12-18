@@ -287,6 +287,16 @@ export class Station {
       slab('cement',[[l-.24,-1.13],[l-.24,f-.15],[r+.24,f-.15],[r+.24,-1.13]],0xa8aaa3,1.9)
       slab('granite',[[l,f-.14],[l,f],[r,f],[r,f-.14]],0xd2d0c4,2)
       if(active){
+        // A descending flight is a lined opening inside the elevated station, not a hole to the sky.
+        // The walkable 1F passage remains open beyond the bottom; upper fascia is above headroom.
+        const bottom=f+spec.rise,depth=-spec.rise,d=(opening.a+opening.z)/2
+        for(const x of [opening.left-.045,opening.right+.045]){
+          b.box('cement',d,x,bottom+depth/2,.10,depth,opening.z-opening.a,0xbfbbb0)
+          b.box('steel',d,x,f-.008,.13,.045,opening.z-opening.a,0x8b8f8d)
+        }
+        const topOfPassage=Math.min(f-.12,bottom+2.7)
+        b.box('cement',opening.z+.07,spec.x,(f+topOfPassage)/2,spec.width+.58,f-topOfPassage,.16,0x9d9d91)
+        b.box('base',opening.z+2.2,spec.x,bottom-.11,spec.width+.60,.22,5.5,0xb4b0a1)
         for(const x of [opening.left,opening.right]){
           for(let d=opening.a+.35;d<opening.z;d+=1.3)b.pole('steel',d,x,f+.51,.028,1.02,0x777f7f)
           b.pipe('steel',opening.a+.18,opening.z,x,f+1.02,.04,0xb9bdbc)
