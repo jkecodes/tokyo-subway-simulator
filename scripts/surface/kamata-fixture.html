@@ -1,0 +1,16 @@
+<!doctype html><html><meta charset="utf-8"><title>Kamata · mapped street fixture</title><style>body{margin:0}canvas{display:block}output{position:absolute;left:.6rem;bottom:.6rem;background:#10232adb;padding:.5rem .8rem;color:white;font:14px sans-serif}</style><canvas></canvas><output></output><script type="module">
+import * as T from 'three'
+import {buildKamataStreetBackdrop} from '/src/surface/kamata-street-backdrop.ts'
+import {KAMATA_STREET as k} from '/src/surface/kamata-street.ts'
+const o=k.points[0],project=(lon,lat)=>({x:(lon-o[0])*90555,z:(o[1]-lat)*111195})
+const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true})
+renderer.setSize(innerWidth,innerHeight)
+const scene=new T.Scene();scene.background=new T.Color(0xb4cce0);scene.fog=new T.Fog(0xc9d6da,140,450);scene.add(new T.HemisphereLight(0xfff6e6,0xb7bdbe,1.8))
+const sun=new T.DirectionalLight(0xffe4c4,1.5);sun.position.set(50,120,-30);scene.add(sun)
+const street=buildKamataStreetBackdrop(project);scene.add(street);await street.userData.ready
+const cam=new T.PerspectiveCamera(68,innerWidth/innerHeight,.05,650),path=k.points.map(([lon,lat],i)=>{const {x,z}=project(lon,lat);return new T.Vector3(x,k.surfaceY[i],z)})
+const metres=[0];for(let i=1;i<path.length;i++)metres.push(metres.at(-1)+path[i].distanceTo(path[i-1]))
+function point(m){let i=metres.findIndex(d=>d>=m);if(i<0)i=metres.length-1;if(i===0)return path[0].clone();return path[i-1].clone().lerp(path[i],T.MathUtils.clamp((m-metres[i-1])/(metres[i]-metres[i-1]),0,1))}
+function show(m,dir=1){const p=point(m),q=point(m+dir*6);cam.position.copy(p);cam.position.y+=1.63;q.y+=1.57;cam.lookAt(q);renderer.render(scene,cam);document.querySelector('output').textContent='蒲田駅 東口  ↔  京急蒲田駅 西口 · '+Math.round(m)+' m   |   © OpenStreetMap contributors · GSI DEM';return {triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,context:!!street.getObjectByName('OSM street frontages'),lost:renderer.getContext().isContextLost(),error:street.userData.loadError}}
+window.kamataStreetQA={show,length:metres.at(-1),metres,osmNodes:k.nodeIds};show(12,1)
+</script></html>
