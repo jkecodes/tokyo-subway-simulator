@@ -3,8 +3,12 @@ import {ginzaGate} from '../station-realism/gate-architecture.ts'
 import * as T from 'three'
 import type {Course} from '../course.ts'
 import {Batch} from '../scene/geometry.ts'
-import {canvasMap,font,type Surfaces} from '../scene/materials.ts'
+import {canvasMap,type Surfaces} from '../scene/materials.ts'
 import {endOfExit,flight,type Walker} from './walker.ts'
+import {portalAt} from '../surface-transfer/corridor.ts'
+import {paintSign,specKey,type SignSpec} from '../wayfinding/paint.ts'
+import {signSizes} from '../wayfinding/sign-system.ts'
+import {gateEnterSign,gateExitSign,platformSign,stairEndSign,transferSign} from '../wayfinding/station-signs.ts'
 
 import {drawPassage} from './passage-view.ts'
 
@@ -17,22 +21,35 @@ export class AccessScene{
     w.onChoice=()=>this.update(w)
     const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,atGrade=s.rise<0,h=s.floor+s.rise+(atGrade?0:.36)
     const floor=(a:number,z:number,y:number)=>b.box('base',d+(a+z)/2,x,y-.09,2.64,.18,z-a,0xc4c3b6)
-    const placard=(key:string,ja:string,en:string,distance:number,height:number,direction:number,width=2.1)=>{
-      if(!kit.has(key))kit.sign(key,canvasMap(768,170,(ctx,w,h)=>{
-        ctx.fillStyle='#17272b';ctx.fillRect(0,0,w,h);ctx.fillStyle='#edc642';ctx.fillRect(0,0,21,h)
-        ctx.fillStyle='#fff';ctx.font='bold 68px '+font;ctx.fillText(ja,51,80,w-77)
-        ctx.fillStyle='#f0d269';ctx.font='36px '+font;ctx.fillText(en,53,137,w-75)
-      },true),1)
-      b.ownSign(key);b.face(key,distance,x,height,width,width*170/768,direction)
+    // Shared sign grammar, styled by this platform's operator; Japanese / English / zh-Hant rows
+    // are fitted by size and wrap, never squeezed or cut (src/wayfinding).
+    const code=stop?.code??privateCourse.line.code
+    const {w:sw,h:sh}=signSizes.placard
+    const placard=(spec:SignSpec,distance:number,height:number,direction:number,width=2.1)=>{
+      const key=specKey(spec)
+      if(!kit.has(key))kit.sign(key,canvasMap(sw,sh,(ctx,w,h)=>{paintSign(ctx,w,h,spec)},true),1)
+      b.ownSign(key);b.face(key,distance,x,height,width,width*sh/sw,direction)
     }
+    // Exit number only where the street walk starting at this stair is verified (Kuramae A4/A6).
+    const exitRef=stop?portalAt(stop.code,privateCourse.dir):undefined
     // Three shallow treads bring the landing above the roof slab.
     if(atGrade)floor(-.16,1.2,h);else for(let i=0;i<3;i++)floor(.4*i,.4*(i+1),h-.24+.12*i)
     floor(1.2,flight.exit,h)
     b.box('base',d+flight.exit/2,x,h+2.8,2.73,.12,flight.exit,0xe0ded4)
     for(let i=1;i<flight.exit;i+=2.4)b.box('strip',d+i,x,h+2.72,.18,.035,1.8,0xe8f1ec)
     b.box('base',d+flight.gate,x,h+2.29,2.21,.54,.14,0x18272b)
-    placard('foot-exit','↑  出場  ／  出口','Way out  ·  tap IC',d+flight.gate-.081,h+2.29,0)
-    placard('foot-enter','↑  入場  ／  ホーム','To trains  ·  tap IC',d+flight.gate+.081,h+2.29,Math.PI)
+    placard(gateExitSign(code,exitRef),d+flight.gate-.081,h+2.29,0)
+    placard(gateEnterSign(code),d+flight.gate+.081,h+2.29,Math.PI)
+    // Reviewed transfers only (station-picker evidence). Hung between two ceiling light strips,
+    // above head height; it is scenery and adds nothing to the walker's collision limits.
+    const transfer=stop&&transferSign(stop.name,stop.code)
+    if(transfer){
+      const at=d+2.2,hy=h+2.25
+      b.box('base',at,x,hy,2.21,.52,.14,0x18272b)
+      for(const dx of [-.8,.8])b.box('steel',at,x+dx,(hy+.26+h+2.74)/2,.03,h+2.74-hy-.26,.03,0x8a8f8d)
+      placard(transfer,at-.081,hy,0)
+      placard(platformSign(code),at+.081,hy,Math.PI)
+    }
     // Low rails, bright handrails and tactile guidance lead to the same gate plane used by collision.
     for(const dir of [-1,1]){
       const xx=x+dir*1.28
@@ -61,7 +78,7 @@ export class AccessScene{
     floor(end-d,endOfExit+.30,h2)
     b.box('steel',d+endOfExit+.20,x,h2+.48,2.66,.96,.10,0x5d716d)
     b.box('strip',d+endOfExit+.13,x,h2+.86,2.3,.05,.029,0xffcd68)
-    placard(atGrade?'foot-grade-limit':'foot-limit',atGrade?'1F　地上出口':'出口階段  ／  終点',atGrade?'1F · street exit':'End of walkable area',d+endOfExit+.12,h2+.72,0,1.8)
+    placard(stairEndSign(code,atGrade,exitRef),d+endOfExit+.12,h2+.72,0,1.8)
     const profile=stop&&visualProfile(stop)
     if(profile?.gate&&profile.accent)ginzaGate(b,d+flight.gate,x,h,profile.gate,profile.accent)
     scene.add(b.finish().group)
