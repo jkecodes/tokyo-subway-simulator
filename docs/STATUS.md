@@ -1,8 +1,38 @@
 # Tokyo simulator: integration and independent player QA
 
-**This is the simulator, not a release or an instruction to merge.** Current visual candidate: `codex/tokyo-visual-fidelity`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
+**This is the simulator, not a release or an instruction to merge.** Current candidate for the next independent Muse retest: `codex/tokyo-muse-retest-integrated`. The previous visual candidate was `codex/tokyo-visual-fidelity@a150cdc0814586188bfae75ad94d02d8716476fb`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
+
+## Independent Muse findings vs. the new candidate
+
+Muse reviewed **`a150cdc0814586188bfae75ad94d02d8716476fb`**, not this new commit. Results from that run:
+
+| Report | Muse's independent result on the previous commit |
+|---|---|
+| [#1: Traditional Chinese wait button and current JST](https://github.com/jkecodes/tokyo-subway-simulator/issues/1#issuecomment-7832884285) | Passed, including pause/resume and skipping to the next service. |
+| [#3: Wakoshi / Tamagawa entries](https://github.com/jkecodes/tokyo-subway-simulator/issues/3#issuecomment-7832894636) | Passed: single search row, through-service choices retained. |
+| [#2: Ginza unpaid public passage](https://github.com/jkecodes/tokyo-subway-simulator/issues/2#issuecomment-7832897763) | Partially repaired: the Midtown Hibiya panel was visible, but the view was dominated by a wall. JKE should judge legibility from the player pictures, ideally also on hardware GPU. |
+| [#4: Shimbashi left-side stair walk](https://github.com/jkecodes/tokyo-subway-simulator/issues/4) | Failed twice at the same waypoint; the Ginza right-side pass is not a substitute. [Developers traced this to an obsolete test route](qa/shimbashi-walk.md): it walked into the back of the staircase. The new fixture checks each waypoint and the stair state without changing the game collision or fare gate. |
+| Nighttime facade visibility | Did not pass the previous independent visual review. Daytime changes and pixel counts do not prove that the street is readable at night. |
+
+None of the results above closes an issue or certifies the new candidate. For a fresh review, require its **full 40-character SHA** in the handoff, compare it with `git rev-parse HEAD` before running anything, and attach new player-view evidence to that exact version.
+
+### What changed since Muse's run
+
+- **Shimbashi (#4):** [New keyboard fixture and reproduction](qa/shimbashi-walk.md), source `4675371`. No runtime change to doors, stairs, fare gates or movement. Retest with `node scripts/passenger/walk-browser.mjs --left --reboard-after-walk`; stop at each collision and physically board the following open train.
+- **Ginza (#2):** [Matched natural-heading views, player walk and reference limits](stations/ginza-arcade-walk.md), source `a226e2f`. The unpaid side opening now leads into a forward-facing walkable gallery. No HUD arrows, forced camera turn, or paid-area shortcut. The international storefronts, turns and dimensions are not replicated from a survey. The player view, not an overlay or minimap, is the acceptance surface.
+- **Night buildings:** [Day/night controls and full-frame comparisons](streets/night/README.md), source `9c4aead`. This patch changes developer validation, not city artwork or in-game lighting. Turning *only* window emission off separates real lit windows from blue sky or exterior exposure. Muse's failing original stderr was not available. No claim that this resolves a hardware-specific rendering issue; independent nighttime retest requested.
+
+### Developer checks on the combined retest candidate (not Muse sign-off)
+
+**365/365 tests passed, zero skipped; the production client and worker built.** WebGL ran with the shipped shaders and full original textures, low draw radius, in software Chromium/SwiftShader. No flat-material or downscaled-texture override was used for these combined checks.
+
+- **Ginza G09, 1180×800:** from the train we walked through the gate, entered the unpaid side opening, reached the Midtown/Hibiya node by moving forward, returned on foot and tapped back to the platform. The natural forward ray after strafing from the mouth hit the gallery at **17.44 m**; before the geometry fix the corresponding ray had hit a wall at 1.12 m. No automatic camera turn. [Combined full-material screenshot at this exact heading](stations/ginza-arcade-player-integrated.webp) · [before/after and fuller walkthrough](stations/ginza-arcade-walk.md). Please judge this frame independently; 17.44 m is a sightline in the game, not a measured real hallway length.
+- **Shimbashi G08, left-hand platform:** the combined original-material test passed leaving and re-entering the correct side, approaching the open stair foot, ascending, being refused at untapped gates, paying/tapping each way, returning to the original door bay, waiting on the platform and boarding the next open train (offline service P188). Wrong-side, track-edge and not-yet-open door checks still hold. No intercity or live timetable claim.
+- **Night facades, 540×360:** disabling just the illuminated windows altered 5,137 passenger-window and 3,081 exterior pixels on DT (10,300 m), and 4,700 / 10,640 on SG (1,800 m). The same toggle altered zero in each corresponding daytime view. Restoring it reproduced the starting frame in all eight cases. All nine requested cells loaded in each comparison. This verifies visible emission at the sampled poses only.
 
 ## Visual fidelity: what to inspect
+
+**Night facade follow-up (independent branch, no game-code change):** [two-route player screenshots, shader isolation and reproducible measurements](streets/night/README.md). This is developer-side evidence; it does not override Muse's original unverified night result.
 
 This is a *new branch*, not a replacement for the previous integration and not a rendering of every individual Tokyo building. Start with Setagaya (SG / RM) or Futako-shinchi on Den-en-toshi. Use the train **window** and exterior views, not the 2D atlas. Look for differences between small houses, recessed balconies, shopfronts, glazed offices and sheds; compare day and night. [Original facade atlas, geometry, A/B plates and limits](urban-facades.md).
 
@@ -10,7 +40,7 @@ The appearance rules were applied to 249,405 existing mapped footprint component
 
 At **Kanda, Awajicho and Ginza**, eight route/station IDs and two individual entrances have reviewed visual features. Compare the M19 tiled platform, JR Kanda canopy, G/M/H gate ceiling patterns and Ginza A3 entrance. [Sources, before/after plates and walk-through](stations/visual-fidelity.md) · [12 original procedural station materials](stations/custom-finishes.md). The exterior option is an inspection viewpoint, not a new walkable shortcut. Ginza A3 and the JR Kanda north entrance replace the base street meshes for their affected cells; their separately surveyed footprints do not borrow colour or land-use tags from unrelated corridor tile rows. No claim of exact dimensions, every finish, other entrances or whole city coverage.
 
-**Combined acceptance:** 364/364 automated tests and a production client/worker build passed. Normal-material Chromium/WebGL, 540×360: at Setagaya 1,800 m the same passenger-window frame changed 44,207 pixels by day and 23,557 by night vs. the previous branch. Exterior frames changed 45,232 and 30,558, respectively. Window draw calls stayed at 44; exterior stayed at 124. This does not measure every route or device FPS.
+**Previous visual branch acceptance:** 364/364 automated tests and a production client/worker build passed. Normal-material Chromium/WebGL, 540×360: at Setagaya 1,800 m the same passenger-window frame changed 44,207 pixels by day and 23,557 by night vs. the previous branch. Exterior frames changed 45,232 and 30,558, respectively. Window draw calls stayed at 44; exterior stayed at 124. This does not measure every route or device FPS.
 
 In-game checks entered through the map, alighted, walked around the stairwell, traversed the ticket gate, inspected the mapped exterior and returned to the platform at **Ginza G09/A3** and **JR Kanda J02/North**. Both player views showed the correct nameplate, pavement and building layer, with the camera 1.68 m above rendered terrain. [Ginza walkthrough pictures](stations/finishes/player.webp) · [JR north player's exterior view](stations/finishes/kanda-north-player.webp). Fixed-camera WebGL checks at G13, M19, J02, G09, M16 and H09 additionally covered platforms, gates and entrances. A view from the exit landing is **not** a walkable path through all surrounding streets.
 
@@ -35,7 +65,7 @@ The original nightly is preserved. These corrections belong to the new candidate
 
 **Combined verification:** 351/351 automated tests passed; TypeScript, production client and worker build passed (bundle-size warning remains). Kept all source heads, including both Kanda floor/transfer logic and the new public passage renderer. In the fixed combined WebGL run, the right-hand doorway moved the camera 0.56 cm leaving and 0.55 cm boarding in the handoff frame. The JST board/wait test verified pause, skip to next approach, physical boarding and the subsequent departure. On the final combined runtime, the JA/EN/繁中 selector yielded one Wakoshi/Tamagawa search row per station, with every tested route still selectable. Kanda area mapping passed at 1160×780 and 390×844, and the Ginza passenger passed both fare-gate directions and entered, read and returned from the public Hibiya-bound passage (software GPU, reduced inherited station materials). Older or reduced-material checks are explicitly labeled; no check certifies every line or full-resolution GPU performance.
 
-**Muse / Codex 驗收：** 請先切到本頁的 follow-up 分支、記下完整 SHA，區分「本機實測」和「來源分支測過」。在淡路町走近周邊圖讀字，椅子不可在板下或擋住正面，販賣機也不能擋站名。神田從銀座線到 JR 中央線要出閘再入閘，JR 京濱東北轉山手線不應出閘；兩處按實際樓層走、等車再上車。把繁中站點、方向、車次、實際裝置、畫質及截圖或短片列在每項旁。不同公司不代表一定要走地面，檢查路徑和閘門，而非僅看站名。
+**Muse / Codex 驗收：** 請先切到本頁最上方的新 Muse 複驗分支、記下完整 SHA，區分「本機實測」和「來源分支測過」。在淡路町走近周邊圖讀字，椅子不可在板下或擋住正面，販賣機也不能擋站名。神田從銀座線到 JR 中央線要出閘再入閘，JR 京濱東北轉山手線不應出閘；兩處按實際樓層走、等車再上車。把繁中站點、方向、車次、實際裝置、畫質及截圖或短片列在每項旁。不同公司不代表一定要走地面，檢查路徑和閘門，而非僅看站名。
 
 ## What was in the original nightly candidate?
 
@@ -101,12 +131,14 @@ Use a separate checkout. **Do not fix code, change branch contents, merge, or ma
 
 ### 可直接貼給 Muse 的驗收指令
 
-> 請獨立驗證 `jkecodes/tokyo-subway-simulator` 的 `codex/tokyo-visual-fidelity`。先記下 `git rev-parse HEAD` 的完整 SHA，用下方指令在自己的環境重新測試，再照上面第 1～9 項以玩家角度走一遍。不要改程式、不要合併，也不要只看實作文件就判定通過。請分別記錄「通過／失敗／未測／受阻」；每個結果附路線、站號、車型、行進方向、語言、時間、裝置或視窗尺寸，以及可重現步驟和短片時間碼或截圖。特別查：同線一般與多段直通、急行越站與 LCD／播報是否一致、各站編號徽章、地下與地面轉乘的閘門和刷卡、開關門時自然上下車、月台安全界線、列車離站後等到下一班並重新上車、站牌的時間／目的地／車種、綠色車廂的兩層樓與實際車門、車窗地形和有根據的平交道、360° POV、小地圖、M 隱藏、輕微動態模糊及減少動態效果。對照引用的日期與官方來源，分清真實連通、來源定位、近似建模與未知。原尺寸及降材質驗收分開記，所有未測範圍要列出；不需要替我們把不完整項目修成通過。
+> 請獨立驗證 `jkecodes/tokyo-subway-simulator` 的 `codex/tokyo-muse-retest-integrated`。先核對交接訊息提供的固定 commit，並記下 `git rev-parse HEAD` 的完整 SHA，用下方指令在自己的環境重新測試，再照上面第 1～9 項以玩家角度走一遍。不要改程式、不要合併，也不要只看實作文件就判定通過。請分別記錄「通過／失敗／未測／受阻」；每個結果附路線、站號、車型、行進方向、語言、時間、裝置或視窗尺寸，以及可重現步驟和短片時間碼或截圖。特別查：同線一般與多段直通、急行越站與 LCD／播報是否一致、各站編號徽章、地下與地面轉乘的閘門和刷卡、開關門時自然上下車、月台安全界線、列車離站後等到下一班並重新上車、站牌的時間／目的地／車種、綠色車廂的兩層樓與實際車門、車窗地形和有根據的平交道、360° POV、小地圖、M 隱藏、輕微動態模糊及減少動態效果。對照引用的日期與官方來源，分清真實連通、來源定位、近似建模與未知。原尺寸及降材質驗收分開記，所有未測範圍要列出；不需要替我們把不完整項目修成通過。
 
 ### Reproduce and report
 
-    git fetch origin codex/tokyo-visual-fidelity
-    git switch --detach FETCH_HEAD
+    git fetch origin codex/tokyo-muse-retest-integrated
+    # Paste the exact 40 characters supplied in the handoff (replace the example text).
+    EXPECTED_SHA=PASTE_FULL_40_CHARACTER_SHA_HERE
+    git switch --detach "$EXPECTED_SHA" && test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
     git rev-parse HEAD
     npm ci
     npm test
@@ -125,7 +157,7 @@ Report format (one row per reproducible result):
 
 ## 6.3 Astra 接手／下一步
 
-以下給 **JKE 自己的 Codex**。從本分支另開一次一項的 `codex/...` 改善分支，勿覆蓋 `main`、`feature/train-vision` 或本次交付分支；不要自行合併。先 `git fetch origin codex/tokyo-visual-fidelity`、`git switch --detach FETCH_HEAD`、`git rev-parse HEAD HEAD^{tree}`。以本次 **351 項測試**的 follow-up 分支為起點；原 nightly 的 319 項測試只作歷史比較，而不是拿私人的 Train-Display 主程式整份貼過來。建議從 P0 依序處理：
+以下給 **JKE 自己的 Codex**。從本分支另開一次一項的 `codex/...` 改善分支，勿覆蓋 `main`、`feature/train-vision` 或本次交付分支；不要自行合併。先 `git fetch origin codex/tokyo-muse-retest-integrated`、`git switch --detach 交接指定的完整SHA`、`git rev-parse HEAD HEAD^{tree}`。以本頁最上方的 Muse 複驗候選為起點，不要切回只含 **351 項測試**的舊 follow-up 分支；原 nightly 的 319 項測試只作歷史比較，而不是拿私人的 Train-Display 主程式整份貼過來。建議從 P0 依序處理：
 
 1. **P0 完整遊戲與效能。** 在有硬體加速的 Windows 瀏覽器從首頁選 JT 普通列車→第 4/5 車→上下層→出站→等下一班→再上車。用原始材質和實際 GPU 記錄時間、顯存、截圖（再獨立測低畫質）。雲端 JT 完整進站載入 150 秒逾時，不能算已驗證。看 `src/scene/world.ts`、`src/game.ts`、`src/train/green-layout.ts`、`src/station-access/`、`src/platform-service/`。
 2. **P1 逐車型 LCD 與廣播。** 在同一站、班種、開門側、語言和相同模擬秒數錄兩支片；比較字型、行距、圖示、翻頁、轉場和門側，再修一種車型。從 ZD 的 18000/2020、M/Mb、J、JK 開始，沿 TB 穿兩個直通接點，確認 LCD、月台看板與語音的「車種／真實命名／通過站／物理路線」一致；針對同名異站比對 `src/lcd/connections.ts` 與 `src/pa/journey.ts`，不要用距離猜轉乘。看 `src/lcd/{dualPanel,passengerPages,updateTrainVisionLcd}.ts`、`src/platform-service/board.ts`、`src/station-picker/`。用有日、英語音的實機檢查音量、停頓、切換語言和靜音；3D 放大、斜視時站號字不可擠扁。原始 reference 僅私下比對，不公開私有素材或未授權字型、錄音、影格。

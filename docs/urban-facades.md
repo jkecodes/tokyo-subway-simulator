@@ -17,6 +17,8 @@ The atlas is generated once for an active street renderer; it contains 13 array 
 
 Run `npm test`, `npm run build`, then `CHROME=/path/to/chromium EVIDENCE=/tmp/facade-qa node scripts/streets/check-facades.mjs` at the project root with the baseline commit present locally. The last command invokes the real boarding UI, ordinary window/exterior cameras and WebGL renderer. It holds chainage/time and reconstructs the previous corridor implementation from Git in a test-only Vite module. Each comparison uses the exact same camera, rail operations, material assets, time, geometry source and framebuffer. Captures are not drawings or a 2D map. No third-party facade photos were used to create the new materials. The comparison covers sample locations, not every route, and draw-call counts do not establish a real-device frame rate.
 
+**Integrated night follow-up:** [paired player views, renderer-only emission control and limits](streets/night/README.md). The historical figures below predate matched road-clearance initialization; use the follow-up measurements for the stricter facade-only comparison.
+
 **Verified locally:** 355 tests passed and the production client/worker build passed. Chromium/SwiftShader, original production material assets, low drawing radius, 540×360. All six families and 24 family/palette combinations were present in each sampled 9-cell stream. Day/night, window and exterior frames were compared against the pinned parent. Changed pixels use summed RGB difference >21 (of 765).
 
 | Forward track position | Day window / exterior pixels changed | Night window / exterior | Draw calls before → after, window / exterior | Street stream mesh/vertex buffers |

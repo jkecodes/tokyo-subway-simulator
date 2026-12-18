@@ -1,3 +1,4 @@
+import {arcade,arcadeStep,usesArcade} from './ginza-arcade.ts'
 import type {PassageEdge} from './passages.ts'
 import {passageNodes,passages} from './passages.ts'
 
@@ -39,6 +40,7 @@ export class Walker{
   get height(){
     const s=this.stair
     if(!this.upper)return s.floor
+    if(this.arcadeRoute&&this.inPassage)return s.floor+s.rise+.36
     const landed=s.floor+s.rise*bound((this.d-s.d)/s.run,0,1)
     if(s.rise<0)return landed
     return landed+.36*bound(this.u/1.2,0,1)+flight.steps*flight.riser*bound((this.u-flight.exit)/(flight.steps*flight.tread),0,1)
@@ -53,7 +55,10 @@ export class Walker{
   get hub(){return this.publicTrail.at(-1)}
   get options(){return passages.filter(([a,b])=>(a===this.hub&&!this.publicTrail.includes(b))||(b===this.hub&&!this.publicTrail.includes(a))).map(([a,b,e]:PassageEdge)=>({node:a===this.hub?b:a,source:e}))}
   get intersection(){return 1.24+(this.publicTrail.length-1)*passageLength}
-  get nearJunction(){return !!this.hub&&!this.paid&&this.upper&&Math.abs(this.u-flight.branch)<1.05&&Math.abs(this.lateral-this.intersection)<1.3}
+  get arcadeRoute(){return this.publicTrail[0]==='ginza-unpaid'&&usesArcade(this.publicTrail,this.destination)}
+  get nearJunction(){if(this.arcadeRoute&&this.publicTrail.length===1&&this.inPassage)return false
+    if(this.arcadeRoute&&this.publicTrail.length>1)return !this.paid&&this.inPassage&&Math.abs(this.u-flight.branch-(this.publicTrail.length-1)*passageLength)<1.3
+    return !!this.hub&&!this.paid&&this.upper&&Math.abs(this.u-flight.branch)<1.05&&Math.abs(this.lateral-this.intersection)<1.3}
   choose(){if(this.nearJunction&&this.options.length){this.choice=(this.choice+1)%this.options.length;this.onChoice?.();return true}return false}
   get destination(){return this.options[this.choice]?.node}
   get passageLabel(){return this.hub?passageNodes[this.hub].label:''}
@@ -77,6 +82,13 @@ export class Walker{
     }
     if(d<s.d){this.upper=false;this.d=s.d-.02;this.x=bound(x,a.minX,a.maxX);return}
     let u=d-this.top,lat=x-s.x
+    if(this.arcadeRoute&&!this.paid&&(this.inPassage||(lat>1.25&&Math.abs(this.u-flight.branch)<.8))){
+      const n=this.publicTrail.length,limit=(n-1+(this.destination?1:0))*passageLength
+      const p=arcadeStep(this.lateral,this.u-flight.branch,across,along,limit)
+      if(p.z>=limit-.001&&this.destination){this.publicTrail.push(this.destination);this.choice=0}
+      else if(n>1&&p.z<=(n-2)*passageLength+.02&&(n>2||p.x<arcade.near)){this.publicTrail.pop();this.choice=0}
+      this.d=this.top+flight.branch+p.z;this.x=s.x+p.x;return
+    }
     if(this.lateral>1.25){
       u=bound(u,flight.branch-.76,flight.branch+.76);d=this.top+u
     }
