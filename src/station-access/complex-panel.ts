@@ -1,12 +1,12 @@
 import {lineName,tr} from '../i18n.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {targetValue,type ComplexTarget} from './complex-trip.ts'
-import type {Complex} from './complex.ts'
+import {unverified,type Complex} from './complex.ts'
 
 export const complexControls='<label id="complex-select" hidden><span></span><select name="complex-target"></select></label><button data-act="complex-start" hidden></button>'
 const exitTitle=(c:Complex,key:string)=>{
-  const e=c.exit(key)!,where=e.connects==='street'?'':' → '+(e.detail??{building:tr('建物','building','建築物'),underground_mall:tr('地下街','underground mall','地下街'),station_concourse:tr('他駅の通路','station concourse','車站通道'),pedestrian_deck:tr('ペデストリアンデッキ','pedestrian deck','人行天橋')}[e.connects]??'')
-  return tr('出口 ','Exit ','出口 ')+e.label+where+(e.source==='atlas'?tr('（OSM）',' (OSM)','（OSM）'):'')
+  const e=c.exit(key)!,where=e.connects==='street'?'':' → '+(e.detail??{building:tr('建物','building','建築物'),underground_mall:tr('地下街','underground mall','地下街'),station_concourse:tr('他駅の通路','station concourse','車站通道'),pedestrian_deck:tr('ペデストリアンデッキ','pedestrian deck','人行天橋'),other:tr('その他の施設','other facility','其他設施')}[e.connects]??'')
+  return tr('出口 ','Exit ','出口 ')+e.label+where+(e.source==='atlas'?tr('（OSM）',' (OSM)','（OSM）'):e.confidence==='low'?tr('（要確認）',' (unverified)','（待確認）'):'')
 }
 const faceTitle=(c:Complex,id:string)=>{
   const f=c.face(id)!
@@ -15,7 +15,8 @@ const faceTitle=(c:Complex,id:string)=>{
 const linkNote=(c:Complex,from:string,to:string)=>{
   const l=c.linkFor(from,to)
   if(!l)return tr('乗換経路は模式（改札外経由）','schematic transfer, via the unpaid concourse','轉乘路線為示意（經非付費區）')
-  return (l.paid?tr('改札内乗換','inside the gates','付費區內轉乘'):tr('改札外乗換','via the unpaid concourse','經非付費區轉乘'))+(l.schematic?tr('・模式','· schematic','・示意'):'')+(l.summary?' · '+l.summary:'')
+  const unsure=unverified(l)
+  return (l.paid?tr('改札内乗換','inside the gates','付費區內轉乘'):tr('改札外乗換','via the unpaid concourse','經非付費區轉乘'))+(l.schematic?tr('・模式','· schematic','・示意'):'')+(unsure?tr('・要確認','· unverified','・待確認'):'')+(l.summary?' · '+l.summary:'')
 }
 /** HUD for generic exits and transfers. Returns true while a walk has the screen. */
 export function showComplex(el:HTMLElement,w:RailWorld){

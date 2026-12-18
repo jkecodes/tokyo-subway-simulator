@@ -76,8 +76,17 @@ export function complexPlan(input:PlanInput):ComplexPlan{
   for(let i=0;i<faces.length;i++)for(let j=i+1;j<faces.length;j++){
     const a=faces[i],b=faces[j];if(a.line===b.line)continue
     const p=sourced?.pairs.find(p=>(p.a===a.id&&p.b===b.id)||(p.a===b.id&&p.b===a.id))
-    if(p){links.push({a:p.a,b:p.b,kind:p.kind,paid:p.paid,summary:p.summary,source:sourced!.source,confidence:sourced!.confidence,schematic:false});continue}
     const row=transferRow(input.name,{code:stop.get(a.id)!,line:a.line},{code:stop.get(b.id)!,line:b.line})
+    if(p){
+      // The sourced route (per direction, with its platform geometry) stays; the transfer survey is
+      // per line pair and only refines it: an agreeing row adds its source, a disagreeing row
+      // lowers the confidence and says so, so neither fact is lost.
+      const agrees=row?.paid==null||row.paid===p.paid
+      links.push({a:p.a,b:p.b,kind:p.kind,paid:p.paid,summary:p.summary+(agrees?'':' (transfers.csv says '+(row!.paid?'paid':'unpaid')+')'),
+        source:sourced!.source+(row?.source?' · '+row.source:''),confidence:agrees?sourced!.confidence:'low',schematic:false})
+      continue
+    }
+    // Surveyed paid yes/no decides over the schematic default (two gates); unknown stays schematic.
     if(row)links.push({a:a.id,b:b.id,kind:'concourse',paid:row.paid===true,summary:row.summary,source:row.source??'docs/stations/exits/transfers.csv',confidence:row.confidence,schematic:row.paid===null})
   }
   const exits=input.exits??stationExits(input.name,input.centre,input.survey)

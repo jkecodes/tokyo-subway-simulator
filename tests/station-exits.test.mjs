@@ -12,22 +12,32 @@ const exitsFixture=`${EXIT_HEADER}
 表参道,G02 Z02 C04,A1,,35.6655,139.7123,2571357005,https://www.openstreetmap.org/node/2571357005,,,yes,"OSM tags: lift; ref=A1 (same number, other operator)",medium
 表参道,G02 Z02 C04,B2,表参道ヒルズ方面,35.6662,139.7099,,https://example.invalid/b2,building,"表参道ヒルズ, B1",no,,low
 表参道,G02 Z02 C04,X9,,,,,,,,unknown,no position yet,low
+表参道,G02 Z02 C04,,,35.6658,139.7110,1234567,https://www.openstreetmap.org/node/1234567,,,unknown,,low
+表参道,G02 Z02 C04,,,35.6659,139.7111,,,,,unknown,neither a name nor a node,low
 `
 const transfersFixture=`${TRANSFER_HEADER}
 表参道,G02,Z02,yes,"同一ホーム乗換 (same direction)",10,https://ja.wikipedia.org/wiki/表参道駅,high
 九段下,Z06,T07,no,改札外,250,,low
+有楽町,Y18,日比谷 日比谷線/千代田線/三田線 (H08 C09 I08),no,leave the gates,,,high
+東京,J01 JK26,大手町 東西線 T09,no,underground passage,,,medium
+天空橋,AP15,東京モノレール 天空橋,yes,shared concourse,,,medium
 `
 test('the exit survey parser reads quoted fields and drops rows without a position',()=>{
   assert.deepEqual(parseCsv('a,"b,c","d""e"\n1,2,3\n'),[['a','b,c','d"e'],['1','2','3']])
   const rows=exitTable(exitsFixture)
-  assert.equal(rows.length,2,'X9 has no position')
-  assert.deepEqual(rows.map(r=>r.id),['A1','B2'])
+  assert.equal(rows.length,3,'X9 has no position; a row with neither exit_id nor OSM node cannot be told apart')
+  assert.deepEqual(rows.map(r=>r.id),['','A1','B2'],'an OSM node without a ref is kept with an empty id')
+  rows.shift()
   assert.equal(rows[0].osm,2571357005);assert.equal(rows[0].stepFree,true);assert.equal(rows[0].connects,'street')
   assert.equal(rows[1].connects,'building');assert.equal(rows[1].detail,'表参道ヒルズ, B1');assert.equal(rows[1].name,'表参道ヒルズ方面')
   assert.throws(()=>exitTable(EXIT_HEADER+'\n表参道,G02,A1,,35.6,139.7,,,teleporter,,,,low\n'),/connects_to/)
   assert.throws(()=>exitTable('station,lat\n'),/header/)
-  const t=transferTable(transfersFixture)
+  const {rows:t,street,dropped}=transferTable(transfersFixture)
   assert.deepEqual(t.map(r=>r.paid),[true,false]);assert.equal(t[0].walk,10);assert.equal(t[0].summary,'同一ホーム乗換 (same direction)')
+  // Rows that leave the complex: to a differently named game station (via the street), or to a line not in the game.
+  assert.deepEqual(street.map(r=>[r.station,r.toStation,r.to.join(' ')]),[['有楽町','日比谷','H08 C09 I08'],['東京','大手町','T09']])
+  assert.deepEqual(dropped.map(r=>r.station),['天空橋'])
+  assert.throws(()=>transferTable(TRANSFER_HEADER+'\n表参道,X99,G02,yes,,,,low\n'),/not a stop of 表参道/)
   const text=render(exitsFixture,transfersFixture)
   assert.match(text,/"id":"B2"/);assert.match(text,/export const transferRows/)
   assert.match(render(null,null),/exits\.csv was absent/)
@@ -35,9 +45,14 @@ test('the exit survey parser reads quoted fields and drops rows without a positi
 test('survey exits win over the atlas; the atlas fills stations the survey has not reached',()=>{
   const atlas=JSON.parse(readFileSync(new URL('../public/data/stations/passenger-atlas.json',import.meta.url)))
   const centre={x:-3398,y:1655},survey=stationSurvey({name:'表参道',x:centre.x,y:centre.y},atlas)
-  const rows=exitTable(exitsFixture)
+  const rows=exitTable(exitsFixture).filter(r=>r.id)
   const surveyed=stationExits('表参道',centre,survey,rows)
   assert.deepEqual(surveyed.map(e=>e.id),['A1','B2'])
+  // A ref-less OSM node in the survey is shown the way the atlas shows it, and one node is one exit.
+  const all=stationExits('表参道',centre,survey,exitTable(exitsFixture))
+  assert.deepEqual(all.map(e=>e.label).sort(),['A1','B2 表参道ヒルズ方面','OSM 1234567'])
+  assert.ok(all.some(e=>e.id==='#1234567'&&e.osm===1234567&&e.confidence==='low'))
+  assert.equal(stationExits('表参道',centre,survey,[...rows,{...rows[0],id:'A1x'}]).length,2,'a second row on the same OSM node is dropped')
   assert.ok(surveyed.every(e=>e.source==='survey'))
   const [x,z]=project(35.6655,139.7123);assert.ok(Math.abs(surveyed[0].x-x)<1e-6&&Math.abs(surveyed[0].z-z)<1e-6)
   // The atlas importer's own projection: the same node lands on the same metre.
@@ -48,10 +63,11 @@ test('survey exits win over the atlas; the atlas fills stations the survey has n
   assert.equal(stationExits('表参道',{x:centre.x+5000,y:centre.y},survey,rows).length,0,'a far-away namesake gets nothing')
 })
 test('a surveyed transfer is found in either direction, by stop code or line',()=>{
-  const rows=transferTable(transfersFixture)
+  const {rows}=transferTable(transfersFixture)
   assert.equal(transferRow('表参道',{code:'Z02',line:'Z'},{code:'G02',line:'G'},rows)?.paid,true)
   assert.equal(transferRow('九段下',{code:'T07',line:'T'},{code:'Z06',line:'Z'},rows)?.paid,false)
   assert.equal(transferRow('九段下',{code:'S05',line:'S'},{code:'Z06',line:'Z'},rows),undefined)
+  assert.equal(transferRow('有楽町',{code:'Y18',line:'Y'},{code:'H08',line:'H'},rows),undefined,'out-of-station rows are not complex transfers')
 })
 test('the generated exit table matches the committed survey CSVs (node scripts/stations/build-exits.mjs)',t=>{
   // Only CSVs tracked by git are the source of truth; an untracked survey is still being written.

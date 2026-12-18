@@ -1,4 +1,4 @@
-import {exitRows,transferRows,type ExitConnection,type ExitRow,type TransferRow} from './exits.generated.ts'
+import {exitRows,transferRows,type ExitConnection,type ExitRow,type TransferRow,type StreetTransferRow} from './exits.generated.ts'
 import type {ComplexSurvey} from './atlas.ts'
 
 /** One real exit of a station complex, at its mapped position (local ground metres, +X east,
@@ -21,11 +21,16 @@ export const EXIT_RADIUS=750
 export function stationExits(name:string,centre:{x:number;y:number},survey?:ComplexSurvey,rows:readonly ExitRow[]=exitRows):RealExit[]{
   const near=(x:number,z:number)=>Math.hypot(x-centre.x,z-centre.y)<=EXIT_RADIUS
   const out:RealExit[]=[]
+  const seen=new Set<number>()
   for(const r of rows){
     if(r.station!==name)continue
     const [x,z]=project(r.lat,r.lon)
     if(!near(x,z))continue
-    out.push({key:'s:'+r.id+':'+(r.osm??out.length),id:r.id,label:r.name?r.id+' '+r.name:r.id,x,z,lat:r.lat,lon:r.lon,osm:r.osm,
+    // One OSM node is one exit: a second survey row on the same node (research merged twice) is dropped.
+    if(r.osm!==undefined){if(seen.has(r.osm))continue;seen.add(r.osm)}
+    // A survey row with no exit_id is an OSM entrance node without a ref, shown as the atlas shows it.
+    const id=r.id||'#'+r.osm,base=r.id||'OSM '+r.osm
+    out.push({key:'s:'+id+':'+(r.osm??out.length),id,label:r.name?base+' '+r.name:base,x,z,lat:r.lat,lon:r.lon,osm:r.osm,
       connects:r.connects,detail:r.detail,stepFree:r.stepFree,source:'survey',confidence:r.confidence})
   }
   if(!out.length)for(const e of survey?.exits??[]){
@@ -38,8 +43,9 @@ export function stationExits(name:string,centre:{x:number;y:number},survey?:Comp
   return out.sort((a,b)=>a.id.localeCompare(b.id,'ja',{numeric:true})||a.key.localeCompare(b.key))
 }
 const matches=(tokens:string[],code:string,line:string)=>tokens.some(t=>t===code||t===line)
-/** Surveyed transfer between the stop `from` (line `fromLine`) and `to`, in either direction. */
+/** Surveyed transfer between the stop `from` and `to` of one complex, in either direction. Only rows
+ * inside one complex are in `transferRows`; out-of-station rows are `streetTransferRows` (not walked). */
 export function transferRow(station:string,from:{code:string;line:string},to:{code:string;line:string},rows:readonly TransferRow[]=transferRows){
   return rows.find(r=>r.station===station&&((matches(r.from,from.code,from.line)&&matches(r.to,to.code,to.line))||(matches(r.from,to.code,to.line)&&matches(r.to,from.code,from.line))))
 }
-export type {ExitConnection,ExitRow,TransferRow}
+export type {ExitConnection,ExitRow,TransferRow,StreetTransferRow}

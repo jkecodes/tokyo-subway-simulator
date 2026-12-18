@@ -1,0 +1,293 @@
+station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
+渋谷,J20 JA10 JS19,J20 JA10 JS19,yes,JR East lines (山手線/埼京線/湘南新宿ライン) share one paid area; change inside the gates,,rule: one JR East station,medium
+渋谷,G01,Z01,no,out-of-gate: 銀座線 スクランブルスクエア方面改札 (3F) → down to 田園都市線/半蔵門線 B3F gates (ハチ公/宮益坂方面); Wikipedia suggests changing at 表参道 instead,,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,G01,F16,no,"銀座線 明治通り方面/ヒカリエ方面改札 (3F) → 渋谷ヒカリエ → ヒカリエ1/2改札 (B3F) → 副都心線 (B5F); 60-min out-of-gate transfer, orange gate for tickets",,https://ja.wikipedia.org/wiki/渋谷駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+渋谷,G01,J20 JA10 JS19,no,"銀座線 スクランブルスクエア方面改札 (3F) ↔ JR中央東改札 (3F), adjacent",,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,G01,DT01,no,"out-of-gate, same route as 銀座線↔半蔵門線",,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,G01,TQ01,no,same route as 銀座線↔副都心線 (via 渋谷ヒカリエ to the B5F Toyoko/Fukutoshin platforms),,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,G01,IN01,no,via 渋谷マークシティ connecting passage to 京王 中央口 (2F),,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,Z01,F16,yes,inside the paid area: 半蔵門線 B3F ↔ 副都心線 B5F,,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,Z01,J20 JA10 JS19,no,JRハチ公改札 → stairs → 田園都市線/半蔵門線 ハチ公方面改札 (B3F),,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,Z01,DT01,yes,same B3F platforms (through service at the Tokyu/Metro boundary),,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,Z01,TQ01,yes,inside the paid area: B3F ↔ B5F (same as 半蔵門線↔副都心線),,https://ja.wikipedia.org/wiki/渋谷駅,low
+渋谷,Z01,IN01,no,京王 中央口 → マークシティ地下通路 → 道玄坂方面/ハチ公方面改札 (B3F),,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,F16,J20 JA10 JS19,no,JR南改札/中央東改札 → 東口地下 → 宮益坂中央改札/ヒカリエ改札 → B5F,,https://ja.wikipedia.org/wiki/渋谷駅,low
+渋谷,F16,DT01,yes,inside the paid area: B3F ↔ B5F,,https://ja.wikipedia.org/wiki/渋谷駅,low
+渋谷,F16,TQ01,yes,same B5F platforms (through service at the Tokyu/Metro boundary),,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,F16,IN01,no,京王 中央口 → マークシティ地下通路 → B3F concourse → B5F gates,,https://ja.wikipedia.org/wiki/渋谷駅,low
+渋谷,J20 JA10 JS19,DT01,no,JRハチ公改札 → stairs → ハチ公方面改札 (B3F),,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,J20 JA10 JS19,TQ01,no,JR南改札/中央東改札 → 宮益坂中央改札/ヒカリエ改札 → 東横線 B5F,,https://ja.wikipedia.org/wiki/渋谷駅,low
+渋谷,J20 JA10 JS19,IN01,no,JR改札 → 渋谷マークシティ connecting passage (岡本太郎「明日の神話」) → 京王 中央口,,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,DT01,TQ01,yes,Tokyu inside the paid area: 田園都市線 B3F ↔ 東横線 B5F,,https://ja.wikipedia.org/wiki/渋谷駅,low
+渋谷,DT01,IN01,no,京王 中央口 → マークシティ地下通路 → B3F gates,,https://ja.wikipedia.org/wiki/渋谷駅,medium
+渋谷,TQ01,IN01,no,京王 中央口 → マークシティ地下通路 → B3F concourse → 東横線 B5F,,https://ja.wikipedia.org/wiki/渋谷駅,low
+表参道,G02,C04,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+表参道,G02,Z02,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+表参道,C04,Z02,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+青山一丁目,G04,Z03,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+青山一丁目,G04,E24,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+青山一丁目,Z03,E24,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+赤坂見附,G05,M13,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+溜池山王,G06,N06,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+新橋,J29 JK24 JO18 JT02,J29 JK24 JO18 JT02,yes,JR East lines (山手線/京浜東北線/横須賀・総武快速線/東海道線) share one paid area; change inside the gates,,rule: one JR East station,medium
+新橋,G08,A10,no,Metro↔Toei out-of-gate (IC 60-min rule),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+新橋,G08,J29 JK24 JO18 JT02,no,different operators; 銀座線 JR新橋駅方面改札 → JR gates,,https://ja.wikipedia.org/wiki/新橋駅,low
+新橋,A10,J29 JK24 JO18 JT02,no,different operators; 浅草線 underground on the east side → JR gates,,https://ja.wikipedia.org/wiki/新橋駅,low
+銀座,G09,M16,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+銀座,G09,H09,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+銀座,M16,H09,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+日本橋,G11,T10,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+日本橋,G11,A13,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+日本橋,T10,A13,no,東西線 江戸橋一丁目交差点方面改札 → connecting passage → 浅草線 (out-of-gate per Metro IC list),,https://ja.wikipedia.org/wiki/日本橋駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+三越前,G12,Z09,no,"out-of-gate transfer, 60-min limit (orange transfer gate for paper tickets)",,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+神田,J02 JK27 JC02,J02 JK27 JC02,yes,JR East lines (山手線/京浜東北線/中央線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
+神田,G13,J02 JK27 JC02,no,JR北改札 (北口側) ↔ 銀座線 transfer passage at its 渋谷寄り end; stairs (very low ceiling),,https://ja.wikipedia.org/wiki/神田駅_(東京都),medium
+上野,J05 JK30 JJ01 JU02 JP02,J05 JK30 JJ01 JU02 JP02,yes,JR East lines (山手線/京浜東北線/常磐線快速/宇都宮・高崎線/高崎線) share one paid area; change inside the gates,,rule: one JR East station,medium
+上野,G16,H18,no,"separate gates; out-of-gate within 60 min, orange 乗り換え専用 gate for paper tickets",,https://ja.wikipedia.org/wiki/上野駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+上野,G16,J05 JK30 JJ01 JU02 JP02,no,JR中央改札 → stairs/escalator → 銀座線 JR上野駅方面改札; also signposted from 入谷改札,,https://ja.wikipedia.org/wiki/上野駅,medium
+上野,H18,J05 JK30 JJ01 JU02 JP02,no,JR中央改札 or 入谷改札 → 日比谷線 gates,,https://ja.wikipedia.org/wiki/上野駅,medium
+浅草,G19,A18,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+荻窪,JC09 JB04,JC09 JB04,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+荻窪,M01,JC09 JB04,no,JR東改札 → 新宿側 underground passage → 丸ノ内線 east-end gate (same concourse),,https://ja.wikipedia.org/wiki/荻窪駅,medium
+中野坂上,M06,E30,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+新宿,J17 JC05 JB10 JA11 JS20,J17 JC05 JB10 JA11 JS20,yes,JR East lines (山手線/中央線快速/中央・総武線各停/埼京線/湘南新宿ライン) share one paid area; change inside the gates,,rule: one JR East station,medium
+新宿,M08,S01,no,not a signed transfer at 新宿; operators route 丸ノ内線↔新宿線 at 新宿三丁目,,https://ja.wikipedia.org/wiki/新宿駅,medium
+新宿,M08,E27,no,"not signed at 大江戸線新宿; the signed connection is 丸ノ内線新宿 ↔ 大江戸線新宿西口 (out-of-gate, 60 min)",,https://ja.wikipedia.org/wiki/新宿駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+新宿,M08,J17 JC05 JB10 JA11 JS20,no,"丸ノ内線 east/west gates → JR西口/中央西口/中央東口 outside the gates (西口地下広場, メトロプロムナード)",,https://ja.wikipedia.org/wiki/新宿駅,medium
+新宿,S01,E27,yes,Toei inside the paid area: 大江戸線連絡通路 (B4F) beside 京王新線口改札,,https://ja.wikipedia.org/wiki/新宿駅,medium
+新宿,S01,J17 JC05 JB10 JA11 JS20,no,都営 2–8出口 → ルミネ1 → JR南口; or 京王モール → JR西口,,https://ja.wikipedia.org/wiki/新宿駅,medium
+新宿,E27,J17 JC05 JB10 JA11 JS20,no,大江戸線 → 京王モール → JR西口/中央西口,,https://ja.wikipedia.org/wiki/新宿駅,medium
+新宿三丁目,M09,F13,no,"out-of-gate transfer, 60-min limit (orange transfer gate for paper tickets)",,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+新宿三丁目,M09,S02,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+新宿三丁目,F13,S02,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+四ツ谷,JC04 JB14,JC04 JB14,yes,JR shared paid area; 急行線 ↔ 緩行線 by stairs,,https://ja.wikipedia.org/wiki/四ツ谷駅,medium
+四ツ谷,M12,N08,yes,Metro inside the paid area via long escalators and stairs,,https://ja.wikipedia.org/wiki/四ツ谷駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+四ツ谷,M12,JC04 JB14,no,JR 赤坂口 ↔ 丸ノ内線 gate (the 丸ノ内線 platform is beside JR at ground level); different operators,,https://ja.wikipedia.org/wiki/四ツ谷駅,low
+四ツ谷,N08,JC04 JB14,no,JR 四ツ谷口/麹町口 → 南北線 exits,,https://ja.wikipedia.org/wiki/四ツ谷駅,low
+国会議事堂前,M14,C07,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+霞ケ関,M15,H07,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+霞ケ関,M15,C08,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+霞ケ関,H07,C08,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+東京,J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,yes,JR East lines share one paid area; 京葉線 underground platforms are about 500 m south of 八重洲南乗換口 (moving walkways),500,https://ja.wikipedia.org/wiki/東京駅,medium
+東京,M17,J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,no,JR 丸の内地下北口/中央口/南口 → 丸の内地下通路 → 丸ノ内線 gates,,https://ja.wikipedia.org/wiki/東京駅,medium
+大手町,M18,T09,yes,Metro inside the paid area (via 千代田線 concourse); 60-min exit transfer also allowed,,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+大手町,M18,C11,yes,Metro inside the paid area; 60-min exit transfer also allowed,,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+大手町,M18,Z08,yes,Metro inside the paid area; 60-min exit transfer also allowed,,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,low
+大手町,M18,I09,no,Toei↔Metro out-of-gate (IC 60-min rule),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+大手町,T09,C11,yes,Metro inside the paid area,,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+大手町,T09,Z08,yes,Metro inside the paid area (via 千代田線 concourse),,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+大手町,T09,I09,no,Toei↔Metro out-of-gate (IC 60-min rule),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+大手町,C11,Z08,yes,Metro inside the paid area,,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+大手町,C11,I09,no,Toei↔Metro out-of-gate (IC 60-min rule),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+大手町,Z08,I09,no,Toei↔Metro out-of-gate (IC 60-min rule),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+御茶ノ水,JC03 JB18,JC03 JB18,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+御茶ノ水,M20,JC03 JB18,no,丸ノ内線 is north of the 神田川: JR 御茶ノ水橋口 → 御茶ノ水橋 → 丸ノ内線,,https://ja.wikipedia.org/wiki/御茶ノ水駅,medium
+本郷三丁目,M21,E08,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+後楽園,M22,N11,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+池袋,J13 JA12 JS21,J13 JA12 JS21,yes,JR East lines (山手線/埼京線/湘南新宿ライン) share one paid area; change inside the gates,,rule: one JR East station,medium
+池袋,M25,Y09,no,out-of-gate (60-min transfer); 丸ノ内線 中央通路 gates ↔ 有楽町線 南通路 gates,,https://ja.wikipedia.org/wiki/池袋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+池袋,M25,F09,yes,in-gate passage at the 副都心線 platform east end; after 00:15 out-of-gate via 中央通路 ↔ 西通路 gates,,https://ja.wikipedia.org/wiki/池袋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+池袋,M25,J13 JA12 JS21,no,JR中央改札 → 中央通路 → 丸ノ内線 gates (直下),,https://ja.wikipedia.org/wiki/池袋駅,medium
+池袋,Y09,F09,no,"out-of-gate per Wikipedia (西通路/連絡通路 → 乗り換え専用改札 → 南通路, within 60 min); Metro lists 丸ノ内線・副都心線↔有楽町線 as a 60-min exit transfer",,https://ja.wikipedia.org/wiki/池袋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,low
+池袋,Y09,J13 JA12 JS21,no,JR南改札 → 南通路 → 有楽町線 gates,,https://ja.wikipedia.org/wiki/池袋駅,medium
+池袋,F09,J13 JA12 JS21,no,JR → 西通路 (要町通り地下) → 副都心線 gates,,https://ja.wikipedia.org/wiki/池袋駅,medium
+中目黒,H01,TQ03,yes,"shared station (東急 tracks 1/4, 日比谷線 2/3 on the same island platforms); gate status not stated on source",,https://ja.wikipedia.org/wiki/中目黒駅,low
+恵比寿,J21 JA09 JS18,J21 JA09 JS18,yes,JR East lines (山手線/埼京線/湘南新宿ライン) share one paid area; change inside the gates,,rule: one JR East station,medium
+恵比寿,H02,J21 JA09 JS18,no,different operators; 日比谷線 exit 1 is nearest to JR (lines cross almost at right angles),,https://ja.wikipedia.org/wiki/恵比寿駅,low
+六本木,H04,E23,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+日比谷,H08,C09,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+日比谷,H08,I08,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+日比谷,C09,I08,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+東銀座,H10,A11,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+八丁堀,H12,JE02,yes,stairs-only passage to the 日比谷線 築地寄り改札 (source implies inside the gates; not stated outright),,https://ja.wikipedia.org/wiki/八丁堀駅,low
+茅場町,H13,T11,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+人形町,H14,A14,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+秋葉原,J03 JK28 JB19,J03 JK28 JB19,yes,"JR shared paid area; 山手線・京浜東北線 ↔ 総武線 by stairs/escalators (東京寄り → 5番線, 上野寄り → 6番線)",,https://ja.wikipedia.org/wiki/秋葉原駅,medium
+秋葉原,H16,J03 JK28 JB19,no,JR昭和通り改札 → 昭和通り → 日比谷線 exits (most transfer traffic uses 昭和通り改札),,https://ja.wikipedia.org/wiki/秋葉原駅,medium
+北千住,H22,C18,yes,Metro inside the paid area via the passage from the 東武 1F/2F ends to the underground platform,,https://ja.wikipedia.org/wiki/北千住駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+北千住,H22,JJ05,yes,underground link between the JR/東武/Metro gates (transfer gate details unclear on source),,https://ja.wikipedia.org/wiki/北千住駅,low
+北千住,C18,JJ05,yes,"stairs from the JR platform directly to the 千代田線 platform (track 2), no gate",,https://ja.wikipedia.org/wiki/北千住駅,medium
+中野,JC06 JB07,JC06 JB07,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+中野,T01,JC06 JB07,yes,"shared JR gates and platforms, no intermediate gate; 乗り換え専用通路 near the 新宿 end of tracks 3/4 (各停/総武線 ↔ 東西線)",,https://ja.wikipedia.org/wiki/中野駅_(東京都),high
+高田馬場,T03,J15,no,different operators; 東西線 中野側 exits come up near the JR/西武 早稲田口 (no transfer gate described),,https://ja.wikipedia.org/wiki/高田馬場駅,low
+飯田橋,T06,Y13,no,separate gates; out-of-gate within 60 min,,https://ja.wikipedia.org/wiki/飯田橋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+飯田橋,T06,N10,no,separate gates; out-of-gate within 60 min,,https://ja.wikipedia.org/wiki/飯田橋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+飯田橋,T06,E06,no,out-of-gate; 都営 東京メトロ飯田橋駅方面改札,,https://ja.wikipedia.org/wiki/飯田橋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+飯田橋,T06,JB16,no,JR 東口/西口 → street/地下 → Metro gates; about 5 min walk,,https://ja.wikipedia.org/wiki/飯田橋駅,medium
+飯田橋,Y13,N10,yes,shared Metro concourse inside the paid area,,https://ja.wikipedia.org/wiki/飯田橋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+飯田橋,Y13,E06,no,out-of-gate; 都営 東京メトロ飯田橋駅方面改札,,https://ja.wikipedia.org/wiki/飯田橋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+飯田橋,Y13,JB16,no,JR → Metro gates; about 5 min walk,,https://ja.wikipedia.org/wiki/飯田橋駅,medium
+飯田橋,N10,E06,no,out-of-gate; 都営 東京メトロ飯田橋駅方面改札,,https://ja.wikipedia.org/wiki/飯田橋駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+飯田橋,N10,JB16,no,JR → Metro gates; about 5 min walk,,https://ja.wikipedia.org/wiki/飯田橋駅,medium
+飯田橋,E06,JB16,no,long route with an accessible escalator; described as distant and slow,,https://ja.wikipedia.org/wiki/飯田橋駅,medium
+九段下,T07,Z06,yes,common gate for all three lines since 2020-03-14,,https://ja.wikipedia.org/wiki/九段下駅,medium
+九段下,T07,S05,yes,3線共通改札口 since 2020-03-14 (inside the paid area),,https://ja.wikipedia.org/wiki/九段下駅,medium
+九段下,Z06,S05,yes,across the platform: the wall between 半蔵門線 track 4 and 新宿線 track 5 was removed on 2013-03-16; shared paid area,,https://ja.wikipedia.org/wiki/九段下駅,high
+門前仲町,T12,E15,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+西船橋,JB30 JM10,JB30 JM10,yes,"総武線 ↔ 武蔵野線: inside the JR gates via the 2F concourse, escalators and lifts between platforms",,https://ja.wikipedia.org/wiki/西船橋駅,high
+西船橋,T23,JB30 JM10,yes,"連絡改札口 on both footbridges (下総中山/原木中山 end and 船橋/東海神 end), IC only since 2023-03-01; 総武線各停↔東西線 through trains on weekday peaks",,https://ja.wikipedia.org/wiki/西船橋駅,high
+明治神宮前,C03,F15,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+西日暮里,J08 JK33,J08 JK33,yes,JR East lines (山手線/京浜東北線) share one paid area; change inside the gates,,rule: one JR East station,medium
+西日暮里,C16,J08 JK33,yes,千代田線 platform → underground JR-only 連絡改札口 → escalator → JR paid concourse → JR platforms (manned fare adjustment only),,https://ja.wikipedia.org/wiki/西日暮里駅,high
+綾瀬,C19,JL19,yes,same platforms and Metro-managed gates (through service),,https://ja.wikipedia.org/wiki/綾瀬駅,medium
+和光市,Y01,F01,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+地下鉄成増,Y02,F02,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+地下鉄赤塚,Y03,F03,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+平和台,Y04,F04,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+氷川台,Y05,F05,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+小竹向原,Y06,F06,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+千川,Y07,F07,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+要町,Y08,F08,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+市ケ谷,Y14,N09,yes,in-station connecting passage with moving walkway,,https://ja.wikipedia.org/wiki/市ケ谷駅,medium
+市ケ谷,Y14,S04,yes,連絡改札口 (Toei managed); note Metro lists 市ケ谷↔新宿線 as an IC out-of-gate pair,,https://ja.wikipedia.org/wiki/市ケ谷駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,low
+市ケ谷,Y14,JB15,yes,連絡改札口 (JR managed) between JR and 有楽町線,,https://ja.wikipedia.org/wiki/市ケ谷駅,medium
+市ケ谷,N09,S04,yes,連絡改札口 (Toei managed); note Metro lists 市ケ谷↔新宿線 as an IC out-of-gate pair,,https://ja.wikipedia.org/wiki/市ケ谷駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,low
+市ケ谷,N09,JB15,no,no transfer described; source suggests 飯田橋 or 四ツ谷 instead,,https://ja.wikipedia.org/wiki/市ケ谷駅,low
+市ケ谷,S04,JB15,yes,連絡改札口 (Toei managed),,https://ja.wikipedia.org/wiki/市ケ谷駅,low
+永田町,Y16,Z04,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+永田町,Y16,N07,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+永田町,Z04,N07,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+有楽町,J30 JK25,J30 JK25,yes,JR East lines (山手線/京浜東北線) share one paid area; change inside the gates,,rule: one JR East station,medium
+有楽町,Y18,J30 JK25,no,different operators (JR signs 有楽町線 and 日比谷線 as transfers; route not stated),,https://ja.wikipedia.org/wiki/有楽町駅,low
+月島,Y21,E16,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+新木場,Y24,JE05,no,"one shared 3F concourse with adjacent JR / Metro / りんかい線 gates (JR platform 4F, Metro 2F)",,https://ja.wikipedia.org/wiki/新木場駅,medium
+神保町,Z07,I10,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+神保町,Z07,S06,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+神保町,I10,S06,yes,"same operator (Toei); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
+清澄白河,Z11,E14,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+住吉,Z12,S13,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+錦糸町,JB22 JF22,JB22 JF22,yes,JR East lines (中央・総武線各停/総武快速・成田線) share one paid area; change inside the gates,,rule: one JR East station,medium
+錦糸町,Z13,JB22 JF22,no,not directly connected; walk a short way outdoors (半蔵門線 under 四ツ目通り),,https://ja.wikipedia.org/wiki/錦糸町駅,medium
+押上,Z14,A20,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+目黒,N01,I01,yes,same platforms and gates (shared through to 白金高輪),,https://ja.wikipedia.org/wiki/目黒駅,high
+目黒,N01,J22,yes,via the JR・東急連絡改札 into the shared 東急/Metro/Toei paid area (source states the gate for 目黒線; 南北線/三田線 share the same gates),,https://ja.wikipedia.org/wiki/目黒駅,low
+目黒,N01,MG01,yes,same platforms and gates (through service),,https://ja.wikipedia.org/wiki/目黒駅,high
+目黒,I01,J22,yes,via the JR・東急連絡改札 into the shared 東急/Metro/Toei paid area,,https://ja.wikipedia.org/wiki/目黒駅,low
+目黒,I01,MG01,yes,same platforms and gates (through service),,https://ja.wikipedia.org/wiki/目黒駅,high
+目黒,J22,MG01,yes,"JR・東急連絡改札 (JR↔東急線連絡改札口, mostly remotely staffed)",,https://ja.wikipedia.org/wiki/目黒駅,medium
+白金台,N02,I02,yes,Metro↔Toei shared concourse/platform or transfer gates (station not on the Metro list of out-of-gate Toei transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,low
+白金高輪,N03,I03,yes,Metro↔Toei shared concourse/platform or transfer gates (station not on the Metro list of out-of-gate Toei transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,low
+麻布十番,N04,E22,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+駒込,N14,J10,no,different operators; no in-gate route described (南北線 北改札・南改札),,https://ja.wikipedia.org/wiki/駒込駅,low
+王子,N16,JK36,no,different operators; JR北口 or 中央口 recommended (南北線 under the 北口 bus terminal / 北本通り),,https://ja.wikipedia.org/wiki/王子駅,low
+東新宿,F12,E02,no,Metro↔Toei out-of-gate transfer (IC fare continues if re-entered within 60 min),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+中延,A03,OM04,no,exits about 50 m apart across a public road,50,https://ja.wikipedia.org/wiki/中延駅,high
+五反田,A05,J23,no,different operators (route not stated on source),,https://ja.wikipedia.org/wiki/五反田駅,low
+五反田,A05,IK01,no,out-of-gate: leave the 池上線 gate,,https://ja.wikipedia.org/wiki/五反田駅,medium
+五反田,J23,IK01,yes,JR・東急連絡改札 and connecting passage (escalator and lift since 2012),,https://ja.wikipedia.org/wiki/五反田駅,medium
+三田,A08,I04,yes,"same operator (Toei); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
+大門,A09,E20,yes,escalators from both platforms to an in-gate connecting passage (an out-of-gate passage with lifts also exists),,https://ja.wikipedia.org/wiki/大門駅_(東京都),medium
+浅草橋,A16,JB20,no,connecting passage from the JR 東口 building to 浅草線 (gate status not stated; different operators),,https://ja.wikipedia.org/wiki/浅草橋駅,low
+蔵前,A17,E11,no,not connected underground: 浅草線 A4 (platform 2) → 江戸通り/春日通り → 大江戸線 A6 about 200 m; from A2 about 270 m; step-free A0 ↔ A5 longer,200,https://ja.wikipedia.org/wiki/蔵前駅,high
+水道橋,I11,JB17,no,JR東口 → 外堀通り crosswalk → 三田線 A2,100,https://ja.wikipedia.org/wiki/水道橋駅,medium
+春日,I12,E07,yes,"same operator (Toei); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
+巣鴨,I15,J11,no,different operators; 三田線 south (千石寄り) gates recommended for 山手線,,https://ja.wikipedia.org/wiki/巣鴨駅,low
+森下,S11,E13,yes,"same operator (Toei); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
+本八幡,S21,JB28,no,connecting passage inside the シャポー本八幡 station building (gate status not stated; different operators),,https://ja.wikipedia.org/wiki/本八幡駅,low
+両国,E12,JB21,no,JR東口 → 清澄通り → 大江戸線 exits; nearest exits more than 300 m apart,300,https://ja.wikipedia.org/wiki/両国駅,medium
+代々木,J18 JC11 JB11,J18 JC11 JB11,yes,JR East lines (山手線/中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+代々木,E26,J18 JC11 JB11,no,JR北口 → lift → 大江戸線改札 (out-of-gate); Wikipedia calls 代々木 the easier change than 新宿,,https://ja.wikipedia.org/wiki/代々木駅,medium
+東中野,E31,JB08,no,JR東口 → north passage (no stairs) → 大江戸線 / 山手通り (gate status not stated; different operators),,https://ja.wikipedia.org/wiki/東中野駅,low
+御徒町,J04 JK29,J04 JK29,yes,JR East lines (山手線/京浜東北線) share one paid area; change inside the gates,,rule: one JR East station,medium
+鶯谷,J06 JK31,J06 JK31,yes,JR shared paid area (2 island platforms),,https://ja.wikipedia.org/wiki/鶯谷駅,medium
+日暮里,J07 JK32 JJ02,J07 JK32 JJ02,yes,JR East lines (山手線/京浜東北線/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
+田端,J09 JK34,J09 JK34,yes,JR East lines (山手線/京浜東北線) share one paid area; change inside the gates,,rule: one JR East station,medium
+大崎,J24 JA08 JS17,J24 JA08 JS17,yes,JR East lines (山手線/埼京線/湘南新宿ライン) share one paid area; change inside the gates,,rule: one JR East station,medium
+品川,J25 JK20 JJ03 JO17 JT03,J25 JK20 JJ03 JO17 JT03,yes,JR East lines share one paid area; 山手線↔京浜東北線 same platform (tracks 3/4) since 2021-12-05; 京急 (not in game) via 京急中間改札 on its platform 1,,https://ja.wikipedia.org/wiki/品川駅,medium
+高輪ゲートウェイ,J26 JK21,J26 JK21,yes,JR shared paid area (2 island platforms),,https://ja.wikipedia.org/wiki/高輪ゲートウェイ駅,medium
+田町,J27 JK22,J27 JK22,yes,JR East lines (山手線/京浜東北線) share one paid area; change inside the gates,,rule: one JR East station,medium
+浜松町,J28 JK23,J28 JK23,yes,"JR shared paid area (山手線/京浜東北線, ground-level 2 island platforms)",,https://ja.wikipedia.org/wiki/浜松町駅,medium
+三軒茶屋,DT03,SG01,no,separate fares and gates; 三茶パティオ is a transfer route,,https://ja.wikipedia.org/wiki/三軒茶屋駅,high
+二子玉川,DT07,OM15,yes,Tokyu inside the paid area: stairs at the middle of the platforms link tracks 1↔2 and 3↔4 (passage not connected to the gate; stairs only),,https://ja.wikipedia.org/wiki/二子玉川駅,medium
+溝の口,DT10,OM16,yes,"Tokyu inside the paid area: island platforms (田園都市線 tracks 1/4, 大井町線 2/3; 大井町線 terminates here)",,https://ja.wikipedia.org/wiki/溝の口駅,medium
+長津田,DT22,JH21,no,separate gates: JR改札 → JR線連絡コンコース → 東急改札 (連絡改札 not stated),,https://ja.wikipedia.org/wiki/長津田駅,medium
+長津田,DT22,KD01,no,gate between 田園都市線 platforms and こどもの国線 track 7 (since 2000 the こどもの国線 platform is outside the gates),,https://ja.wikipedia.org/wiki/長津田駅,medium
+長津田,JH21,KD01,no,via 田園都市線 gates and the 連絡コンコース; こどもの国線 platform (track 7) is outside the gates,,https://ja.wikipedia.org/wiki/長津田駅,low
+大宮,JK47 JA26 JS24 JU07 JD01 JP07,JK47 JA26 JS24 JU07 JD01 JP07,yes,JR East lines (京浜東北線/埼京線/湘南新宿ライン/宇都宮・高崎線/川越線/高崎線) share one paid area; change inside the gates,,rule: one JR East station,medium
+さいたま新都心,JK46 JU06 JP06,JK46 JU06 JP06,yes,JR East lines (京浜東北線/宇都宮・高崎線/高崎線) share one paid area; change inside the gates,,rule: one JR East station,medium
+浦和,JK43 JS23 JU05 JP05,JK43 JS23 JU05 JP05,yes,"JR shared paid area; transfer concourse under the elevated platforms (京浜東北線 1/2, 宇都宮・高崎線 3/4, 湘南新宿ライン 5/6) with stairs, escalators and lifts",,https://ja.wikipedia.org/wiki/浦和駅,high
+南浦和,JK42 JM25,JK42 JM25,yes,"inside the one JR gate: stairs link 京浜東北線 platforms 3/4 with 武蔵野線 platform 6, platform 5 via the gate-side stair; lifts on each platform",,https://ja.wikipedia.org/wiki/南浦和駅,high
+赤羽,JK38 JA15 JS22 JU04 JP04,JK38 JA15 JS22 JU04 JP04,yes,"JR shared paid area; 2011 central transfer concourse with escalators to each platform (京浜東北線, 宇都宮・高崎線, 湘南新宿ライン, 埼京線 tracks 7/8)",,https://ja.wikipedia.org/wiki/赤羽駅,high
+大井町,JK19,OM01,no,no transfer gate (removed in the 1999–2006 rebuild); use JR 西口 next to 東急大井町駅,,https://ja.wikipedia.org/wiki/大井町駅,medium
+蒲田,JK17,IK15,no,out-of-gate via the 蒲田東急プラザ 2F connecting passage (also from JR中央口),,https://ja.wikipedia.org/wiki/蒲田駅,medium
+蒲田,JK17,TM07,no,out-of-gate via the 蒲田東急プラザ 2F connecting passage,,https://ja.wikipedia.org/wiki/蒲田駅,medium
+蒲田,IK15,TM07,yes,Tokyu inside the paid area via the central alighting platform (some through trains),,https://ja.wikipedia.org/wiki/蒲田駅,medium
+川崎,JK16 JN01 JT04,JK16 JN01 JT04,yes,JR East lines (京浜東北線/南武線/東海道線) share one paid area; change inside the gates,,rule: one JR East station,medium
+鶴見,JK15 JQ01,JK15 JQ01,yes,JR East lines (京浜東北線/鶴見線) share one paid area; change inside the gates,,rule: one JR East station,medium
+東神奈川,JK13 JH13,JK13 JH13,yes,JR East lines (京浜東北線/横浜線) share one paid area; change inside the gates,,rule: one JR East station,medium
+横浜,JK12 JO13 JS13 JT05 JI12,JK12 JO13 JS13 JT05 JI12,yes,JR East lines (京浜東北線/横須賀・総武快速線/湘南新宿ライン/東海道線/根岸線) share one paid area; change inside the gates,,rule: one JR East station,medium
+横浜,JK12 JO13 JS13 JT05 JI12,TQ21,no,out-of-gate via the 中央通路 or the B2 南北自由通路 (JR↔東急 transfer gate closed 2004),,https://ja.wikipedia.org/wiki/横浜駅,medium
+信濃町,JC13 JB13,JC13 JB13,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+高円寺,JC07 JB06,JC07 JB06,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+阿佐ケ谷,JC08 JB05,JC08 JB05,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+西荻窪,JC10 JB03,JC10 JB03,yes,JR shared paid area; 快速 (急行線) and 各停 (緩行線) on separate island platforms; tracks 3/4 closed on weekends,,https://ja.wikipedia.org/wiki/西荻窪駅,medium
+吉祥寺,JC11 JB02,JC11 JB02,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+吉祥寺,JC11 JB02,IN17,no,JR公園口改札 (2F) → 南北自由通路 lift/escalator → 京王改札 (3F),,https://ja.wikipedia.org/wiki/吉祥寺駅,medium
+三鷹,JC12 JB01,JC12 JB01,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
+武蔵境,JC13,SW01,yes,"JR・西武 連絡改札 (2008-09-07), IC cards or through tickets only; otherwise exit and re-enter",,https://ja.wikipedia.org/wiki/武蔵境駅,high
+西国分寺,JC17 JM33,JC17 JM33,yes,inside the gate: 武蔵野線 platform 4 by stairs from the station building; platform 3 by an underpass or via the 中央線 platforms,,https://ja.wikipedia.org/wiki/西国分寺駅,high
+立川,JC19 JN26 JV19,JC19 JN26 JV19,yes,JR East lines (中央線快速/南武線/青梅・五日市線(青梅線)) share one paid area; change inside the gates,,rule: one JR East station,medium
+八王子,JC22 JH32 JY01,JC22 JH32 JY01,yes,JR shared paid area under one 橋上駅舎; 横浜線 platform separate on the south side (transfer bridge since 1969); lifts and escalators on all platforms,,https://ja.wikipedia.org/wiki/八王子駅,medium
+亀戸,JB23,KA44,no,JR北口改札 → アトレ亀戸 1F concourse → 東武改札 (not connected to JR 東口),,https://ja.wikipedia.org/wiki/亀戸駅,medium
+新小岩,JB25 JF23,JB25 JF23,yes,JR East lines (中央・総武線各停/総武快速・成田線) share one paid area; change inside the gates,,rule: one JR East station,medium
+市川,JB27 JF24,JB27 JF24,yes,JR East lines (中央・総武線各停/総武快速・成田線) share one paid area; change inside the gates,,rule: one JR East station,medium
+船橋,JB31 JF25,JB31 JF25,yes,JR East lines (中央・総武線各停/総武快速・成田線) share one paid area; change inside the gates,,rule: one JR East station,medium
+津田沼,JB33 JF26,JB33 JF26,yes,JR East lines (中央・総武線各停/総武快速・成田線) share one paid area; change inside the gates,,rule: one JR East station,medium
+千葉,JB39 JW01 JX01 JZ01 JF28,JB39 JW01 JX01 JZ01 JF28,yes,JR East lines (中央・総武線各停/総武本線/外房線/内房線/総武快速・成田線) share one paid area; change inside the gates,,rule: one JR East station,medium
+武蔵浦和,JA21 JM26,JA21 JM26,yes,JR East lines (埼京線/武蔵野線) share one paid area; change inside the gates,,rule: one JR East station,medium
+松戸,JL22 JJ06,JL22 JJ06,yes,JR East lines (常磐線各停/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
+新松戸,JL25 JM15,JL25 JM15,yes,JR East lines (常磐線各停/武蔵野線) share one paid area; change inside the gates,,rule: one JR East station,medium
+柏,JL28 JJ07,JL28 JJ07,yes,JR East lines (常磐線各停/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
+我孫子,JL30 JJ08,JL30 JJ08,yes,JR East lines (常磐線各停/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
+取手,JL32 JJ10,JL32 JJ10,yes,JR East lines (常磐線各停/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
+蘇我,JE17 JX03 JZ03,JE17 JX03 JZ03,yes,JR East lines (京葉線/外房線/内房線) share one paid area; change inside the gates,,rule: one JR East station,medium
+府中本町,JM35 JN20,JM35 JN20,yes,JR East lines (武蔵野線/南武線) share one paid area; change inside the gates,,rule: one JR East station,medium
+武蔵小杉,JN07 JO15 JS15,JN07 JO15 JS15,yes,南武線 ↔ 横須賀線・湘南新宿ライン: 250 m connecting passage with moving walkway under 綱島街道 and the 新幹線 (the fetched summary labelled it 改札外; verify),250,https://ja.wikipedia.org/wiki/武蔵小杉駅,low
+武蔵小杉,JN07 JO15 JS15,MG11,no,leave the gates: JR concourse → connecting passage → 東急 正面口1,,https://ja.wikipedia.org/wiki/武蔵小杉駅,medium
+武蔵小杉,JN07 JO15 JS15,TQ11,no,leave the gates: JR concourse → connecting passage → 東急 正面口1,,https://ja.wikipedia.org/wiki/武蔵小杉駅,medium
+武蔵小杉,MG11,TQ11,yes,"same island platforms (東横線 outer, 目黒線 inner)",,https://ja.wikipedia.org/wiki/武蔵小杉駅,medium
+菊名,JH15,TQ16,no,"the JR-managed 連絡改札 (1994) has been abolished; change via the 東西自由通路 (東急 east end, JR west end)",,https://ja.wikipedia.org/wiki/菊名駅,medium
+新横浜,JH16,SH01,no,"different operators; 東急・相鉄 station under 環状2号線, reached via the 市営地下鉄 exits (route not described)",,https://ja.wikipedia.org/wiki/新横浜駅,low
+橋本,JH28 JG18,JH28 JG18,yes,"same JR station: 横浜線 tracks 1–3, 相模線 tracks 4–5 (3 island platforms under one 橋上駅舎)",,https://ja.wikipedia.org/wiki/橋本駅_(神奈川県),medium
+戸塚,JO10 JS10 JT06,JO10 JS10 JT06,yes,JR East lines (横須賀・総武快速線/湘南新宿ライン/東海道線) share one paid area; change inside the gates,,rule: one JR East station,medium
+大船,JO09 JS09 JT07 JI01,JO09 JS09 JT07 JI01,yes,JR East lines (横須賀・総武快速線/湘南新宿ライン/東海道線/根岸線) share one paid area; change inside the gates,,rule: one JR East station,medium
+茅ケ崎,JT10 JG01,JT10 JG01,yes,"same JR station: 東海道線 tracks 5/6, 相模線 tracks 1/2",,https://ja.wikipedia.org/wiki/茅ケ崎駅,medium
+尾久,JU03 JP03,JU03 JP03,yes,JR East lines (宇都宮・高崎線/高崎線) share one paid area; change inside the gates,,rule: one JR East station,medium
+旗の台,OM06,IK05,yes,escalator and lift from the 大井町線 platform down to the 池上線 platforms (Tokyu; gate status not stated),,https://ja.wikipedia.org/wiki/旗の台駅,low
+大岡山,OM08,MG06,yes,"same operator (Tokyu); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
+自由が丘,OM10,TQ07,yes,"same operator (Tokyu); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
+多摩川,TM01,MG09,yes,mostly without passing a gate; lift between the elevated and underground platforms,,https://ja.wikipedia.org/wiki/多摩川駅,medium
+多摩川,TM01,TQ09,yes,mostly without passing a gate; lift between the elevated and underground platforms,,https://ja.wikipedia.org/wiki/多摩川駅,medium
+多摩川,MG09,TQ09,yes,"same elevated island platforms (2 faces, 4 tracks)",,https://ja.wikipedia.org/wiki/多摩川駅,medium
+田園調布,MG08,TQ08,yes,"same island platforms, cross-platform (横浜・日吉方面 ↔ 渋谷・目黒方面)",,https://ja.wikipedia.org/wiki/田園調布駅,high
+新丸子,MG10,TQ10,yes,"same operator (Tokyu); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
+元住吉,MG12,TQ12,yes,"same operator (Tokyu); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
+日吉,MG13,SH03,yes,same platforms,,https://ja.wikipedia.org/wiki/日吉駅_(神奈川県),medium
+日吉,MG13,TQ13,yes,"shared 2 island platforms (東横線 outer, 目黒線 inner); 東急新横浜線 trains use both",,https://ja.wikipedia.org/wiki/日吉駅_(神奈川県),medium
+日吉,SH03,TQ13,yes,same platforms (東急新横浜線 through trains use both pairs of tracks),,https://ja.wikipedia.org/wiki/日吉駅_(神奈川県),medium
+佐倉,JW06 JF33,JW06 JF33,yes,"same JR station: 総武本線 tracks 1/4, 成田線 tracks 2/3",,https://ja.wikipedia.org/wiki/佐倉駅,medium
+拝島,JV55 JY04 JR55,JV55 JY04 JR55,yes,"same JR gates: 五日市線 track 1, 青梅線 2/3, 八高線 4/5 (西武拝島線 tracks 6/7 has separate gates, no transfer gate)",,https://ja.wikipedia.org/wiki/拝島駅,high
+高麗川,JY09 JD11,JY09 JD11,yes,same JR station (junction of 川越線 and 八高線),,https://ja.wikipedia.org/wiki/高麗川駅,medium
+東京,J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,大手町 東西線 T09,no,JR 日本橋口 → 永代通り地下通路 → 東西線大手町駅 (JR↔東西線 through-ticketing),,https://ja.wikipedia.org/wiki/東京駅 https://ja.wikipedia.org/wiki/大手町駅_(東京都),medium
+浜松町,J28 JK23,大門 浅草線/大江戸線 (A09 E20),no,JR 中央口 → 世界貿易センタービル connecting passage → 都営大門駅 (gate status not stated),,https://ja.wikipedia.org/wiki/浜松町駅,low
+高輪ゲートウェイ,J26 JK21,泉岳寺 浅草線 (A07),no,no direct passage; via the street,,https://ja.wikipedia.org/wiki/高輪ゲートウェイ駅,medium
+有楽町,Y18,日比谷 日比谷線/千代田線/三田線 (H08 C09 I08),no,leave the gates; underground passage (60-min out-of-gate for Metro lines),,https://ja.wikipedia.org/wiki/有楽町駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
+溝の口,DT10,武蔵溝ノ口 JR南武線 (not in game),no,キラリデッキ pedestrian deck from 東口/南口 to JR武蔵溝ノ口,,https://ja.wikipedia.org/wiki/溝の口駅,medium
+大門,A09,浜松町 JR (JK23 J28),no,大門 JR浜松町駅方面改札 → 世界貿易センタービル passage → JR浜松町 中央口,,https://ja.wikipedia.org/wiki/大門駅_(東京都) https://ja.wikipedia.org/wiki/浜松町駅,low
+春日,E07,後楽園 丸ノ内線/南北線 (M22 N11),no,大江戸線 platform centre → stairs down → Toei-run 連絡改札 → 後楽園駅 (Metro lists 後楽園–春日 as a 60-min IC out-of-gate pair),,https://ja.wikipedia.org/wiki/春日駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
+都賀,JW03,千葉都市モノレール 都賀,no,JR東口 → モノレール連絡通路 → monorail gate,,https://ja.wikipedia.org/wiki/都賀駅,medium
+京急蒲田,AP11,蒲田 (JR JK / 東急 IK TM),no,street walk between separate stations (or bus 蒲3x from 東口),800,https://ja.wikipedia.org/wiki/京急蒲田駅,low
+天空橋,AP15,東京モノレール 天空橋,yes,Keikyu→Monorail via dedicated transfer gate; Monorail→Keikyu must exit at HICity口 and re-enter,,https://ja.wikipedia.org/wiki/天空橋駅,medium
+曳舟,KA04,東武スカイツリーライン (伊勢崎線) 曳舟,yes,same station; 亀戸線 terminates on track 5,,https://ja.wikipedia.org/wiki/曳舟駅,medium
+羽田空港第3ターミナル,AP16,東京モノレール 羽田空港第3ターミナル,no,separate gates via terminal building; no 連絡運輸,,https://ja.wikipedia.org/wiki/羽田空港第3ターミナル駅,medium
+京成高砂,KM10,"京成本線 / 北総線 / スカイアクセス線 (tracks 1-4, not in game)",no,"金町線 (track 5, the game stop) ↔ 本線 via separate 金町線改札; out-of-gate transfer allowed within 60 min on same ticket",,https://ja.wikipedia.org/wiki/京成高砂駅,medium
+京成金町,KM51,金町 (JR JL21),no,across station plaza to JR金町 南口,,https://ja.wikipedia.org/wiki/京成金町駅,low
+白糸台,SW04,京王線 武蔵野台 / 多磨霊園,no,street walk ~600 m; no official transfer,,https://ja.wikipedia.org/wiki/白糸台駅,low
+小田急永山,OT05,京王相模原線 京王永山,no,station buildings nearly integrated; adjacent separate gates on shared concourse,,https://ja.wikipedia.org/wiki/永山駅_(東京都),low
+小田急多摩センター,OT06,京王相模原線 京王多摩センター,no,小田急西口改札 ↔ 京王中央口改札 on the same passage,,https://ja.wikipedia.org/wiki/多摩センター駅,medium
+小田急多摩センター,OT06,多摩都市モノレール 多摩センター,no,"pedestrian deck, uncovered",200,https://ja.wikipedia.org/wiki/多摩センター駅,medium
+浜川崎,JQ08,南武支線 浜川崎,no,separate gates across a road; must exit (IC: walk past simple Suica readers without tapping),,https://ja.wikipedia.org/wiki/浜川崎駅,medium
+越生,JY11,東武越生線 越生,yes,separate gates since 2019; tap IC at connecting reader,,https://ja.wikipedia.org/wiki/越生駅,medium
+寄居,JY17,秩父鉄道 / 東武東上線 寄居,yes,"inside gates, but IC must tap out and in at each company's simple reader",,https://ja.wikipedia.org/wiki/寄居駅,medium
+五井,JZ06,小湊鐵道線 五井,yes,dedicated JR/小湊 transfer gate with simple Suica reader,,https://ja.wikipedia.org/wiki/五井駅,medium
+小川町,JY14,東武東上線 小川町,yes,transfer gate on connecting footbridge; IC must tap simple reader there,,https://ja.wikipedia.org/wiki/小川町駅_(埼玉県),medium

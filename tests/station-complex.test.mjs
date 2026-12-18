@@ -14,7 +14,7 @@ const {Course}=await import('../src/course.ts')
 const {Ground}=await import('../src/infrastructure/ground.ts')
 const {stationSurvey}=await import('../src/station-access/atlas.ts')
 const {complexPlan,coursesAt,handBuilt,sourcedRoutes,lineOf}=await import('../src/station-access/complex-plan.ts')
-const {Complex,ComplexWalk,staysBelow}=await import('../src/station-access/complex.ts')
+const {Complex,ComplexWalk,staysBelow,unverified}=await import('../src/station-access/complex.ts')
 const S=await import('../src/station-access/exit-street.ts')
 const {ExitStreetView}=await import('../src/station-access/exit-street-view.ts')
 const {GuidedView}=await import('../src/station-access/guided-view.ts')
@@ -63,7 +63,11 @@ test('every exit route ends exactly at its real exit position, from the concours
       assert.ok(w.end,`${c.plan.station} ${from}→${e.label}`)
       const p=w.sample()
       assert.ok(close(p.x,e.x)&&close(p.z,e.z),`${c.plan.station} ${e.label} ends at (${p.x.toFixed(2)},${p.z.toFixed(2)}) not (${e.x.toFixed(2)},${e.z.toFixed(2)})`)
-      assert.equal(p.y,staysBelow(e)?f.concourse*4:0,'street exits come up to street level')
+      // A street exit comes up to street level. One that stays below (underground mall, another
+      // station's concourse) ends on the concourse its corridor leaves from: the nearest line's,
+      // which is not necessarily the line the walk started on (新橋: JR → the Ginza line's B1 mall).
+      assert.equal(p.y,staysBelow(e)?c.concourse.get(c.exitLine.get(e.key))*4:0,'street exits come up to street level')
+      if(e.connects==='underground_mall'&&[...c.concourse.values()].some(v=>v<0))assert.ok(p.y<0,`${c.plan.station} ${e.label} underground mall below ground`)
       assert.equal(w.paid,false)
       assert.equal(taps,from.startsWith('P:')?1:0);assert.deepEqual(crossed,from.startsWith('P:')?[false]:[])
       n++
@@ -107,13 +111,38 @@ test('sourced complexes: cross-platform at Omotesando, stacked levels at Akasaka
   assert.ok(down.path.some(n=>n.startsWith('Y:')),'via the stairs between levels')
   // Omotesando: the other island is reached through the shared paid concourse, not a gate.
   assert.equal(new ComplexWalk(om,'P:G-','P:Z+').readers.length,0)
-  // Chiyoda line at Omotesando and the other Kudanshita pairs are unsourced: schematic via gates.
-  assert.equal(new ComplexWalk(om,'P:G-','P:C+').readers.length,2)
-  assert.equal(new ComplexWalk(ku,'P:Z+','P:S+').readers.length,2)
+  // The other pairs come from the transfer survey (transfers.csv), not from the layout routes:
+  // 表参道 G↔C is a Metro in-gate change; 九段下 has one 3-line common gate since 2020-03-14,
+  // so Z↔S in the other directions is paid too. Both are surveyed, not schematic.
+  for(const [c,a,b] of [[om,'G-','C+'],[ku,'Z+','S+'],[ku,'T+','Z-']]){
+    const l=c.linkFor(a,b);assert.ok(l&&l.paid&&!l.schematic&&l.kind==='concourse',`${c.plan.station} ${a}→${b} surveyed paid`)
+    assert.equal(new ComplexWalk(c,'P:'+a,'P:'+b).readers.length,0)
+  }
+  // The survey refines the sourced routes and does not contradict them (a contradiction would show as low confidence).
+  for(const [name,r] of Object.entries(sourcedRoutes))for(const p of r.pairs){
+    const l=get(name).linkFor(p.a,p.b);assert.equal(l.confidence,r.confidence,`${name} ${p.a}–${p.b}`);assert.ok(!/transfers\.csv says/.test(l.summary))
+  }
   for(const [name,r] of Object.entries(sourcedRoutes)){
     const c=get(name)
     for(const p of r.pairs)assert.ok(c.face(p.a)&&c.face(p.b),`${name} serves ${p.a} and ${p.b}`)
   }
+})
+
+test('the transfer survey decides paid/unpaid over the schematic default, and low-confidence rows are labelled',()=>{
+  const get=n=>complexes.find(c=>c.plan.station===n)
+  // 新橋 銀座線↔浅草線: Metro↔Toei out-of-gate (Tokyo Metro's IC list, high): two gates, but not schematic.
+  const sb=get('新橋'),ga=sb.linkFor('G-','A+')
+  assert.ok(ga&&ga.paid===false&&ga.schematic===false&&ga.confidence==='high')
+  const w=new ComplexWalk(sb,'P:G-','P:A+');assert.equal(w.readers.length,2);assert.ok(w.path.includes('G:G')&&w.path.includes('G:A'))
+  // JR lines share one paid area (rule row, medium): 山手線 ↔ 京浜東北線 stays inside the gates.
+  const jr=sb.linkFor('J+','JK+')??sb.linkFor('J+','JK-');assert.ok(jr?.paid,'JR↔JR paid')
+  // Every face pair the survey covers gets the survey's call; low-confidence ones are flagged for the HUD.
+  let surveyed=0,low=0
+  for(const c of complexes)for(const l of c.plan.links){if(!l.source.includes('docs/stations/layouts'))surveyed++;if(unverified(l))low++}
+  assert.ok(surveyed>=150,`${surveyed} surveyed links`);assert.ok(low>0)
+  // 神保町 三田線↔新宿線 is the same-operator rule (assumed, low): paid, but flagged unverified.
+  const jb=get('神保町').plan.links.find(l=>l.a[0]!==l.b[0]&&/^[IS][+-]$/.test(l.a)&&/^[IS][+-]$/.test(l.b))
+  assert.ok(jb&&jb.paid&&jb.confidence==='low'&&unverified(jb))
 })
 
 function streetFor(c,e){

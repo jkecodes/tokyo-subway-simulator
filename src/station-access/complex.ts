@@ -28,6 +28,8 @@ export interface Face{
 }
 export type LinkKind='cross'|'stairs'|'concourse'
 export interface Link{a:string;b:string;paid:boolean;kind:LinkKind;summary?:string;source:string;confidence:'high'|'medium'|'low';schematic:boolean}
+/** A link the HUD labels unverified: a low-confidence row (rule default, unchecked) or a survey note asking to verify. */
+export const unverified=(l:Link)=>l.confidence==='low'||/\bverify\b/i.test(l.summary??'')
 export interface ComplexPlan{station:string;faces:Face[];exits:RealExit[];links:Link[];inward?:Record<string,[number,number]>}
 /** Floors from rail height above (+) or below (−) the ground, in metres. */
 export function floorsFor(relative:number){
@@ -45,6 +47,10 @@ export class Complex{
   readonly lines:string[]
   /** Exit key → the direction from the exit into the station (unit, plan). */
   readonly inward=new Map<string,[number,number]>()
+  /** Exit key → the line whose unpaid concourse the exit corridor leaves from (the nearest one). */
+  readonly exitLine=new Map<string,string>()
+  /** Line → its schematic concourse floor. An exit that stays below ground ends at this floor of its `exitLine`. */
+  readonly concourse=new Map<string,number>()
   constructor(plan:ComplexPlan){
     this.plan=plan
     const nodes:Record<string,WalkNode>={},edges:WalkNet['edges']=[],gates:string[]=[]
@@ -60,6 +66,7 @@ export class Complex{
       // Each line's concourse sits beside the others (6 m apart) so no two nodes coincide.
       const px=-az,pz=ax,off=n*6
       group.set(line,{x:x+px*off,z:z+pz*off,ax,az,px,pz,concourse:Math.max(...fs.map(f=>f.concourse))})
+      this.concourse.set(line,group.get(line)!.concourse)
     })
     for(const f of plan.faces){
       const g=group.get(f.line)!,run=runFor(f.concourse-f.floor)
@@ -87,17 +94,19 @@ export class Complex{
       }else if(l.paid)E('K:'+a.line,'K:'+b.line,3)
     }
     for(const e of plan.exits){
+      // The nearest line's concourse; an underground mall joins the nearest underground concourse if any line has one.
+      const below=staysBelow(e),under=e.connects==='underground_mall'&&[...group.values()].some(g=>g.concourse<0)
       let best=lines[0],bd=Infinity
-      for(const [line,g] of group){const d=Math.hypot(e.x-g.x,e.z-g.z);if(d<bd){bd=d;best=line}}
+      for(const [line,g] of group){if(under&&g.concourse>=0)continue;const d=Math.hypot(e.x-g.x,e.z-g.z);if(d<bd){bd=d;best=line}}
       const g=group.get(best)!,C=g.concourse,along=Math.max(-90,Math.min(90,(e.x-g.x)*g.ax+(e.z-g.z)*g.az))
       const ax=g.x+g.ax*along,az=g.z+g.az*along
-      const below=staysBelow(e),floor=below?C:0,run=floor===C?4:runFor(floor-C)
+      const floor=below?C:0,run=floor===C?4:runFor(floor-C)
       let [ux,uz]=plan.inward?.[e.key]??unit(ax-e.x,az-e.z)
       if(!plan.inward?.[e.key]&&Math.hypot(ax-e.x,az-e.z)<run+2){
         // Exit almost over the concourse axis: go in sideways, toward the axis side it lies on.
         const side=Math.sign((e.x-g.x)*g.px+(e.z-g.z)*g.pz)||1;ux=-g.px*side;uz=-g.pz*side
       }
-      this.inward.set(e.key,[ux,uz])
+      this.inward.set(e.key,[ux,uz]);this.exitLine.set(e.key,best)
       const fx=e.x+ux*run,fz=e.z+uz*run
       N('E:'+e.key,e.x,e.z,floor);N('F:'+e.key,fx,fz,C)
       const u='U:'+best
@@ -115,16 +124,32 @@ export class Complex{
   }
   face(id:string){return this.plan.faces.find(f=>f.id===id)}
   exit(key:string){return this.plan.exits.find(e=>e.key===key)}
-  /** Shortest walk; never passes through another platform or exit on the way. */
+  /** Lines a walk node belongs to (undefined for exit nodes). Ids: P/S:<face>, K/G/U:<line>, X/Y:<face>:<face>. */
+  private linesOf(id:string):string[]|undefined{
+    const kind=id[0],rest=id.slice(2)
+    if(kind==='P'||kind==='S'){const f=this.face(rest);return f&&[f.line]}
+    if(kind==='K'||kind==='G'||kind==='U')return [rest]
+    if(kind==='X'||kind==='Y'){const fs=rest.split(':').map(x=>this.face(x));return fs.every(Boolean)?fs.map(f=>f!.line):undefined}
+    return undefined
+  }
+  /** Shortest walk; never passes through another platform or exit on the way. A platform-to-platform
+   * transfer uses only the two lines' own platforms, concourses, gates and their link: the transfer
+   * survey states paid/unpaid per pair, so the walk must not borrow a third line's paid area or gate
+   * (that would turn a surveyed out-of-gate change into a paid one, or exit through the wrong gate). */
   route(from:string,to:string){
     if(from===to)throw Error('Already here')
     const ends=new Set(Object.keys(this.net.nodes).filter(k=>k.startsWith('P:')||k.startsWith('E:')))
+    let allowed=(_:string)=>true
+    if(from.startsWith('P:')&&to.startsWith('P:')){
+      const pair=new Set([...this.linesOf(from)??[],...this.linesOf(to)??[]])
+      allowed=id=>this.linesOf(id)?.every(l=>pair.has(l))??false
+    }
     const queue:[number,string,string[]][]=[[0,from,[from]]],seen=new Set<string>()
     while(queue.length){
       queue.sort((a,b)=>b[0]-a[0]);const [d,a,path]=queue.pop()!
       if(a===to)return path
       if(seen.has(a))continue;seen.add(a)
-      for(const e of this.graph.get(a)??[])if(!seen.has(e.to)&&(!ends.has(e.to)||e.to===to))queue.push([d+e.distance,e.to,[...path,e.to]])
+      for(const e of this.graph.get(a)??[])if(!seen.has(e.to)&&(!ends.has(e.to)||e.to===to)&&allowed(e.to))queue.push([d+e.distance,e.to,[...path,e.to]])
     }
     throw Error('No route in the complex')
   }
