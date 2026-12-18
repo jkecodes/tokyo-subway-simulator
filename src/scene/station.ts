@@ -12,6 +12,8 @@ import {gapAt,gateOfTunnel} from './way.ts'
 import {type Network,clamp} from '../lines.ts'
 import type {Surfaces} from './materials.ts'
 import {signs,type BoardService} from './signs.ts'
+import {stationFinishes} from './station-surfaces.ts'
+import {stationFinish,finishKeys,mixColor,litColor,type FinishProfile} from '../station-realism/operator-finish.ts'
 
 /** Tile, trim, lower dado and ceiling colours for a line without a hand-tuned theme, from its colour. */
 function stationTheme(hex:string):[number,number,number,number]{
@@ -74,6 +76,8 @@ export class Station {
   private readonly group:T.Group
   readonly placement=new StationFurniture()
   private readonly kanda:ReturnType<typeof kandaFace>
+  /** Wall, column, ceiling, light and sign-backing finish of this platform face (station or operator group). */
+  private readonly body:FinishProfile
   private wallArea=false
   private last=0
   private jobs:(()=>void)[]=[]
@@ -83,6 +87,7 @@ export class Station {
     this.side=st.side;this.kanda=kandaFace(st.stop.code,c.dir)
     this.seed=st.i*23+c.line.code.charCodeAt(0)*31
     this.palette=landmarks[st.stop.code]??themes[c.line.code]??stationTheme(c.line.color)
+    this.body=stationFinish(st.stop,c.line.code)
     this.stacked=st.layout==='stacked'
     this.luxury=isLuxuryStation(st.stop.name)
     this.historic=['浅草','田原町','稲荷町','上野','門前仲町','浅草橋'].includes(st.stop.name)
@@ -102,10 +107,12 @@ export class Station {
     // PBR channels on separate frames instead of making the first platform
     // draw upload them along with all the new vertex buffers.
     if(renderer){
-      const finish=kit.material(this.wallFinish())
-      if(finish instanceof T.MeshStandardMaterial){
-        for(const source of [finish.map,finish.normalMap,finish.roughnessMap])
-          if(source)this.jobs.push(()=>renderer.initTexture(source))
+      for(const key of finishKeys(this.body)){
+        const finish=kit.material(key)
+        if(finish instanceof T.MeshStandardMaterial){
+          for(const source of new Set([finish.map,finish.normalMap,finish.roughnessMap]))
+            if(source)this.jobs.push(()=>renderer.initTexture(source))
+        }
       }
       const decorative=st.stop.code==='G09'?['street-print','jade-post']:st.stop.code==='G10'?['ochre-post']:[]
       for(const key of decorative)this.jobs.push(()=>renderer.initTexture(kit.material(key).map!))
@@ -151,8 +158,20 @@ export class Station {
     }
     for(const m of p.fit(this.a,this.z))this.vending(m.d,m.x,m.s)
   }
-  private wallFinish(){
-    return this.luxury?'porcelain':this.historic?'tile':this.metal?'cement':'tile'
+  /** A surface colour as seen under this profile's lamp colour temperature (vertex tint only, no extra lights). */
+  private lit(color:number){
+    return litColor(color,this.body.light.tint,this.body.light.wash)
+  }
+  /** Station-scope profiles own their colours; a group palette keeps a landmark's or line's tint in it. */
+  private tone(own:number,line:number|undefined,share:number){
+    return this.body.scope==='station'||line===undefined?own:mixColor(own,line,share)
+  }
+  /** A flat face across the track (end walls), split into finish-sized panels so the pattern keeps its scale. */
+  private panels(key:keyof typeof stationFinishes,d:number,x:number,y0:number,y1:number,width:number,depth:number,color:number){
+    const cell=stationFinishes[key].repeatMetres*this.body.wall.scale
+    const nx=Math.max(1,Math.round(width/cell)),ny=Math.max(1,Math.round((y1-y0)/cell))
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)
+      this.batch.box(key,d,x-width/2+(i+.5)*width/nx,y0+(j+.5)*(y1-y0)/ny,width/nx,(y1-y0)/ny,depth,color)
   }
   private platform(){
     const {batch:b,a,z,wall,farWall,side,gap,y,floor:f,st,edge:e}=this
@@ -160,7 +179,7 @@ export class Station {
     const luminous=(d:number)=>{
       const pool=Math.cos((d-st.d)*Math.PI/5.8)**2
       const sideLight=.35+.5*pool
-      return (.91+sideLight*.39)*(['G09','G10','E28'].includes(st.stop.code)?1.25:1)
+      return (.91+sideLight*.39)*(['G09','G10','E28'].includes(st.stop.code)?1.25:1)*this.body.light.intensity
     }
     const apron=(left:number,right:number)=>{
       b.sweep('cement',a,z,[[left,-.39,.17],[left,.37,.38],[left+.135,f-.15,.54],[right-.135,f-.15,.54],[right,.37,.38],[right,-.39,.17]],0xa4a39d,2)
@@ -192,10 +211,11 @@ export class Station {
     else {apron(wall,-e);if(!this.stacked)apron(gap+e,farWall)}
     b.sweep('bed',a,z,[[wall,-.41],[farWall,-.41]],0x4f4e4c,2.8)
     const ginza=st.stop.code==='G09',kyobashi=st.stop.code==='G10'
-    const wallMat=this.wallFinish(),profile=visualProfile(st.stop)
+    const profile=visualProfile(st.stop),body=this.body.wall
     for(const [x,sign] of [[wall,1],[farWall,-1]]){
       const high=this.elevated?(this.shibuya?1.68:f+1.63):y
-      const finish=landmarks[st.stop.code]?tiles:this.luxury?0xb8c1ce:tiles
+      const finish=this.lit(landmarks[st.stop.code]&&this.body.scope==='group'?tiles:
+        this.tone(body.tint,this.luxury?0xb8c1ce:tiles,this.luxury?.45:.35))
       const section:ProfilePoint[]=[[x,-.36,.50],[x,.86,.72],[x,1.36,.91],[x,2.7,1.08],[x,high,.77]]
       if(profile?.wall==='showa-windows'){
         b.sweep('sf-kanda-glass',a,z,section,0xffffff,4,1.6,undefined,luminous)
@@ -208,7 +228,13 @@ export class Station {
             b.box('base',at,x+.009*sign,(f+high)/2,.014,high-f,.012,0xa4a6a3)
           }
         }
-      }else b.sweep(wallMat,a,z,[[x,-.36,.19],[x,.86,.52],[x,1.36,.83],[x,2.7,1.19],[x,high,.53]],finish,b.kit.tile[wallMat],1.6,undefined,luminous)
+      }else{
+        // Operator/station finish (station-finishes.md). An optional plinth runs to dado.height above the floor.
+        const dado=body.dado,top=dado&&f+dado.height<high-.3?f+dado.height:undefined
+        const upper:ProfilePoint[]=top===undefined?section:[[x,top,.74],...section.filter(p=>p[1]>top+.05)]
+        if(top!==undefined)b.sweep(dado!.key,a,z,[[x+.006*sign,-.36,.5],[x+.006*sign,top,.7]],this.lit(this.tone(dado!.tint,dark,.25)),stationFinishes[dado!.key].repeatMetres,1.6,undefined,luminous)
+        b.sweep(body.key,a,z,upper,finish,stationFinishes[body.key].repeatMetres*body.scale,1.6,undefined,luminous)
+      }
       const bands=ginza?[[.89,.2,dark],[3.91,.255,trim],[3.73,.052,0x908a7c]]:
         kyobashi?[[f+.11,.22,dark],[3.53,.17,0x795d41],[3.76,.27,0xb6a28a]]:[[f+.11,.22,dark],[f+.48,.056,trim],[3.34,.11,trim],[3.5,.03,dark]]
       if(kyobashi)b.sweep('strip',a,z,[[x+.037*sign,3.35],[x+.037*sign,3.53]],0xffb260)
@@ -242,7 +268,7 @@ export class Station {
             b.face('street-print',d+2.35,x+.038*sign,2.26,9.29,2.91,facing)
             b.face('glass',d+2.35,x+.043*sign,2.26,9.29,2.91,facing,0x485667)
           }else if(bay===2||Math.abs(d-st.d)<1||d+2.52>z){
-            b.box('steel',d,x+.08*sign,2.48,.127,.846,3.82,0x44494d)
+            b.box('steel',d,x+.08*sign,2.48,.127,.846,3.82,this.body.sign.backing)
             this.protectedFace('name',this.labels.name,d,x+.151*sign,2.48,3.74,.775,facing)
           }else if(bay===5){
             posters(d,2.48,.068)
@@ -253,14 +279,14 @@ export class Station {
         if(!this.elevated){
           const h=2.49
           if(isLabel){
-            b.box('steel',d,x+.073*sign,h,.126,.861,3.96,0x333c44)
+            b.box('steel',d,x+.073*sign,h,.126,.861,3.96,this.body.sign.backing)
             this.protectedFace('name',this.labels.name,d,x+.145*sign,h,3.83,.8,facing)
           }else if(index%5===2&&side<0){
             const kind=wallMaps++%3
             const key=kind===0?this.labels.area??this.labels.map:kind===1?this.labels.directory??this.labels.map:this.labels.map
             const wide=key===this.labels.map?4.53:3.27,tall=key===this.labels.map?1.13:1.63
             if(key===this.labels.area&&sign===1)this.wallArea=true
-            b.box('paint',d,x+.113*sign,h,.2,tall+.12,wide+.11,0x32353d)
+            b.box('paint',d,x+.113*sign,h,.2,tall+.12,wide+.11,mixColor(this.body.sign.backing,0x32353d,.3))
             this.protectedFace('map',key,d,x+.227*sign,h,wide,tall,facing)
           }else{
             posters(d,h,.061)
@@ -268,9 +294,9 @@ export class Station {
           b.box('base',d+2.32,x+.023*sign,high/2,.048,high,.029,0x62676b)
           if(this.luxury)b.box('steel',d+2.22,x+.068*sign,high/2,.074,high,.1,0x8a8172)
         }else{
-          b.box('steel',d,x+sign*.15,high/2+.66,.17,high+1.4,.14,0x788282)
+          b.box('steel',d,x+sign*.15,high/2+.66,.17,high+1.4,.14,mixColor(0x788282,this.body.column.tint,.4))
           if(isLabel){
-            b.box('paint',d,x+.21*sign,2.7,.11,.81,3.64,0x1a2025)
+            b.box('paint',d,x+.21*sign,2.7,.11,.81,3.64,mixColor(this.body.sign.backing,0,.35))
             this.protectedFace('name',this.labels.name,d,x+.28*sign,2.7,3.53,.735,facing)
           }else if(openBays++%3===0){
             // Paired clip frames on the column, keeping views between bays.
@@ -471,7 +497,10 @@ export class Station {
     const column=s>0?e+2.5:-(e+2.35)
     const theme=(this.seed%5+5)%5
     const ginza=st.stop.code==='G09',kyobashi=st.stop.code==='G10',tochomae=st.stop.code==='E28'
-    const round=!ginza&&!kyobashi&&(this.luxury||this.c.line.code==='E'||theme===1)
+    // Reviewed bespoke columns (Kanda Metro glass, Ginza/Kyobashi light posts, Tochomae) keep their own shape;
+    // every other column takes the cladding form of its finish profile.
+    const bespoke=!!(this.kanda&&!this.kanda.jr)||ginza||kyobashi||tochomae,clad=this.body.column
+    const round=bespoke?!ginza&&!kyobashi&&(this.luxury||this.c.line.code==='E'||theme===1):clad.form.endsWith('round')
     const height=y-f
     const start=st.d-count*6.2
     const maps:(()=>void)[]=[],benches:(()=>void)[]=[]
@@ -490,7 +519,7 @@ export class Station {
         if(nearStair&&Math.abs(x-spec.x)<spec.width*.5+.44)continue
         this.placement.reserve('column',boxAt(d,x,.57,.57))
         const radius=tochomae?.39:.274+(theme===3?.07:0)
-        const paint=st.stop.code==='E23'?0x2c2b30:this.luxury?0xc1bab1:this.historic?0x963d2b:tiles
+        const paint=bespoke?(st.stop.code==='E23'?0x2c2b30:this.luxury?0xc1bab1:this.historic?0x963d2b:tiles):this.lit(clad.joint)
         const delta=x===column?-s:s
         const pole=(h:number,thick:number,extra:number,mat:string,color:number)=>{
           if(round)b.pole(mat,d,x,h,radius+extra,thick,color)
@@ -528,7 +557,19 @@ export class Station {
           for(let dy=1.02;dy<height-.12;dy+=1.04)pole(f+dy,.014,.004,'paint',0x545a5d)
           pole(y-.19,.38,.041,'steel',0x525656)
         }else{
-          pole(f+.17,.34,.023,'steel',0x505962)
+          // Cladding around the unchanged structure: split into finish-sized courses so the pattern keeps its scale.
+          const tone=this.lit(st.stop.code==='E23'?0x2c2b30:this.historic?mixColor(clad.tint,0x963d2b,.6):
+            this.luxury&&this.body.scope==='group'?mixColor(clad.tint,0xc1bab1,.5):
+            landmarks[st.stop.code]&&this.body.scope==='group'?tiles:this.tone(clad.tint,tiles,.2))
+          const lo=f+.34,hi=y-.44,span=hi-lo,r=radius+.008
+          const course=clad.form==='tiled-square'?stationFinishes[clad.key].repeatMetres:clad.form==='clad-square'?1.2:clad.form==='smooth-round'?1:0
+          const n=course?Math.max(2,Math.round(span/course)):1
+          for(let k=0;k<n;k++){
+            const mid=lo+span*(k+.5)/n,h=span/n-(n>1?.012:0)
+            if(round)b.pole(clad.key,d,x,mid,r,h,tone)
+            else b.box(clad.key,d,x,mid,r*2,h,r*2,tone)
+          }
+          pole(f+.17,.34,.023,'steel',clad.foot)
           pole(y-.22,.44,.045,'paint',dark)
           pole(y-.5,.096,.012,'paint',trim)
           pole(y-.6,.043,.012,'steel',0xbcc2c5)
@@ -539,9 +580,9 @@ export class Station {
         }
         b.face('shadow',d,x,f+.026,2,1.7,0,0xffffff,-HALF)
         const signX=x+delta*(radius+(this.kanda?.jr===false?.055:.025))
-        b.box('steel',d,signX,f+1.6,.042,1.52,.408,0x8d979b)
+        b.box('steel',d,signX,f+1.6,.042,1.52,.408,this.body.sign.frame)
         this.protectedFace('column',this.labels.pole,d,signX+delta*.024,f+1.6,.372,1.485,delta*HALF)
-        b.box('steel',d,signX,f+.712,.039,.118,.404,0x84898c)
+        b.box('steel',d,signX,f+.712,.039,.118,.404,mixColor(this.body.sign.frame,0x84898c,.5))
         b.face(this.labels.operator,d,signX+delta*.021,f+.712,.382,.104,delta*HALF)
         if(i%4===3){
           b.box('red',d,x-delta*(radius+.04),f+1.14,.12,.48,.23,tint(0x881816,.4))
@@ -560,7 +601,7 @@ export class Station {
         const area=i%8===2?this.labels.area??this.labels.directory:undefined
         const at=this.placement.site(d+3.1,x,area?1.72:2.12,.15,this.a,this.z)
         if(at===undefined)return
-        b.box('paint',at,x,f+1.49,.132,area?1.72:1.12,area?3.35:4.15,0x3b4248)
+        b.box('paint',at,x,f+1.49,.132,area?1.72:1.12,area?3.35:4.15,mixColor(this.body.sign.backing,0x3b4248,.3))
         this.protectedFace('map',area??this.labels.map,at,x-s*.075,f+1.49,area?3.2:4,area?1.6:1,-s*HALF)
         if(this.labels.directory)this.protectedFace('map',this.labels.directory,at,x+s*.075,f+1.49,area?3.2:4,area?1.6:1,s*HALF)
         for(const o of [-1,1])b.box('steel',at+o*1.7,x,f+.52,.085,1.04,.085,0x636a70)
@@ -638,7 +679,9 @@ export class Station {
   }
   private canopy(){
     const {batch:b,side:s,st,a,z,gap,wall,farWall,y,edge:e}=this
-    const ceiling=this.palette[3],opening=stairOpening(stationStairSpec(this.c,st))
+    const cl=this.body.ceiling,li=this.body.light,opening=stairOpening(stationStairSpec(this.c,st))
+    const ceiling=this.lit(landmarks[st.stop.code]&&this.body.scope==='group'?this.palette[3]:this.tone(cl.tint,this.palette[3],.25))
+    const member=this.lit(cl.member),own=this.body.scope==='station'
     const sweep=(key:string,a:number,z:number,pts:ProfilePoint[],color:number,tile=1,step=3.2)=>{
       for(const [start,end,part] of coveredRoof(a,z,pts,opening))b.sweep(key,start,end,part,color,tile,step)
     }
@@ -648,14 +691,38 @@ export class Station {
     const ginza=st.stop.code==='G09',kyobashi=st.stop.code==='G10',tochomae=st.stop.code==='E28'
     if(!this.shibuya){
       const roofMin=open?Math.max(wall,-4.6):wall-.24,roofMax=open?Math.min(farWall,gap+4.6):farWall+.24
-      sweep('cement',a,z,[[roofMin,y+.24,.48],[(roofMin+roofMax)/2,y+.24,1],[roofMax,y+.24,.48]],ceiling,2.3)
-      const div=ginza?1.44:kyobashi?1.16:this.luxury?.207:this.metal?.38:.56
-      for(let x=roofMin;x<roofMax;x+=div){
-        sweep('base',a,z,[[x,y+.1,.6],[x,y+.043],[x+div*(ginza||kyobashi?.992:.88),y+.043],[x+div,y+.107,.5]],ginza?0x202026:this.luxury?0xa69f8e:ceiling,1,4.2)
+      sweep(cl.key,a,z,[[roofMin,y+.24,.48],[(roofMin+roofMax)/2,y+.24,1],[roofMax,y+.24,.48]],ceiling,stationFinishes[cl.key].repeatMetres)
+      // Applied ceiling members by pattern (station-finishes.md). Kyobashi and group-level luxury
+      // stations keep their reviewed slat pitch; the soffit finish above shows between members.
+      const pattern=kyobashi||(this.luxury&&!own)?'slats':cl.pattern
+      const div=kyobashi?1.16:this.luxury&&!own?.207:cl.pitch
+      const slatColor=ginza?0x202026:this.luxury&&!own?0xa69f8e:member
+      const depth=pattern==='louvre'?.2:pattern==='coffer'||pattern==='deck'?.16:.06
+      if(pattern==='slats'||pattern==='grid')for(let x=roofMin;x<roofMax;x+=div){
+        sweep('base',a,z,[[x,y+.1,.6],[x,y+.043],[x+div*(ginza||kyobashi?.992:.88),y+.043],[x+div,y+.107,.5]],slatColor,1,4.2)
+      }else if(pattern==='louvre'||pattern==='coffer'||pattern==='deck'||pattern==='lattice'){
+        const fin=pattern==='louvre'?.022:.06
+        for(let x=roofMin+div/2;x<roofMax;x+=div)sweep('base',a,z,[[x-fin/2,y+.2],[x-fin/2,y+.2-depth],[x+fin/2,y+.2-depth],[x+fin/2,y+.2]],slatColor,1,4.2)
+      }
+      const clear=(d:number,reach:number)=>d+reach<opening.a-.1||d-reach>opening.z+.1
+      if(pattern==='grid'||pattern==='coffer'||pattern==='lattice'){
+        // Cross members over the full soffit width; none are drawn across the stair well.
+        const step=pattern==='grid'?Math.max(div,1):div
+        for(let d=a+step/2;d<z;d+=step){
+          if(!clear(d,.05))continue
+          b.box('base',d,(roofMin+roofMax)/2,y+.2-depth/2,roofMax-roofMin,depth,.05,slatColor)
+          if(pattern==='lattice'&&d+step<z&&clear(d+step/2,step/2+.05)){
+            // Two diagonals per bay turn each square into four triangles.
+            for(let x=roofMin;x+div<=roofMax+.01;x+=div){
+              b.rod('base',b.coord(d,x,y+.15),b.coord(d+step,x+div,y+.15),.02,slatColor,.045)
+              b.rod('base',b.coord(d+step,x,y+.15),b.coord(d,x+div,y+.15),.02,slatColor,.045)
+            }
+          }
+        }
       }
       for(let d=a;d<z;d+=2.8){
         if(d+1.41>opening.a&&d-1.41<opening.z)continue
-        b.box('steel',d,gap/2,y-.037,roofMax-roofMin,.137,.082,ginza?0x343336:this.metal?0x77838a:0x858478)
+        b.box('steel',d,gap/2,y-.037,roofMax-roofMin,.137,.082,ginza?0x343336:mixColor(this.metal?0x77838a:0x858478,cl.member,.5))
         if(ginza||kyobashi){
           for(const x of [e+.96,gap-e-.96]){
             b.box('paint',d,x,y-.205,2.12,.203,2.789,ginza?0xe5d8ba:0xf2e4d3)
@@ -677,11 +744,11 @@ export class Station {
         const h=4.67+Math.pow(Math.sin(PI*t),.54)*3.04+.79*Math.abs(Math.sin(t*2*PI))
         arch.push([x,h])
       }
-      sweep('porcelain',a,z,arch,0xfdffff,3.6,3)
+      sweep(cl.key,a,z,arch,this.lit(cl.tint),stationFinishes[cl.key].repeatMetres,3)
       for(let d=a;d<z;d+=2.8)for(let i=1;i<arch.length;i++){
         const [x0,y0]=arch[i-1],[x1,y1]=arch[i]
         if(inFlight(d,(x0+x1)/2,Math.abs(x1-x0)/2+.16,.16))continue
-        b.rod('paint',b.coord(d,x0,y0-.14),b.coord(d,x1,y1-.14),.11,0xf4f6f6,.31)
+        b.rod('paint',b.coord(d,x0,y0-.14),b.coord(d,x1,y1-.14),.11,this.lit(cl.member),.31)
       }
     }
     const lightY=this.shibuya?5.46:y-(ginza||kyobashi?.356:.26)
@@ -690,10 +757,14 @@ export class Station {
     if(ginza||kyobashi)xs.splice(0,xs.length,e+.115,gap-e-.115,...(kyobashi?[gap/2]:[]))
     for(const x of xs){
       sweep('steel',a,z,[[x-.145,lightY-.035],[x-.145,lightY+.091],[x+.145,lightY+.091],[x+.145,lightY-.035]],0x7b8081)
-      for(let d=st.d-Math.floor((st.half-1.4)/2.8)*2.8;d<z-1.16;d+=2.8){
-        if(inFlight(d,x,.19,1.4))continue
-        b.box('lamp',d,x,lightY,.182,.072,ginza||tochomae?2.792:this.luxury?2.738:2.46,ginza||kyobashi?0xffebcf:this.luxury?0xffedc8:0xdbeaff)
-        b.box('base',d+1.25,x,lightY-.013,.207,.085,.017,0x52565a)
+      // Fixture pitch, length and colour temperature come from the finish profile; same emissive boxes, no new lights.
+      const pitch=ginza||kyobashi?2.8:li.spacing
+      const len=ginza||tochomae?2.792:Math.min(pitch-.06,kyobashi?2.46:this.luxury&&!own?2.738:li.length)
+      const lamp=tint(ginza||kyobashi?0xffebcf:this.luxury&&!own?0xffedc8:li.tint,li.intensity)
+      for(let d=st.d-Math.floor((st.half-1.4)/pitch)*pitch;d<z-1.16;d+=pitch){
+        if(inFlight(d,x,.19,Math.max(1.4,len/2)))continue
+        b.box('lamp',d,x,lightY,.182,.072,len,lamp)
+        b.box('base',d+len/2+.02,x,lightY-.013,.207,.085,.017,0x52565a)
       }
     }
     if(!ginza&&!kyobashi)for(const x of this.stacked?[-s*1.2]:[-s*1.2,gap+s*1.2]){
@@ -704,7 +775,7 @@ export class Station {
       for(let d=a+2;d<z;d+=4.2){
         if(inFlight(d,x,.6,1.2))continue
         b.box('steel',d,x+.15,y-.318,.69,.065,.08,0x414447)
-        b.box('strip',d,x-.28,y-.182,.089,.08,2.2,0xd9e9fb)
+        b.box('strip',d,x-.28,y-.182,.089,.08,2.2,mixColor(0xd9e9fb,li.tint,.6))
       }
     }
     // Suspended station boards and real connection colours.
@@ -717,11 +788,11 @@ export class Station {
       const h=Math.min(3.96,this.floor+2.57)
       const key=j%3===2?this.labels.exit:this.labels.platform
       const width=j%3===2?2.08:2.54
-      b.box('rubber',d,x,h,width,.578,.14,0x343a3f)
+      b.box('rubber',d,x,h,width,.578,.14,this.body.sign.backing)
       b.face(key,d-.074,x,h,width-.097,.494,0)
       b.face(key,d+.074,x,h,width-.097,.494,PI)
       for(const off of [-.76,.76]){
-        b.box('steel',d,x+off,(y+h)/2,.035,y-h,.035,0x7f888b)
+        b.box('steel',d,x+off,(y+h)/2,.035,y-h,.035,this.body.sign.frame)
       }
       if(j%3===0){
         b.box('rubber',d+2.15,x,h,2.45,.657,.17,0x131719)
@@ -752,12 +823,15 @@ export class Station {
       const endWidth=side>0?gap-edge*2:-wall-edge
       const center=side>0?gap/2:(wall-edge)/2
       if(!this.elevated){
-        b.box('cement',d,center,(y+floor)/2,endWidth,y-floor+.25,.28,0xa4a8a7)
+        const w=this.body.wall,endTone=this.lit(mixColor(w.tint,0xa4a8a7,.3))
+        this.panels(w.key,d,center,floor-.12,y+.13,endWidth,.28,endTone)
         b.box('rubber',d+dir*.142,center,floor+1.04,1.22,2.15,.047,0x393e3d)
         b.box('paint',d+dir*.193,center,floor+1.04,1.093,2.06,.069,0x787e7e)
         b.box('glass',d+dir*.24,center,floor+1.51,.81,.54,.024,0x474a47)
         b.box('light',d+dir*.24,center,floor+2.34,.5,.23,.041,0x45bd8b)
-        if(side<0&&!this.stacked)b.box('cement',d,gap-center,(y+floor)/2,endWidth,y-floor,.22,0x878580)
+        if(side<0&&!this.stacked){
+          this.panels(w.key,d,gap-center,floor,y,endWidth,.22,this.lit(mixColor(w.tint,0x878580,.4)))
+        }
       }else{
         b.box('steel',d,center,floor+.65,endWidth,1.22,.1,0x76777b)
       }
