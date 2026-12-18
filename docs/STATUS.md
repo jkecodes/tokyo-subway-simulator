@@ -202,3 +202,11 @@ Report format (one row per reproducible result):
 
 ### Kanda transfer follow-up (also present in this candidate)
 `codex/tokyo-kanda-transfer` builds on `6aa8d336`. JR's three services now share the Kanda paid-area marker; Metro G13 remains across two fare gates. The route follows mapped passenger circulation in both directions, with eight selectable platform faces and a real waiting/boarding handoff. Open the Kanda station-area sheet from the station picker. See [Kanda source notes and limits](stations/kanda-transfer.md). This is **one** station, not completion of Tokyo; JR-only equipment selection is not proof of an end-to-end accessible Metro transfer.
+
+### Shibuya first milestone (branch `claude/p4-shibuya`)
+- **B3 ↔ B5 transfer.** A walk links the B3 Hanzomon/Den-en-toshi island with the B5 Fukutoshin/Toyoko platforms through the B4 passage. It stays in the paid area, with no gate.
+- **Exits.** Exits A8 (Hachiko gate) and A6b (Dogenzaka gate) each cross one IC reader. A mapped street walk A8 → A6b runs on DEM terrain, with real-footprint headhouses.
+- **Clipping fix.** Fixed at Z01, F16 and FT: the tube-end liner and opposing cars no longer cut through. A geometric envelope test fails if it comes back. DT, TQ and ZD now share the rail height of Z and F at the station.
+- **Finishes.** Only G01's white is sourced. B3/B5 finishes are neutral placeholders marked unverified.
+- **Not done.** G01 transfer, other exits, the TQ/FT course platform alignment (about 20–50 m off OSM), and browser screenshots.
+- Sources and unknowns: [stations/shibuya-real.md](stations/shibuya-real.md).

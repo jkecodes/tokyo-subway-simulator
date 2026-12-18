@@ -26,11 +26,11 @@ The group is taken from the **platform's own station code** (`G09`, `TQ01`, `IN0
 | 新橋 A10 | `shimbashi-a10` | Toei small-square mosaic with a faint rose cast over a grey stone plinth. Glazed-tile column cladding, a 1 m ceiling grid, and 4600 K light. |
 | 新橋 J29 / JK24 / JT02 | `shimbashi-jr` | Elevated platforms: brick-faced parapets recall the red-brick viaduct, with painted steel posts and a corrugated canopy on 2.4 m purlins. Lighting is 5200 K. |
 | 新橋 JO18 | `shimbashi-jo` | Written for the deep Sobu/Yokosuka platform: pale perforated panels over a stone plinth and a 1.5 m ceiling grid. The current course data treats JO18 as open-air, so it appears on the low parapet and canopy. |
-| 渋谷 G01 | `shibuya-g01` | Keeps the bespoke white arched roof. The arch surface becomes fine white perforated panel, and the parapet becomes pale perforated panel. Lighting is 4000 K. |
-| 渋谷 Z01 / DT01 | `shibuya-dt-z` | One Tokyu-managed platform shared by the Hanzomon and Den-en-toshi lines (also on the ZD through route). Horizontal ribbed panels over a pale terrazzo plinth, perforated column cladding, and a fine 0.25 m metal louvre. Lighting is 3800 K. |
-| 渋谷 F16 / TQ01 | `shibuya-f-tq` | One Fukutoshin/Toyoko through platform (also on FT). A smooth white cast shell covers the walls, the plain ceiling and the round columns, which are cast in 1 m lifts with tie marks. Lighting is warm-neutral, 3800 K. The course data happens to draw F16 underground and TQ01 open-air. |
-| 渋谷 J20 / JA10 / JS19 | `shibuya-jr` | Rebuilt elevated JR platforms: plain concrete, square steel posts and a clean slatted panel soffit instead of open corrugation. Lighting is 5000 K. |
-| 渋谷 IN01 | `shibuya-in` | The Inokashira terminal inside a building: warm terrazzo, steel-clad columns, a coffered panel ceiling and teal-tinted sign backing. Lighting is 4200 K. |
+| 渋谷 G01 | `shibuya-g01` | Sourced: M-shaped arch roof over a pillar-free platform, with the interior unified in white (Tokyo Metro release, 2019-10-28). Walls, roof and the columns the generic body still draws are all white. Panel texture and 4000 K lighting are not sourced. See [shibuya-real.md](shibuya-real.md). |
+| 渋谷 Z01 / DT01 | `shibuya-dt-z` | One B3F island shared by Hanzomon and Den-en-toshi (also on ZD). **Unverified:** no published finish was found, so this is a plain neutral grey placeholder; the earlier invented ribs, terrazzo and louvres are removed. Lighting is 4200 K. |
+| 渋谷 F16 / TQ01 | `shibuya-f-tq` | B5F Fukutoshin/Toyoko platforms (also on FT); the Tadao Ando design is sourced, its materials are not. **Unverified:** plain light neutral placeholder. Lighting is 4000 K. |
+| 渋谷 J20 / JA10 / JS19 | `shibuya-jr` | **Unverified** placeholder (not researched): plain concrete, square steel posts and a panel soffit. Lighting is 5000 K. |
+| 渋谷 IN01 | `shibuya-in` | **Unverified** placeholder (not researched): terrazzo, steel-clad columns and a coffered panel ceiling. Lighting is 4200 K. |
 
 ## Operator-group palettes
 

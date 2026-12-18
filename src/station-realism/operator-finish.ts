@@ -177,29 +177,35 @@ const shimbashiJO:Spec={
   sign:{backing:0x2b3436,frame:0x88918e},
   note:'The deep Sobu/Yokosuka platform: pale perforated panels over a stone plinth, a 1.5 m ceiling grid, JR sign backing.'
 }
+// 渋谷: only the Ginza Line platform has a published finish (Tokyo Metro, 2019-10-28 press
+// release on the relocated platform: M-shaped arch roof, no pillars on the platform, interior
+// unified in white). The Den-en-toshi/Hanzomon (B3F) and Toyoko/Fukutoshin (B5F) platforms have
+// no published material or colour description that was found, so they use deliberately plain,
+// neutral finishes marked unverified rather than invented details. JR and Inokashira likewise.
+// Sources and unknowns: docs/stations/shibuya-real.md.
 const shibuyaG01:Spec={
-  wall:{key:'sf-perforated-panel',tint:0xe8ebec,scale:1},
-  column:{key:'sf-brushed-steel',tint:0xd8dcde,form:'steel-round',foot:0x3c4246,joint:0x9aa1a5},
+  wall:{key:'sf-perforated-panel',tint:0xf4f6f6,scale:1},
+  column:{key:'sf-perforated-panel',tint:0xf2f4f4,form:'smooth-round',foot:0xd8dcde,joint:0xe6e9ea},
   ceiling:{key:'sf-perforated-panel',tint:0xfbfcfb,pattern:'plain',pitch:2.8,member:0xf4f6f6},
   light:{kelvin:4000,spacing:2.8,length:2.46,intensity:1.02,wash:.12},
   sign:{backing:0x2c3236,frame:0xb7bec2},
-  note:'Keeps the bespoke white arched roof; its surface becomes a fine perforated white panel and the walls a pale perforated parapet under 4000 K light.'
+  note:'Sourced: M-shaped arch roof over a pillar-free platform, interior unified in white (Tokyo Metro release 2019-10-28). Columns that the generic station body still draws are painted the same white. Panel texture and 4000 K lamp colour are not sourced.'
 }
 const shibuyaDTZ:Spec={
-  wall:{key:'sf-ribbed-metal',tint:0xeceae2,scale:.9,dado:{key:'sf-terrazzo',tint:0xb7b0a4,height:.86}},
-  column:{key:'sf-perforated-panel',tint:0xe4e4df,form:'clad-square',foot:0x3a3734,joint:0x9a958d},
-  ceiling:{key:'sf-brushed-steel',tint:0xd2d1cc,pattern:'louvre',pitch:.25,member:0xa19e97},
-  light:{kelvin:3800,spacing:2.4,length:2.2,intensity:1,wash:.18},
-  sign:{backing:0x35302d,frame:0x9c958c},
-  note:'The Tokyu-managed Den-en-toshi/Hanzomon platform: ribbed panels over a pale terrazzo plinth, perforated column cladding, fine louvre ceiling. Z01 shares it.'
+  wall:{key:'sf-cast-concrete',tint:0xe2e2de,scale:1.2},
+  column:{key:'sf-cast-concrete',tint:0xdcdcd8,form:'clad-square',foot:0x4a4a48,joint:0xa8a8a4},
+  ceiling:{key:'sf-cast-concrete',tint:0xe8e8e4,pattern:'plain',pitch:2.8,member:0xb8b8b4},
+  light:{kelvin:4200,spacing:2.6,length:2.4,intensity:1,wash:.12},
+  sign:{backing:0x2e3032,frame:0x9a9c9e},
+  note:'Unverified: no published finish found for the B3F Den-en-toshi/Hanzomon island. Plain neutral grey placeholder (no invented panels, louvres or plinth). Z01 and DT01 share this one physical platform.'
 }
 const shibuyaFTQ:Spec={
-  wall:{key:'sf-cast-concrete',tint:0xf3f2ee,scale:1.6},
-  column:{key:'sf-cast-concrete',tint:0xefeeea,form:'smooth-round',foot:0x55524d,joint:0xb7b4ae},
-  ceiling:{key:'sf-cast-concrete',tint:0xf5f4f0,pattern:'plain',pitch:2.8,member:0xc9c6c0},
-  light:{kelvin:3800,spacing:2.6,length:2.4,intensity:1.04,wash:.16},
+  wall:{key:'sf-cast-concrete',tint:0xeeeeea,scale:1.6},
+  column:{key:'sf-cast-concrete',tint:0xe8e8e4,form:'smooth-round',foot:0x55524d,joint:0xb7b4ae},
+  ceiling:{key:'sf-cast-concrete',tint:0xf0f0ec,pattern:'plain',pitch:2.8,member:0xc9c6c0},
+  light:{kelvin:4000,spacing:2.6,length:2.4,intensity:1.02,wash:.12},
   sign:{backing:0x2d2f31,frame:0xc9c7c2},
-  note:'The Fukutoshin/Toyoko through platform: smooth white cast shell for walls, ceiling and round columns, warm-neutral light. TQ01 shares it.'
+  note:'Unverified finish for the B5F Toyoko/Fukutoshin platforms (Tadao Ando design with the egg-shaped atrium from B5F to the B3F concourse is sourced; its materials and colours are not). Plain light neutral placeholder. F16 and TQ01 share this one physical platform.'
 }
 const shibuyaJR:Spec={
   wall:{key:'sf-cast-concrete',tint:0xdcdcd6,scale:1.2},
@@ -207,7 +213,7 @@ const shibuyaJR:Spec={
   ceiling:{key:'sf-perforated-panel',tint:0xe2e4e2,pattern:'slats',pitch:1.2,member:0x8f9693},
   light:{kelvin:5000,spacing:3,length:2.6,intensity:1,wash:.1},
   sign:{backing:0x29322f,frame:0x7f8986},
-  note:'Rebuilt elevated JR platforms: plain concrete, square steel posts and a clean slatted panel soffit instead of open corrugation.'
+  note:'Unverified: JR platform finish not researched; plain concrete, square steel posts and a panel soffit are a placeholder.'
 }
 const shibuyaIN:Spec={
   wall:{key:'sf-terrazzo',tint:0xe6e0d6,scale:1},
@@ -215,7 +221,7 @@ const shibuyaIN:Spec={
   ceiling:{key:'sf-perforated-panel',tint:0xdedcd6,pattern:'coffer',pitch:1.5,member:0x9a978f},
   light:{kelvin:4200,spacing:2.8,length:2.5,intensity:1,wash:.14},
   sign:{backing:0x24393a,frame:0x8a9496},
-  note:'The Inokashira terminal inside a building: warm terrazzo, steel-clad columns, coffered panel ceiling, teal-tinted sign backing.'
+  note:'Unverified: Inokashira terminal finish not researched; terrazzo, steel-clad columns and a coffered ceiling are a placeholder.'
 }
 const stations:Record<string,[string,Spec]>={
   '銀座/G09':['ginza-g09',ginzaG09],'銀座/M16':['ginza-m16',ginzaM16],'銀座/H09':['ginza-h09',ginzaH09],
