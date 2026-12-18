@@ -129,7 +129,7 @@ export class Station {
       if(renderer)this.jobs.push(()=>renderer.initTexture(kit.material(key).map!))
     }
     const survey=stationSurvey(st.stop)
-    this.jobs.push(()=>placeStreetMarkers(this.batch,st,survey,groundAt))
+    if(survey)this.jobs.push(()=>placeStreetMarkers(this.batch,st,survey,groundAt))
     if(this.kanda?.jr)this.jobs.push(()=>this.kandaJR(),()=>this.platformDoors())
     else this.jobs.push(()=>this.platform(),()=>this.platformDoors(),()=>this.furniture(),()=>this.canopy(),()=>this.ends())
     this.jobs.push(()=>this.installVendors())
