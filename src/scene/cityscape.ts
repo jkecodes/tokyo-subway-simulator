@@ -1,3 +1,4 @@
+import {relief,footings,groundedPlot,inGroundWindow,type Plot,type Surface} from './building-ground.ts'
 import {terrain} from '../infrastructure/ground.ts'
 import * as T from 'three'
 import {unzip} from '../city.ts'
@@ -102,7 +103,10 @@ function facade(kit:Surfaces,n:number,mode:LightMode){
 export class Skyline{
   private all=new Map<string,Block[]>()
   private distant:[...Block,number][]=[]
-  private landmarkGround=new Map<string,number>()
+  private renderedSurface:Surface
+  private fallback:number|null=null
+  private special=false
+  private footingKey=''
   private horizon?:Batch
   private farKey=''
   private built=new Map<string,Batch>()
@@ -112,7 +116,8 @@ export class Skyline{
   private c:Course
   private floor?:T.Mesh
   private envelope!:Clearance
-  constructor(scene:T.Scene,kit:Surfaces,c:Course){this.scene=scene;this.kit=kit;this.c=c}
+  private trackRoof=(x:number,z:number,w:number,l:number,angle:number)=>this.envelope.floor(x,z,w,l,angle)
+  constructor(scene:T.Scene,kit:Surfaces,c:Course,surface:Surface){this.scene=scene;this.kit=kit;this.c=c;this.renderedSurface=surface}
   async load(){
     if(!this.c.track.zones.some(z=>!z[1]))return
     this.envelope=new Clearance(this.c)
@@ -159,26 +164,51 @@ export class Skyline{
     this.scene.add(sample.finish().group)
     return sample
   }
+  private sample:Surface=(x,z)=>{
+    if(this.special){
+      // Bespoke Arakawa mesh has a 1140 x 3880 m lowland base, top y=.75.
+      if(Math.abs(x-8820)<=570&&Math.abs(z-1600)<=1940)return .75
+    }else{
+      const h=this.renderedSurface(x,z);if(h!==null)return h
+    }
+    const f=this.floor
+    return f&&this.fallback!==null&&Math.abs(x-f.position.x)<=1900&&Math.abs(z-f.position.z)<=1900?this.fallback:null
+  }
   private distanceBlocks(cx:number,cz:number,mode:LightMode){
-    const k=key(Math.floor(cx/580),Math.floor(cz/580))+mode
+    const k=key(Math.floor(cx/580),Math.floor(cz/580))+mode+this.footingKey+key(Math.floor(cx/1024),Math.floor(cz/1024))
     if(k===this.farKey)return
     this.farKey=k
     this.horizon?.dispose()
     const b=this.horizon=new Batch(this.c,this.kit,'Tokyo skyline')
-    for(const [x,y,w,l,azimuth,h,ground] of this.distant){
+    for(const [x,y,w,l,azimuth,h] of this.distant){
       if((x-cx)**2+(y-cz)**2>2480**2||isLandmarkBlock(x,y,w,l))continue
       const id=facade(this.kit,h>34?3:h>17?2:h>10?1:0,mode)
       const ink=(Math.imul(x,43271)^Math.imul(y,41293))>>>0
       const colors=[0xedeef1,0xcac1b5,0xe2d6c9,0xbcb8aa,0xbac2c5]
-      const extension=x>6630&&x<10940&&y>-340&&y<3630?4:24
-      const bottom=Math.max(ground-extension,this.envelope.floor(x,y,w,l,azimuth*.001))
-      const high=ground+h
-      if(high>bottom+.18)b.block(id,x,(high+bottom)*.5,y,w,high-bottom,l,tint(colors[ink%colors.length],.68+(ink%300)*.001),-azimuth*.001)
+      const yaw=-azimuth*.001,pad={x,z:y,w,l,yaw}
+      if(!this.special&&this.fallback===null&&!inGroundWindow(pad,cx,cz))continue
+      const position=groundedPlot(pad,this.sample,this.trackRoof)
+      if(!position)continue
+      const {bottom,datum}=position,high=datum+h
+      b.block(id,x,(high+bottom)*.5,y,w,high-bottom,l,tint(colors[ink%colors.length],.68+(ink%300)*.001),yaw)
     }
     for(const l of nearbyLandmarks(cx,cz)){
-      let ground=this.landmarkGround.get(l.id)
-      if(ground===undefined){ground=this.ground(l.x,l.z);this.landmarkGround.set(l.id,ground)}
-      drawLandmark(b,l,ground,this.envelope.floor(l.x,l.z,l.width,l.depth,-l.yaw))
+      const pad={x:l.x,z:l.z,w:l.width,l:l.depth,yaw:l.yaw}
+      const r=relief(pad,this.sample)
+      if(!r)continue
+      if(!this.special&&this.fallback===null&&!inGroundWindow(pad,cx,cz))continue
+      const roof=this.trackRoof
+      const underside=roof(l.x,l.z,l.width,l.depth,-l.yaw)
+      let count=0
+      const support=(p:Plot,base:number)=>footings(p,base,this.sample,roof,(f,lo,hi)=>{
+        count++;b.block('base',f.x,(hi+lo)/2,f.z,f.w,hi-lo,f.l,0x686865,f.yaw)
+      })
+      if(underside>r.high){
+        // Keep genuine over-track silhouettes only if a bearing part can
+        // reach ground clear of the operating railway; never invent a deck.
+        drawLandmark({add(){}},l,r.high,underside,support)
+        if(count)drawLandmark(b,l,r.high,underside)
+      }else drawLandmark(b,l,r.high,underside,support)
     }
     this.scene.add(b.finish().group)
     this.horizon.group.traverse(o=>{o.castShadow=false;o.receiveShadow=false})
@@ -187,13 +217,20 @@ export class Skyline{
     if(!this.all.size)return
     const p=this.c.frame(d)
     const i=Math.floor(p.x/tile),j=Math.floor(p.z/tile)
-    const active=!this.c.tunnel(d)||!this.c.tunnel(d+335)||!this.c.tunnel(d-335)
+    const active=!this.c.tunnel(d)||!this.c.tunnel(d+300)||!this.c.tunnel(d-300)
     const aboveWater=this.c.track.water?.some(([a,b])=>a-225<d&&d<b+220)
+    const special=arakawa(this.c,d),missing=terrain?.at(p.x,p.z)==null
+    const state=special?'river':missing?'fallback':'dem'
+    if(state!==this.footingKey){
+      this.footingKey=state;this.special=special
+      // Don't move uncovered regions' ground up and down with the train.
+      this.fallback=(special||missing)?(aboveWater?Math.min(-5,p.y-10):p.y-8.4):null
+      for(const b of this.built.values())b.dispose()
+      this.built.clear();this.last=''
+    }
+    if(this.floor)this.floor.position.set((Math.floor(p.x/580)+.5)*580,this.fallback??-550,(Math.floor(p.z/580)+.5)*580)
     if(active)this.distanceBlocks(p.x,p.z,mode)
     if(this.horizon)this.horizon.group.visible=active
-    if(this.floor){
-      this.floor.position.set(p.x,terrain?.at(p.x,p.z)!=null&&!arakawa(this.c,d)?-550:(aboveWater?Math.min(-5,p.y-10):p.y-8.4),p.z)
-    }
     const k=key(i,j)+mode+active
     if(k===this.last)return
     if(!this.last.includes(mode)){
@@ -203,7 +240,6 @@ export class Skyline{
     this.last=k
     const need=new Set<string>()
     if(active){
-      this.floor!.position.set(p.x,terrain?.at(p.x,p.z)!=null&&!arakawa(this.c,d)?-550:(aboveWater?Math.min(-5,p.y-10):p.y-8.4),p.z)
       for(let a=i-3;a<=i+3;a++)for(let z=j-3;z<=j+3;z++){
         const id=key(a,z)
         need.add(id)
@@ -216,31 +252,20 @@ export class Skyline{
           const area=w*l
           const h=height||Math.min(72,Math.round((area>160?2+rng()*Math.sqrt(area)/4:1+rng()*2)*3.1))
           const type=h<=8?0:h<16?1:h<34?2:3
-          const datum=this.ground(x,y)
-          const low=this.envelope.floor(x,y,w+.2,l+.23,yaw*.001)
-          const depth=Math.min(54,datum-low)
+          const position=groundedPlot({x,z:y,w,l,yaw:-yaw*.001},this.sample,this.trackRoof,.2,.23)
           const paint=tint([0xd2d6d3,0xffeddf,0xcec8b9,0xe9ded4][rng()*4|0],.57+rng()*.47)
-          const bottom=Math.max(datum,low),top=h+datum
-          if(top<bottom+.2)continue
-          if(depth>0)b.block('base',x,datum+.015-depth*.5,y,w-.03,depth+.03,l-.03,0x696665,-yaw*.001)
-          b.block(facade(this.kit,type,mode),x,(top+bottom)*.5,y,w,top-bottom,l,paint,-yaw*.001)
+          if(!position)continue
+          const {datum,bottom}=position,top=datum+h
+          b.block('base',x,(datum+bottom)*.5,y,w,datum-bottom,l,0x696665,-yaw*.001)
+          b.block(facade(this.kit,type,mode),x,(top+datum)*.5,y,w,h,l,paint,-yaw*.001)
           b.block('base',x,h+datum,y,w+.2,.27,l+.23,0x808381,-yaw*.001)
           if(w>4&&l>5)b.block('base',x,h+datum+.8,y,Math.min(4,w*.33),1.6,Math.min(4,l*.52),0x9b9e9e,-yaw*.001)
         }
         this.built.set(id,b.finish());this.scene.add(b.group)
       }
     }
-    if(this.floor)this.floor.visible=active
+    if(this.floor)this.floor.visible=active&&this.fallback!==null
     for(const [key,b] of this.built)if(!need.has(key)){b.dispose();this.built.delete(key)}
-  }
-  private ground(x:number,y:number){
-    const dem=terrain?.at(x,y);if(dem!=null)return dem-.4
-    let best=Infinity,h=0
-    for(const p of this.c.track.path){
-      const r=(p[0]-x)**2+(p[1]-y)**2
-      if(r<best){best=r;h=this.c.surfaceLevel(p[2])}
-    }
-    return h-.4
   }
   dispose(){
     this.horizon?.dispose()

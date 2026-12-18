@@ -251,7 +251,7 @@ export class RailWorld {
     for(const [i,[at,under]] of sim.course.track.zones.entries()){
       if(i&&sim.course.track.zones[i-1][1]!==under)this.portals.push({at,out:under?-1:1})
     }
-    this.city=new Skyline(this.scene,this.kit,this.course)
+    this.city=new Skyline(this.scene,this.kit,this.course,(x,z)=>this.rivers.landscape.surface(x,z))
     this.crossings=new CrossingScenery(this.scene,this.course)
     this.rivers=new Rivers(this.course,this.kit,this.scene)
     this.corridorStreet=new StreetCorridor(this.scene,this.course,this.rivers.landscape,this.city)
