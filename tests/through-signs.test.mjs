@@ -5,6 +5,7 @@ import { networkFrom } from '../src/lines.ts'
 import { throughRoutes } from '../src/through.ts'
 import { codeLine, directionPlan, englishList, fitText, markRow, throughJunctions, throughMarks, throughPartners } from '../src/scene/through-signs.ts'
 import { latinName, operatorSignStyle, signFamily } from '../src/scene/operator-sign-style.ts'
+import { operatorSignStyle as systemStyle } from '../src/wayfinding/sign-system.ts'
 import { displayCode } from '../src/identity.ts'
 
 const net = networkFrom(JSON.parse(readFileSync(new URL('../public/data/rail.json', import.meta.url))))
@@ -120,8 +121,9 @@ test('each operator family has its own sign palette and typography', () => {
     assert.doesNotMatch(s.jaFont + s.latinFont, /url\(|https?:/)
   }
   // The Metro family keeps the previous colours, so other stations look unchanged.
-  assert.equal(operatorSignStyle('F').band, '#111e35')
-  assert.equal(operatorSignStyle('F').ground, '#f4f6f0')
+  // Colours are shared with the in-station sign system so every sign of one operator matches.
+  assert.equal(operatorSignStyle('F').band, systemStyle('F').palette.bg)
+  assert.equal(operatorSignStyle('F').ground, systemStyle('F').palette.plate)
   assert.equal(latinName(operatorSignStyle('JB'), 'Nakano'), 'NAKANO')
   assert.equal(latinName(operatorSignStyle('TQ'), 'Shibuya'), 'Shibuya')
 })

@@ -6,6 +6,7 @@
 import {baseCode} from '../through.ts'
 import {jrCodes,toeiCodes,tokyuCodes} from '../identity.ts'
 import {privateRail} from '../private-rail/catalog.ts'
+import {operatorSignStyle as systemStyle} from '../wayfinding/sign-system.ts'
 
 export type SignFamily='metro'|'toei'|'jr'|'tokyu'|'private'
 export type OperatorSignStyle={
@@ -59,6 +60,19 @@ export function signFamily(code:string):SignFamily{
   if(toeiCodes.includes(base))return 'toei'
   return 'metro'
 }
-export const operatorSignStyle=(code:string):OperatorSignStyle=>styles[signFamily(code)]
+/** Colours come from the shared sign system (src/wayfinding/sign-system.ts), so platform
+ *  nameplates and direction boards match the exit, transfer and passage signs of the same
+ *  operator. This table keeps only the nameplate-specific type weights and stripe height. */
+const merged=new Map<string,OperatorSignStyle>()
+export function operatorSignStyle(code:string):OperatorSignStyle{
+  const family=signFamily(code),sys=systemStyle(code.replace(/-?\d{2}$/,'')),key=family+'|'+sys.id
+  let s=merged.get(key)
+  if(!s){
+    const p=sys.palette
+    s={...styles[family],ground:p.plate,band:p.bg,ink:p.plateFg,bandInk:p.fg,bandSub:p.sub}
+    merged.set(key,s)
+  }
+  return s
+}
 /** Latin place name as this family letters it. */
 export const latinName=(style:OperatorSignStyle,s:string)=>style.upperLatin?s.toUpperCase():s
