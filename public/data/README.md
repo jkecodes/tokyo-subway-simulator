@@ -26,3 +26,5 @@ See [the geographic source notes](../licenses/data.md) for the full list of refe
 The `infrastructure/` subdirectory contains adapted GSI corridor elevations, OSM riverbanks and selected rail formations. For sources, ODbL/GSI notices, build commands and limitations, see [rail infrastructure and terrain](../../docs/rail-infrastructure-terrain.md).
 
 The [street corridor tiles](streets/README.md) are an independently attributed ODbL database for actual 3D outdoor scenes, not the reduced-resolution 2D basemap. They cover the Setagaya route and two sample Den-en-toshi/Ōme sections only. Geographic footprints and alignments are sourced; dimensions are not surveyed.
+
+The [urban neighbourhood packs](urban/README.md) add separately attributed real footprints and adjacent streets beyond those initial cells. See the route-by-route assessment rather than assuming citywide coverage.

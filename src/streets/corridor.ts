@@ -4,7 +4,8 @@ import type {CorridorLandscape} from '../infrastructure/landscape.ts'
 import type {Skyline} from '../scene/cityscape.ts'
 import type {LightMode} from '../scene/materials.ts'
 import {arakawa} from '../scene/riverside.ts'
-import {drape,roadEdges,roadPatches,type StreetIndex,type StreetTile} from './geometry.ts'
+import {drape,roadEdges,roadPatches,footprintLevels,type StreetIndex,type StreetTile} from './geometry.ts'
+import {UrbanPacks,type UrbanIndex} from './urban.ts'
 const key=(x:number,z:number)=>x+','+z
 type Entry={group:T.Group;walls?:T.Mesh}
 const ground=(col:number)=>new T.MeshStandardMaterial({color:col,roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
@@ -17,6 +18,7 @@ export class StreetCorridor{
  private skyline:Skyline
  private asphalt=ground(0x41474b)
  private roof=ground(0x9fa09f)
+ private base=new Set<string>();private packs=new UrbanPacks();
  private available=new Set<string>();private wanted=new Set<string>()
  private sectors=new Map<string,Entry>();private inflight=new Map<string,AbortController>()
  private ready=new Map<string,StreetTile>();private failed=new Set<string>()
@@ -28,9 +30,14 @@ export class StreetCorridor{
  async load(){
   if(!this.course.track.zones.some(([,tube])=>!tube))return
   try{
-   const response=await fetch('/data/streets/index.json');if(!response.ok)return
-   const idx=await response.json() as StreetIndex;if(this.dead||idx.version!==1||idx.tileSize!==256)return
-   this.available=new Set(idx.tiles)
+   const [idx,dense]=await Promise.all([
+    fetch('/data/streets/index.json').then(r=>r.ok?r.json() as Promise<StreetIndex>:null).catch(()=>null),
+    fetch('/data/urban/index.json').then(r=>r.ok?r.json() as Promise<UrbanIndex>:null).catch(()=>null)
+   ])
+   if(this.dead)return
+   this.base=new Set(idx?.version===1&&idx.tileSize===256?idx.tiles:[])
+   this.packs=new UrbanPacks(dense??undefined)
+   this.available=new Set([...this.base,...this.packs.cells.keys()])
    for(let d=0;d<=this.course.length;d+=10){
     if(this.course.tunnel(d))continue
     const p=this.course.frame(d),id=key(Math.floor(p.x/64),Math.floor(p.z/64)),list=this.tracks.get(id)??[]
@@ -73,9 +80,8 @@ export class StreetCorridor{
    if(!rings.length||rings.some(r=>r.length<3))continue
    const outer=rings[0],minX=Math.min(...outer.map(p=>p.x)),maxX=Math.max(...outer.map(p=>p.x)),
     minZ=Math.min(...outer.map(p=>p.y)),maxZ=Math.max(...outer.map(p=>p.y)),cx=(minX+maxX)*.5,cz=(minZ+maxZ)*.5
-   const elevations=outer.map(p=>sample(p.x,p.y));if(elevations.some(h=>h===null))continue
-   const h=elevations as number[],lo=Math.min(...h)-.35,base=h.reduce((a,b)=>a+b,0)/h.length,
-    top=base+(reported>0?reported:6.2)
+   const levels=footprintLevels(rings,sample);if(!levels)continue
+   const lo=levels.bottom,top=levels.base+(reported>0?reported:6.2)
    if(lo>=top-.1||this.skyline.clashes(cx,cz,maxX-minX,maxZ-minZ,lo))continue
    // Outward-facing wall triangles incl. inner courtyards; roofs preserve holes.
    for(const [k,path] of rings.entries()){
@@ -124,13 +130,16 @@ export class StreetCorridor{
    if(data){if(!uploaded){this.sectors.set(id,this.make(id,data,mode));this.ready.delete(id);uploaded=true}continue}
    if(this.inflight.size>=3)continue
    const req=new AbortController();this.inflight.set(id,req)
-   fetch('/data/streets/'+id.replace(',','_')+'.json',{signal:req.signal})
-   .then(r=>{if(!r.ok)throw Error('Street tile '+r.status);return r.json() as Promise<StreetTile>})
+   Promise.all([
+    this.base.has(id)?fetch('/data/streets/'+id.replace(',','_')+'.json',{signal:req.signal})
+     .then(r=>{if(!r.ok)throw Error('Street tile '+r.status);return r.json() as Promise<StreetTile>}):null,
+    this.packs.read(id,req.signal).catch(()=>({r:[],b:[]} as StreetTile))
+   ]).then(([base,more])=>base?{r:base.r.concat(more.r),b:base.b.concat(more.b)}:more)
    .then(tile=>{if(!this.dead&&this.wanted.has(id))this.ready.set(id,tile)})
    .catch(()=>{if(!req.signal.aborted)this.failed.add(id)})
    .finally(()=>this.inflight.delete(id))
   }
  }
- dispose(){this.dead=true;for(const q of this.inflight.values())q.abort();for(const e of this.sectors.values())this.drop(e)
+ dispose(){this.dead=true;this.packs.dispose();for(const q of this.inflight.values())q.abort();for(const e of this.sectors.values())this.drop(e)
   this.ready.clear();this.sectors.clear();this.asphalt.dispose();this.roof.dispose()}
 }

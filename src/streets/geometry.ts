@@ -70,3 +70,30 @@ export function roadPatches(edges:[XY,XY][],omit:(x:number,z:number)=>boolean){
   }
   return patches
 }
+
+/** Each terrain triangle is planar. Its minimum along a straight wall is at
+ * a wall endpoint or where the wall crosses a grid/diagonal edge. Inspecting
+ * only footprint corners leaves daylight under long walls over concave ground.
+ * Pedestrian courtyards have real walls too. Never replace absent DEM with 0. */
+export function footprintLevels(rings:ReadonlyArray<ReadonlyArray<{x:number;y:number}>>,sample:Sample,step=64){
+ if(!rings[0]?.length||!(step>0))return null
+ let minimum=Infinity,sum=0,count=0
+ for(const [r,points] of rings.entries()){
+  for(let i=0;i<points.length;i++){
+   const p=points[i],q=points[(i+1)%points.length],h=sample(p.x,p.y)
+   if(h===null||!Number.isFinite(h))return null
+   minimum=Math.min(minimum,h)
+   if(r===0){sum+=h;count++}
+   const dx=q.x-p.x,dz=q.y-p.y
+   for(const [a,b] of [[p.x,q.x],[p.y,q.y],[p.x+p.y,q.x+q.y]]){
+    const from=Math.min(a,b),to=Math.max(a,b)
+    for(let cut=(Math.floor(from/step)+1)*step;cut<to-1e-7;cut+=step){
+     const t=(cut-a)/(b-a),v=sample(p.x+t*dx,p.y+t*dz)
+     if(v===null||!Number.isFinite(v))return null
+     minimum=Math.min(minimum,v)
+    }
+   }
+  }
+ }
+ return {bottom:minimum-.35,base:sum/count}
+}
