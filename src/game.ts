@@ -18,6 +18,7 @@ import {Simulation} from './simulation.ts'
 import {stationRun} from './services.ts'
 import {RailWorld} from './scene/world.ts'
 import {RailAudio} from './audio.ts'
+import {PovMap} from './pov/map.ts'
 import {Hud,views} from './hud.ts'
 import {bindDriveInput} from './drive-input.ts'
 import {emergency,fullPower,notchStep} from './mascon.ts'
@@ -40,6 +41,7 @@ export class Game {
   private game:HTMLElement
   private sim!:Simulation
   private world!:RailWorld
+  private inset!:PovMap
   private hud!:Hud
   private stage:'loading'|'on'|'pause'|'route'|'chart'|'finish'|'off'='loading'
   private keys=new Set<string>()
@@ -73,6 +75,7 @@ export class Game {
       this.announce(name)
     }
     this.hud=new Hud(this.game,this.sim,Date.now())
+    this.inset=new PovMap(this.game)
     this.world=new RailWorld($<HTMLCanvasElement>('#view'),this.sim,this.net,this.mode==='ride'?'passenger':'cab',this.host.vehicles())
     this.hud.view(this.world.mode)
     this.world.allowPov=()=>this.stage==='on'
@@ -112,6 +115,7 @@ export class Game {
     if(this.world.onPlatform&&s.phase!=='open'&&s.phase!=='opening')this.view('passenger')
     s.step(dt*this.rate)
     this.world.render(t)
+    this.inset.update(t,this.world,prefs.povMap)
     if(t-this.lastUiTime>40||dt===0){
       this.hud.update(this.rate);this.lastUiTime=t
       this.playAudio()

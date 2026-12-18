@@ -39,10 +39,10 @@ export const dataBadge=(t:Vehicle)=>`<em class="src ${t.basis}">${basis(t)}</em>
 export const volumeIcon=(muted:boolean)=>icon(muted?'VolumeOff':'Volume2',19)
 export function clockText(t:string){return t.slice(0,5)+'<small>'+t.slice(5)+'</small>'}
 export type Preferences={
-  muted:boolean;volume:number;quality:'auto'|'high'|'low';light:'real'|'day'|'dusk'|'night';assist:boolean;shake:boolean
+  muted:boolean;volume:number;quality:'auto'|'high'|'low';light:'real'|'day'|'dusk'|'night';assist:boolean;shake:boolean;povBlur:boolean;povMap:boolean
   mascon:'slider'|'buttons';powerKey:'down'|'up'
 }
-export const defaults:Preferences={muted:false,volume:.74,quality:'auto',light:'real',assist:false,shake:true,mascon:'slider',powerKey:'down'}
+export const defaults:Preferences={muted:false,volume:.74,quality:'auto',light:'real',assist:false,shake:true,povBlur:true,povMap:true,mascon:'slider',powerKey:'down'}
 export function readPreferences(raw?:string|null):Preferences{
   try{
     const saved=JSON.parse((raw===undefined?localStorage.getItem('ts:prefs:v1'):raw)||'null')

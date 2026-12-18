@@ -242,6 +242,9 @@ export function settings(){
     <h3>${tr('グラフィック','Graphics')}</h3>${pills('quality',[['auto',tr('自動','Auto')],['high',tr('高画質','High')],['low',tr('軽量','Low')]])}
     <h3>${tr('地上の光','Outdoor lighting')}</h3>${pills('light',[['real',tr('東京の時刻','Tokyo time')],['day',tr('昼','Day')],['dusk',tr('夕方','Dusk')],['night',tr('夜','Night')]])}
     <h3>${tr('走行時の揺れ','Camera shake')}</h3>${pills('shake',toggle)}
+    <h3>${tr('一人称ミニマップ','POV minimap','第一人稱小地圖')}</h3>${pills('povMap',toggle)}
+    <h3>${tr('視点移動時の弱いブラー','Subtle POV motion blur','輕微動態模糊')}</h3>${pills('povBlur',toggle)}
+    <p class="note">${tr('近くの車内画面と計器にはかかりません。動きを減らす設定では無効です。','Keeps nearby displays sharp. Off with reduced motion.','保留近處螢幕與儀表的清晰度；「減少動態效果」模式下不套用。')}</p>
     <button class="link-row" data-do="help">${icon('CircleHelp',17)}${tr('遊び方と操作','How to play')}</button>
     <button class="link-row" data-do="credits">${icon('Info',17)}${tr('データ出典・ライセンス','Data sources and licenses')}</button>`,'settings')
 }

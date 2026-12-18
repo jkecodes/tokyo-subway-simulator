@@ -1,0 +1,11 @@
+# First-person minimap and motion
+
+The north-up inset follows the selected camera on the current directional course, not a live vehicle or device GPS. The coloured needle indicates track direction and the white arrow is your view. Markers are nearby physical stations; the caption uses the selected service’s stopping pattern and simulated track distance. See [data attribution and processing](../public/data/README.md) (in particular © OpenStreetMap contributors, ODbL). No tiles, new location data, recordings or Mini Tokyo 3D assets are downloaded for this inset.
+
+Walkable platform/schematic station areas follow the walker rather than a departing train. Verified surface-transfer paths, where an installed corridor branch supplies one, use the street scene’s own coordinates. Only this branch’s simulator-world coordinates are mapped, not surveyed station geometry. When the interoperating Kuramae facilities are present, the separate cutaway shows the lift/escalator's own floor/axis and does **not** claim to point north. Unverified passage paths are not invented.
+
+**Controls:** Settings → Graphics area: independently switch the minimap and subtle motion blur on or off. M/H hides/shows the entire HUD including the inset. Map automatically hides in the exterior camera. The existing POV mouse lock, Escape release and horizontal yaw are unchanged.
+
+The film pass applies only a small peripheral filter with camera velocity; an idle camera, a camera cut, exterior view or system reduced-motion setting is unfiltered. No extra full-screen render pass or history texture; the DOM is outside the pass, while depth weighting keeps everything within 24 metres (including nearby door LCDs and instruments) untouched. This leaves passing distant scenery visible through the window eligible for subtle motion.
+
+**Checks:** `npm test`, `npm run build`, then `npm run dev` and `BASE_URL=http://127.0.0.1:5287 node scripts/test-pov-effects.mjs` (optional `CHROME` and `SCREENSHOTS`). The latter exercises a controlled real WebGL frame, HUD/keys, route data, and reduced motion on desktop and mobile viewports, not a visual audit of every train. Use `node scripts/test-pov-ride.mjs` for the public game entry, optional `POV_TEST_TEXTURE_DIR` containing downscaled copies of the game's existing JPG/HDR files on low-memory software renderers.

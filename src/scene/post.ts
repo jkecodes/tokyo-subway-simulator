@@ -51,6 +51,9 @@ uniform sampler2D halo;
 uniform sampler2D occlusionMap;
 uniform vec2 px;
 uniform float exposure;
+uniform vec3 velocity;
+uniform sampler2D sceneDepth;
+uniform vec2 blurPlanes;
 uniform float fx;
 varying vec2 vUv;
 float h(vec2 p){return fract(52.982*(fract(dot(p,vec2(.06711056,.00583715)))));}
@@ -80,6 +83,19 @@ void main(){
   vec2 tc=vUv;
   vec2 v=(tc-.5);
   vec3 hdr=texture2D(frame,tc).rgb;
+  // Only the existing scene pass is sampled; HUD and lettering on the dashboard stay sharp.
+  if(dot(velocity,velocity)>.0001){
+    vec2 shift=velocity.xy+2.*v*velocity.z;
+    float edge=smoothstep(.1,.52,length(v));
+    // Keep the entire nearby coach, including every over-door LCD, and the cab instruments crisp.
+    // Sample the existing scene depth, including at low graphics quality; no second camera pass.
+    float z=texture2D(sceneDepth,tc).x;
+    float distance=blurPlanes.x*blurPlanes.y/(blurPlanes.y-z*(blurPlanes.y-blurPlanes.x));
+    float background=smoothstep(24.,36.,distance);
+    vec2 uv=px*clamp(shift,vec2(-2.4),vec2(2.4))*edge*background;
+    vec3 side=.5*(texture2D(frame,tc+uv).rgb+texture2D(frame,tc-uv).rgb);
+    hdr=mix(hdr,side,.34);
+  }
   vec3 glow=texture2D(halo,tc).rgb;
   float ao=fx>.5?filterAO(tc):1.;
   hdr=hdr*ao+glow*.201;
@@ -164,7 +180,8 @@ export class Film {
     }})
     this.result=new T.ShaderMaterial({vertexShader,fragmentShader:post,depthTest:false,depthWrite:false,uniforms:{
       frame:{value:this.main.texture},halo:{value:this.a.texture},occlusionMap:{value:this.ao.texture},
-      exposure:{value:1},fx:{value:1},px:{value:new T.Vector2()}
+      sceneDepth:{value:this.main.depthTexture},blurPlanes:{value:new T.Vector2()},
+      exposure:{value:1},velocity:{value:new T.Vector3()},fx:{value:1},px:{value:new T.Vector2()}
     }})
     this.glow=new T.ShaderMaterial({vertexShader,fragmentShader:bright,depthTest:false,depthWrite:false,uniforms:{
       inputFrame:{value:this.main.texture},pixel:{value:new T.Vector2()}
@@ -222,7 +239,7 @@ export class Film {
     try{return renderer.compileAsync(scene,camera)}
     finally{renderer.setRenderTarget(previous)}
   }
-  render(scene:T.Scene,camera:T.PerspectiveCamera){
+  render(scene:T.Scene,camera:T.PerspectiveCamera,blur?:{x:number;y:number;radial:number}){
     const r=this.renderer
     r.info.reset()
     r.setRenderTarget(this.main)
@@ -243,6 +260,8 @@ export class Film {
       r.setRenderTarget(this.ao)
       this.quad.material=this.contact;this.quad.render(r)
     }
+    v.blurPlanes.value.set(camera.near,camera.far)
+    v.velocity.value.set(blur?.x??0,blur?.y??0,blur?.radial??0)
     v.exposure.value=this.exposure;v.fx.value=Number(this.high)
     r.setRenderTarget(null)
     this.quad.material=this.result;this.quad.render(r)

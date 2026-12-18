@@ -14,6 +14,7 @@ import {PI,type Batch} from './geometry.ts'
 import {gapAt,isTube,trackSection} from './way.ts'
 import {Station} from './station.ts'
 import {exterior} from './exterior.ts'
+import {MotionSample} from '../pov/motion.ts'
 import {Film} from './post.ts'
 import {ResolutionPolicy} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
@@ -72,6 +73,10 @@ export class RailWorld {
   private rot={x:0,y:0}
   private fov=0
   private eyeDistance=0
+  get viewDistance(){return this.eyeDistance}
+  private motion=new MotionSample()
+  private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
+  private viewRay=new T.Vector3()
   private portals:{at:number;out:number}[]=[]
   private point=new T.Vector3()
   private focus=new T.Vector3()
@@ -572,7 +577,9 @@ export class RailWorld {
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
     this.advance();this.locate();this.lights()
     this.traffic?.update(this.sim.position,this.sim.elapsed)
-    this.film.render(this.scene,this.camera)
+    const ray=this.camera.getWorldDirection(this.viewRay),pos=this.camera.position
+    const blur=this.motion.update(now,this.mode,{x:pos.x,y:pos.y,z:pos.z,dx:ray.x,dy:ray.y,dz:ray.z},prefs.povBlur&&!this.reducedMotion.matches)
+    this.film.render(this.scene,this.camera,blur)
 
   }
   dispose(){
