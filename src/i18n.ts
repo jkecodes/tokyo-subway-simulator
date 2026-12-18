@@ -82,6 +82,8 @@ export function registerStops(stops:readonly Stop[]){
   for(const s of stops)if(s.en)stationNames.set(s.name,s.en)
 }
 export const place=(jp:string)=>isEnglish()?stationNames.get(jp)??jp:jp
+/** English station name whatever the UI language, for trilingual in-world signs. */
+export const englishPlace=(jp:string)=>stationNames.get(jp)??jp
 
 const services=new Map(Object.entries({
   '各駅停車':'Local','普通':'Local','急行':'Express','特急':'Limited Express','快速':'Rapid',
