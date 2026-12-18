@@ -36,6 +36,7 @@ export interface Train {
   gripStops:(camera:Camera,point:Vector2)=>number[]|undefined
   /** Select the visible passenger interior without moving any axle or parent transform. */
   setInteriorCar:(index:number)=>void
+  setReflection:(fittings:number,cabinReturn:number)=>void
   refreshLanguage:()=>void
   update:(speedKmh:number,notch:number,leftDoor:number,rightDoor:number,timeSeconds:number,stationName:string,atStation?:boolean,lineSpeed?:number)=>void
   dispose:()=>void
@@ -156,6 +157,7 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
     cab:cabPosition(f),passenger:new Vector3(-.038,f.floor+1.48,f.doors.at(-1)!+.055),
     gripStops:(camera,point)=>lever&&gripStops(lever,f,camera,point),
     setInteriorCar,
+    setReflection:(fittings,cabinReturn)=>{materials.reflected.set(fittings,cabinReturn)},
     refreshLanguage:prints.refreshLanguage,
     update(speed,notch,left,right,time,next,atStation,lineSpeed){
       const l=clamp(left),r=clamp(right)

@@ -23,6 +23,7 @@ import {ResolutionPolicy} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
 import {Traffic} from './traffic.ts'
 import {CrossingScenery} from './crossings.ts'
+import {reflectedLight} from './reflected-light.ts'
 import {Rivers} from './rivers.ts'
 
 import {stationStairSpec} from '../station-access/geometry.ts'
@@ -209,6 +210,8 @@ export class RailWorld {
   private fog=new T.FogExp2(0x070c12,.012)
   private pmrem?:T.PMREMGenerator
   private env?:T.WebGLCubeRenderTarget
+  private skyEnv?:T.WebGLCubeRenderTarget
+  private skySource?:T.Texture
   private localEnv?:T.WebGLCubeRenderTarget
   private reflectionAt=-1
   private shadowPlane=new T.PlaneGeometry()
@@ -571,6 +574,7 @@ export class RailWorld {
   }
   updateSettings(){
     this.day=lightingMode(prefs.light)
+    if(this.env&&this.course.track.zones.some(([,tunnel])=>!tunnel))this.prepareSky(this.day==='day'?this.kit.sky:this.kit.darkSky)
     this.reflectionAt=-1
     this.renderer.shadowMap.enabled=prefs.quality!=='low'
     this.resolution.reset()
@@ -690,6 +694,19 @@ export class RailWorld {
       camera.rotateX(clamp(pitch+tilt-.0015*sim.accel,-1.46,1.46))
     }
   }
+  // Bake the already-loaded outdoor sky once per light preset, during setup.
+  // Match the 256px station-probe face size and mip/roughness scale. The
+  // background still uses the untouched full-resolution panorama.
+  private prepareSky(map:T.Texture){
+    if(this.skySource===map&&this.skyEnv)return this.skyEnv
+    const cube=new T.WebGLCubeRenderTarget(this.env!.width,{depthBuffer:false})
+    try{
+      cube.fromEquirectangularTexture(this.renderer,map)
+      this.skyEnv=this.pmrem!.fromCubemap(cube.texture,this.skyEnv)
+      this.skySource=map
+      return this.skyEnv
+    }finally{cube.dispose()}
+  }
   private lights(probes=true){
     const sim=this.sim,c=this.course,head=sim.position+c.halfTrain
     const camd=this.eyeDistance
@@ -711,10 +728,14 @@ export class RailWorld {
     this.scene.background=sky>0?skyMap:dark
     this.scene.backgroundIntensity=(nightTime?.022:twilight?.72:.64)*sky
     this.scene.backgroundBlurriness=0
-    this.scene.environment=this.env!.texture
-    this.scene.environmentRotation.y=pt.yaw+PI*.25
+    const reflected=reflectedLight(outside,station,light)
+    const base=reflected.sky?this.prepareSky(skyMap):this.env!
+    this.scene.environment=base.texture
+    this.scene.environmentRotation.y=reflected.sky?0:pt.yaw+PI*.25
+    this.train.setReflection(reflected.fittings,reflected.cabinReturn)
+
     const exteriorLight=outside*sun
-    this.scene.environmentIntensity=.065+.285*station+.36*exteriorLight
+    this.scene.environmentIntensity=reflected.power
     this.ambient.intensity=.091+.58*station+.99*exteriorLight
     this.direct.position.set(pt.x-12,pt.y+22,pt.z-12)
     this.direct.target.position.set(pt.x,pt.y,pt.z)
@@ -752,7 +773,7 @@ export class RailWorld {
       if(this.reflectionAt!==s.index)this.captureEnvironment(s.index,s.d)
       if(this.localEnv){
         const blend=smoothstep(.02,.96,station)
-        this.scene.environment=this.film.blendProbe(this.env!,this.localEnv,blend,this.scene.environmentRotation.y)
+        this.scene.environment=this.film.blendProbe(base,this.localEnv,blend,this.scene.environmentRotation.y)
         this.scene.environmentRotation.y=0
         this.scene.environmentIntensity=mix(this.scene.environmentIntensity,.16+.52*station,blend)
       }
@@ -808,7 +829,7 @@ export class RailWorld {
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
-    this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.pmrem?.dispose()
+    this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.skyEnv?.dispose();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
     this.kit.dispose();this.film.dispose();this.renderer.dispose()

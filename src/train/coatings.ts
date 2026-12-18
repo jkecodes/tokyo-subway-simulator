@@ -221,6 +221,7 @@ const shading=`
       float windowBand=1.0-smoothstep(.095,.45,abs(bounce.y-.08));
       float downGlow=1.0-smoothstep(.025,.31,abs(bandAngle+.50));
       float chromeLight=.052+.24*(1.0-windowBand)+1.08*railBands+1.03*bar+.122*downGlow;
+      chromeLight+=.17*windowBand*(1.0-railReflected.y); // bright window in brushed handrails
       chromeLight=mix(chromeLight,.355,smoothstep(.26,.72,blur));
       indoors=diffuseColor.rgb*vec3(.953,.974,1.0)*chromeLight+railSeat*.043*downGlow;
     }
@@ -265,7 +266,7 @@ const shading=`
       vec3 specColor=mix(vec3(1.0),diffuseColor.rgb,.18)*vec3(.90,.963,1.0);
       float strength=clamp(.22+dot(totalDiffuse,vec3(.22,.56,.22))*1.08,.22,1.0);
       float trimSpark=1.0-smoothstep(.017,.115,abs(cabinY-2.126+.047*bounce.x));
-      outgoingLight+=strength*glaze*(.092*trimBand+.32*ledBand+.18*trimSpark)*specColor*(1.0-.65*pillar);
+      outgoingLight+=railReflected.x*strength*glaze*(.092*trimBand+.32*ledBand+.18*trimSpark)*specColor*(1.0-.65*pillar);
       // Low-clearance car roofs carry flush service covers and their seals.
       if((railProfile==1.0||railProfile==2.0)&&vCar.y>railSize.w-.157&&abs(localN.y)>.52){
         float stripe=1.0-smoothstep(.776,.804,abs(vCar.x));
@@ -334,7 +335,7 @@ const glazing=`
     float bars=.25+.75*smoothstep(.11,.28,fract(wz/4.2));
     float edgeSky=smoothstep(1.53,4.93,wy);
     float ambient=clamp(.39+length(totalSpecular)*2.83,.39,1.0);
-    outgoingLight+=ambient*cold*(.042*columns+.043*litSign*bars+.23*lamp*bars+.018*edgeSky);
+    outgoingLight+=railReflected.x*ambient*cold*(.042*columns+.043*litSign*bars+.23*lamp*bars+.018*edgeSky);
   } else if(!windscreen&&abs(n.x)>.66) {
     // Planar reflection of the opposite wall, seats, and real cabin strip lights.
     float toWall=(2.0*railSize.x-.138)/max(.015,abs(r.x));
@@ -357,7 +358,7 @@ const glazing=`
     room+=vec3(.27,.278,.284)*((mullion+pillar+doorPost)*glass+.65*(rack+sill));
     // Local trim has a second, much fainter return at the outer glass face.
     float second=1.0-smoothstep(.014,.081,abs(h-1.747));
-    outgoingLight+=room*.55+vec3(.021,.028,.03)*second;
+    outgoingLight+=room*.55*railReflected.y+vec3(.021,.028,.03)*second;
   } else if(windscreen) {
     // A very faint ghost from the dashboard glass only, below the horizon.
     float ghost=1.0-smoothstep(.08,.27,abs(vCar.y-railSize.y-.934));
@@ -397,7 +398,7 @@ const glazing=`
 `
 
 export function makeCoatings(spec:TrainSpec,atlas:Texture,display:Texture) {
-  const doors=new Vector2()
+  const reflected=new Vector2(0,1),doors=new Vector2()
   const size=new Vector4(spec.width/2,spec.floor,spec.length/2,spec.height)
   const bays=new Vector4(spec.doors[0],spec.doors[1]-spec.doors[0],spec.doorWidth/2,0)
   const seat=new Color(spec.back)
@@ -427,6 +428,7 @@ export function makeCoatings(spec:TrainSpec,atlas:Texture,display:Texture) {
     m.customProgramCacheKey=()=> 'rail-v3-'+key
     m.onBeforeCompile=shader=>{
       shader.uniforms.railDoors={value:doors}
+      shader.uniforms.railReflected={value:reflected}
       shader.uniforms.railNoise={value:grain}
       shader.uniforms.railSize={value:size}
       shader.uniforms.railBays={value:bays}
@@ -456,6 +458,7 @@ export function makeCoatings(spec:TrainSpec,atlas:Texture,display:Texture) {
         }
       `)
       shader.fragmentShader=`
+        uniform vec2 railReflected;
         uniform vec4 railSize;
         uniform vec4 railBays;
         uniform vec4 railMotion;
@@ -478,7 +481,7 @@ export function makeCoatings(spec:TrainSpec,atlas:Texture,display:Texture) {
         .replace('#include <opaque_fragment>',(key==='body'?shading:key==='glass'?glazing:labels)+'\n#include <opaque_fragment>')
     }
   }
-  return {coatings,doors,bays,motion,depth,dispose:()=>{
+  return {coatings,reflected,doors,bays,motion,depth,dispose:()=>{
     depth.dispose()
     grain.dispose()
     atlas.dispose()
