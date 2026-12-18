@@ -31,7 +31,7 @@ import {Station} from './station.ts'
 import {exterior} from './exterior.ts'
 import {MotionSample} from '../pov/motion.ts'
 import {Film} from './post.ts'
-import {ResolutionPolicy} from './adaptive.ts'
+import {ResolutionPolicy,viewSettings,cameraFov} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
 import {StreetCorridor} from '../streets/corridor.ts'
 import {Traffic} from './traffic.ts'
@@ -53,7 +53,6 @@ import {groundOf} from '../station-access/exit-street.ts'
 
 const worldUp=new T.Vector3(0,1,0)
 const len=60
-const viewSettings={passenger:65,cab:68,window:61,exterior:53,front:67,platform:68}
 const skyBlue=new T.Color(0x91b2ca),night=new T.Color(0x17283c),dusk=new T.Color(0xb38f88)
 const dark=new T.Color(0x060910),inside=new T.Color(0x101a23)
 const sunlit=new T.Color(0xfff4e5),sunset=new T.Color(0xffc8a0),moonlit=new T.Color(0x94b6ef)
@@ -785,7 +784,7 @@ export class RailWorld {
     const a=t.cars[this.listenerCar]
     const camera=this.camera,mode=this.mode
     const small=Math.max(0,1.28-camera.aspect)
-    camera.fov=clamp(viewSettings[mode]+this.fov+small*17,25,92)
+    camera.fov=cameraFov(viewSettings[mode]+this.fov,camera.aspect)
     camera.updateProjectionMatrix()
     const face=sim.stopped?sim.current.side:mix(sim.current.side,sim.target.side,smoothstep(.24,.76,sim.progress))
     const turn=this.rot.x

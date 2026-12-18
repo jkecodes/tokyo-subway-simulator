@@ -98,6 +98,13 @@ export class Batch{
     let buf=this.meshes.get(key)
     if(!buf){buf={p:[],uv:[],c:[],i:[]};this.meshes.set(key,buf)}
     const rgb=new T.Color(color),parts=Math.ceil((b-a)/step),span=points.length
+    // V is metres along the line, so it reaches tens of thousands of tiles kilometres
+    // from a course's start (目黒 on the 南北/三田 through routes: d≈26 km, a 0.304 m tactile
+    // tile → v≈87 000, past the half-float limit of 65 504; the 2.12 m granite floor → v≈12 500,
+    // where a half float steps by 8 whole tiles). Reduced-precision texture coordinates then
+    // sample one texel for the whole floor. Drop whole tiles only: the fraction of d/tile, and
+    // so every seam with the neighbouring batch, is unchanged.
+    const origin=Math.floor(a/tile)
     const diffs=[0]
     for(let j=1;j<span;j++)diffs[j]=diffs[j-1]+Math.hypot(points[j][0]-points[j-1][0],points[j][1]-points[j-1][1])
     for(let i=0;i<=parts;i++){
@@ -109,7 +116,7 @@ export class Batch{
         const brightness=(k??1)*(lum?lum(d,x,y):1)
         buf.p.push(p.x-p.dz*x,p.y+y,p.z+p.dx*x)
         buf.c.push(rgb.r*brightness,rgb.g*brightness,rgb.b*brightness)
-        buf.uv.push(diffs[j]/tile,d/tile)
+        buf.uv.push(diffs[j]/tile,d/tile-origin)
         // Vertical winding also works for the inside of arches with DoubleSide.
         if(i&&j)buf.i.push(index-span-1,index-span,index,index-span-1,index,index-1)
       }
