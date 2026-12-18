@@ -10,7 +10,7 @@ export class AccessScene{
   private shell:Batch;private paddle:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>
   private publicHall?:Batch;private extent=0
   constructor(privateCourse:Course,kit:Surfaces,scene:T.Scene,w:Walker){
-    const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,h=s.floor+s.rise+.36
+    const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,atGrade=s.rise<0,h=s.floor+s.rise+(atGrade?0:.36)
     const floor=(a:number,z:number,y:number)=>b.box('base',d+(a+z)/2,x,y-.09,2.64,.18,z-a,0xc4c3b6)
     const placard=(key:string,ja:string,en:string,distance:number,height:number,direction:number,width=2.1)=>{
       if(!kit.has(key))kit.sign(key,canvasMap(768,170,(ctx,w,h)=>{
@@ -21,7 +21,7 @@ export class AccessScene{
       b.ownSign(key);b.face(key,distance,x,height,width,width*170/768,direction)
     }
     // Three shallow treads bring the landing above the roof slab.
-    for(let i=0;i<3;i++)floor(.4*i,.4*(i+1),h-.24+.12*i)
+    if(atGrade)floor(-.16,1.2,h);else for(let i=0;i<3;i++)floor(.4*i,.4*(i+1),h-.24+.12*i)
     floor(1.2,flight.exit,h)
     b.box('base',d+flight.exit/2,x,h+2.8,2.73,.12,flight.exit,0xe0ded4)
     for(let i=1;i<flight.exit;i+=2.4)b.box('strip',d+i,x,h+2.72,.18,.035,1.8,0xe8f1ec)
@@ -45,17 +45,18 @@ export class AccessScene{
     }
     b.box('paint',d+flight.gate-1.1,x,h+.003,1.1,.01,.12,0xffc64d)
     b.box('paint',d+flight.gate+1.1,x,h+.003,1.1,.01,.12,0xffc64d)
-    for(let i=0;i<flight.steps;i++){
+    if(atGrade)floor(flight.exit,endOfExit+.30,h)
+    else for(let i=0;i<flight.steps;i++){
       const y=(i+1)*flight.riser,cd=d+flight.exit+(i+.5)*flight.tread
       b.box('base',cd,x,h+y/2,2.64,y,flight.tread+.01,0xbfb6a3)
       b.box('paint',cd-flight.tread*.43,x,h+y+.006,2.53,.012,.033,0xe9b956)
     }
-    const h2=h+flight.steps*flight.riser,start=d+flight.exit,end=start+flight.steps*flight.tread
+    const h2=h+(atGrade?0:flight.steps*flight.riser),start=d+flight.exit,end=start+flight.steps*flight.tread
     for(const dir of [-1,1])b.rod('steel',b.coord(start,x+dir*1.22,h+.96),b.coord(end,x+dir*1.22,h2+.96),.04,0xc6c9c6)
     floor(end-d,endOfExit+.30,h2)
     b.box('steel',d+endOfExit+.20,x,h2+.48,2.66,.96,.10,0x5d716d)
     b.box('strip',d+endOfExit+.13,x,h2+.86,2.3,.05,.029,0xffcd68)
-    placard('foot-limit','出口階段  ／  終点','End of walkable area',d+endOfExit+.12,h2+.72,0,1.8)
+    placard(atGrade?'foot-grade-limit':'foot-limit',atGrade?'1F　地上出口':'出口階段  ／  終点',atGrade?'1F · street exit':'End of walkable area',d+endOfExit+.12,h2+.72,0,1.8)
     scene.add(b.finish().group)
     const p=this.paddle=new T.Mesh(new T.BoxGeometry(.99,.49,.08),new T.MeshBasicMaterial({color:0xb04c47}));scene.add(p)
     p.position.copy(b.coord(d+flight.gate,x,h+.63));p.rotation.y=b.frame(d+flight.gate).yaw
@@ -67,7 +68,7 @@ export class AccessScene{
     if(this.extent===length)return
     this.extent=length;this.publicHall?.dispose()
     const b=this.publicHall=new Batch(this.shell.course,this.shell.kit,'Public underground connection • schematic')
-    const d=w.top+flight.branch,x=w.stair.x,h=w.stair.floor+w.stair.rise+.36
+    const d=w.top+flight.branch,x=w.stair.x,h=w.stair.floor+w.stair.rise+(w.stair.rise<0?0:.36)
     const a=1.2,z=length+.32,mid=x+(a+z)/2
     b.box('base',d,mid,h-.085,z-a,.17,2.03,0xb8b3a5)
     for(const dir of [-1,1]){

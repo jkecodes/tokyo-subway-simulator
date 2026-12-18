@@ -6,7 +6,8 @@ import type {Course,Platform} from '../course.ts'
 import {type Network,isToei,isThrough,type Line,type Stop,mainCode} from '../lines.ts'
 import {canvasMap,font,latin,type Surfaces} from './materials.ts'
 import {displayLine,drawMark,drawOperator} from '../identity.ts'
-import {isEnglish} from '../i18n.ts'
+import {reviewedLevels} from '../station-realism/levels.ts'
+import {isEnglish,tr} from '../i18n.ts'
 type Ctx=CanvasRenderingContext2D
 const text=(c:Ctx,t:string,x:number,y:number,size:number,col:string,w:number,align:CanvasTextAlign='center',weight=700,en=false)=>{
   c.fillStyle=col;c.font=weight+' '+size+'px '+(en?latin:font)
@@ -48,6 +49,21 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   }
   const survey=stationSurvey(st.stop)
   const area=survey?make('area',1024,512,(p,w,h)=>paintStationDiagram(p,w,h,st.stop,survey),.85):undefined
+  const levels=reviewedLevels(code)
+  const paintLevels=(p:Ctx,w:number,h:number)=>{
+    if(!levels)return
+    p.fillStyle='#f4f4ec';p.fillRect(0,0,w,h);p.fillStyle='#152b37';p.fillRect(0,0,w,h*.21)
+    text(p,st.stop.name+'  '+tr('駅の階層','Station levels','車站樓層'),w*.04,h*.105,h*.115,'white',w*.92,'left')
+    for(const [i,row] of levels.rows.entries()){
+      const yy=h*(.32+i*.18),hot=row.level===levels.platform
+      if(hot){p.fillStyle='#d3e6e0';p.fillRect(0,yy-h*.08,w,h*.16)}
+      text(p,row.level,w*.09,yy,h*.105,'#193b40',w*.15)
+      text(p,tr(row.ja,row.en,row.zh),w*.195,yy,h*.066,'#273c3f',w*.77,'left')
+      if(hot){p.fillStyle='#008168';p.fillRect(0,yy-h*.08,w*.016,h*.16)}
+    }
+    text(p,tr('色付き：このホーム階','Highlighted: this platform','底色：目前月台樓層'),w*.04,h*.94,h*.041,'#38575a',w*.91,'left')
+  }
+  const directory=levels?make('floor-directory',1024,512,paintLevels):undefined
   const lowerNumbers=['T','F','Y','N','Z','Mb'].includes(line.code)
   const number=st.platform??((c.dir===1)===lowerNumbers?'1':'2')
   const name=make('name',1536,320,(p,w,h)=>{
@@ -89,7 +105,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
     disc(p,line,279,107,75,line.code)
     text(p,(next?.name??last.name)+(next&&next.name!==last.name?'・'+last.name:'')+' 方面',386,69,62,'#fff',842,'left')
     text(p,'For '+(next?.en&&next.name!==last.name?next.en+' & ':'')+last.en,389,156,36,'#d7e4f6',842,'left',490,true)
-    text(p,route.name,202,232,29,dark,427,'left',750)
+    text(p,(levels?levels.platform+'  ·  ':'')+route.name,202,232,29,dark,520,'left',750)
     text(p,route.en,w-25,233,27,dark,544,'right',690,true)
   },1.23)
   const exit=make('exit',1024,256,(p,w,h)=>{
@@ -149,9 +165,25 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
     }else text(p,'停',128,112,166,'#f2f1e9',213)
     p.fillStyle=line.color;p.fillRect(0,214,256,42)
   }
+  // JR Kanda has three islands, not one platform per line. Physical number and direction
+  // are sourced; original lettering, marks and colour draw from the game's identities.
+  const tracks=st.stop.name==='神田'&&['J02','JK27','JC02'].includes(code)?
+    ['東京・横浜','東京・品川','上野・池袋','上野・大宮','新宿・高尾','東京'].map((dest,i)=>{
+      const family=['JK','J','J','JK','JC','JC'][i],owner=net[family]
+      return make('face-'+(i+1),768,224,(p,w,h)=>{
+        p.fillStyle='#eaece4';p.fillRect(0,0,w,h);p.fillStyle=owner.color;p.fillRect(0,h*.83,w,h*.17)
+        text(p,String(i+1),w*.11,h*.40,h*.68,'#202728',w*.2)
+        text(p,'神田　Kanda',w*.57,h*.25,h*.31,'#111a1c',w*.74)
+        text(p,dest+' 方面',w*.57,h*.63,h*.22,'#26353a',w*.71)
+      },.94)
+    }):[]
   const stop=make('stop',256,256,stopBoard,.74)
   const refreshLanguage=()=>{
     // Queued signs pick up the current language when first painted.
+    if(directory&&kit.has(directory)){
+      const t=kit.material(directory).map!,c=t.image as HTMLCanvasElement
+      paintLevels(c.getContext('2d')!,c.width,c.height);t.needsUpdate=true
+    }
     if(!kit.has(stop))return
     const texture=kit.material(stop).map!
     const canvas=texture.image as HTMLCanvasElement
@@ -174,5 +206,5 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
       p.fillStyle='#788088';p.beginPath();p.arc(px,py,4,0,Math.PI*2);p.fill()
     }
   },.73)
-  return {name,pole,platform,exit,map,led,stop,car,operator,area,updateBoard,refreshLanguage,dispose:()=>kit.remove(keys)}
+  return {name,pole,platform,exit,map,led,stop,car,operator,area,tracks,directory,updateBoard,refreshLanguage,dispose:()=>kit.remove(keys)}
 }

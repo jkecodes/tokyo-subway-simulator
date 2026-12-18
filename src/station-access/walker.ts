@@ -38,10 +38,12 @@ export class Walker{
   get height(){
     const s=this.stair
     if(!this.upper)return s.floor
-    return s.floor+s.rise*bound((this.d-s.d)/s.run,0,1)+.36*bound(this.u/1.2,0,1)+flight.steps*flight.riser*bound((this.u-flight.exit)/(flight.steps*flight.tread),0,1)
+    const landed=s.floor+s.rise*bound((this.d-s.d)/s.run,0,1)
+    if(s.rise<0)return landed
+    return landed+.36*bound(this.u/1.2,0,1)+flight.steps*flight.riser*bound((this.u-flight.exit)/(flight.steps*flight.tread),0,1)
   }
   get inPassage(){return this.upper&&this.lateral>1.25}
-  get positionName(){return !this.upper?'platform':this.inPassage?'public-passage':this.d<this.top?'platform-stairs':this.paid?'paid-concourse':this.u>=endOfExit-.10?'exit-top':this.u>flight.exit?'exit-stairs':'unpaid-concourse'}
+  get positionName(){return !this.upper?'platform':this.inPassage?'public-passage':this.d<this.top?'platform-stairs':this.paid?'paid-concourse':this.u>=endOfExit-.10?'exit-top':this.u>flight.exit&&this.stair.rise>=0?'exit-stairs':'unpaid-concourse'}
   get atReader(){return this.upper&&!this.inPassage&&Math.abs(this.u-flight.gate)<=1.55&&Math.abs(this.lateral)<.72}
   tap(){
     if(!this.atReader)return false
