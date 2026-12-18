@@ -13,7 +13,7 @@ export function boardRows(line:Line,runs:Run[],lang:BoardLang){
  dest:lang==='en'?(dest.en||dest.name):lang==='zh'?(translations[dest.name]??dest.name):dest.name,source:source[lang][r.basis]}
  })
 }
-export function paintBoard(p:CanvasRenderingContext2D,w:number,h:number,line:Line,runs:Run[],lang:BoardLang,warn?:'passing'|'terminus'){
+export function paintBoard(p:CanvasRenderingContext2D,w:number,h:number,line:Line,runs:Run[],lang:BoardLang,now?:number,warn?:'passing'|'terminus'){
   p.save();p.scale(w/1024,h/256);p.fillStyle='#0a141b';p.fillRect(0,0,1024,256);p.textBaseline='middle';p.textAlign='left'
   const en=lang==='en',tx=(s:string,x:number,y:number,size:number,color:string,span:number)=>{
     // Do not horizontally squash station names or leak into the next column.
@@ -29,8 +29,12 @@ export function paintBoard(p:CanvasRenderingContext2D,w:number,h:number,line:Lin
     p.fillText(s,x,y)
   }
   const title=warn==='passing'?(en?'Train passing':lang==='ja'?'列車通過':'列車通過'):warn==='terminus'?(en?'Terminating train':lang==='ja'?'終着電車':'列車終點'):en?'Departures':lang==='ja'?'発車案内':'月台發車'
-  tx(title,22,26,34,warn?'#ffb963':'#f9faf8',425)
-  tx(lang==='ja'?'シミュレーション  ·  日本時間':en?'Simulation  ·  JST':'模擬運行  ·  日本時間',490,26,24,'#a4bac2',508)
+  tx(title,20,27,34,warn?'#ffb963':'#f9faf8',365)
+  tx(en?'Simulation':lang==='ja'?'シミュレーション':'模擬運行',397,27,24,'#a4bac2',206)
+  // Header clock shares the dispatcher's service instant. Never consult the browser clock.
+  p.fillStyle='#18313c';p.fillRect(620,3,404,48)
+  tx(en?'Current time · JST':lang==='ja'?'現在時刻 · JST':'現在時間 · JST',635,27,26,'#a4d3dc',242)
+  tx(now===undefined?'--:--':plateTime(now),887,27,38,'#f8f7ef',126)
   for(const [i,r] of boardRows(line,runs,lang).entries()){
     const y=100+i*98;p.fillStyle=i?'#111f29':'#1b2935';p.fillRect(0,y-43,1024,87)
     tx(en?(i?'Then':'Next'):lang==='ja'?(i?'次発':'先発'):(i?'次班':'先發'),16,y,27,'#acbec7',75)

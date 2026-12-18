@@ -45,7 +45,7 @@ try{
       }
     };`})
   })
-  await page.goto(base+'/?photo=0',{waitUntil:'domcontentloaded'})
+  await page.goto(base+'/?photo=0'+(process.argv.includes('--clock-tw')?'&lang=zh-Hant':''),{waitUntil:'domcontentloaded'})
   const act=v=>page.locator('[data-do="'+v+'"]:visible').first().click()
   await page.waitForSelector('#card');await act('search');await page.locator('#query').fill(left?'Shimbashi':'Ginza')
   await boardTestStation(page,'G',left?7:8);await act('ride')
@@ -80,6 +80,27 @@ try{
         const sign=k.stations.get(st.index).labels,tex=k.kit.material(sign.led).map
         return {clock:k.clockNow,active:k.timedRun?.id??null,number:k.activeNumber,rows:k.boardAt(st).map(v=>({id:v.id,dep:v.dep,arr:v.arr,basis:v.basis})),tex:tex.version,paint:tex.image.toDataURL(),phase:k.sim.phase,door:k.sim.doors,speed:k.sim.speed,position:k.sim.position,platform:st.d}
       })
+      if(process.argv.includes('--clock-tw')){
+        assert.match(await page.locator('[data-act=access-wait]').innerText(),/^等到下一班列車進站前 \d{2}:\d{2} \(J\)$/)
+        await page.evaluate(()=>{
+          const ctx=CanvasRenderingContext2D.prototype,draw=ctx.fillText,k=window.__ride.world
+          const led=k.kit.material(k.stations.get(k.footStation.index).labels.led).map.image
+          window.__clockPaint=[]
+          ctx.fillText=function(text,x,y,...rest){
+            if(this.canvas===led&&x===887&&y===27)
+              window.__clockPaint.push(text)
+            return draw.call(this,text,x,y,...rest)
+          }
+        })
+        await tick(5.1)
+        const check=async()=>{const {clock}=await info();assert.equal(await page.evaluate(()=>window.__clockPaint.at(-1)),new Date((clock+9*3600)*1000).toISOString().slice(11,16))}
+        await check()
+        const clockBeforePause=(await info()).clock
+        await page.keyboard.press('KeyP');await tick(8)
+        assert.equal((await info()).clock,clockBeforePause,'simulation clock must not run while paused')
+        await check();await page.keyboard.press('KeyP')
+        console.log('PASS pause, zh-Hant platform-wait control and JST painted into station LED')
+      }
       const before=await info(),next=before.rows[0];assert.equal(next.basis,'pattern')
       assert(before.paint.length>1200)
       await move(back,1.5);w=await snap();const edge=w.x;await move(back,.6);assert.equal((await snap()).x,edge)
@@ -87,6 +108,10 @@ try{
       if(process.argv.includes('--natural'))await tick(next.arr-30-(await info()).clock)
       else await page.keyboard.press('KeyJ')
       await tick(.1)
+      if(process.argv.includes('--clock-tw')){
+        const {clock}=await info()
+        assert.equal(await page.evaluate(()=>window.__clockPaint.at(-1)),new Date((clock+9*3600)*1000).toISOString().slice(11,16))
+      }
       let shown=await info(),secs=next.arr-shown.clock
       assert(secs>0,'the player sees an actual approach')
       assert.equal(shown.active,next.id);assert(shown.position<shown.platform);assert(shown.speed>0)

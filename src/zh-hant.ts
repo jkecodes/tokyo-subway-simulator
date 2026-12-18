@@ -2,6 +2,7 @@
 // Proper station names, fictional railway identities and bilingual in-world displays retain their originals.
 export const zhHant:Readonly<Record<string,string>>={
   "": "",
+  "Wait until approach": "等到下一班列車進站前",
   "Through: ": "直通：",
   "Stand at an open doorway while the train is stopped": "列車停妥並開門後，請走到門口",
   "Walk onto the platform": "步行至月台",

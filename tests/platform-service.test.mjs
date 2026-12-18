@@ -39,3 +39,17 @@ test('only physically berthed, open phase is boardable; open run has a stable id
   assert.equal(runPose(r.dep-3,r).phase,'closing');assert.equal(runPose(r.dep+3,r).phase,'depart')
   assert.equal(runPose(r.dep+departSeconds,r),undefined)
 })
+
+test('physical board keeps the simulated JST clock apart from the departure, including JST midnight and no service',async()=>{
+  const {paintBoard}=await import('../src/platform-service/board.ts')
+  const ctx={save(){},scale(){},fillRect(){},restore(){},measureText(s){return {width:s.length*10}},fillText(s,x,y){this.drawn.push({s,x,y})},drawn:[]}
+  const midnight=time('23:59:59'),run={...db.next(net.G,8,1,midnight)[0],dep:midnight+121}
+  for(const [clock,expected,runs,lang] of [[midnight,'23:59',[run],'zh'],[midnight+1,'00:00',[run],'ja'],[midnight+1,'00:00',[],'en']]){
+    ctx.drawn=[]
+    paintBoard(ctx,1024,256,net.G,runs,lang,clock)
+    assert(ctx.drawn.some(t=>t.s===expected&&t.y<55))
+    assert(ctx.drawn.some(t=>t.y<55&&t.s.includes('JST')))
+    if(runs.length)assert(ctx.drawn.some(t=>t.s==='00:02'&&t.y>55))
+    else assert(ctx.drawn.some(t=>t.s==='No departures in this direction'))
+  }
+})

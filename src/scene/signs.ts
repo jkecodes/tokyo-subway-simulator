@@ -134,10 +134,10 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   let boardKey=''
   const updateBoard=(runs:Run[],now:number,warn?:'passing'|'terminus')=>{
     if(!kit.has(led))return
-    const lang=boardLang(now),key=lang+':'+(warn??'')+':'+runs.slice(0,2).map(r=>r.id+':'+Math.floor(r.dep/60)).join('/')
+    const lang=boardLang(now),key=Math.floor(now/60)+':'+lang+':'+(warn??'')+':'+runs.slice(0,2).map(r=>r.id+':'+Math.floor(r.dep/60)).join('/')
     if(key===boardKey)return
     const texture=kit.material(led).map!,canvas=texture.image as HTMLCanvasElement
-    paintBoard(canvas.getContext('2d')!,canvas.width,canvas.height,line,runs,lang,warn)
+    paintBoard(canvas.getContext('2d')!,canvas.width,canvas.height,line,runs,lang,now,warn)
     texture.needsUpdate=true;boardKey=key
   }
   const stopBoard=(p:Ctx,w:number,h:number)=>{
