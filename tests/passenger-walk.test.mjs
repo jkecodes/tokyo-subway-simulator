@@ -40,3 +40,14 @@ test('no fabricated interchanges at unrelated gates or unverified continuous und
   assert.equal(passageStart('有楽町','J'),undefined);assert.equal(passageStart('大手町','C'),undefined)
   assert.equal(passageStart('東京','M'),'tokyo-marunouchi-metro');assert.equal(passageStart('東京','JE'),'tokyo-keiyo')
 })
+
+test('Ginza public arcade turns into the existing gaze, keeps a level floor and permits retracing but no gate shortcut',()=>{
+ const p=w('ginza-unpaid');p.move(50,0);p.tap();p.move(flight.branch-p.u,0)
+ p.move(0,8);assert(p.inPassage);const h=p.height,start=p.d
+ p.move(12,0);assert(Math.abs(p.d-start-12)<.001);assert.equal(p.height,h)
+ p.move(0,-60);assert(p.lateral>1.46);assert(!p.tap())
+ p.move(8,0);assert.equal(p.hub,'hibiya-arcade');assert(!p.paid)
+ p.move(-60,0);p.move(0,-12);assert.equal(p.hub,'ginza-unpaid');assert(!p.inPassage)
+ p.move(-60,0);assert(!p.paid);assert.equal(p.notice,'tap')
+ assert(p.tap());p.move(-60,0);assert(p.paid);assert.equal(p.positionName,'platform')
+})

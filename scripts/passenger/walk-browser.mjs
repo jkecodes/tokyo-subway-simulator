@@ -13,6 +13,7 @@ const base='http://127.0.0.1:'+Number(process.env.PORT||5287),original=process.a
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
 try{
   const page=await browser.newPage({viewport:passageQA?{width:1180,height:800}:{width:600,height:410},locale:'en-US'}),errors=[]
+  page.setDefaultTimeout(120000) // software WebGL may compile during the visible ride-button animation
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503'))console.log('console',m.text().slice(0,150))})
   // Optional software-GPU mode: only inherited station shading/textures change. The
@@ -63,7 +64,12 @@ try{
     return {mode:k.mode,phase:s.phase,side:s.current.side,elapsed:s.elapsed,rot:k.rot.x,seat:k.seat,station:k.footStation?.stop.code,zone:w?.positionName,d:w?.d,x:w?.x,paid:w?.paid,permit:w?.permit,notice:w?.notice,stair:w?.stair,gate:w?.top+4.6,top:w?.top,lat:w?.lateral,hub:w?.hub,visited:w?.publicTrail,branch:w?.top+8.2}})
   const tick=s=>page.evaluate(n=>window.__tick(n),s)
   const move=async(code,s)=>{await page.keyboard.down(code);await tick(s);await page.keyboard.up(code)}
-  const capture=async(name)=>{if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.locator('#view').screenshot({path:process.env.CAPTURE_DIR+'/'+name+'.png',timeout:90000})}}
+  const capture=async(name)=>{if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true})
+    if(process.env.INSPECT_CAPTURE_ONLY){ // draw with the real production camera/film; read before the buffer is discarded
+      const raw=await page.evaluate(()=>{const w=window.__ride.world;w.render(performance.now());return w.canvas.toDataURL('image/png').split(',')[1]})
+      await writeFile(resolve(process.env.CAPTURE_DIR,name+'.png'),Buffer.from(raw,'base64'))
+    }else await page.locator('#view').screenshot({path:process.env.CAPTURE_DIR+'/'+name+'.png',timeout:90000})
+  }}
   const inspectCapture=async(name)=>{
     if(!process.env.INSPECT_DIR)return
     const png=await page.evaluate(()=>{
@@ -167,8 +173,8 @@ try{
       await go(w.branch);
       if(passageQA){
         // Same rightward strafe and unchanged look direction as the ordinary walk fixture.
-        await move('KeyD',3.5)
-        assert.equal((await snap()).zone,'public-passage')
+        const newArcade=await page.evaluate(()=>!!window.__ride.world.walker.arcadeRoute)
+        await page.keyboard.press('KeyM');await tick(.05) // inspect environment, not HUD directions
         const ray=()=>page.evaluate(async()=>{
           const k=window.__ride.world,T=await import('/node_modules/.vite/deps/three.js')
           k.scene.updateMatrixWorld(true)
@@ -178,16 +184,29 @@ try{
           }
           return {center:hit(0,0),left:hit(-.6,0),right:hit(.6,0),floor:hit(0,-.9),cam:k.camera.position.toArray(),hub:k.walker.hub,dest:k.walker.destination,paid:k.walker.paid}
         })
+        await move('KeyD',.90)
+        const threshold=await ray();console.log('THRESHOLD:',threshold)
+        if(newArcade)assert(threshold.center[2]>10,'looking straight ahead just inside the side opening sees down the hall')
+        await capture('passage-threshold');await move('KeyD',2.60)
+        assert.equal((await snap()).zone,'public-passage')
         const sideView=await ray();console.log('STRAFE:',sideView);assert.equal(sideView.paid,false);assert.equal(sideView.dest,'hibiya-arcade');
-        assert.equal(sideView.center[1],process.argv.includes('--before-passage')?'porcelain':'passage-way:hibiya-arcade:→');await capture('passage-strafe')
+        if(newArcade){for(const hit of [sideView.center,sideView.left,sideView.right])assert(hit[2]>3,'sideways input does not leave the gaze on a near wall');assert(sideView.center[2]>10,'direct sight along the playable gallery')}else assert.equal(sideView.center[1],process.argv.includes('--before-passage')?'porcelain':'passage-way:hibiya-arcade:→');await capture('passage-strafe')
         // Use production free-look; no forced auto-turn when walking sideways.
         await page.evaluate(()=>window.__ride.world.look(-Math.PI/2/.00435,0));await tick(.04)
         console.log('AXIAL:',await ray());await capture('passage-axial')
         await page.evaluate(()=>window.__ride.world.look(Math.PI/2/.00435,0));await tick(.04)
-        await move('KeyD',5.5)
-      }else await move('KeyD',9);
+        if(newArcade){await move('KeyW',4.6);await capture('passage-walk');await move('KeyW',3.6)}else await move('KeyD',5.5)
+      }else if(await page.evaluate(()=>!!window.__ride.world.walker.arcadeRoute)){await move('KeyD',3.5);await move('KeyW',8.2)}else await move('KeyD',9);
       w=await snap();assert.equal(w.zone,'public-passage');assert(w.visited.length>=2,'walk to named connected node')
-      await capture('underground-passage');await move('KeyA',(w.x-w.stair.x)/2.35);w=await snap();assert.equal(w.zone,'unpaid-concourse')
+      await capture('underground-passage')
+      if(await page.evaluate(()=>!!window.__ride.world.walker.arcadeRoute)){
+        assert.equal(w.hub,'hibiya-arcade')
+        const y=w.d
+        await page.evaluate(()=>window.__ride.world.look(Math.PI/.00435,0));await tick(.05)
+        await capture('passage-return');await move('KeyW',(y-w.branch)/2.35)
+        await page.evaluate(()=>window.__ride.world.look(-Math.PI/.00435,0));await tick(.05)
+      }
+      await move('KeyA',(w.x-w.stair.x)/2.35);w=await snap();assert.equal(w.zone,'unpaid-concourse')
     }else assert(left||kanda,'Ginza should have a verified unpaid link')
     await go(w.top+22);w=await snap();assert.equal(w.zone,'exit-top');const limit=w.d;await move('KeyW',2);assert.equal((await snap()).d,limit)
     await capture('exit-landing')
