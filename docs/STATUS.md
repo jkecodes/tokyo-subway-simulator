@@ -210,3 +210,4 @@ Report format (one row per reproducible result):
 - **Finishes.** Only G01's white is sourced. B3/B5 finishes are neutral placeholders marked unverified.
 - **Not done.** G01 transfer, other exits, the TQ/FT course platform alignment (about 20–50 m off OSM), and browser screenshots.
 - Sources and unknowns: [stations/shibuya-real.md](stations/shibuya-real.md).
+- 程式 SHA `e73e0f2c286488cf027b092d6ec65dd2d2df39f2`（基於 `449bc3e`）；npm test 408/408、build 成功；本環境沒有瀏覽器，未實玩截圖。**待 Muse QA**：渋谷 B3↔B5 步行轉乘、A8／A6b 出口與地面街道、Z/F/FT/DT/TQ 經過渋谷不再穿模、G08↔G09 售票機回歸。
