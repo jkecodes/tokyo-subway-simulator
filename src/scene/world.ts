@@ -1,3 +1,6 @@
+import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
+import {KandaView} from '../kanda/view.ts'
+import {DoorwayView} from './doorway-view.ts'
 import {Dispatch,rearmSeconds,runPose,approachSeconds,type Run} from '../platform-service/dispatch.ts'
 import {endOfExit} from '../station-access/walker.ts'
 import * as T from 'three'
@@ -21,8 +24,10 @@ import {MotionSample} from '../pov/motion.ts'
 import {Film} from './post.ts'
 import {ResolutionPolicy} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
+import {StreetCorridor} from '../streets/corridor.ts'
 import {Traffic} from './traffic.ts'
 import {CrossingScenery} from './crossings.ts'
+import {reflectedLight} from './reflected-light.ts'
 import {Rivers} from './rivers.ts'
 
 import {stationStairSpec} from '../station-access/geometry.ts'
@@ -54,6 +59,7 @@ export class RailWorld {
   private track=new Map<number,Batch>()
   private core=-999
   private nextPreparation=0
+  private corridorStreet:StreetCorridor
   private city:Skyline
   private crossings:CrossingScenery
   private rivers:Rivers
@@ -169,6 +175,23 @@ export class RailWorld {
     this.clockNow+=t;this.schedulePoll=-1;this.stepService(.001);return true
   }
   private accessScene?:AccessScene
+  kanda?:KandaView
+  private kandaD=0
+  get kandaFace(){return this.footStation&&faceAt(this.footStation.stop.name,this.course.line.code,this.course.dir)}
+  get kandaOffset(){return this.kandaD-(this.walker?.d??0)}
+  beginKanda(to:string,mode:Access='stairs'){
+    const from=this.kandaFace,w=this.walker
+    if(!this.onPlatform||!from||!w||w.upper||!w.paid||this.kanda||Math.abs(this.kandaOffset)>2.1||!faces.some(f=>f.id===to)||to===from)return false
+    this.kanda=new KandaView(from,to as Face,mode);return true
+  }
+  enterKanda(face:Face){
+    const st=this.sim.current
+    if(faceAt(st.stop.name,this.course.line.code,this.course.dir)!==face)return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    this.makeFootWalker(st,landingD(this.course,st,face),near+(far-near)*.55,near,far)
+    return true
+  }
   surface?:StreetScene
   streetState:'idle'|'loading'|'ready'|'unavailable'='idle'
   private streetData?:StreetData
@@ -209,6 +232,8 @@ export class RailWorld {
   private fog=new T.FogExp2(0x070c12,.012)
   private pmrem?:T.PMREMGenerator
   private env?:T.WebGLCubeRenderTarget
+  private skyEnv?:T.WebGLCubeRenderTarget
+  private skySource?:T.Texture
   private localEnv?:T.WebGLCubeRenderTarget
   private reflectionAt=-1
   private shadowPlane=new T.PlaneGeometry()
@@ -219,6 +244,8 @@ export class RailWorld {
   private eyeDistance=0
   get viewDistance(){return this.eyeDistance}
   private motion=new MotionSample()
+  private doorwayView=new DoorwayView()
+  private poseTime=0
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
   private viewRay=new T.Vector3()
   private portals:{at:number;out:number}[]=[]
@@ -249,9 +276,10 @@ export class RailWorld {
     for(const [i,[at,under]] of sim.course.track.zones.entries()){
       if(i&&sim.course.track.zones[i-1][1]!==under)this.portals.push({at,out:under?-1:1})
     }
-    this.city=new Skyline(this.scene,this.kit,this.course)
+    this.city=new Skyline(this.scene,this.kit,this.course,(x,z)=>this.rivers.landscape.surface(x,z))
     this.crossings=new CrossingScenery(this.scene,this.course)
     this.rivers=new Rivers(this.course,this.kit,this.scene)
+    this.corridorStreet=new StreetCorridor(this.scene,this.course,this.rivers.landscape,this.city)
     this.scene.fog=this.fog
     this.direct.castShadow=true
     this.direct.shadow.mapSize.set(2048,2048)
@@ -270,7 +298,7 @@ export class RailWorld {
     const sim=this.sim
     await Promise.all([
       this.kit.load(v=>{if(!this.closed)progress(tr('照明とマテリアル　','Lighting and materials · ')+Math.round(v*100)+'%')},this.course.line.code==='G'),
-      this.city.load(),this.rivers.load(),this.crossings.load(),preloadTrainAds(),
+      this.city.load(),this.rivers.load(),this.crossings.load(),this.corridorStreet.load(),preloadTrainAds(),
       document.fonts.load('700 45px "Noto Sans JP Variable"',sim.course.line.stops.map(s=>s.name).join('')+'出口停先発各駅停車方面号車優先席'),
       document.fonts.load('700 45px "Inter Variable"','1234567890 TOKYO SUBWAY'),
       document.fonts.load('600 30px "Barlow Condensed"','0123456789 ABC Ginza')
@@ -380,11 +408,13 @@ export class RailWorld {
   /** Keep a visible pointer until mouse capture succeeds. */
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
+    if(this.kanda){this.kanda.look+=dx*.00435;this.kanda.pitch=clamp(this.kanda.pitch+dy*.0038,-1.18,1.18);return}
     if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     // All first-person views turn fully; exterior collision-aware orbit has its own limits.
     this.rot=lookAngles(this.rot,dx,dy,this.mode!=='exterior')
   }
   switchTo(mode:CameraType){
+    this.doorwayView.clear()
     if(mode==='exterior')this.releasePov()
     this.mode=mode;this.cursor();this.fov=0;this.rot={x:0,y:0};this.offset=0;this.seat=0
     this.train?.setInteriorCar(this.listenerCar)
@@ -403,14 +433,17 @@ export class RailWorld {
     if(Math.abs(d-st.d)>st.half-.3)return false
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
-    this.switchTo('platform');this.rot.x=yaw;this.footStation=st
+    const pitch=this.rot.y+(this.mode==='window'?-.04:-.089),fov=this.fov+viewSettings[this.mode]-viewSettings.platform
+    this.switchTo('platform');this.rot={x:yaw,y:pitch};this.fov=fov;this.footStation=st
+    this.doorwayView.capture(this.camera,this.poseTime)
     this.facilities.reset()
-    this.makeFootWalker(st,d,near+st.side*.08,near,far)
+    this.makeFootWalker(st,d,near,near,far)
     this.floorTime=Math.max(this.timedRun?.dep??0,this.clockNow+Math.max(0,this.sim.dwell)+4.5)+rearmSeconds;this.schedulePoll=-1
     return true
   }
   private makeFootWalker(st:Platform,d:number,x:number,near:number,far:number){
     const c=this.course
+    const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w);this.accessScene.update(w)
     void this.prepareStreet();return w
@@ -429,13 +462,15 @@ export class RailWorld {
   get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
   /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
+    if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
     if(!this.onPlatform||!w||!st)return false
     const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
     if(this.facilities.active){this.facilities.active.move(along,lat);return false}
+    const nextX=w.x+lat
     w.move(along,lat);this.accessScene?.update(w)
-    if(!w.upper&&lat*st.side<0&&(w.x+lat)*st.side<=st.edge+.21)return this.getOn()
+    if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)return this.getOn()
     return false
   }
   getOn(){
@@ -445,9 +480,11 @@ export class RailWorld {
     if(i<0||i>=t.cars.length)return false
     const z=this.carCentre(i)-w.d
     if(doorAt(z,t.doorPositions(i),this.course.line.train.doorWidth)===undefined)return false
-    const yaw=this.rot.x
+    const yaw=this.rot.x,pitch=this.rot.y+.089,fov=this.fov+viewSettings.platform-viewSettings.passenger
     this.footStation=undefined;this.walker=undefined;this.accessScene?.dispose();this.accessScene=undefined
-    this.enterCar(i);this.switchTo('passenger');this.offset=z-t.passenger.z;this.seat=st.side*.43;this.rot.x=yaw
+    this.enterCar(i);this.switchTo('passenger');this.offset=z-t.passenger.z;this.seat=st.side*(t.width/2-.14)-t.passenger.x
+    this.rot={x:yaw,y:pitch};this.fov=fov
+    this.doorwayView.capture(this.camera,this.poseTime)
     return true
   }
   /** Make `index` the visible, audible car without touching the walking position. */
@@ -571,6 +608,7 @@ export class RailWorld {
   }
   updateSettings(){
     this.day=lightingMode(prefs.light)
+    if(this.env&&this.course.track.zones.some(([,tunnel])=>!tunnel))this.prepareSky(this.day==='day'?this.kit.sky:this.kit.darkSky)
     this.reflectionAt=-1
     this.renderer.shadowMap.enabled=prefs.quality!=='low'
     this.resolution.reset()
@@ -621,8 +659,10 @@ export class RailWorld {
     }
     this.city.update(d,this.day)
     this.rivers.update(d,this.sim.elapsed,this.day)
+    this.corridorStreet.update(d,prefs.quality,this.day)
   }
-  private locate(){
+  private locate(now=performance.now()){
+    this.poseTime=now
     const sim=this.sim,c=this.course,d=sim.position,t=this.train
     const front=d+c.halfTrain
     const moving=Math.min(1,sim.speed*.12),time=sim.elapsed
@@ -689,6 +729,20 @@ export class RailWorld {
       camera.rotateY(yaw+turn)
       camera.rotateX(clamp(pitch+tilt-.0015*sim.accel,-1.46,1.46))
     }
+    this.doorwayView.apply(camera,now)
+  }
+  // Bake the already-loaded outdoor sky once per light preset, during setup.
+  // Match the 256px station-probe face size and mip/roughness scale. The
+  // background still uses the untouched full-resolution panorama.
+  private prepareSky(map:T.Texture){
+    if(this.skySource===map&&this.skyEnv)return this.skyEnv
+    const cube=new T.WebGLCubeRenderTarget(this.env!.width,{depthBuffer:false})
+    try{
+      cube.fromEquirectangularTexture(this.renderer,map)
+      this.skyEnv=this.pmrem!.fromCubemap(cube.texture,this.skyEnv)
+      this.skySource=map
+      return this.skyEnv
+    }finally{cube.dispose()}
   }
   private lights(probes=true){
     const sim=this.sim,c=this.course,head=sim.position+c.halfTrain
@@ -711,10 +765,14 @@ export class RailWorld {
     this.scene.background=sky>0?skyMap:dark
     this.scene.backgroundIntensity=(nightTime?.022:twilight?.72:.64)*sky
     this.scene.backgroundBlurriness=0
-    this.scene.environment=this.env!.texture
-    this.scene.environmentRotation.y=pt.yaw+PI*.25
+    const reflected=reflectedLight(outside,station,light)
+    const base=reflected.sky?this.prepareSky(skyMap):this.env!
+    this.scene.environment=base.texture
+    this.scene.environmentRotation.y=reflected.sky?0:pt.yaw+PI*.25
+    this.train.setReflection(reflected.fittings,reflected.cabinReturn)
+
     const exteriorLight=outside*sun
-    this.scene.environmentIntensity=.065+.285*station+.36*exteriorLight
+    this.scene.environmentIntensity=reflected.power
     this.ambient.intensity=.091+.58*station+.99*exteriorLight
     this.direct.position.set(pt.x-12,pt.y+22,pt.z-12)
     this.direct.target.position.set(pt.x,pt.y,pt.z)
@@ -752,7 +810,7 @@ export class RailWorld {
       if(this.reflectionAt!==s.index)this.captureEnvironment(s.index,s.d)
       if(this.localEnv){
         const blend=smoothstep(.02,.96,station)
-        this.scene.environment=this.film.blendProbe(this.env!,this.localEnv,blend,this.scene.environmentRotation.y)
+        this.scene.environment=this.film.blendProbe(base,this.localEnv,blend,this.scene.environmentRotation.y)
         this.scene.environmentRotation.y=0
         this.scene.environmentIntensity=mix(this.scene.environmentIntensity,.16+.52*station,blend)
       }
@@ -792,9 +850,10 @@ export class RailWorld {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
-    this.advance();this.locate();this.lights()
+    this.advance();this.locate(now);this.lights()
     this.traffic?.update(this.sim.position,this.sim.elapsed)
     this.crossings.update(this.sim.position,this.sim.elapsed,this.traffic?.consistCentres())
     const ray=this.camera.getWorldDirection(this.viewRay),pos=this.camera.position
@@ -804,11 +863,11 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
-    this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.pmrem?.dispose()
+    this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.skyEnv?.dispose();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
     this.kit.dispose();this.film.dispose();this.renderer.dispose()

@@ -1,0 +1,315 @@
+{
+  "method": "Forward outdoor midpoint every 100 m; real bbox-centre <=200 m including original 3-corridor collection; not a scene visibility or bidirectional metric. Through services overlap.",
+  "routes": {
+    "G": {
+      "outdoorM": 200,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 200
+    },
+    "M": {
+      "outdoorM": 2000,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "Mb": {
+      "outdoorM": 0,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "H": {
+      "outdoorM": 2843,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 300
+    },
+    "T": {
+      "outdoorM": 13696,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "C": {
+      "outdoorM": 5120,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 700
+    },
+    "Y": {
+      "outdoorM": 2392,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "Z": {
+      "outdoorM": 0,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "N": {
+      "outdoorM": 0,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "F": {
+      "outdoorM": 1600,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "A": {
+      "outdoorM": 0,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "I": {
+      "outdoorM": 5088,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "S": {
+      "outdoorM": 2400,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "E": {
+      "outdoorM": 0,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "J": {
+      "outdoorM": 34092,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 8200
+    },
+    "DT": {
+      "outdoorM": 20300,
+      "priorFootprintWithin200mM": 2800,
+      "footprintWithin200mM": 10100
+    },
+    "JK": {
+      "outdoorM": 58594,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 12500
+    },
+    "JC": {
+      "outdoorM": 52262,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 4400
+    },
+    "JB": {
+      "outdoorM": 58908,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 9300
+    },
+    "JA": {
+      "outdoorM": 35800,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 5200
+    },
+    "JL": {
+      "outdoorM": 29720,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JJ": {
+      "outdoorM": 48582,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 1300
+    },
+    "JE": {
+      "outdoorM": 38266,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JM": {
+      "outdoorM": 62987,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JN": {
+      "outdoorM": 35169,
+      "priorFootprintWithin200mM": 1500,
+      "footprintWithin200mM": 7200
+    },
+    "JH": {
+      "outdoorM": 40873,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JO": {
+      "outdoorM": 64819,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 15200
+    },
+    "JS": {
+      "outdoorM": 76460,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 18600
+    },
+    "JT": {
+      "outdoorM": 56723,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 11800
+    },
+    "JU": {
+      "outdoorM": 64957,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "OM": {
+      "outdoorM": 11633,
+      "priorFootprintWithin200mM": 2333,
+      "footprintWithin200mM": 11533
+    },
+    "IK": {
+      "outdoorM": 9594,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 9594
+    },
+    "TM": {
+      "outdoorM": 5492,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 5492
+    },
+    "SG": {
+      "outdoorM": 4893,
+      "priorFootprintWithin200mM": 4693,
+      "footprintWithin200mM": 4893
+    },
+    "KD": {
+      "outdoorM": 3104,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "MG": {
+      "outdoorM": 7800,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 6000
+    },
+    "SH": {
+      "outdoorM": 400,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "TQ": {
+      "outdoorM": 19915,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 7500
+    },
+    "FT": {
+      "outdoorM": 21658,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 7700
+    },
+    "ZD": {
+      "outdoorM": 20500,
+      "priorFootprintWithin200mM": 2800,
+      "footprintWithin200mM": 10100
+    },
+    "NM": {
+      "outdoorM": 7700,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 5800
+    },
+    "IM": {
+      "outdoorM": 12923,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 5900
+    },
+    "TB": {
+      "outdoorM": 29754,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 4300
+    },
+    "CJ": {
+      "outdoorM": 32738,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 600
+    },
+    "JI": {
+      "outdoorM": 17409,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JW": {
+      "outdoorM": 65820,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JV": {
+      "outdoorM": 33885,
+      "priorFootprintWithin200mM": 2900,
+      "footprintWithin200mM": 7700
+    },
+    "JQ": {
+      "outdoorM": 6826,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 6826
+    },
+    "JG": {
+      "outdoorM": 33100,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JY": {
+      "outdoorM": 75935,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JD": {
+      "outdoorM": 29107,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JP": {
+      "outdoorM": 76587,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JX": {
+      "outdoorM": 66239,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JZ": {
+      "outdoorM": 67156,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "JF": {
+      "outdoorM": 75000,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 5000
+    },
+    "JR": {
+      "outdoorM": 10989,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "IN": {
+      "outdoorM": 11766,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 11766
+    },
+    "SW": {
+      "outdoorM": 8023,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "KA": {
+      "outdoorM": 3524,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 3524
+    },
+    "OT": {
+      "outdoorM": 9750,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "KM": {
+      "outdoorM": 2514,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 0
+    },
+    "AP": {
+      "outdoorM": 2400,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 600
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {kandaFace} from '../station-realism/kanda.ts'
 import * as T from 'three'
 import {Batch,PI,random,tint,type ProfilePoint} from './geometry.ts'
 import {canvasMap,latin,type Surfaces} from './materials.ts'
@@ -302,11 +303,13 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
     rails(b,start,end,false)
     const mapped=mappedFormation(extra,mid)
     const single=!!(extra?.bridge&&extra.bridge[0]<=mid&&mid<extra.bridge[1])
-    if(!mapped&&!single&&(!underground||!tube||inPlatform)&&!(inPlatform&&st.layout==='stacked'))rails(b,start,end,true)
+    // Kanda inventories all six JR tracks in its station batch; keep only the ridden rails here.
+    const customRails=inPlatform&&!!kandaFace(st.stop.code,c.dir)?.jr
+    if(!customRails&&!mapped&&!single&&(!underground||!tube||inPlatform)&&!(inPlatform&&st.layout==='stacked'))rails(b,start,end,true)
     const river=extra?.truss?.find(s=>s[0]<=mid&&mid<s[1])
     if(river)riverTruss(b,start,end,river)
     if(single)trestle(b,start,end,extra!.bridge!)
-    if(mapped)adjacentWays(b,start,end)
+    if(mapped&&!customRails)adjacentWays(b,start,end)
     if(!inPlatform){
       if(underground)tunnel(b,start,end,tube)
       else if(single||river)continue

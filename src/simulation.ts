@@ -1,3 +1,4 @@
+import {berthRelease,berthPose} from './berth-release.ts'
 import {clamp, destIndex, mix, progressAt, type Journey, type Vehicle} from './lines.ts'
 import type {Course,Platform} from './course.ts'
 import {emergency,fullPower,notchCode} from './mascon.ts'
@@ -44,6 +45,7 @@ export class Simulation {
   private sped=0
   private corrected=false
   private manual=true
+  private berth?:{curve:NonNullable<ReturnType<typeof berthRelease>>;elapsed:number}
   private followError=0
   private referenceHold=false
   following=false
@@ -137,6 +139,7 @@ export class Simulation {
     this.announcer=false;this.legTime=this.elapsed;this.manual=this.mode==='drive'
   }
   switchMode(){
+    this.berth=undefined
     this.mode=this.mode==='ride'?'drive':'ride'
     this.notch=0
     if(this.mode==='ride'){
@@ -172,6 +175,7 @@ export class Simulation {
     }
   }
   private arrive(){
+    this.berth=undefined
     this.lastError=this.position-this.target.d
     this.results.push({name:this.target.stop.name,error:this.lastError,corrected:this.corrected,
       time:this.elapsed-this.legTime,maxSpeed:this.maximum,automatic:!this.manual,
@@ -219,6 +223,24 @@ export class Simulation {
         return
     }
     const v=this.speed, line=this.course.line, grade=this.course.grade(this.position)
+    // Ease the final automatic brake release, without rewriting manual stop error,
+    // assisted/emergency braking, the berth coordinate, door dwell or the timetable.
+    if(auto){
+      if(!this.berth){
+        const curve=berthRelease(this.remaining,v,this.accel)
+        if(curve)this.berth={curve,elapsed:0}
+      }
+      const b=this.berth
+      if(b){
+        b.elapsed+=dt
+        const q=berthPose(b.curve,b.elapsed),prev=this.position
+        this.position=this.target.d-q.remaining;this.speed=q.speed;this.accel=q.accel
+        this.distanceTravelled+=this.position-prev;this.autoBraking=q.accel<-.05
+        this.notch=this.autoBraking?-clamp(Math.round(-q.accel/(line.brake/3.6)*8),1,8):0
+        if(b.elapsed>=b.curve.duration)this.arrive()
+        return
+      }
+    }
     const maximum=this.reference/3.6, dist=this.remaining
     const target=this.following&&auto&&dist>v*v/1.24+30?
       clamp(maximum+this.followError/17,Math.min(4.4,maximum),maximum):maximum

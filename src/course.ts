@@ -1,3 +1,4 @@
+import {kandaFace} from './station-realism/kanda.ts'
 import {loadInfrastructure,terrain,alignmentAt,type RouteAdditions} from './infrastructure/ground.ts'
 import {coverZones, structureAt, type StructureRun, type StructureTable} from './trackStructures.ts'
 import {reviewedStop} from './station-access/topology.ts'
@@ -134,7 +135,9 @@ export class Course {
     }
     this.stations=data.stops.map((original,index)=>{
       const stop=line.stops[original.i]
-      const s=reviewedStop(original,stop.code,stationSurvey(stop),d=>this.frame(d))
+      const base=reviewedStop(original,stop.code,stationSurvey(stop),d=>this.frame(d))
+      const face=kandaFace(stop.code,dir)
+      const s=face?{...base,side:face.side,layout:"island" as const,platform:String(face.n),level:face.jr?"1":"-2"}:base
       const half=clamp((s.span||0)/2,this.halfTrain+5,this.halfTrain+16)
       return {...s,stop:line.stops[s.i],half,index,outside:!this.tunnel(s.d),edge:this.platformEdge(s,half)}
     })

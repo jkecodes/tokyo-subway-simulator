@@ -2,6 +2,7 @@
 // All recipe coordinates are fractions of the catalogue's width, height and
 // depth; the same small set of geometries is instanced across an entire skyline.
 import {BoxGeometry,CylinderGeometry,SphereGeometry,BufferGeometry,Float32BufferAttribute,Vector3,Matrix4,Quaternion} from 'three'
+import {point,type Plot} from '../building-ground.ts'
 import type {Batch} from '../geometry.ts'
 import type {Landmark} from './catalog.ts'
 
@@ -56,7 +57,7 @@ const up=new Vector3(0,1,0)
 type Pt=[number,number,number]
 /** minBase is the track clearance under this footprint (e.g. Shibuya).
  * Preserve the surveyed/estimated summit rather than raising the whole building. */
-export function drawLandmark(b:Batch,l:Landmark,ground:number,minBase=-Infinity){
+export function drawLandmark(b:Pick<Batch,'add'>,l:Landmark,ground:number,minBase=-Infinity,support?:(p:Plot,base:number)=>void){
   const base=Math.max(ground,minBase),h=l.height-(base-ground)
   if(h<=0)return
   const w=l.width,d=l.depth,ink=l.color
@@ -66,8 +67,14 @@ export function drawLandmark(b:Batch,l:Landmark,ground:number,minBase=-Infinity)
     mat.compose(new Vector3(x*w,y*h,z*d),unit,new Vector3(sw*w,sh*h,sd*d)).premultiply(root)
     b.add(g,'base',mat,c)
   }
-  const cub=(x:number,lo:number,z:number,sw:number,hi:number,sd:number,c:number=ink)=>part(box,x,(lo+hi)/2,z,sw,hi-lo,sd,c)
-  const cyl=(x:number,lo:number,z:number,sw:number,hi:number,sd:number,c:number,top=1,bot=1,n=16)=>part(shell(top,bot,n),x,(lo+hi)/2,z,sw,hi-lo,sd,c)
+  const pad=(x:number,z:number,sw:number,sd:number)=>{
+    if(!support)return
+    const plot={x:l.x,z:l.z,w,l:d,yaw:l.yaw}
+    const [cx,cz]=point(plot,x*w,z*d)
+    support({...plot,x:cx,z:cz,w:sw*w,l:sd*d},base)
+  }
+  const cub=(x:number,lo:number,z:number,sw:number,hi:number,sd:number,c:number=ink)=>{part(box,x,(lo+hi)/2,z,sw,hi-lo,sd,c);if(lo===0)pad(x,z,sw,sd)}
+  const cyl=(x:number,lo:number,z:number,sw:number,hi:number,sd:number,c:number,top=1,bot=1,n=16)=>{part(shell(top,bot,n),x,(lo+hi)/2,z,sw,hi-lo,sd,c);if(lo===0){const inner=Math.cos(Math.PI/n)*Math.SQRT1_2*bot;pad(x,z,sw*inner,sd*inner)}}
   const oval=(x:number,y:number,z:number,sw:number,sh:number,sd:number,c:number)=>part(ball,x,y,z,sw,sh,sd,c)
   const rod=(a:Pt,z:Pt,r:number,c:number)=>{
     const from=new Vector3(a[0]*w,a[1]*h,a[2]*d),to=new Vector3(z[0]*w,z[1]*h,z[2]*d)
@@ -77,6 +84,7 @@ export function drawLandmark(b:Batch,l:Landmark,ground:number,minBase=-Infinity)
     rot.setFromUnitVectors(up,axis.normalize())
     mat.compose(from.lerp(to,.5),rot,new Vector3(diameter,len,diameter)).premultiply(root)
     b.add(shell(1,1,6),'base',mat,c)
+    for(const p of [a,z])if(p[1]===0)pad(p[0],p[2],diameter*.7/w,diameter*.7/d)
   }
   const sash=(sw:number,sd:number,lo:number,hi:number,levels:number,c=steel)=>{
     for(let i=0;i<levels;i++){const y=lo+(hi-lo)*i/levels;cub(0,y,0,sw,y+.006,sd,c)}

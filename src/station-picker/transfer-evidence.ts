@@ -6,6 +6,36 @@ const metro='https://www.tokyometro.jp/station/'
 const time='https://www.tokyometro.jp/ticket/guide/transfertime/index.html'
 const group=(name:string,codes:string,source:string)=>({stops:codes.split(' ').map(c=>at(c,name)),source})
 export const sharedAreas=[
+  group('多摩川','TQ MG TM','https://www.tokyu.co.jp/railway/station_map/pdf/ty09-tamagawa_1.pdf'),
+  group('和光市','Y F','https://www.tokyometro.jp/news/2012/pdf/metroNews20120327_01.pdf'),
+  // The Metro accessibility diagrams show a common paid route at each named station (pp. 48–51).
+  // Ikebukuro is deliberately not here; a recognised walk via gates is represented separately.
+  ...['地下鉄成増','地下鉄赤塚','平和台','氷川台','小竹向原','千川','要町'].map(n=>
+    group(n,'Y F','https://www.tokyometro.jp/safety/barrierfree/pdf/barrierfree.pdf')),
+  // Station diagrams, not operator/name/coordinate heuristics. Some interchange names
+  // (e.g. Musashi-kosugi and Kamata) deliberately retain separately gated areas below.
+  ...[['田園調布','den-en-chofu'],['新丸子','shin-maruko'],['武蔵小杉','musashi-kosugi'],['元住吉','motosumiyoshi']].map(
+    ([n,slug])=>group(n,'TQ MG','https://www.tokyu.co.jp/area/'+slug+'/station/')),
+  group('日吉','TQ MG SH','https://www.tokyu.co.jp/railway/station_map/pdf/ty13-hiyoshi_1.pdf'),
+  group('中目黒','H TQ','https://www.tokyu.co.jp/railway/station_map/pdf/ty03-naka-meguro.pdf'),
+  group('大岡山','MG OM','https://www.tokyu.co.jp/railway/station_map/pdf/mg06-ookayama_0.pdf'),
+  group('自由が丘','TQ OM','https://www.tokyu.co.jp/railway/station_map/pdf/ty07-jiyugaoka_1.pdf'),
+  group('蒲田','IK TM','https://www.tokyu.co.jp/railway/station_map/pdf/ik15-kamata_0.pdf'),
+  group('旗の台','OM IK','https://www.tokyu.co.jp/area/hatanodai/station/'),
+  group('二子玉川','DT OM','https://www.tokyu.co.jp/company/news/detail/1180.html'),
+  group('溝の口','DT OM','https://www.tokyu.co.jp/area/mizonokuchi/station/'),
+  group('白金台','N I','https://www.tokyometro.jp/ticket/particularcase/meguro_shiroganetakanawa/index.html'),
+  // Conventional JR paid concourses only. Do not include separately gated Shinkansen,
+  // private railway or subway platforms, or infer any extra trips from these groupings.
+  ...[
+    ['大宮','JK JA JS JU JD JP',350],['上野','J JK JJ JU JP',204],
+    ['新橋','J JK JO JT',877],['渋谷','J JA JS',808],['池袋','J JA JS',108],
+    ['横浜','JK JO JS JT JI',1638],['赤羽','JK JA JS JU JP',34],
+    ['品川','J JK JJ JO JT',788],['千葉','JB JW JX JZ JF',989],
+  ].map(([n,c,id])=>group(String(n),String(c),'https://www.jreast.co.jp/estation/stations/'+id+'.html')),
+  group('秋葉原','J JK JB','https://www.jreast.co.jp/estation/stations/41.html'),
+  group('御茶ノ水','JC JB','https://www.jreast.co.jp/press/2023/tokyo/20231017_to02.pdf'),
+  group('武蔵小杉','JN JO JS','https://www.jreast.co.jp/press/2017/yokohama/20171206_y01.pdf'),
   group('表参道','G C Z',metro+'omote-sando/yardmap/index_print.html'),
   group('九段下','T Z S','https://www.tokyometro.jp/news/2020/205726.html'),
   group('銀座','G H M',metro+'ginza/yardmap/index_print.html'),
@@ -18,7 +48,8 @@ export const sharedAreas=[
   group('綾瀬','C JL',metro+'ayase/yardmap/index_print.html'),
   group('中野','T JB JC',metro+'nakano/yardmap/index_print.html'),
   group('白金高輪','N I',metro+'shirokane-takanawa/yardmap/index_print.html'),
-  group('東京','J JK JC JE JO JT JU','https://www.jreast.co.jp/estation/stations/1039.html'),
+  group('神田','J JK JC','https://www.jreast.co.jp/estation/stations/538.html'),
+  group('東京','J JK JC JE JO JT JU JJ JP JF','https://www.jreast.co.jp/estation/stations/1039.html'),
   group('新宿','J JC JB JA JS','https://www.jreast.co.jp/estation/stations/866.html'),
 ]
 // Operator's table distinguishes pairs at the same named station. A dotted public passage
@@ -28,6 +59,9 @@ export interface TransferEdge {a:LineStop;b:LineStop;kind:LinkKind;source:string
 const links=(a:string,nameA:string,b:string,nameB=nameA,kind:LinkKind='exit-gates',source=time):TransferEdge[]=>
   a.split(' ').flatMap(l=>b.split(' ').map(r=>({a:at(l,nameA),b:at(r,nameB),kind,source})))
 export const transferEdges:TransferEdge[]=[
+  ...links('G','神田','J JK JC','神田','exit-gates',metro+'kanda/yardmap/index_print.html'),
+  ...links('TM','蒲田','JK','蒲田','exit-gates','https://www.tokyu.co.jp/railway/station_map/pdf/ik15-kamata_0.pdf'),
+  ...links('TQ','武蔵小杉','JN','武蔵小杉','exit-gates','https://www.tokyu.co.jp/railway/station_map/pdf/ty11-musashi-kosugi_0.pdf'),
   ...links('G','上野','H'),...links('G','三越前','Z'),...links('G','上野広小路','H','仲御徒町'),
   ...links('M','大手町','T C Z I'),...links('T','大手町','C Z I'),...links('C','大手町','Z I'),...links('Z','大手町','I'),
   ...links('M','池袋','F Y'),...links('F','池袋','Y'),...links('T','飯田橋','Y N E'),

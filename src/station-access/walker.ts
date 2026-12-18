@@ -29,6 +29,7 @@ export class Walker{
   permit=0
   notice:''|'tap'|'swiped'|'top'=''
   publicTrail:string[]=[]
+  onChoice?:()=>void
   choice=0
   d:number; x:number; readonly apron:Apron; readonly stair:Stair
   constructor(d:number,x:number,apron:Apron,stair:Stair,origin?:string){this.d=d;this.x=x;this.apron=apron;this.stair=stair;if(origin)this.publicTrail=[origin]}
@@ -38,10 +39,12 @@ export class Walker{
   get height(){
     const s=this.stair
     if(!this.upper)return s.floor
-    return s.floor+s.rise*bound((this.d-s.d)/s.run,0,1)+.36*bound(this.u/1.2,0,1)+flight.steps*flight.riser*bound((this.u-flight.exit)/(flight.steps*flight.tread),0,1)
+    const landed=s.floor+s.rise*bound((this.d-s.d)/s.run,0,1)
+    if(s.rise<0)return landed
+    return landed+.36*bound(this.u/1.2,0,1)+flight.steps*flight.riser*bound((this.u-flight.exit)/(flight.steps*flight.tread),0,1)
   }
   get inPassage(){return this.upper&&this.lateral>1.25}
-  get positionName(){return !this.upper?'platform':this.inPassage?'public-passage':this.d<this.top?'platform-stairs':this.paid?'paid-concourse':this.u>=endOfExit-.10?'exit-top':this.u>flight.exit?'exit-stairs':'unpaid-concourse'}
+  get positionName(){return !this.upper?'platform':this.inPassage?'public-passage':this.d<this.top?'platform-stairs':this.paid?'paid-concourse':this.u>=endOfExit-.10?'exit-top':this.u>flight.exit&&this.stair.rise>=0?'exit-stairs':'unpaid-concourse'}
   get atReader(){return this.upper&&!this.inPassage&&Math.abs(this.u-flight.gate)<=1.55&&Math.abs(this.lateral)<.72}
   tap(){
     if(!this.atReader)return false
@@ -51,7 +54,7 @@ export class Walker{
   get options(){return passages.filter(([a,b])=>(a===this.hub&&!this.publicTrail.includes(b))||(b===this.hub&&!this.publicTrail.includes(a))).map(([a,b,e]:PassageEdge)=>({node:a===this.hub?b:a,source:e}))}
   get intersection(){return 1.24+(this.publicTrail.length-1)*passageLength}
   get nearJunction(){return !!this.hub&&!this.paid&&this.upper&&Math.abs(this.u-flight.branch)<1.05&&Math.abs(this.lateral-this.intersection)<1.3}
-  choose(){if(this.nearJunction&&this.options.length){this.choice=(this.choice+1)%this.options.length;return true}return false}
+  choose(){if(this.nearJunction&&this.options.length){this.choice=(this.choice+1)%this.options.length;this.onChoice?.();return true}return false}
   get destination(){return this.options[this.choice]?.node}
   get passageLabel(){return this.hub?passageNodes[this.hub].label:''}
   move(along:number,across:number){

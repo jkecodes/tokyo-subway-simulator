@@ -22,18 +22,17 @@ map. This is synthesized passenger information, not a live rail operator PA.
   JR/Tokyu defaults and conflicting directions are intentionally silent.
 * Each announcement begins with an original two-tone Web Audio signal.
   Japanese and English use the device's Web Speech voices (Japanese and
-  Traditional Chinese when the HUD is zh-Hant). Captions use the interface
-  language and stay available when muted. Without an installed voice the short
-  tone and captions still work. No railway recordings, stock melodies or
+  Traditional Chinese when the HUD is zh-Hant). Announcements are audio only: no subtitles appear, even when muted.
+  Without an installed voice the short tone still works. No railway recordings, stock melodies or
   files from the reference LCD project are bundled.
 * Repeated simulation events do not replay the announcement. Pause, map and
   exit cancel queued speech; platform pedestrians do not keep hearing an
-  onboard PA from a train they left. The HUD's visibility applies to captions.
+  onboard PA from a train they left.
   PA uses the existing volume/mute preference rather than owning hotkeys.
 
 Run `npm test`, `npm run build` and, with `npm run dev` running,
 `node scripts/test-passenger-pa.mjs`. Set `CHROME` if needed. The browser
 check boards via the route card, advances actual simulation events and checks
-native speech submissions, captions, mute and a real offline PCM rendering
+native speech submissions, absence of PA subtitles, mute and a real offline PCM rendering
 of the original cue. Software-only runners may use `PA_TEST_NO_SCENE=1`
 to omit the unrelated WebGL scenery. Speech pronunciation is device-dependent.

@@ -26,7 +26,18 @@ export function openStationPicker(graph:StationGraph,marker:StationMarker,show:S
       const lines=[...groupsAt(m).keys()].map(l=>lineName(l.code)).join(' · ')
       return `<button class="list-row" data-walk="${e.kind}"><span aria-hidden="true">${e.kind==='exit-gates'?'┄':'···'}</span><span class="value"><strong>${escape(stationName(markerStop(m)))} · ${escape(lines)}</strong><small>${e.kind==='exit-gates'?tr('改札外乗換：出場して再入場','Transfer: exit and re-enter the gates'):tr('公共地下通路：改札外を徒歩（乗継運賃を示しません）','Public underground walk; not a fare transfer')}</small></span>${icon('ChevronRight',17)}</button>`
     }).join('')
-    show(at,`<h3>${tr('乗車する路線','Choose a line at this station')}</h3>${rows}${walks?'<h3>'+tr('徒歩でつながる駅・改札','Connected on foot')+'</h3>'+walks:''}${legend()}`,'transfer')
+    const kanda=markerStop(marker).name==='神田'
+    const sheet=kanda?`<button class="link-row" data-kanda-map>${icon('MapIcon',16)}${tr('駅周辺図・階層','Station area & levels','車站周邊圖與樓層')}</button>`:''
+    show(at,`${sheet}<h3>${tr('乗車する路線','Choose a line at this station')}</h3>${rows}${walks?'<h3>'+tr('徒歩でつながる駅・改札','Connected on foot')+'</h3>'+walks:''}${legend()}`,'transfer')
+    if(kanda)hook('[data-kanda-map]',async()=>{
+      show(at,`<button class="link-row" data-kanda-zoom aria-pressed="false">＋ / − ${tr('地図を拡大','Map zoom','放大地圖')}</button><div style="max-height:58vh;overflow:auto;overscroll-behavior:contain" role="region" tabindex="0" aria-label="Kanda area map"><canvas id="kanda-sheet" width="1024" height="600" style="width:100%;height:auto" aria-label="Kanda station area, numbered exits and transfer route"></canvas></div><p>${tr('銀座線：B2 ホーム・内神田方面改札 → B1 通路 → 1番出口。JR：1F 北口改札 → 2F ホーム。JR 各線間は改札内。','Ginza: B2 platform and Uchikanda gate → B1 passage → Exit 1. JR: 1F north gate → 2F platforms. Between JR services, stay inside the gates.','銀座線：B2 月台與內神田方向閘門 → B1 通道 → 1 號出口。JR：1F 北口閘門 → 2F 月台。JR 三線互轉不用出閘。')}</p><button class="link-row" data-map-back>${tr('路線に戻る','Back to lines','返回路線')}</button>`,'transfer')
+      hook('[data-map-back]',list)
+      const canvas=document.querySelector<HTMLCanvasElement>('#kanda-sheet')!
+      const zoom=document.querySelector<HTMLButtonElement>('[data-kanda-zoom]')!
+      zoom.onclick=()=>{const enlarged=zoom.getAttribute('aria-pressed')!=='true';zoom.setAttribute('aria-pressed',String(enlarged));canvas.style.width=enlarged?'1024px':'100%';canvas.style.maxWidth=enlarged?'none':'';if(enlarged)canvas.parentElement?.scrollTo({left:115,top:145})}
+      const [{paintKanda},{loadStationAtlas,stationSurvey}]=await Promise.all([import('../kanda/map.ts'),import('../station-access/atlas.ts')]);await loadStationAtlas()
+      const ctx=canvas.getContext('2d');if(ctx&&canvas.isConnected)paintKanda(ctx,canvas.width,canvas.height,stationSurvey(markerStop(marker))??{exits:[],platforms:[]})
+    })
     hook('[data-board-line]',i=>variants([...groups.keys()][i]))
     hook('[data-walk]',i=>{const e=neighbours[i];openStationPicker(graph,e.a===marker?e.b:e.a,show,apply)})
   }

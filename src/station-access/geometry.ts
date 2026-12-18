@@ -1,3 +1,4 @@
+import {kandaFace} from '../station-realism/kanda.ts'
 import type {Course,Platform} from '../course.ts'
 import {clamp} from '../lines.ts'
 import {gapAt,proportions} from '../scene/way.ts'
@@ -10,6 +11,12 @@ export function stationCeiling(c:Course,st:Platform){
  * d and run increase along this directional course, x is signed track-right, height above railhead. */
 export function stationStairSpec(c:Course,st:Platform){
   const floor=c.line.train.floor-.026,stepRise=.157,stepRun=.292
+  if(kandaFace(st.stop.code,c.dir)?.jr){
+    // 2F -> 1F. Absolute roof/floor heights are gameplay approximations, not survey values.
+    const drop=clamp(c.frame(st.d).y+floor-c.surfaceLevel(st.d),3.3,9),count=Math.ceil(drop/stepRise)
+    const width=st.side>0?gapAt(c,st.d)-st.edge*2:clamp(st.width||5.3,4.1,7.7)
+    return {d:st.d-9.5,x:st.side*(st.edge+width/2),width:Math.min(2.08,width-.9),floor,count,stepRise:-drop/count,stepRun,rise:-drop,run:count*stepRun}
+  }
   const count=Math.ceil((stationCeiling(c,st)-floor)/stepRise)
   const x=st.side>0?gapAt(c,st.d)/2:-st.edge-clamp(st.width||5.3,4.1,7.7)+1.26
   return {d:st.d-9.5,x,width:st.side>0?2.14:1.64,floor,count,stepRise,stepRun,rise:count*stepRise,run:count*stepRun}
