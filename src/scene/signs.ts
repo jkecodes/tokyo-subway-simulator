@@ -3,10 +3,10 @@ import {paintStationDiagram} from '../station-access/diagram.ts'
 import {boardLang,paintBoard} from '../platform-service/board.ts'
 import type {Run} from '../platform-service/dispatch.ts'
 import type {Course,Platform} from '../course.ts'
-import {type Network,isThrough,throughRoutes,type Line,type Stop,mainCode} from '../lines.ts'
+import {type Network,isThrough,type Line,type Stop,mainCode} from '../lines.ts'
 import {canvasMap,font,latin,type Surfaces} from './materials.ts'
 import {displayLine,drawMark,drawOperator} from '../identity.ts'
-import {codeLine,directionPlan,englishList,fitText,markRow,throughJunctions,throughMarks,throughPartners,type Junction} from './through-signs.ts'
+import {acrossLabel,acrossLines,alightHeading,alightOnly,bandTagRoom,codeLine,directionPlan,englishList,fitText,markRow,sharedTrack,signHost,throughJunctions,throughMarks,transferLines,type Junction} from './through-signs.ts'
 import {latinName,operatorSignStyle,type OperatorSignStyle} from './operator-sign-style.ts'
 import {reviewedLevels} from '../station-realism/levels.ts'
 import {isEnglish,tr} from '../i18n.ts'
@@ -50,15 +50,17 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   const stopLine=through&&net[codeLine(code)]?codeLine(code):line.code
   const own=net[stopLine]??line
   const marks=throughMarks(junctions,line.code,st.stop)
-  const partners=new Set([...throughPartners(junctions,line.code,st.stop.name),...(throughRoutes[line.code]??[])])
   const colorOf=(stopCode:string)=>!through&&line.stops.some(s=>s.code===stopCode)?line.color:net[codeLine(stopCode)]?.color??line.color
   // Each operator family letters its own platform signs; shared per-line signs use the route's.
-  const sty=operatorSignStyle(stopLine),lineSty=operatorSignStyle(line.code)
+  // At a shared station the managing operator letters every platform (中目黒: Tokyu style).
+  const sty=operatorSignStyle(signHost(stopLine,st.stop.name)),lineSty=operatorSignStyle(line.code)
+  // Shared transfer-only station: the partner line is across the same island, not a through train.
+  const across=acrossLines(stopLine,st.stop.name)
   const dark=sty.band,ivory=sty.ground
   const next=c.stations[st.index+1]?.stop
   const prev=c.stations[st.index-1]?.stop
   const last=c.stations.at(-1)!.stop
-  const links=Object.values(net).filter(l=>l.stops.some(s=>s.name===st.stop.name)&&l.code!==line.code&&l.code!=='Mb'&&!isThrough(l.code)&&!partners.has(l.code))
+  const links=transferLines(net,junctions,line.code,st.stop.name)
   const make=(id:string,w:number,h:number,draw:(ctx:Ctx,w:number,h:number)=>void,brightness=.97)=>{
     // These signs share a line and a lifetime with the material kit. Keep
     // station-specific canvases local so a discarded platform releases them.
@@ -92,7 +94,8 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   }
   const directory=levels?make('floor-directory',1024,512,paintLevels):undefined
   const lowerNumbers=['T','F','Y','N','Z','Mb'].includes(line.code)
-  const number=st.platform??((c.dir===1)===lowerNumbers?'1':'2')
+  const number=st.platform??sharedTrack(stopLine,st.stop.name,next)??((c.dir===1)===lowerNumbers?'1':'2')
+  const alight=alightOnly(stopLine,st.stop.name,next)
   const name=make('name',1536,320,(p,w,h)=>{
     const s=st.stop,side=-st.side
     p.fillStyle=ivory;p.fillRect(0,0,w,h)
@@ -156,9 +159,9 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
     p.fillStyle=own.color;p.fillRect(0,211,w,45);p.fillRect(0,0,174,h)
     text(p,number,87,120,184,'#121c26',150,'center',780,true)
     disc(p,line,279,107,75,line.code)
-    const ja=fitText(heads.map(s=>s.name),'・',' 方面',measurer(p,sty,false),842,62,44)
+    const ja=alight?fitText([alightHeading.ja],'','',measurer(p,sty,false),842,62,44,1):fitText(heads.map(s=>s.name),'・',' 方面',measurer(p,sty,false),842,62,44)
     ja.lines.forEach((t,i)=>face(p,sty,t,386,ja.lines.length>1?44+i*50:69,ja.size,sty.bandInk,842,'left'))
-    const enText='For '+englishList(heads.map(s=>latinName(sty,s.en)))
+    const enText=alight?alightHeading.en:'For '+englishList(heads.map(s=>latinName(sty,s.en)))
     const en=fitText([enText],'','',measurer(p,sty,true),842,36,20,1)
     face(p,sty,enText,389,156,en.size,'#d7e4f6',842,'left',true,sty.latinWeight-80)
     face(p,sty,(levels?levels.platform+'  ·  ':'')+route.name,202,232,29,dark,520,'left',false,sty.jaWeight+50)
@@ -166,11 +169,19 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
       // 直通 tag: partner marks and the line names in the player's language.
       const names=plan.via.map(v=>displayLine(v))
       const label=tr(names.map(n=>n.name).join('・')+' 直通','Through to '+englishList(names.map(n=>n.en)),'直通 '+names.map(n=>n.name).join('・'))
-      const en=isEnglish(),weight=en?sty.latinWeight+120:sty.jaWeight+50,room=520-14-plan.via.length*42
+      const en=isEnglish(),weight=en?sty.latinWeight+120:sty.jaWeight+50,room=bandTagRoom(plan.via.length)
       const measure=measurer(p,sty,en,weight),tag=fitText([label],'','',measure,room,27,16,1)
       face(p,sty,label,w-25,233,tag.size,dark,room,'right',en,weight)
       const left=w-25-Math.min(room,measure(label,tag.size))-14
       plan.via.forEach((v,i)=>{const m=net[v];if(m)drawMark(p,v,left-19-i*42,233,19,m.color)})
+    }else if(across.length){
+      // のりかえ tag: the line across the island, with its mark, in the player's language.
+      const l=acrossLabel(across.map(v=>displayLine(v))),label=tr(l.ja,l.en,l.zh)
+      const en=isEnglish(),weight=en?sty.latinWeight+120:sty.jaWeight+50,room=bandTagRoom(across.length)
+      const measure=measurer(p,sty,en,weight),tag=fitText([label],'','',measure,room,27,16,1)
+      face(p,sty,label,w-25,233,tag.size,dark,room,'right',en,weight)
+      const left=w-25-Math.min(room,measure(label,tag.size))-14
+      across.forEach((v,i)=>{const m=net[v];if(m)drawMark(p,v,left-19-i*42,233,19,m.color)})
     }else face(p,sty,route.en,w-25,233,27,dark,544,'right',true,sty.latinWeight+120)
   }
   const platform=make('platform',1280,256,paintPlatform,1.23)
@@ -208,8 +219,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
       const size=Math.min(31,143/item.stop.name.length)
       ;[...item.stop.name].forEach((a,k)=>text(p,a,x,138+k*size,size,hot?'#b72718':'#101923',delta-4))
       disc(p,line,x,331,Math.min(34,delta*.4),item.stop.code)
-      const joined=new Set([...throughPartners(junctions,line.code,item.stop.name),...(throughRoutes[line.code]??[])])
-      const options=Object.values(net).filter(l=>l.stops.some(s=>s.name===item.stop.name)&&l.code!==line.code&&l.code!=='Mb'&&!isThrough(l.code)&&!joined.has(l.code))
+      const options=transferLines(net,junctions,line.code,item.stop.name)
       options.slice(0,3).forEach((l,k)=>disc(p,l,x,392+k*43,20,l.code))
     })
   },.79)
@@ -247,7 +257,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   const stop=make('stop',256,256,stopBoard,.74)
   const refreshLanguage=()=>{
     // Queued signs pick up the current language when first painted.
-    if(plan?.via.length&&kit.has(platform)){
+    if((plan?.via.length||across.length)&&kit.has(platform)){
       const t=kit.material(platform).map!,c=t.image as HTMLCanvasElement
       paintPlatform(c.getContext('2d')!,c.width,c.height);t.needsUpdate=true
     }
