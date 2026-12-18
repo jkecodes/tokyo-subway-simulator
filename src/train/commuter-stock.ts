@@ -18,6 +18,7 @@ const bodies={
   e235sub:body(.947,.13,.04,[-.06,.992],false,'high','pixel','glass',.083),
   e233:body(.945,.155,.117,[-.11,.992],false,'high','belt','glass',.062),
   e233through:body(.948,.112,.082,[-.21,.35],true,'paired','belt','glass',.063),
+  boso209:body(.936,.069,.030,[-.15,.992],false,'low','belt','standard',.041),
   e231:body(.95,.087,.074,[-.09,.992],false,'low','belt','standard',.047),
   e231wide:body(.956,.127,.12,[-.13,.992],false,'high','belt','standard',.05),
   e531:body(.925,.205,.174,[-.16,.32],true,'high','belt','standard',.062),
@@ -33,7 +34,7 @@ type Shape=keyof typeof bodies
 const families:Record<string,Shape>={
   E235:'e235','E235-1000':'e235sub','E233-2000':'e233through','E233-0':'e233',
   'E233-1000':'e233','E233-3000':'e233','E233-5000':'e233','E233-6000':'e233','E233-7000':'e233','E233-8000':'e233',
-  'E231-500':'e231wide','E231-0':'e231',E217:'e217',E531:'e531','E131-500':'e131','E131-80':'e131','E131-1000':'e131',
+  '209-2100':'boso209','E231-3000':'e231','E231-500':'e231wide','E231-0':'e231',E217:'e217',E531:'e531','E131-500':'e131','E131-80':'e131','E131-1000':'e131',
   '5050-4000':'tokyu5050','2020':'tokyu2020','3020':'tokyu2020','6020':'tokyu2020',
   '300':'tram','Y000':'y000'
 }
@@ -56,6 +57,7 @@ export function stockStripes(p:StockBody,base:number,accent:number):Stripe[] {
 
 /** Bodyside colours are independent of the map badge (e.g. Shonan-Shinjuku and Shin-Yokohama). */
 const colours:Record<string,[number,number]>={
+  JW:[0x2d5b9a,0xf0ba3d],JX:[0x2d5b9a,0xf0ba3d],JZ:[0x2d5b9a,0xf0ba3d],JY:[0xe1772e,0x729c54],
   JA:[0x168c73,0x168c73],JD:[0x168c73,0x168c73],JL:[0x00a28b,0x00a28b],
   JJ:[0x356a9e,0x356a9e],JO:[0x25518f,0xf2dcaa],JF:[0x25518f,0xf2dcaa],
   JS:[0xe68d32,0x267b50],JT:[0xe68d32,0x267b50],JU:[0xe68d32,0x267b50],JP:[0xe68d32,0x267b50],

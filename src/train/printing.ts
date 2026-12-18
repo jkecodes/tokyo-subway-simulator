@@ -6,7 +6,7 @@ import type { TrainSpec } from './fleet'
 import type { Rect } from './geometry'
 
 export interface StopLabel {name:string, code:string, en:string, d?:number}
-export interface RunLabels {calls?:readonly StopLabel[], type?:string, lowDetail?:boolean}
+export interface RunLabels {calls?:readonly StopLabel[], type?:string, lowDetail?:boolean; dir?:1|-1}
 type Ctx=CanvasRenderingContext2D
 type Region=[number,number,number,number]
 

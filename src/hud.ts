@@ -1,3 +1,4 @@
+import {coachNumber,isGreen} from './train/green-layout.ts'
 import type {CameraType} from './game.ts'
 import {icon,action,badge,escape,basis,$,all,prefs,identityNotice,operatorLabel,type Icon} from './ui.ts'
 import {displayCode} from './identity.ts'
@@ -221,7 +222,9 @@ export class Hud {
     this.root.dataset.sheet=key==='cab'?(drivingSide(this.sim.course.line.train)>0?'right':'left'):''
     all('[data-view]',this.root).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===key)))
     $('#in-car').hidden=key!=='passenger'&&key!=='window'
-    this.put('car-id',tr((car+1)+' 号車','Car '+(car+1)))
+    const spec=this.sim.course.line.train,dir=this.sim.course.dir,num=coachNumber(spec,car,dir)
+    this.put('car-id',tr(num+' 号車','Car '+num)+(isGreen(spec,car,dir)?tr(' · グリーン',' · Green'):''))
+    $('#car-id').title=isGreen(spec,car,dir)?tr('デッキで右の階段は2階、左は1階','At the vestibule choose the right stairs for upper, left for lower.'):''
     this.put('sit',sitting?tr('立つ','Stand'):tr('座る','Sit'))
     $<HTMLButtonElement>('[data-act=prev-car]').disabled=car<=0
     $<HTMLButtonElement>('[data-act=next-car]').disabled=car>=this.sim.course.line.train.count-1

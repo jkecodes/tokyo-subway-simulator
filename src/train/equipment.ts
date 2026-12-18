@@ -49,7 +49,7 @@ function couplerDetail(m:CoachMesh,f:TrainSpec,x:number,y:number,z:number){
   }
 }
 
-function bogie(m:CoachMesh,f:TrainSpec,z:number){
+export function bogie(m:CoachMesh,f:TrainSpec,z:number){
   const r=f.code==='E'?.305:.402,width=f.gauge/2+.031
   const spacing=f.code==='E'?.953:1.052, y=f.floor-.326
   const n=m.detailed?22:10

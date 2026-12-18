@@ -3,6 +3,7 @@ import {type Course} from '../course.ts'
 import type {CameraType} from '../game.ts'
 import {clamp, mix, smoothstep, type Network, type Vehicle} from '../lines.ts'
 import type {Simulation} from '../simulation.ts'
+import {deckFloor,stairChoice,layout,type Deck} from '../train/green-layout.ts'
 import {updateTrainVisionLcd} from '../lcd/updateTrainVisionLcd.ts'
 import {makeTrain,preloadTrainAds,type Train} from '../train/index.ts'
 import {prefs} from '../ui.ts'
@@ -78,6 +79,7 @@ export class RailWorld {
   private loaded=false
   private canvas:HTMLCanvasElement
   private offset=0
+  private deck:Deck='upper'
   private seat=0
   private signal=new AbortController()
   onDrag:()=>void=()=>{}
@@ -151,7 +153,7 @@ export class RailWorld {
   private buildTrain(){
     const sim=this.sim
     this.train=makeTrain(this.course.line.code,sim.destination,sim.plan.train?.number??'21S',this.course.line.stops,
-      {calls:sim.calls.map(st=>st.stop),type:sim.service})
+      {calls:sim.calls.map(st=>st.stop),type:sim.service,dir:this.course.dir})
     this.train.setInteriorCar(this.listenerCar)
     this.scene.add(...this.train.cars)
     for(const car of this.train.cars)car.traverse(o=>{
@@ -234,7 +236,8 @@ export class RailWorld {
   /** Step off through the nearest door onto the platform. Only while the doors are open at a station. */
   getOff(){
     if(!this.riding||!this.sim.stopped||this.sim.phase!=='open')return false
-    const doors=this.train.doors,z=(this.mode==='window'?doors.at(-1)!-.08:this.train.passenger.z)+this.offset
+    const doors=this.train.doorPositions(this.car),z=(this.mode==='window'?doors.at(-1)!-.08:this.train.passenger.z)+this.offset
+    if(this.train.green(this.car)&&(!doors.some(d=>Math.abs(d-z)<1.15)||this.sitting))return false
     const door=doors.reduce((best,d)=>Math.abs(d-z)<Math.abs(best-z)?d:best,doors[0])
     this.switchTo('platform');this.stroll={along:-door,out:.9}
     return true
@@ -248,13 +251,14 @@ export class RailWorld {
   /** Board again when near a door of the car you left. */
   getOn(){
     if(this.mode!=='platform')return false
-    const doors=this.train.doors,near=doors.some(d=>Math.abs(-d-this.stroll.along)<3.2)
+    const doors=this.train.doorPositions(this.car),near=doors.some(d=>Math.abs(-d-this.stroll.along)<3.2)
     if(!near&&this.sim.phase==='open')return false
     this.switchTo('passenger')
     return true
   }
   /** Make `index` the visible, audible car without touching the walking position. */
   private enterCar(index:number){
+    if(this.car!==index)this.deck='upper'
     this.car=clamp(index,0,this.train.cars.length-1)
     this.train.setInteriorCar(this.car)
     this.train.cars[this.car].traverse(o=>{
@@ -272,6 +276,7 @@ export class RailWorld {
   }
   /** Seats of the current car. The trailing cab car is built turned around. */
   private seatsHere(){
+    if(this.train.green(this.car))return layout.rows.flatMap(z=>[-1,1].map(side=>({side,z})))
     const flip=this.car===this.train.cars.length-1
     return this.train.seats.map(s=>flip?{side:-s.side,z:-s.z}:s)
   }
@@ -294,12 +299,17 @@ export class RailWorld {
     // A positive yaw turns towards -x, so looking right (yaw < 0) means the right-hand bench.
     const side=Math.sin(yaw)<0?1:-1
     const z=base+this.offset
+    if(t.green(this.car)&&Math.abs(z)>layout.inner)return false
     if(this.mode==='window')this.switchTo('passenger')
     const ok=this.sitDown(side,z)
     if(ok)this.rot={x:0,y:0}
     return ok
   }
-  stand(){this.sitting=false;this.sitAt=null;this.offset=0;this.seat=0}
+  stand(){
+    const z=this.sitAt?.z
+    this.sitting=false;this.sitAt=null;this.seat=0
+    this.offset=this.train.green(this.car)&&z!==undefined?z-this.train.passenger.z:0
+  }
   /** Move along the bench to the next seat; `step` is +1 towards the viewer's right. */
   shiftSeat(step:number){
     if(!this.sitting||!this.sitAt)return false
@@ -325,6 +335,14 @@ export class RailWorld {
     this.seat=clamp(this.seat+across*Math.cos(yaw)+forward*Math.sin(yaw),-.56,.58)
     let z=base+this.offset+forward*Math.cos(yaw)-across*Math.sin(yaw)
     const x=(this.mode==='window'?.12*this.aimSide:t.passenger.x)+this.seat
+    if(t.green(this.car)){
+      const previousZ=base+this.offset
+      this.deck=stairChoice(this.deck,previousZ,x)
+      if(Math.abs(z)>layout.inner&&Math.abs(z)<layout.outer){
+        // Lane choice persists once off the vestibule; crossing floors mid-stair is impossible.
+        this.seat=(this.deck==='upper'?1:-1)*Math.max(.25,Math.abs(this.seat))
+      }else if(Math.abs(z)<=layout.inner)this.seat=clamp(this.seat,-.20,.20)
+    }
     const doorway=Math.abs(x)<.27
     let {lo,hi}=this.reach(this.car)
     let moved=false
@@ -410,7 +428,7 @@ export class RailWorld {
       contact.rotation.set(p.pitch-PI/2,yaw,0,'YXZ')
     }
     t.update(sim.velocity,sim.notch,sim.left,sim.right,time,sim.stopped?sim.current.stop.name:sim.target.stop.name,sim.stopped,sim.lineSpeed)
-    updateTrainVisionLcd(t,sim,this.riding?this.car+1:undefined)
+    updateTrainVisionLcd(t,sim,this.riding?t.carNumber(this.car):undefined)
     const a=t.cars[this.listenerCar]
     const camera=this.camera,mode=this.mode
     const small=Math.max(0,1.28-camera.aspect)
@@ -451,7 +469,13 @@ export class RailWorld {
         }
       }
       if(mode==='window'){this.point.set(.12*this.aimSide,t.floor+1.4,t.doors.at(-1)!-.08);yaw=-this.aimSide*1.32;pitch=-.04}
-      if(this.riding){{const r=this.reach(this.car);this.point.z=clamp(this.point.z+this.offset,r.lo,r.hi)};this.point.x+=this.seat}
+      if(this.riding){{const r=this.reach(this.car);this.point.z=clamp(this.point.z+this.offset,r.lo,r.hi)};this.point.x+=this.seat
+        if(t.green(this.car)){
+          if(this.sitting&&this.sitAt){this.point.x=this.sitAt.side*.57;this.point.z=this.sitAt.z;yaw=0}
+          const flat=t.floor,walking=deckFloor(this.point.z,this.deck,flat)
+          this.point.y=walking+(this.sitting?1.12:1.50)
+        }
+      }
       this.eyeDistance=front-(this.listenerCar+.5)*t.length-this.point.z
       camera.position.copy(this.point).applyQuaternion(a.quaternion).add(a.position)
       camera.quaternion.copy(a.quaternion)
