@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {sampleTriangle} from '../streets/geometry.ts'
 import type {Course} from '../course.ts'
 import {terrain,waterAtlas,type Ground,type XY,type Water} from './ground.ts'
 import {arakawa} from '../scene/riverside.ts'
@@ -34,6 +35,27 @@ export class CorridorLandscape{
    if(r<96)h=Math.min(h,e-.58+Math.max(0,r-32)*.35)
   }
   return h
+ }
+ private gridHeights=new Map<string,number|null>()
+ /** Sample the terrain actually drawn, including the local railway cutting. */
+ surface(x:number,z:number):number|null{
+  const g=terrain;if(!g)return null
+  const {step}=g,ix=Math.floor(x/step),iz=Math.floor(z/step)
+  const h=(i:number,j:number)=>{
+   const id=i+','+j;if(this.gridHeights.has(id))return this.gridHeights.get(id)!
+   const n=g.n,tx=Math.floor(i/n),tz=Math.floor(j/n)
+   // Shared border nodes can belong to the last tile at the survey boundary.
+   let v:number|undefined
+   for(const a of i%n===0?[tx,tx-1]:[tx])for(const b of j%n===0?[tz,tz-1]:[tz]){
+    const t=g.tile.get(a+','+b);if(t){const w=t[(j-b*n)*(n+1)+(i-a*n)];if(w!==-32768)v=w}
+   }
+   const y=v==null?null:this.groundY(i*step,j*step,v/10)
+   if(this.gridHeights.size>20000)this.gridHeights.clear()
+   this.gridHeights.set(id,y);return y
+  }
+  const a=h(ix,iz),b=h(ix+1,iz),c=h(ix,iz+1),d=h(ix+1,iz+1)
+  if(a===null||b===null||c===null||d===null)return null
+  return sampleTriangle(x/step-ix,z/step-iz,a,b,c,d)
  }
  private chunk(i:number,j:number,g:Ground){
   const group=new T.Group();group.name='Survey terrain '+i+','+j

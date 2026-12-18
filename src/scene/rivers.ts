@@ -113,7 +113,7 @@ void main(){
   gl_FragColor=vec4(light*tint,1.);
 }`
 export class Rivers{
-  private landscape:CorridorLandscape
+  readonly landscape:CorridorLandscape
   private material:T.ShaderMaterial
   private mapped?:Riverside
   private disposed=false

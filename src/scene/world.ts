@@ -21,6 +21,7 @@ import {MotionSample} from '../pov/motion.ts'
 import {Film} from './post.ts'
 import {ResolutionPolicy} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
+import {StreetCorridor} from '../streets/corridor.ts'
 import {Traffic} from './traffic.ts'
 import {CrossingScenery} from './crossings.ts'
 import {Rivers} from './rivers.ts'
@@ -54,6 +55,7 @@ export class RailWorld {
   private track=new Map<number,Batch>()
   private core=-999
   private nextPreparation=0
+  private corridorStreet:StreetCorridor
   private city:Skyline
   private crossings:CrossingScenery
   private rivers:Rivers
@@ -252,6 +254,7 @@ export class RailWorld {
     this.city=new Skyline(this.scene,this.kit,this.course)
     this.crossings=new CrossingScenery(this.scene,this.course)
     this.rivers=new Rivers(this.course,this.kit,this.scene)
+    this.corridorStreet=new StreetCorridor(this.scene,this.course,this.rivers.landscape,this.city)
     this.scene.fog=this.fog
     this.direct.castShadow=true
     this.direct.shadow.mapSize.set(2048,2048)
@@ -270,7 +273,7 @@ export class RailWorld {
     const sim=this.sim
     await Promise.all([
       this.kit.load(v=>{if(!this.closed)progress(tr('照明とマテリアル　','Lighting and materials · ')+Math.round(v*100)+'%')},this.course.line.code==='G'),
-      this.city.load(),this.rivers.load(),this.crossings.load(),preloadTrainAds(),
+      this.city.load(),this.rivers.load(),this.crossings.load(),this.corridorStreet.load(),preloadTrainAds(),
       document.fonts.load('700 45px "Noto Sans JP Variable"',sim.course.line.stops.map(s=>s.name).join('')+'出口停先発各駅停車方面号車優先席'),
       document.fonts.load('700 45px "Inter Variable"','1234567890 TOKYO SUBWAY'),
       document.fonts.load('600 30px "Barlow Condensed"','0123456789 ABC Ginza')
@@ -621,6 +624,7 @@ export class RailWorld {
     }
     this.city.update(d,this.day)
     this.rivers.update(d,this.sim.elapsed,this.day)
+    this.corridorStreet.update(d,prefs.quality,this.day)
   }
   private locate(){
     const sim=this.sim,c=this.course,d=sim.position,t=this.train
@@ -808,7 +812,7 @@ export class RailWorld {
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
-    this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.pmrem?.dispose()
+    this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
     this.kit.dispose();this.film.dispose();this.renderer.dispose()

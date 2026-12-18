@@ -127,6 +127,26 @@ export class Skyline{
       }
     }
   }
+  private footprints=new Map<string,Block[]>()
+  /** Do not overlap legacy rectangular scenery, custom landmarks or the
+   * movement clearance with a second extrusion from a different source. */
+  clashes(x:number,z:number,w:number,l:number,base:number){
+    if(isLandmarkBlock(x,z,w,l)||this.envelope?.floor(x,z,w,l,0)>=base-.1)return true
+    if(!this.footprints.size&&this.all.size){
+      for(const src of [...this.all.values(),this.distant])for(const item of src){
+        const row:Block=[item[0],item[1],item[2],item[3],item[4],item[5]]
+        const [u,v,a,b]=row,r=Math.hypot(a,b)*.5
+        for(let i=Math.floor((u-r)/tile);i<=Math.floor((u+r)/tile);i++)for(let j=Math.floor((v-r)/tile);j<=Math.floor((v+r)/tile);j++){
+          const k=key(i,j),f=this.footprints.get(k);if(f)f.push(row);else this.footprints.set(k,[row])
+        }
+      }
+    }
+    return (this.footprints.get(key(Math.floor(x/tile),Math.floor(z/tile)))??[]).some(([u,v,a,b,yaw])=>{
+      const cs=Math.cos(yaw*.001),sn=Math.sin(yaw*.001),dx=x-u,dz=z-v
+      return Math.abs(dx*cs+dz*sn)<a*.5+1&&Math.abs(dz*cs-dx*sn)<b*.5+1
+    })
+  }
+  wallMaterial(mode:LightMode){return this.kit.material(facade(this.kit,0,mode))}
   prepare(mode:LightMode){
     if(!this.all.size)return
     if(!this.floor){
