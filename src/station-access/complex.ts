@@ -1,0 +1,148 @@
+import {GuidedWalk,walkGraph,type Graph,type WalkNet,type WalkNode} from './guided-walk.ts'
+import type {RealExit} from './exits.ts'
+
+/** A generic station complex: the platforms ("faces") of every line that stops at one named
+ * station, its real exits, and the walks between them. Shared by every station that has no
+ * hand-built model (Shibuya and Kanda keep theirs).
+ *
+ * What is sourced and what is schematic (docs/stations/exits-system.md):
+ * - Face positions are the game's own track geometry at the stop; exit positions are the exit
+ *   survey (docs/stations/exits/exits.csv) or the OSM entrance atlas.
+ * - Floors, corridor routes, stair positions, gate positions and widths are schematic. A route
+ *   always ends exactly at the real exit position.
+ * - Paid/unpaid: a link from the transfer survey or a sourced complex route decides; with no
+ *   source, a transfer goes out through one line's gate and in through the other's (labelled
+ *   schematic, since the real station may have a paid connection or a transfer gate). */
+export interface Face{
+  /** Unique within the complex: `${line}${heading>0?'+':'-'}`. */
+  id:string;line:string;code:string;dir:1|-1
+  /** +1 when the train runs toward higher station numbers of its own line. */
+  heading:1|-1
+  towards:string;x:number;z:number
+  /** Platform side of the track (the stop's own `side`): the track lies at side × (az, −ax) from (x, z). */
+  side:1|-1
+  /** Unit vector along the track in the direction of travel. */
+  ax:number;az:number
+  /** Schematic floor of the platform (y = floor × 4 m) and of this line's concourse. */
+  floor:number;concourse:number
+}
+export type LinkKind='cross'|'stairs'|'concourse'
+export interface Link{a:string;b:string;paid:boolean;kind:LinkKind;summary?:string;source:string;confidence:'high'|'medium'|'low';schematic:boolean}
+export interface ComplexPlan{station:string;faces:Face[];exits:RealExit[];links:Link[];inward?:Record<string,[number,number]>}
+/** Floors from rail height above (+) or below (−) the ground, in metres. */
+export function floorsFor(relative:number){
+  if(relative< -2)return {floor:Math.min(-2,Math.round(relative/4)),concourse:-1}
+  if(relative>2)return {floor:Math.max(1,Math.round(relative/4)),concourse:0}
+  return {floor:0,concourse:1}
+}
+/** Stair or escalator run for a change of `floors` (4 m each), metres. */
+const runFor=(floors:number)=>Math.max(6,Math.abs(floors)*4*1.8)
+const unit=(x:number,z:number):[number,number]=>{const l=Math.hypot(x,z);return l>1e-6?[x/l,z/l]:[1,0]}
+/** Exit levels: these connections stay at concourse level; all others come up to the street. */
+export const staysBelow=(e:RealExit)=>e.connects==='underground_mall'||e.connects==='station_concourse'
+export class Complex{
+  readonly plan:ComplexPlan;readonly net:WalkNet;readonly graph:Graph
+  readonly lines:string[]
+  /** Exit key → the direction from the exit into the station (unit, plan). */
+  readonly inward=new Map<string,[number,number]>()
+  constructor(plan:ComplexPlan){
+    this.plan=plan
+    const nodes:Record<string,WalkNode>={},edges:WalkNet['edges']=[],gates:string[]=[]
+    const N=(id:string,x:number,z:number,floor:number)=>{nodes[id]=[x,z,floor];return id}
+    const E=(a:string,b:string,source=1,one:0|1=0)=>edges.push([a,b,source,one])
+    const lines=this.lines=[...new Set(plan.faces.map(f=>f.line))]
+    const group=new Map<string,{x:number;z:number;ax:number;az:number;px:number;pz:number;concourse:number}>()
+    lines.forEach((line,n)=>{
+      const fs=plan.faces.filter(f=>f.line===line),first=fs[0]
+      let ax=0,az=0;for(const f of fs){const s=f.ax*first.ax+f.az*first.az<0?-1:1;ax+=f.ax*s;az+=f.az*s}
+      ;[ax,az]=unit(ax,az)
+      const x=fs.reduce((s,f)=>s+f.x,0)/fs.length,z=fs.reduce((s,f)=>s+f.z,0)/fs.length
+      // Each line's concourse sits beside the others (6 m apart) so no two nodes coincide.
+      const px=-az,pz=ax,off=n*6
+      group.set(line,{x:x+px*off,z:z+pz*off,ax,az,px,pz,concourse:Math.max(...fs.map(f=>f.concourse))})
+    })
+    for(const f of plan.faces){
+      const g=group.get(f.line)!,run=runFor(f.concourse-f.floor)
+      N('P:'+f.id,f.x,f.z,f.floor)
+      // The stair leaves the platform toward the line's concourse end (along +axis of the group).
+      N('S:'+f.id,f.x+g.ax*run,f.z+g.az*run,g.concourse)
+      E('P:'+f.id,'S:'+f.id);E('S:'+f.id,'K:'+f.line)
+    }
+    for(const [line,g] of group){
+      const reach=Math.max(...plan.faces.filter(f=>f.line===line).map(f=>runFor(f.concourse-f.floor)))
+      N('K:'+line,g.x+g.ax*(reach+4),g.z+g.az*(reach+4),g.concourse)
+      gates.push(N('G:'+line,g.x+g.ax*(reach+9),g.z+g.az*(reach+9),g.concourse))
+      N('U:'+line,g.x+g.ax*(reach+13),g.z+g.az*(reach+13),g.concourse)
+      E('K:'+line,'G:'+line);E('G:'+line,'U:'+line)
+    }
+    // Unpaid public concourse passage between every pair of lines (schematic).
+    for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++)E('U:'+lines[i],'U:'+lines[j],3)
+    for(const l of plan.links){
+      const a=plan.faces.find(f=>f.id===l.a),b=plan.faces.find(f=>f.id===l.b)
+      if(!a||!b||a.line===b.line)continue
+      if(l.kind==='cross'&&a.floor===b.floor)E('P:'+a.id,'P:'+b.id,3)
+      else if(l.kind==='cross'||l.kind==='stairs'){
+        const run=runFor(b.floor-a.floor),x1=N(`X:${a.id}:${b.id}`,a.x+a.ax*5,a.z+a.az*5,a.floor),x2=N(`Y:${a.id}:${b.id}`,a.x+a.ax*(5+run),a.z+a.az*(5+run),b.floor)
+        E('P:'+a.id,x1,3);E(x1,x2,1);E(x2,'P:'+b.id,3)
+      }else if(l.paid)E('K:'+a.line,'K:'+b.line,3)
+    }
+    for(const e of plan.exits){
+      let best=lines[0],bd=Infinity
+      for(const [line,g] of group){const d=Math.hypot(e.x-g.x,e.z-g.z);if(d<bd){bd=d;best=line}}
+      const g=group.get(best)!,C=g.concourse,along=Math.max(-90,Math.min(90,(e.x-g.x)*g.ax+(e.z-g.z)*g.az))
+      const ax=g.x+g.ax*along,az=g.z+g.az*along
+      const below=staysBelow(e),floor=below?C:0,run=floor===C?4:runFor(floor-C)
+      let [ux,uz]=plan.inward?.[e.key]??unit(ax-e.x,az-e.z)
+      if(!plan.inward?.[e.key]&&Math.hypot(ax-e.x,az-e.z)<run+2){
+        // Exit almost over the concourse axis: go in sideways, toward the axis side it lies on.
+        const side=Math.sign((e.x-g.x)*g.px+(e.z-g.z)*g.pz)||1;ux=-g.px*side;uz=-g.pz*side
+      }
+      this.inward.set(e.key,[ux,uz])
+      const fx=e.x+ux*run,fz=e.z+uz*run
+      N('E:'+e.key,e.x,e.z,floor);N('F:'+e.key,fx,fz,C)
+      const u='U:'+best
+      if(Math.hypot(ax-nodes[u][0],az-nodes[u][1])>1&&Math.hypot(ax-fx,az-fz)>1){N('A:'+e.key,ax,az,C);E(u,'A:'+e.key);E('A:'+e.key,'F:'+e.key)}
+      else E(u,'F:'+e.key)
+      E('F:'+e.key,'E:'+e.key)
+    }
+    // A zero-length edge would make the walk's position undefined; nudge any coincident pair.
+    for(const [a,b] of edges){
+      const p=nodes[String(a)],q=nodes[String(b)]
+      if(Math.hypot(p[0]-q[0],p[1]-q[1],(p[2]-q[2])*4)<.5)nodes[String(b)]=[q[0]+.6,q[1]+.6,q[2]]
+    }
+    this.net={nodes,edges,gates,lifts:[],escalators:[]}
+    this.graph=walkGraph(this.net)
+  }
+  face(id:string){return this.plan.faces.find(f=>f.id===id)}
+  exit(key:string){return this.plan.exits.find(e=>e.key===key)}
+  /** Shortest walk; never passes through another platform or exit on the way. */
+  route(from:string,to:string){
+    if(from===to)throw Error('Already here')
+    const ends=new Set(Object.keys(this.net.nodes).filter(k=>k.startsWith('P:')||k.startsWith('E:')))
+    const queue:[number,string,string[]][]=[[0,from,[from]]],seen=new Set<string>()
+    while(queue.length){
+      queue.sort((a,b)=>b[0]-a[0]);const [d,a,path]=queue.pop()!
+      if(a===to)return path
+      if(seen.has(a))continue;seen.add(a)
+      for(const e of this.graph.get(a)??[])if(!seen.has(e.to)&&(!ends.has(e.to)||e.to===to))queue.push([d+e.distance,e.to,[...path,e.to]])
+    }
+    throw Error('No route in the complex')
+  }
+  /** The link a face-to-face route uses, if any (undefined = schematic via the concourses). */
+  linkFor(a:string,b:string){return this.plan.links.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a))}
+}
+/** A walk inside a generic complex. From a platform it starts paid; from a concourse or exit unpaid.
+ * Reader count must match the fare zones joined: platform↔platform even, platform↔exit one,
+ * concourse↔exit none. */
+export class ComplexWalk extends GuidedWalk{
+  readonly from:string;readonly to:string;readonly complex:Complex
+  constructor(complex:Complex,from:string,to:string){
+    const paid=from.startsWith('P:')
+    super(complex.net,complex.graph,complex.route(from,to),paid)
+    this.complex=complex;this.from=from;this.to=to
+    const toPaid=to.startsWith('P:')
+    const parity=this.readers.length%2
+    if(paid===toPaid?parity!==0:parity!==1)throw Error('Unverified gate sequence')
+    if(this.readers.length>2)throw Error('Too many readers on one walk')
+  }
+}

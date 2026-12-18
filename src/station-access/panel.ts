@@ -1,5 +1,6 @@
 import {kandaControls,showKanda} from '../kanda/panel.ts'
 import {shibuyaControls,showShibuya} from '../shibuya/panel.ts'
+import {complexControls,showComplex} from './complex-panel.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {plateTime} from '../platform-service/dispatch.ts'
 import {isEnglish,tr} from '../i18n.ts'
@@ -12,7 +13,7 @@ import {destination,charge,icFare,paperFare} from './fares.ts'
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div id="foot-sign" class="foot-sign" hidden></div><div>
-<button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${shibuyaControls}
+<button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${shibuyaControls}${complexControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
@@ -31,7 +32,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const paper=el.querySelector<HTMLButtonElement>('[data-act=fare-paper]')!
   const topUp=el.querySelector<HTMLButtonElement>('[data-act=fare-charge]')!
   const fares=world.fares
-  const available=w?.atReader&&!w.paid&&!w.permit&&st&&!world.kanda&&!world.shibuya&&!world.surface&&!world.facilities.active
+  const available=w?.atReader&&!w.paid&&!w.permit&&st&&!world.kanda&&!world.shibuya&&!world.complexTrip&&!world.surface&&!world.facilities.active
     ?destination(st.stop.code,world.course.dir):undefined
   if(!available)fares.open=false
   machine.hidden=!available
@@ -39,6 +40,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   wait.hidden=true
   if(showKanda(el,world))return
   if(showShibuya(el,world))return
+  if(showComplex(el,world))return
   if(facilityPanel(el,world))return
   const label=(id:string,text:string)=>{const node=el.querySelector(id)!;if(node.textContent!==text)node.textContent=text}
   const street=world.surface?.walk

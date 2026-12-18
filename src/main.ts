@@ -299,7 +299,7 @@ async function init(){
     map.setVisible(false);$('#game').hidden=false;$('#hub').hidden=true
     active.fromMap()
   }
-  async function play(mode:Mode,plan=journey,landing?:{portal:import('./surface-transfer/corridor.ts').StreetEnd;at:number}|import('./kanda/walk.ts').KandaLanding|import('./game.ts').ShibuyaLanding){
+  async function play(mode:Mode,plan=journey,landing?:import('./game.ts').Landing){
     close()
     if(plan===journey&&plan.train&&feed){
       plan={...plan,train:{...plan.train,progress:progressAt(plan.train,(Date.now()-feed.now)/1000)}}

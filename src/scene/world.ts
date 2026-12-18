@@ -47,6 +47,9 @@ import {AccessScene} from '../station-access/scene.ts'
 import {FacilityControl} from '../station-facilities/controller.ts'
 import {FareWallet} from '../station-access/fares.ts'
 import {baseCode} from '../through.ts'
+import {ComplexControl} from '../station-access/complex-control.ts'
+import type {ComplexTarget} from '../station-access/complex-trip.ts'
+import {groundOf} from '../station-access/exit-street.ts'
 
 const worldUp=new T.Vector3(0,1,0)
 const len=60
@@ -258,6 +261,27 @@ export class RailWorld {
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
     this.makeFootWalker(st,shibuyaLanding(this.course,st,face),near+(far-near)*.55,near,far)
+    return true
+  }
+  /** Generic station complex: real exits from the unpaid concourse, transfers from the platform. */
+  readonly complexes=new ComplexControl()
+  get complexTrip(){return this.complexes.trip}
+  beginComplex(target:ComplexTarget){
+    const w=this.walker,st=this.footStation,c=this.complexes.complex
+    if(!this.onPlatform||!w||!st||!c||this.shibuya||this.kanda||this.surface||this.facilities.active)return false
+    const code=st.stop.code,dir=this.course.dir
+    return this.complexes.begin(target,w,{...ComplexControl.signs(this.net,c),onCross:entering=>this.fares.cross(code,dir,entering),
+      ground:groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0)})
+  }
+  /** Back where the trip started (concourse or platform): same train, same walker. */
+  endComplex(){this.complexes.end();if(this.walker)this.accessScene?.update(this.walker)}
+  /** Arrive on another line's platform after a generic transfer walk. */
+  enterComplex(face:string){
+    const st=this.sim.current
+    if(this.complexes.faceIdAt(this.course,st)!==face)return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    this.makeFootWalker(st,this.complexes.landing(this.course,st),near+(far-near)*.55,near,far)
     return true
   }
   surface?:StreetScene
@@ -477,6 +501,7 @@ export class RailWorld {
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
     if(this.shibuya){const v=this.shibuya.current;v.look+=dx*.00435;v.pitch=clamp(v.pitch+dy*.0038,-1.18,1.18);return}
+    if(this.complexTrip){const v=this.complexTrip.current;v.look+=dx*.00435;v.pitch=clamp(v.pitch+dy*.0038,-1.18,1.18);return}
     if(this.kanda){this.kanda.look+=dx*.00435;this.kanda.pitch=clamp(this.kanda.pitch+dy*.0038,-1.18,1.18);return}
     if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     // All first-person views turn fully; exterior collision-aware orbit has its own limits.
@@ -520,7 +545,7 @@ export class RailWorld {
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
     w.onCross=entering=>this.fares.cross(st.stop.code,c.dir,entering)
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop);this.accessScene.update(w)
-    void this.prepareStreet();return w
+    void this.prepareStreet();void this.complexes.prepare(this.net,c,st);return w
   }
   /** Enter only the destination's public stair landing after walking its full street approach.
    * Never spawn the player on a train or past a gate. */
@@ -537,6 +562,7 @@ export class RailWorld {
   /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
     if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=across*.48;return false}
+    if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=across*.48;return false}
     if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
@@ -933,6 +959,7 @@ export class RailWorld {
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
     if(this.shibuya&&this.onPlatform){this.shibuya.current.render(this.renderer,this.camera.aspect);return}
+    if(this.complexTrip&&this.onPlatform){this.complexTrip.current.render(this.renderer,this.camera.aspect);return}
     if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
@@ -946,7 +973,7 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.kanda?.dispose();this.shibuya?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.kanda?.dispose();this.shibuya?.dispose();this.complexes.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
