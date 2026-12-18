@@ -67,7 +67,9 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   }
   if(site)hint=tr('確認済みの出口外観・周辺（徒歩移動ではありません）','Documented entrance view, not a walking link','已核對的出口外觀，非步行連通道')+' · © OpenStreetMap contributors · ODbL'
   const facilities=facilityDirections(world)
-  label('#foot-directions',facilities?hint+' · '+facilities:hint)
+  const held=fares.ticket??fares.riding
+  const tag=held?(held.paper?tr('きっぷ','Ticket','車票'):'IC')+' '+held.from+' → '+held.to:''
+  label('#foot-directions',[hint,facilities,tag].filter(Boolean).join(' · '))
   door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')
   tap.hidden=!w?.atReader;tap.textContent=tr('IC タッチ（E）','Tap IC (E)')
   if(w?.atReader&&st){
@@ -78,7 +80,10 @@ export function showAccess(root:HTMLElement,world:RailWorld){
       if(fares.open)label('#foot-zone',tr('普通券・IC チャージ','Tickets & IC top-up','普通券與 IC 加值')+' · '+stationName(st.stop))
       const dest=to==='G09'?tr('銀座','Ginza','銀座'):tr('新橋','Shimbashi','新橋')
       machine.textContent=fares.open?tr('閉じる','Close','關閉'):tr('券売機','Ticket machine','售票機')
-      label('#foot-directions',tr('練習用現金','Practice cash','模擬現金')+' ¥'+fares.cash+' · IC ¥'+fares.ic+' · → '+dest+' '+(ticket?tr('購入済み','Ticket ready','已購票'):fares.ic>=icFare?'IC ¥'+icFare:tr('無料プレイ可','Free play available','可免費遊玩')))
+      const done=fares.done&&Date.now()-fares.done.at<2500?fares.done.kind:undefined
+      const ok=done==='paper'?'✓ '+tr('普通券を購入 −¥','Single bought −¥','已購普通券 −¥')+paperFare+' · '
+        :done==='charge'?'✓ '+tr('IC チャージ +¥','IC topped up +¥','IC 已加值 +¥')+charge+' · ':''
+      label('#foot-directions',ok+tr('練習用現金','Practice cash','模擬現金')+' ¥'+fares.cash+' · IC ¥'+fares.ic+' · → '+dest+' '+(ticket?tr('購入済み','Ticket ready','已購票'):fares.ic>=icFare?'IC ¥'+icFare:tr('無料プレイ可','Free play available','可免費遊玩')))
       if(fares.open){
         tap.hidden=true
         paper.disabled=!!fares.ticket||fares.cash<paperFare

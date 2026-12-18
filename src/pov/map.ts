@@ -45,11 +45,16 @@ export class PovMap{
     m.path.forEach((v,i)=>{const q=p(v);if(i)g.lineTo(q.x,q.y);else g.moveTo(q.x,q.y)});g.stroke()
     g.font='bold 10px system-ui,sans-serif';g.textBaseline='middle';g.textAlign='left'
     const occupied:{x:number;y:number;w:number}[]=[]
+    // The north marker owns the top-left corner; reserve it so labels never print over it.
+    if(m.geographic)occupied.push({x:2,y:8,w:g.measureText('N ↑').width+8})
     for(const v of m.marks){
       const q=p(v);if(q.x<3||q.x>width-3||q.y<3||q.y>height-3)continue
       g.fillStyle='#e9f0f6';g.beginPath();g.arc(q.x,q.y,3.2,0,Math.PI*2);g.fill()
-      const w=g.measureText(v.name).width+5,x=Math.min(width-w-2,Math.max(2,q.x+5)),y=Math.min(height-8,Math.max(8,q.y-8))
-      if(occupied.some(a=>Math.abs(a.y-y)<13&&x<a.x+a.w&&x+w>a.x))continue
+      const w=g.measureText(v.name).width+5,x=Math.min(width-w-2,Math.max(2,q.x+5))
+      // Prefer above the point; fall back to below it when something (e.g. the N marker) is in the way.
+      const y=[q.y-8,q.y+9].map(y=>Math.min(height-8,Math.max(8,y)))
+        .find(y=>!occupied.some(a=>Math.abs(a.y-y)<13&&x<a.x+a.w&&x+w>a.x))
+      if(y===undefined)continue
       occupied.push({x,y,w});g.fillStyle='#101b29';g.fillRect(x,y-6,w,12);g.fillStyle='#e8f3fd';g.fillText(v.name,x+2,y)
     }
     const arrow=(angle:number,len:number,base:number,fill:string)=>{

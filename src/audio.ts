@@ -99,7 +99,12 @@ export class RailAudio {
     if (!this.connected) {
       // For browsers without AudioWorklet, run exactly the same DSP at a
       // larger buffer size. No alternate set of sounds or third-party URL.
-      const { RailMixer } = await import(/* @vite-ignore */ moduleUrl)
+      // Vite's dev server refuses `import()` of a file under /public (it appends ?import and
+      // answers 500), so load the dependency-free module through a Blob URL in dev and build alike.
+      const source = await (await fetch(moduleUrl, { signal })).text()
+      if (signal.aborted) return
+      const blobUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))
+      const { RailMixer } = await import(/* @vite-ignore */ blobUrl).finally(() => URL.revokeObjectURL(blobUrl))
       if (signal.aborted) return
       const engine:Fallback = new RailMixer(ctx.sampleRate, config)
       const node = ctx.createScriptProcessor(2048, 0, 2)

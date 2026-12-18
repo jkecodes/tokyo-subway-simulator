@@ -15,18 +15,22 @@ export class FareWallet{
   riding?:Trip
   receipt?:Trip
   open=false
+  /** Last successful machine action, so the HUD can confirm it briefly. */
+  done?:{kind:'paper'|'charge';at:number}
   buy(from:string,dir:number){
     const to=destination(from,dir)
     if(!to||this.ticket||this.riding||this.cash<paperFare)return false
     this.ticket={from,to,paper:true}
     this.cash-=paperFare
     this.open=false
+    this.done={kind:'paper',at:Date.now()}
     return true
   }
   topUp(){
     if(this.cash<charge||this.riding)return false
     this.cash-=charge
     this.ic+=charge
+    this.done={kind:'charge',at:Date.now()}
     return true
   }
   // Commit only on crossing. Walking away from an unlocked gate spends nothing.
