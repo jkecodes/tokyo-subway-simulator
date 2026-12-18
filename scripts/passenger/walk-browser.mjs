@@ -8,9 +8,10 @@ import {mkdir,writeFile} from 'node:fs/promises'
 async function verify(){
 const passageQA=process.argv.includes('--public-passage'),kanda=process.argv.includes('--kanda-north')
 const entranceName=kanda?'kanda-north':'ginza-a3-on-foot',frontMaterial=kanda?'field-front-kanda-north':'field-front-ginza-a3'
+const tickets=process.argv.includes('--tickets')
 const left=process.argv.includes('--left'), waiting=process.argv.includes('--waiting'),roundTrip=process.argv.includes('--reboard-after-walk')
 const base='http://127.0.0.1:'+Number(process.env.PORT||5287),original=process.argv.includes('--baseline')
-const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
+const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:process.env.HARDWARE?['--enable-gpu']:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=640']})
 try{
   const page=await browser.newPage({viewport:passageQA?{width:1180,height:800}:{width:600,height:410},locale:'en-US'}),errors=[]
   page.setDefaultTimeout(120000) // software WebGL may compile during the visible ride-button animation
@@ -57,7 +58,7 @@ try{
   await page.goto(base+'/?photo=0'+(process.argv.includes('--clock-tw')?'&lang=zh-Hant':''),{waitUntil:'domcontentloaded'})
   const act=v=>page.locator('[data-do="'+v+'"]:visible').first().click()
   await page.waitForSelector('#card');await act('search');await page.locator('#query').fill(kanda?'Kanda':left?'Shimbashi':'Ginza')
-  await boardTestStation(page,kanda?'J':'G',kanda?1:left?7:8);await act('ride')
+  await boardTestStation(page,kanda?'J':'G',kanda?1:left?7:8,tickets&&!left?-1:1);await act('ride')
   await page.waitForFunction(()=>window.__ride?.stage==='on',null,{timeout:180000})
   assert(await page.locator('#view').evaluate(el=>el.getContext('webgl2')?.drawingBufferWidth>0))
   const snap=()=>page.evaluate(()=>{const {sim:s,world:k}=window.__ride,w=k.walker
@@ -184,6 +185,34 @@ try{
     w=await snap();assert.equal(w.zone,'paid-concourse');assert(w.paid)
     await move('KeyW',.7);w=await snap();assert(w.paid);assert.equal(w.notice,'tap')
     await capture('inside-gate');await page.keyboard.press('KeyE');await move('KeyW',.48);w=await snap();assert(!w.paid);assert.equal(w.permit,0)
+    if(tickets){
+      const press=async action=>{
+        await page.locator('[data-act='+action+']').click({timeout:5000})
+        await tick(.04)
+      }
+      const wallet=()=>page.evaluate(()=>window.__ride.world.fares)
+      await press('fare-machine')
+      await press('fare-charge')
+      assert.equal((await wallet()).ic,1000)
+      if(process.env.CAPTURE_DIR)await page.screenshot({path:resolve(process.env.CAPTURE_DIR,'machine.png')})
+      await press('fare-paper')
+      assert.equal((await wallet()).cash,820)
+      assert.match(await page.locator('#foot').innerText(),/Insert ticket/)
+      await page.keyboard.press('KeyE')
+      assert((await wallet()).ticket)
+      await move('KeyS',.8)
+      assert((await snap()).paid)
+      assert(!(await wallet()).ticket)
+      assert((await wallet()).riding.paper)
+      assert.equal((await wallet()).riding.to,left?'G09':'G08')
+      await page.keyboard.press('KeyE');await move('KeyW',.85)
+      assert(!(await snap()).paid)
+      await page.keyboard.press('KeyE');await move('KeyS',.9)
+      assert.equal((await wallet()).riding.paper,false)
+      assert.deepEqual(errors,[])
+      console.log('PASS ticket purchase, top-up, paper crossing, exit and IC re-entry')
+      return
+    }
     await move('KeyS',.8);w=await snap();assert(!w.paid);assert.equal(w.notice,'tap')
     await page.keyboard.press('KeyE');await move('KeyS',.48);assert((await snap()).paid)
     await page.keyboard.press('KeyE');await move('KeyW',.85);w=await snap();assert(!w.paid)

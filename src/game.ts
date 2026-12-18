@@ -257,6 +257,15 @@ export class Game {
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     const world=this.world,kanda=world.kanda
+    if(k.startsWith('fare-')){
+      const w=world.walker,code=world.footStation?.stop.code
+      if(!code||!w?.atReader||w.paid||w.permit||world.surface||world.facilities.active||kanda)return
+      const wallet=world.fares
+      if(k==='fare-machine')wallet.open=!wallet.open
+      else if(wallet.open&&k==='fare-paper')wallet.buy(code,world.course.dir)
+      else if(wallet.open&&k==='fare-charge')wallet.topUp()
+      return
+    }
     if(kanda&&k.startsWith('access-')){
       if(k==='access-tap')kanda.walk.tap()
       if(k==='access-link'){
@@ -280,7 +289,7 @@ export class Game {
         else toast(tr('停車中、開いたドアの前に立ってください','Stand at an open doorway while the train is stopped'),1800)
         return
       }
-      case 'access-tap':if(!this.world.surface)this.world.walker?.tap();return
+      case 'access-tap':if(!this.world.surface&&!this.world.fares.open)this.world.walker?.tap();return
       case 'access-exterior':world.toggleExteriorView();return
       case 'access-wait':this.world.skipToApproach();return
       case 'access-link':{

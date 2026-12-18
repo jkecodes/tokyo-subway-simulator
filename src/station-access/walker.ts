@@ -30,6 +30,7 @@ export class Walker{
   permit=0
   notice:''|'tap'|'swiped'|'top'=''
   publicTrail:string[]=[]
+  onCross?:(entering:boolean)=>void
   onChoice?:()=>void
   choice=0
   d:number; x:number; readonly apron:Apron; readonly stair:Stair
@@ -102,8 +103,8 @@ export class Walker{
     // Gate lane is confined between pedestals. Only a fresh tap from the present zone authorizes one crossing.
     const insideGate=Math.abs(u-flight.gate)<.88
     if(insideGate)lat=bound(lat,-.47,.47)
-    if(this.paid&&u>=flight.gate){if(this.permit===1){this.paid=false;this.permit=0}else{u=flight.gate-.025;this.notice='tap'}}
-    if(!this.paid&&u<flight.gate){if(this.permit===-1){this.paid=true;this.permit=0}else{u=flight.gate+.025;this.notice='tap'}}
+    if(this.paid&&u>=flight.gate){if(this.permit===1){this.paid=false;this.permit=0;this.onCross?.(false)}else{u=flight.gate-.025;this.notice='tap'}}
+    if(!this.paid&&u<flight.gate){if(this.permit===-1){this.paid=true;this.permit=0;this.onCross?.(true)}else{u=flight.gate+.025;this.notice='tap'}}
     if(Math.abs(u-flight.gate)>1.7)this.permit=0
     if(u>=endOfExit){u=endOfExit;this.notice='top'}
     this.d=this.top+u;this.x=s.x+lat

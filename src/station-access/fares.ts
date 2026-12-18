@@ -1,0 +1,46 @@
+// Tokyo Metro, 2026-04-14, Shimbashi–Ginza adult single.
+// https://www.tokyometro.jp/info/files/20260414_jp.pdf
+export const paperFare=180, icFare=178, charge=1000
+export function destination(code:string,dir:number){
+  if(code==='G08'&&dir===1)return 'G09'
+  if(code==='G09'&&dir===-1)return 'G08'
+}
+type Trip={from:string;to:string;paper:boolean}
+
+/** Optional practice wallet for one game. No real payments or inferred network fares. */
+export class FareWallet{
+  cash=2000
+  ic=0
+  ticket?:Trip
+  riding?:Trip
+  open=false
+  buy(from:string,dir:number){
+    const to=destination(from,dir)
+    if(!to||this.ticket||this.riding||this.cash<paperFare)return false
+    this.ticket={from,to,paper:true}
+    this.cash-=paperFare
+    this.open=false
+    return true
+  }
+  topUp(){
+    if(this.cash<charge||this.riding)return false
+    this.cash-=charge
+    this.ic+=charge
+    return true
+  }
+  // Commit only on crossing. Walking away from an unlocked gate spends nothing.
+  cross(code:string,dir:number,entering:boolean){
+    this.open=false
+    if(entering){
+      const to=destination(code,dir)
+      if(!to)return
+      if(this.ticket?.from===code){
+        this.riding=this.ticket
+        this.ticket=undefined
+      }else if(this.ic>=icFare)this.riding={from:code,to,paper:false}
+    }else{
+      if(this.riding?.to===code&&!this.riding.paper)this.ic-=icFare
+      this.riding=undefined
+    }
+  }
+}

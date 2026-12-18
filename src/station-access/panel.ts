@@ -6,10 +6,11 @@ import {stationName} from '../i18n.ts'
 import {streetPortals} from '../surface-transfer/corridor.ts'
 import {passageNodes} from './passages.ts'
 import {facilityButtons,facilityPanel,facilityDirections} from '../station-facilities/panel.ts'
+import {destination,charge,icFare,paperFare} from './fares.ts'
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div>
-<button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}
+<button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
@@ -22,6 +23,15 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const site=world.verifiableEntrance
   exhibit.hidden=!site
   if(site)exhibit.textContent=world.exteriorPreview?tr('出口踊り場に戻る','Back to landing','回到出口平台'):tr('出口外観を見る：','View entrance: ','查看出口外觀：')+site.tag
+  const machine=el.querySelector<HTMLButtonElement>('[data-act=fare-machine]')!
+  const paper=el.querySelector<HTMLButtonElement>('[data-act=fare-paper]')!
+  const topUp=el.querySelector<HTMLButtonElement>('[data-act=fare-charge]')!
+  const fares=world.fares
+  const available=w?.atReader&&!w.paid&&!w.permit&&st&&!world.kanda&&!world.surface&&!world.facilities.active
+    ?destination(st.stop.code,world.course.dir):undefined
+  if(!available)fares.open=false
+  machine.hidden=!available
+  paper.hidden=topUp.hidden=!fares.open
   wait.hidden=true
   if(showKanda(el,world))return
   if(facilityPanel(el,world))return
@@ -60,6 +70,26 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   label('#foot-directions',facilities?hint+' · '+facilities:hint)
   door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')
   tap.hidden=!w?.atReader;tap.textContent=tr('IC タッチ（E）','Tap IC (E)')
+  if(w?.atReader&&st){
+    const code=st.stop.code,to=available
+    const ticket=w.paid?fares.riding?.paper:fares.ticket?.from===code
+    if(ticket)tap.textContent=tr('きっぷを通す（E）','Insert ticket (E)','插入車票（E）')
+    if(!w.permit&&!w.paid&&to){
+      if(fares.open)label('#foot-zone',tr('普通券・IC チャージ','Tickets & IC top-up','普通券與 IC 加值')+' · '+stationName(st.stop))
+      const dest=to==='G09'?tr('銀座','Ginza','銀座'):tr('新橋','Shimbashi','新橋')
+      machine.textContent=fares.open?tr('閉じる','Close','關閉'):tr('券売機','Ticket machine','售票機')
+      label('#foot-directions',tr('練習用現金','Practice cash','模擬現金')+' ¥'+fares.cash+' · IC ¥'+fares.ic+' · → '+dest+' '+(ticket?tr('購入済み','Ticket ready','已購票'):fares.ic>=icFare?'IC ¥'+icFare:tr('無料プレイ可','Free play available','可免費遊玩')))
+      if(fares.open){
+        tap.hidden=true
+        paper.disabled=!!fares.ticket||fares.cash<paperFare
+        topUp.disabled=fares.cash<charge
+        paper.textContent=tr('普通券','Single','普通券')+' ¥'+paperFare
+        topUp.textContent=tr('IC チャージ','Top up IC','IC 加值')+' ¥'+charge
+      }
+    }else if(w.paid&&fares.riding&&!w.permit){
+      label('#foot-directions',fares.riding.to!==code?tr('練習区間外','Outside practice route','超出練習區間'):ticket?tr('きっぷで出場','Exit with ticket','持票出站'):'IC −¥'+icFare)
+    }
+  }
   if(world.streetPortal&&w?.positionName==='exit-top'&&!w.paid){
     const p=world.streetPortal
     label('#foot-zone','蔵前 · '+tr('出口踊り場（模式）','Exit landing (schematic)'))

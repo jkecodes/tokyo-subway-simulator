@@ -38,6 +38,7 @@ import {portalAt,streetPortals,type StreetData,type StreetEnd} from '../surface-
 import {StreetScene} from '../surface-transfer/streetscape.ts'
 import {AccessScene} from '../station-access/scene.ts'
 import {FacilityControl} from '../station-facilities/controller.ts'
+import {FareWallet} from '../station-access/fares.ts'
 import {baseCode} from '../through.ts'
 
 const worldUp=new T.Vector3(0,1,0)
@@ -47,6 +48,7 @@ const skyBlue=new T.Color(0x91b2ca),night=new T.Color(0x17283c),dusk=new T.Color
 const dark=new T.Color(0x060910),inside=new T.Color(0x101a23)
 const sunlit=new T.Color(0xfff4e5),sunset=new T.Color(0xffc8a0),moonlit=new T.Color(0x94b6ef)
 export class RailWorld {
+  readonly fares=new FareWallet()
   renderer:T.WebGLRenderer
   film:Film
   scene=new T.Scene()
@@ -464,7 +466,9 @@ export class RailWorld {
     const site=streetViewpoint(st.stop.name),mapped=site&&entranceSurvey(st.stop)?.exits.find(e=>e.node===site.node)
     this.entrance=site&&mapped?{site,x:mapped.xy[0],z:mapped.xy[1]}:undefined
     const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
+    this.fares.open=false
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
+    w.onCross=entering=>this.fares.cross(st.stop.code,c.dir,entering)
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop);this.accessScene.update(w)
     void this.prepareStreet();return w
   }

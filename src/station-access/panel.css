@@ -10,3 +10,7 @@
 #game[data-walking=true] :is(.speedo,.console,.views,.trip-context,#state-pill,#hint){display:none}
 #kanda-select:not([hidden]){display:inline-flex;flex-wrap:wrap;gap:.3em;align-items:center;max-width:100%;font-size:.84em}
 #kanda-select select{background:#13202b;color:#fff;border:1px solid #687780;border-radius:.35em;max-width:15em;font:inherit;padding:.25em}
+
+#foot button[data-act=fare-paper],#foot button[data-act=fare-charge]{background:#08685e;border-color:#68d8bb;padding:.48rem .65rem;font-weight:600}
+#foot button[data-act^=fare-]:disabled{opacity:.5;cursor:default}
+#foot button[data-act^=fare-]:focus-visible{outline:2px solid #ffdc74}
