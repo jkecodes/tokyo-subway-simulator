@@ -18,6 +18,8 @@ export function gapAt(c:Course,d:number){
   const width=clamp(s.width||8,7.4,11.4)
   return 3.86+(width-.92)*(1-smoothstep(s.half,s.half+85,Math.abs(d-s.d)))
 }
+/** Half width of the opposite train's swept body plus a small allowance (metres from its track centre). */
+export const oppositeEnvelope=(c:Course)=>c.line.train.width/2+.07
 export function isTube(c:Course,d:number){
   return ['E','Z','N','F','Y','I'].includes(c.line.code) || (c.line.code!=='G'&&Math.floor(c.before(d).d/1000)%4===2)
 }
@@ -264,7 +266,13 @@ function portal(b:Batch,d:number,narrow:boolean){
     b.box('cement',d,x,h/2,.96,h+1,.55,0x88827d)
     b.box('rubber',d,x,h*.5,1.04,h-1.3,.57,0x333847)
   }
-  if(narrow)b.box('liner',d,other,h/2,Math.max(.1,other),h+1,.45,0x7a736e)
+  if(narrow){
+    // Close the face beside the other tube but leave its own mouth open: the opposite track
+    // keeps running through this plane, so nothing may stand inside its train envelope.
+    const env=oppositeEnvelope(c)
+    for(const [l,r] of [[tubeR,other-env],[other+env,other+wall]] as const)
+      if(r-l>.08)b.box('liner',d,(l+r)/2,h/2,r-l,h+1,.45,0x7a736e)
+  }
   b.box('cement',d,other/2,h+.85,other+2*wall+4.5,1.78,.7,0x7a7c78)
   b.box('steel',d,other/2,h-.11,other+2*wall,.15,.18,0x403732)
   for(const side of [-1,1]){

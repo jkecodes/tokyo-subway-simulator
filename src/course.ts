@@ -4,6 +4,7 @@ import {coverZones, structureAt, type StructureRun, type StructureTable} from '.
 import {reviewedStop} from './station-access/topology.ts'
 import {loadStationAtlas,stationSurvey} from './station-access/atlas.ts'
 import {privateCoverZones} from './private-rail/cover.ts'
+import {shibuyaLevels} from './shibuya/levels.ts'
 import {clamp, mix, segment, type Dir, type Line, type Point, type Stop} from './lines.ts'
 
 export interface TrackStop {
@@ -84,7 +85,7 @@ export class Course {
     this.line=line;this.dir=dir
     const input=tracks[line.code][dir>0?0:1]
     const zones=privateCoverZones(line.code,line.length,dir,input.zones)
-    const data=this.track=zones===input.zones?input:{...input,zones}
+    const data=this.track=shibuyaLevels(line,tracks,zones===input.zones?input:{...input,zones})
     this.length=data.stops.at(-1)!.d
     this.halfTrain=line.train.count*line.train.length/2
     this.lengthOfCar=line.train.length
