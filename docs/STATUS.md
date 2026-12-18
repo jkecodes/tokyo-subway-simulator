@@ -1,5 +1,11 @@
 # Tokyo simulator: integration and independent player QA
 
+## Dot 第二輪 · 跨站票務（2026-12-18）
+
+提交 2881348f7acf927076570b9f6d37d3dae02903d5。新橋 G08 ↔ 銀座 G09 兩方向各測 IC、普通券，Windows Chrome 600×410 英文，低畫質、硬體加速。4/4 通過。從原站下車、步行出閘、加值購票、再進站、返回月台、J 快轉等待下一班、步行登車、搭至對站、下車步行出閘。IC 案例先以普通券同站進出再刷 IC 進站。出站後顯示[扣款 ¥178、餘額 ¥822](qa-tickets/ic-exit.png)或[回收普通券](qa-tickets/paper-exit.png)，紙票案例 IC 維持 ¥1,000。控制模擬步進，使用模擬班次。npm test 370/370，npm run build 成功，仍有大檔警告。
+
+沿用第一輪環境，執行 node scripts/passenger/walk-browser.mjs --tickets --reboard-after-walk。加 --left 從新橋出發，預設銀座。加 --paper-trip 使用普通券搭車。未擴充其他區間、指定席或實體機台，日文繁中仍待實測。
+
 ## Dot 接手第一輪 · 2026-12-18
 
 從 codex/tokyo-kamata-surface-geography（aa655b4e2219237eed10d834d7ae7b685d4d06d7）另開 codex/tokyo-dot-tickets。測試提交 bdb727a0cd41075991f234eebe2a98521c8fc53a。未合併其他本機分支。
