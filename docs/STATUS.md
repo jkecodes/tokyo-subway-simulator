@@ -223,3 +223,10 @@ Report format (one row per reproducible result):
 - 套用：島式／相對式依資料改正（820 個方向別停車點）；順便修好 JR／私鐵反方向一律畫成島式、直通路線反方向島／相對對調的舊錯。赤坂見附、桜新町改為上下層。
 - 程式 SHA `0b06cafda5f37e995d0104eaced1a041d999336d`；npm test 446/446、build 成功；未實玩截圖。**待 Muse QA**：赤坂見附 G/M、霞ケ関 M15、小竹向原 Y/F、神谷町 H05、恵比寿／目黒 JK、二子玉川 DT。
 - 仍簡化：多島式站只畫一座島、頭端式沒有車擋、單線站仍有兩條軌、通過線沒畫；二子玉川／溝の口等軌距不均站端仍有舊穿模。完整清單見 docs/stations/platform-layouts.md。
+
+### 出口・街道・轉乘（branch `claude/p7-exits`，基於 `claude/p6-platform-layouts`）
+- 所有站（渋谷、神田除外，保留原手作）：出站後在非付費區選真實出口，走到出口實際座標，上樓到街道（GSI DEM 地形、面向外），沿 OSM／底圖人行道走到同站另一出口再下樓。出口連到建物／地下街／他站時，誠實標示「內部未實作」並停止。
+- 出口來源：docs/stations/exits/exits.csv（另一個 agent 撰寫中，本分支未提交）→ `node scripts/stations/build-exits.mjs` 產生 src/station-access/exits.generated.ts；目前為空表，改用 OSM atlas（2,014 個出口、417 站）。
+- 轉乘：表参道 G/Z 同方向對面月台、赤坂見附 G/M 上下層、九段下 Z→押上／S→新宿 對面月台為有出處的付費區內轉乘；其他 148 個多線站為「示意：出一條線的閘門、經非付費區、進另一條線的閘門」。transfers.csv 提交後可覆寫。
+- npm test 457/457、build 成功；**沒有瀏覽器，未實玩、未截圖**。**待 Muse QA**：表参道出口與 G↔Z 轉乘、赤坂見附 G↔M、九段下 Z↔S、任意站出口上街；渋谷／神田／蔵前／銀座回歸。
+- 仍簡化：站內通道為示意（只有兩端位置真實）；街道建物只有 urban pack 範圍（145 個出口）有，其他只有街道線；294 個出口沒有街道資料（12 m 平台）。完整說明見 docs/stations/exits-system.md。

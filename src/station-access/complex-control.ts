@@ -7,7 +7,8 @@ import type {StreetTile} from '../streets/geometry.ts'
 import type {UrbanIndex} from '../streets/urban.ts'
 import {stationSurvey} from './atlas.ts'
 import {Complex,staysBelow} from './complex.ts'
-import {complexPlan,coursesAt,faceAt,handBuilt,landingNear} from './complex-plan.ts'
+import {complexPlan,coursesAt,faceAt,handBuilt,landingNear,COMPLEX_RADIUS} from './complex-plan.ts'
+import {isThrough} from '../through.ts'
 import {ComplexTrip,type ComplexTarget} from './complex-trip.ts'
 import {cityStreets,exitStreet,groundOf,TrackIndex,urbanNear,cellsNear} from './exit-street.ts'
 import type {RealExit} from './exits.ts'
@@ -32,15 +33,25 @@ export class ComplexControl{
     let tracks
     try{tracks=await loadTracks()}catch{return}
     if(this.dead||this.key!==key)return
-    const make=(code:string,dir:1|-1)=>{
-      if(code===course.line.code&&dir===course.dir)return course
-      const k=code+dir;if(!this.courses.has(k))this.courses.set(k,tracks[code]&&net[code]?new Course(net[code],dir,tracks):null)
-      return this.courses.get(k)??undefined
-    }
     const centre={x:st.stop.x,y:st.stop.y},ground=(x:number,z:number)=>terrain?.at(x,z)??null
-    const plan=complexPlan({name:st.stop.name,centre,courses:coursesAt(net,st.stop.name,centre,make),origin:{course,st},
-      survey:stationSurvey({name:st.stop.name,x:centre.x,y:centre.y}),ground})
-    this.complex=new Complex(plan);this.face=faceAt(course,st,ground).id
+    const survey=stationSurvey({name:st.stop.name,x:centre.x,y:centre.y})
+    const build=(courses:{course:Course;st:Platform}[])=>{
+      this.complex=new Complex(complexPlan({name:st.stop.name,centre,courses,origin:{course,st},survey,ground}));this.face=faceAt(course,st,ground).id
+    }
+    // Exits first (they need only this course); other lines' courses follow, one per frame,
+    // so stepping off at a big interchange never freezes the game.
+    build([])
+    const wanted:[string,1|-1][]=[]
+    for(const [code,line] of Object.entries(net))if(!isThrough(code)&&line.stops.some(s=>s.name===st.stop.name&&Math.hypot(s.x-centre.x,s.y-centre.y)<=COMPLEX_RADIUS))for(const dir of [1,-1] as const)wanted.push([code,dir])
+    for(const [code,dir] of wanted){
+      const k=code+dir
+      if(this.courses.has(k)||(code===course.line.code&&dir===course.dir))continue
+      await new Promise(r=>setTimeout(r,0))
+      if(this.dead||this.key!==key)return
+      this.courses.set(k,tracks[code]&&net[code]?new Course(net[code],dir,tracks):null)
+    }
+    const make=(code:string,dir:1|-1)=>code===course.line.code&&dir===course.dir?course:this.courses.get(code+dir)??undefined
+    build(coursesAt(net,st.stop.name,centre,make))
   }
   get originFace(){return this.face?this.complex?.face(this.face):undefined}
   /** Other lines' departing platforms. */
@@ -75,7 +86,8 @@ export class ComplexControl{
       // Every course with a stop within 2 km: its envelope near the exit must stay clear.
       const near:Course[]=[]
       for(const [code,line] of Object.entries(this.net??{}))if(line.stops.some(s=>Math.hypot(s.x-e.x,s.y-e.z)<2000))for(const dir of [1,-1] as const){
-        const k=code+dir;if(!this.courses.has(k))this.courses.set(k,tracks[code]?new Course(line,dir,tracks):null)
+        const k=code+dir
+        if(!this.courses.has(k)){await new Promise(r=>setTimeout(r,0));if(this.dead||this.trip!==trip)return;this.courses.set(k,tracks[code]?new Course(line,dir,tracks):null)}
         const course=this.courses.get(k);if(course)near.push(course)
       }
       const index=new TrackIndex(near,{x:e.x,z:e.z,r:600})
