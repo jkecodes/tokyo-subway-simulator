@@ -115,6 +115,36 @@ export class Batch{
       }
     }
   }
+  /** A flat slab of `thick` metres across the track at d, outlined in track-local
+   * (x right, y above the rail head) metres, with holes. Faces, rim and UVs in metres. */
+  panel(key:string,d:number,thick:number,outer:[number,number][],holes:[number,number][][],color:Shade=white,tile=2){
+    let buf=this.meshes.get(key)
+    if(!buf){buf={p:[],uv:[],c:[],i:[]};this.meshes.set(key,buf)}
+    const rgb=new T.Color(color),rings=[outer,...holes]
+    const tris=T.ShapeUtils.triangulateShape(outer.map(([x,y])=>new T.Vector2(x,y)),holes.map(h=>h.map(([x,y])=>new T.Vector2(x,y))))
+    const flat=rings.flat()
+    const near=this.frame(d-thick/2),far=this.frame(d+thick/2)
+    const vertex=(p:Frame,x:number,y:number,u:number,v:number)=>{
+      buf!.p.push(p.x-p.dz*x,p.y+y,p.z+p.dx*x);buf!.uv.push(u/tile,v/tile);buf!.c.push(rgb.r,rgb.g,rgb.b)
+      return buf!.p.length/3-1
+    }
+    for(const [side,p] of [[1,near],[-1,far]] as const){
+      const base=buf.p.length/3
+      for(const [x,y] of flat)vertex(p,x,y,x,y)
+      for(const [i,j,k] of tris){
+        // Counter-clockwise in (x, y) faces towards smaller d.
+        const [a,b2,c2]=[flat[i],flat[j],flat[k]],ccw=(b2[0]-a[0])*(c2[1]-a[1])-(b2[1]-a[1])*(c2[0]-a[0])>0
+        if(ccw===(side>0))buf.i.push(base+i,base+j,base+k)
+        else buf.i.push(base+i,base+k,base+j)
+      }
+    }
+    for(const ring of rings)for(let n=0;n<ring.length;n++){
+      const [x0,y0]=ring[n],[x1,y1]=ring[(n+1)%ring.length],len=Math.hypot(x1-x0,y1-y0)
+      if(len<1e-6)continue
+      const a=vertex(near,x0,y0,0,0),b2=vertex(near,x1,y1,len,0),c2=vertex(far,x1,y1,len,thick),e=vertex(far,x0,y0,0,thick)
+      buf.i.push(a,b2,c2,a,c2,e)
+    }
+  }
   finish(){
     for(const {shape,material,matrices,colors} of this.collections.values()){
       const mesh=new T.InstancedMesh(shape,material,matrices.length/16)
