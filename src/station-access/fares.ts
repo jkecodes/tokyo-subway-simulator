@@ -13,6 +13,7 @@ export class FareWallet{
   ic=0
   ticket?:Trip
   riding?:Trip
+  receipt?:Trip
   open=false
   buy(from:string,dir:number){
     const to=destination(from,dir)
@@ -31,6 +32,7 @@ export class FareWallet{
   // Commit only on crossing. Walking away from an unlocked gate spends nothing.
   cross(code:string,dir:number,entering:boolean){
     this.open=false
+    this.receipt=undefined
     if(entering){
       const to=destination(code,dir)
       if(!to)return
@@ -39,7 +41,10 @@ export class FareWallet{
         this.ticket=undefined
       }else if(this.ic>=icFare)this.riding={from:code,to,paper:false}
     }else{
-      if(this.riding?.to===code&&!this.riding.paper)this.ic-=icFare
+      if(this.riding?.to===code){
+        this.receipt=this.riding
+        if(!this.riding.paper)this.ic-=icFare
+      }
       this.riding=undefined
     }
   }

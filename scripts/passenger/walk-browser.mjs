@@ -158,33 +158,37 @@ try{
     }
     if(waiting){await checkNextTrain();return}
     await capture('platform')
-    // Follow the landing, not the track. Speak to the real keyboard handler; inspect local metre coordinates only to plan directions.
-    // After alighting, a rider can be anywhere across the platform. Walking
-    // straight toward the rear of a stair enclosure does not enter its flight.
-    // Choose a legal side aisle, walk past the stairs, then approach their foot.
-    w=await snap()
-    const stair=w.stair,apron=w.apron,margin=.22
-    const aisles=[[apron.minX,stair.x-stair.width/2-margin],[stair.x+stair.width/2+margin,apron.maxX]]
-      .filter(([a,b])=>b-a>.18)
-      .filter(([a,b])=>w.d<stair.d||w.d>w.top+.12||(w.x-stair.x)*((a+b)/2-stair.x)>0)
-      .sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))
-    assert(aisles.length,'there must be a clear side aisle to the stair foot')
-    const lane=(aisles[0][0]+aisles[0][1])/2,foot=stair.d-1
-    // go() uses key events quantized to 30 Hz, i.e. at most 7.84 cm per tick.
     const reached=(value,target,label)=>assert(Math.abs(value-target)<.081,label+': '+value+' vs '+target)
-    await go(undefined,lane);reached((await snap()).x,lane,'platform side aisle')
-    await go(foot);w=await snap();reached(w.d,foot,'passed the stair enclosure');assert.equal(w.zone,'platform')
-    await go(undefined,stair.x);reached((await snap()).x,stair.x,'aligned before first step')
-    await go(stair.d+stair.run/2);w=await snap();assert.equal(w.zone,'platform-stairs')
-    await inspectCapture('stair-midpoint')
-    if(process.argv.includes('--entrance-preview')){
-      await go(w.top+.9);await page.waitForTimeout(650);await tick(.03)
-      await inspectCapture(kanda?'kanda-gate':'ginza-gate')
+    const exitStation=async()=>{
+      // Follow the landing, not the track. Speak to the real keyboard handler; inspect local metre coordinates only to plan directions.
+      // After alighting, a rider can be anywhere across the platform. Walking
+      // straight toward the rear of a stair enclosure does not enter its flight.
+      // Choose a legal side aisle, walk past the stairs, then approach their foot.
+      w=await snap()
+      const stair=w.stair,apron=w.apron,margin=.22
+      const aisles=[[apron.minX,stair.x-stair.width/2-margin],[stair.x+stair.width/2+margin,apron.maxX]]
+        .filter(([a,b])=>b-a>.18)
+        .filter(([a,b])=>w.d<stair.d||w.d>w.top+.12||(w.x-stair.x)*((a+b)/2-stair.x)>0)
+        .sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))
+      assert(aisles.length,'there must be a clear side aisle to the stair foot')
+      const lane=(aisles[0][0]+aisles[0][1])/2,foot=stair.d-1
+      // go() uses key events quantized to 30 Hz, i.e. at most 7.84 cm per tick.
+      await go(undefined,lane);reached((await snap()).x,lane,'platform side aisle')
+      await go(foot);w=await snap();reached(w.d,foot,'passed the stair enclosure');assert.equal(w.zone,'platform')
+      await go(undefined,stair.x);reached((await snap()).x,stair.x,'aligned before first step')
+      await go(stair.d+stair.run/2);w=await snap();assert.equal(w.zone,'platform-stairs')
+      await inspectCapture('stair-midpoint')
+      if(process.argv.includes('--entrance-preview')){
+        await go(w.top+.9);await page.waitForTimeout(650);await tick(.03)
+        await inspectCapture(kanda?'kanda-gate':'ginza-gate')
+      }
+      await go(w.gate-.45)
+      w=await snap();assert.equal(w.zone,'paid-concourse');assert(w.paid)
+      await move('KeyW',.7);w=await snap();assert(w.paid);assert.equal(w.notice,'tap')
+      await capture('inside-gate');await page.keyboard.press('KeyE');await move('KeyW',.48);w=await snap();assert(!w.paid);assert.equal(w.permit,0)
+      return lane
     }
-    await go(w.gate-.45)
-    w=await snap();assert.equal(w.zone,'paid-concourse');assert(w.paid)
-    await move('KeyW',.7);w=await snap();assert(w.paid);assert.equal(w.notice,'tap')
-    await capture('inside-gate');await page.keyboard.press('KeyE');await move('KeyW',.48);w=await snap();assert(!w.paid);assert.equal(w.permit,0)
+    const lane=await exitStation()
     if(tickets){
       const press=async action=>{
         await page.locator('[data-act='+action+']').click({timeout:5000})
@@ -205,12 +209,37 @@ try{
       assert(!(await wallet()).ticket)
       assert((await wallet()).riding.paper)
       assert.equal((await wallet()).riding.to,left?'G09':'G08')
-      await page.keyboard.press('KeyE');await move('KeyW',.85)
-      assert(!(await snap()).paid)
-      await page.keyboard.press('KeyE');await move('KeyS',.9)
-      assert.equal((await wallet()).riding.paper,false)
+      const paperTrip=process.argv.includes('--paper-trip')
+      if(!paperTrip){
+        await page.keyboard.press('KeyE');await move('KeyW',.85)
+        assert(!(await snap()).paid)
+        await page.keyboard.press('KeyE');await move('KeyS',.9)
+        assert.equal((await wallet()).riding.paper,false)
+      }
+      if(roundTrip){
+        await go(w.stair.d-1)
+        assert.equal((await snap()).zone,'platform')
+        await go(undefined,lane)
+        await go(doorD)
+        reached((await snap()).d,doorD,'original door bay')
+        await checkNextTrain()
+        for(let i=0;i<90&&(await snap()).phase!=='open';i++)await tick(2)
+        assert.equal((await snap()).phase,'open')
+        await page.keyboard.press('KeyG')
+        assert.equal((await snap()).station,left?'G09':'G08')
+        assert.equal((await wallet()).ic,1000)
+        await exitStation()
+        const balance=paperTrip?1000:822
+        assert.equal((await wallet()).ic,balance)
+        assert.equal((await wallet()).riding,undefined)
+        await tick(.5)
+        assert.equal((await wallet()).ic,balance)
+        assert.match(await page.locator('#foot').innerText(),paperTrip?/Ticket collected/:/Balance ¥822/)
+        if(process.env.CAPTURE_DIR)await page.screenshot({path:resolve(process.env.CAPTURE_DIR,'receipt.png')})
+        console.log('PASS',paperTrip?'paper':'IC',origin,'to',w.station,'IC balance',balance)
+      }
       assert.deepEqual(errors,[])
-      console.log('PASS ticket purchase, top-up, paper crossing, exit and IC re-entry')
+      console.log('PASS ticket purchase, top-up and paper crossing')
       return
     }
     await move('KeyS',.8);w=await snap();assert(!w.paid);assert.equal(w.notice,'tap')

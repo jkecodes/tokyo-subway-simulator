@@ -86,6 +86,10 @@ export function showAccess(root:HTMLElement,world:RailWorld){
         paper.textContent=tr('普通券','Single','普通券')+' ¥'+paperFare
         topUp.textContent=tr('IC チャージ','Top up IC','IC 加值')+' ¥'+charge
       }
+    }else if(!w.paid&&!w.permit&&fares.receipt?.to===code){
+      const result=fares.receipt.paper?tr('きっぷ回収済み','Ticket collected','已回收車票')
+        :'IC −¥'+icFare+' · '+tr('残額','Balance','餘額')+' ¥'+fares.ic
+      label('#foot-directions',result)
     }else if(w.paid&&fares.riding&&!w.permit){
       label('#foot-directions',fares.riding.to!==code?tr('練習区間外','Outside practice route','超出練習區間'):ticket?tr('きっぷで出場','Exit with ticket','持票出站'):'IC −¥'+icFare)
     }
