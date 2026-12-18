@@ -1,3 +1,4 @@
+import {DoorwayView} from './doorway-view.ts'
 import {Dispatch,rearmSeconds,runPose,approachSeconds,type Run} from '../platform-service/dispatch.ts'
 import {endOfExit} from '../station-access/walker.ts'
 import * as T from 'three'
@@ -219,6 +220,8 @@ export class RailWorld {
   private eyeDistance=0
   get viewDistance(){return this.eyeDistance}
   private motion=new MotionSample()
+  private doorwayView=new DoorwayView()
+  private poseTime=0
   private reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
   private viewRay=new T.Vector3()
   private portals:{at:number;out:number}[]=[]
@@ -385,6 +388,7 @@ export class RailWorld {
     this.rot=lookAngles(this.rot,dx,dy,this.mode!=='exterior')
   }
   switchTo(mode:CameraType){
+    this.doorwayView.clear()
     if(mode==='exterior')this.releasePov()
     this.mode=mode;this.cursor();this.fov=0;this.rot={x:0,y:0};this.offset=0;this.seat=0
     this.train?.setInteriorCar(this.listenerCar)
@@ -403,9 +407,11 @@ export class RailWorld {
     if(Math.abs(d-st.d)>st.half-.3)return false
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
-    this.switchTo('platform');this.rot.x=yaw;this.footStation=st
+    const pitch=this.rot.y+(this.mode==='window'?-.04:-.089),fov=this.fov+viewSettings[this.mode]-viewSettings.platform
+    this.switchTo('platform');this.rot={x:yaw,y:pitch};this.fov=fov;this.footStation=st
+    this.doorwayView.capture(this.camera,this.poseTime)
     this.facilities.reset()
-    this.makeFootWalker(st,d,near+st.side*.08,near,far)
+    this.makeFootWalker(st,d,near,near,far)
     this.floorTime=Math.max(this.timedRun?.dep??0,this.clockNow+Math.max(0,this.sim.dwell)+4.5)+rearmSeconds;this.schedulePoll=-1
     return true
   }
@@ -434,8 +440,9 @@ export class RailWorld {
     if(!this.onPlatform||!w||!st)return false
     const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
     if(this.facilities.active){this.facilities.active.move(along,lat);return false}
+    const nextX=w.x+lat
     w.move(along,lat);this.accessScene?.update(w)
-    if(!w.upper&&lat*st.side<0&&(w.x+lat)*st.side<=st.edge+.21)return this.getOn()
+    if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)return this.getOn()
     return false
   }
   getOn(){
@@ -445,9 +452,11 @@ export class RailWorld {
     if(i<0||i>=t.cars.length)return false
     const z=this.carCentre(i)-w.d
     if(doorAt(z,t.doorPositions(i),this.course.line.train.doorWidth)===undefined)return false
-    const yaw=this.rot.x
+    const yaw=this.rot.x,pitch=this.rot.y+.089,fov=this.fov+viewSettings.platform-viewSettings.passenger
     this.footStation=undefined;this.walker=undefined;this.accessScene?.dispose();this.accessScene=undefined
-    this.enterCar(i);this.switchTo('passenger');this.offset=z-t.passenger.z;this.seat=st.side*.43;this.rot.x=yaw
+    this.enterCar(i);this.switchTo('passenger');this.offset=z-t.passenger.z;this.seat=st.side*(t.width/2-.14)-t.passenger.x
+    this.rot={x:yaw,y:pitch};this.fov=fov
+    this.doorwayView.capture(this.camera,this.poseTime)
     return true
   }
   /** Make `index` the visible, audible car without touching the walking position. */
@@ -622,7 +631,8 @@ export class RailWorld {
     this.city.update(d,this.day)
     this.rivers.update(d,this.sim.elapsed,this.day)
   }
-  private locate(){
+  private locate(now=performance.now()){
+    this.poseTime=now
     const sim=this.sim,c=this.course,d=sim.position,t=this.train
     const front=d+c.halfTrain
     const moving=Math.min(1,sim.speed*.12),time=sim.elapsed
@@ -689,6 +699,7 @@ export class RailWorld {
       camera.rotateY(yaw+turn)
       camera.rotateX(clamp(pitch+tilt-.0015*sim.accel,-1.46,1.46))
     }
+    this.doorwayView.apply(camera,now)
   }
   private lights(probes=true){
     const sim=this.sim,c=this.course,head=sim.position+c.halfTrain
@@ -794,7 +805,7 @@ export class RailWorld {
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
-    this.advance();this.locate();this.lights()
+    this.advance();this.locate(now);this.lights()
     this.traffic?.update(this.sim.position,this.sim.elapsed)
     this.crossings.update(this.sim.position,this.sim.elapsed,this.traffic?.consistCentres())
     const ray=this.camera.getWorldDirection(this.viewRay),pos=this.camera.position
