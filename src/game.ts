@@ -1,4 +1,7 @@
 import {faces,type KandaLanding} from './kanda/walk.ts'
+import type {ShibuyaFace} from './shibuya/plan.ts'
+import {parseTarget} from './shibuya/panel.ts'
+export type ShibuyaLanding={shibuya:ShibuyaFace;at:number}
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
 import {showAccess} from './station-access/panel.ts'
@@ -8,7 +11,7 @@ import type {Mode} from './simulation.ts'
 export interface Host {
   back:()=>void
   chart:(line:Journey['line'],d:number,dir:Journey['dir'])=>void
-  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding)=>void
+  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding|ShibuyaLanding)=>void
   help:()=>void
   settings:()=>void
   message:(text:string)=>void
@@ -69,7 +72,7 @@ export class Game {
     this.audioContext=audio;this.audio=new RailAudio(audio,this.plan.line)
     this.game=$('#game')
   }
-  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding){
+  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding|ShibuyaLanding){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
@@ -93,7 +96,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -126,6 +129,7 @@ export class Game {
       else if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     }
     this.world.kanda?.walk.tick(dt)
+    this.world.shibuya?.tick(dt)
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
     this.world.stepService(dt*this.rate)
@@ -259,7 +263,7 @@ export class Game {
     const world=this.world,kanda=world.kanda
     if(k.startsWith('fare-')){
       const w=world.walker,code=world.footStation?.stop.code
-      if(!code||!w?.atReader||w.paid||w.permit||world.surface||world.facilities.active||kanda)return
+      if(!code||!w?.atReader||w.paid||w.permit||world.surface||world.facilities.active||kanda||world.shibuya)return
       const wallet=world.fares
       if(k==='fare-machine')wallet.open=!wallet.open
       else if(wallet.open&&k==='fare-paper')wallet.buy(code,world.course.dir)
@@ -274,6 +278,26 @@ export class Game {
           if(i>=0){this.keys.clear();this.host.restart('ride',stationRun(line,i,dest.dir),{kanda:dest.id,at:world.clockNow})}
         }else if(kanda.walk.distance<=.05){kanda.dispose();world.kanda=undefined}
       }
+      return
+    }
+    const trip=world.shibuya
+    if(trip&&k.startsWith('access-')){
+      if(k==='access-tap')trip.tap()
+      if(k==='access-link'){
+        if(trip.phase==='inside'&&trip.target.kind==='face'&&trip.inside.walk.end&&trip.inside.walk.paid){
+          const t=trip.target,line=this.net[t.code],i=line?.stops.findIndex(s=>s.name==='渋谷')
+          if(line&&i!==undefined&&i>=0){this.keys.clear();this.host.restart('ride',stationRun(line,i,t.dir),{shibuya:t.face,at:world.clockNow})}
+        }else if(trip.phase==='inside'&&trip.target.kind==='exit'&&trip.inside.walk.end)trip.toStreet()
+        else if(trip.phase==='street'&&trip.street!.walk.atEnd)trip.reenter()
+        else if(trip.home)world.endShibuya()
+        else if(trip.phase!=='inside')trip.stepBack()
+        else if(trip.inside.walk.distance<=.05)world.endShibuya()
+      }
+      return
+    }
+    if(k==='shibuya-start'||(k==='access-link'&&world.shibuyaFace&&!world.walker?.upper&&Math.abs(world.shibuyaOffset)<=2.1)){
+      const target=parseTarget(this.game.querySelector<HTMLSelectElement>('[name=shibuya-target]')?.value??'')
+      if(target)world.beginShibuya(target)
       return
     }
     if(k==='kanda-start'||(k==='access-link'&&world.kandaFace&&!world.walker?.upper)){

@@ -1,0 +1,65 @@
+import type {PlatformFootprint} from '../station-access/atlas.ts'
+import type {StreetTile} from '../streets/geometry.ts'
+import {ShibuyaWalk,shibuyaExits,shibuyaFaces,shibuyaNet,type ShibuyaExit,type ShibuyaFace,type ShibuyaTarget} from './plan.ts'
+import {ShibuyaView,type Sign} from './view.ts'
+import {ShibuyaStreetView,shibuyaStreet,type Sampler} from './street.ts'
+
+export const otherExit=(e:ShibuyaExit):ShibuyaExit=>e==='A8'?'A6b':'A8'
+export type TripPhase='inside'|'street'|'return'
+type Context={platforms:PlatformFootprint[];cells?:Record<string,StreetTile>;ground:Sampler;onCross:(entering:boolean)=>void;
+  label:(t:ShibuyaTarget)=>Sign;exitLabel:(e:ShibuyaExit)=>{ja:string;en:string}}
+/** One Shibuya excursion from a platform face: to another platform (paid, no gates), or out
+ * through a gate to a mapped exit, along the street to a second exit, and back in to the face. */
+export class ShibuyaTrip{
+  phase:TripPhase='inside'
+  readonly origin:ShibuyaFace;readonly target:ShibuyaTarget
+  inside:ShibuyaView;street?:ShibuyaStreetView;back?:ShibuyaView
+  private ctx:Context
+  constructor(origin:ShibuyaFace,target:ShibuyaTarget,ctx:Context){
+    this.origin=origin;this.target=target;this.ctx=ctx
+    const to=target.kind==='face'?target.face:shibuyaNet.exits[target.exit]
+    this.inside=this.view(origin,to)
+  }
+  private view(from:string,to:string){
+    const walk=new ShibuyaWalk(from,to);walk.onCross=this.ctx.onCross
+    const exit=shibuyaExits.find(e=>shibuyaNet.exits[e.id]===from||shibuyaNet.exits[e.id]===to)
+    const face=shibuyaFaces.find(f=>f.id===to)
+    const toward=face?this.ctx.label(this.target.kind==='face'&&this.target.face===face.id?this.target:{kind:'face',face:face.id,code:face.departs[0][0],dir:face.departs[0][1]}):this.ctx.label({kind:'exit',exit:exit!.id})
+    const gate=exit&&{ja:exit.gate,en:exit.gateEn,accent:'#d8a23a'}
+    return new ShibuyaView(walk,{toward,gate},this.ctx.platforms)
+  }
+  get exit(){return this.target.kind==='exit'?this.target.exit:undefined}
+  /** The view that receives walking, looking and rendering. */
+  get current(){return this.phase==='street'?this.street!:this.phase==='return'?this.back!:this.inside}
+  get walk(){return this.current.walk}
+  get streetReady(){return !!this.ctx.cells}
+  set cells(c:Record<string,StreetTile>){this.ctx.cells=c}
+  /** F at the end of the exit walk: step out onto the street. */
+  toStreet(){
+    const e=this.exit
+    if(this.phase!=='inside'||!e||!this.inside.walk.end||this.inside.walk.paid||!this.ctx.cells)return false
+    if(!this.street){
+      const model=shibuyaStreet(this.ctx.cells,e,otherExit(e))
+      this.street=new ShibuyaStreetView(model,e,otherExit(e),this.ctx.ground,{[e]:this.ctx.exitLabel(e),[otherExit(e)]:this.ctx.exitLabel(otherExit(e))} as Record<ShibuyaExit,{ja:string;en:string}>)
+    }
+    this.street.walk.distance=0;this.phase='street';return true
+  }
+  /** F at the far exit: go down into the station toward the original platform. */
+  reenter(){
+    if(this.phase!=='street'||!this.street?.walk.atEnd)return false
+    this.back??=this.view(shibuyaNet.exits[this.street.to],this.origin)
+    this.back.walk.distance=0;this.phase='return';return true
+  }
+  /** F at the start of a leg: return to where the previous leg ended. */
+  stepBack(){
+    if(this.phase==='street'&&this.street!.walk.atStart){this.phase='inside';return true}
+    if(this.phase==='return'&&this.back!.walk.distance<=.05){this.phase='street';this.street!.walk.distance=this.street!.walk.length;return true}
+    return false
+  }
+  /** Reached the original platform face, paid again. */
+  get home(){return this.phase==='return'&&!!this.back?.walk.end&&this.back.walk.paid}
+  tick(dt:number){if(this.phase==='inside')this.inside.walk.tick(dt);else if(this.phase==='return')this.back!.walk.tick(dt)}
+  tap(){return this.phase==='inside'?this.inside.walk.tap():this.phase==='return'?this.back!.walk.tap():false}
+  move(m:number){this.current.walk.move(m)}
+  dispose(){this.inside.dispose();this.street?.dispose();this.back?.dispose()}
+}
