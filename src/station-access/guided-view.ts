@@ -1,5 +1,8 @@
 import * as T from 'three'
 import type {GuidedWalk} from './guided-walk.ts'
+import {addStreet,HouseMaterials,outdoorLight,skyDome,type Light,type StreetInput} from './exit-scene.ts'
+import type {Ground} from './exit-street.ts'
+import type {Part} from './headhouse-parts.ts'
 export type Sign={ja:string;en:string;accent:string}
 export type Level={floor:number;ring:[number,number][]}
 /** A schematic platform slab around a face landing: centre, direction along the track, length. */
@@ -11,10 +14,15 @@ export type Slab={x:number;z:number;floor:number;ax:number;az:number;length:numb
  * stair/escalator position are schematic. Real station finishes are not modelled here. */
 export class GuidedView{
   walk:GuidedWalk;camera=new T.PerspectiveCamera(66,1,.05,420)
-  private scene=new T.Scene();private geom=new T.BoxGeometry()
+  readonly scene=new T.Scene();private geom=new T.BoxGeometry()
   private mats=new Map<number,T.MeshStandardMaterial>();private inst:T.InstancedMesh[]=[]
   private extra:{g:T.BufferGeometry;m:T.Material;t?:T.Texture}[]=[]
   look=0;pitch=0
+  /** Exit tops of this walk: what each street opening shows (sky, headhouse, street). */
+  private tops=new Map<string,{group:T.Group;mats:HouseMaterials;disposables:{dispose():void}[]}>()
+  readonly light:Light
+  /** Stair segments that climb to a street opening: lower end a, the opening b (y = 0). */
+  readonly climbs:{a:{x:number;y:number;z:number};b:{x:number;y:number;z:number};ux:number;uz:number}[]=[]
   private plaque(ja:string,en:string,accent:string,width:number,height:number){
     const c=document.createElement('canvas');c.width=768;c.height=172;const p=c.getContext('2d')!
     p.fillStyle='#22272b';p.fillRect(0,0,768,172);p.fillStyle=accent;p.fillRect(0,0,15,172)
@@ -24,8 +32,19 @@ export class GuidedView{
   }
   /** `openings`: plan points [x, z] where the walk reaches the street; a sky-lit opening is drawn
    * above each. `slabs`: schematic platforms to stand on at faces with no mapped footprint. */
-  constructor(walk:GuidedWalk,signs:{toward:Sign;gate?:Sign},ways:Level[],openings:[number,number][]=[],slabs:Slab[]=[]){
-    this.walk=walk;const scene=this.scene
+  constructor(walk:GuidedWalk,signs:{toward:Sign;gate?:Sign},ways:Level[],openings:[number,number][]=[],slabs:Slab[]=[],light:Light='day'){
+    this.walk=walk;this.light=light;const scene=this.scene
+    for(let i=1;i<walk.metres.length;i++){
+      const a=walk.sample(walk.metres[i-1]),b=walk.sample(walk.metres[i])
+      for(const [ox,oz] of openings){
+        const [p,q]=Math.hypot(b.x-ox,b.z-oz)<.05&&Math.abs(b.y)<.01?[a,b]:Math.hypot(a.x-ox,a.z-oz)<.05&&Math.abs(a.y)<.01?[b,a]:[]
+        if(!p||!q)continue
+        const l=Math.hypot(p.x-q.x,p.z-q.z)||1;this.climbs.push({a:p,b:q,ux:(p.x-q.x)/l,uz:(p.z-q.z)/l})
+      }
+    }
+    // Only a stair that comes up from below the street is clipped at the street; one that comes
+    // down from an upper concourse keeps its own walls and ceiling.
+    const climbing=(a:{x:number;y:number;z:number},b:{x:number;y:number;z:number})=>Math.min(a.y,b.y)<-.1&&this.climbs.some(c=>(Math.hypot(c.a.x-a.x,c.a.z-a.z)<.05&&Math.hypot(c.b.x-b.x,c.b.z-b.z)<.05)||(Math.hypot(c.a.x-b.x,c.a.z-b.z)<.05&&Math.hypot(c.b.x-a.x,c.b.z-a.z)<.05))
     scene.background=new T.Color(0x2e3134);scene.fog=new T.Fog(0x2e3134,40,140)
     scene.add(new T.HemisphereLight(0xfff8ec,0x6e6a64,2.1))
     const buckets=new Map<number,T.Matrix4[]>(),tmp=new T.Object3D()
@@ -61,6 +80,22 @@ export class GuidedView{
       if(slope){
         const n=Math.ceil(Math.abs(dy)/.18)
         for(let j=0;j<n;j++){const f=(j+.5)/n;box(a.x+dx*f,a.y+dy*f-.1,a.z+dz*f,width,.2,run/n+.05,kind==='escalator'?0x3e4448:0xb9b6ad,yaw)}
+        if(climbing(a,b)){
+          // A stair up to the street: side walls and the ceiling only below the street. The
+          // ceiling is the street slab (flat, 0.35 m under the ground) where the stair is deep
+          // enough for headroom; nearer the top it is open to the headhouse and the sky.
+          for(let j=0;j<n;j++){
+            const f=(j+.5)/n,ty=a.y+dy*f,px=a.x+dx*f,pz=a.z+dz*f,len=run/n+.05
+            for(const side of [-1,1]){
+              const ox=Math.cos(yaw)*side*(width*.5+.1),oz=-Math.sin(yaw)*side*(width*.5+.1)
+              const top=Math.min(ty+4.2,-.02),bottom=ty-.3
+              if(top-bottom>.05)box(px+ox,(top+bottom)/2,pz+oz,.12,top-bottom,len,0xd8d4ca,yaw)
+              box(px+ox,ty+.95,pz+oz,.08,.06,len,kind==='escalator'?0x9aa3a6:0xc8c3b6,yaw)
+            }
+            if(ty+2.25< -.35)box(px,-.35-.08,pz,width+.4,.16,len,0xe4e1d8,yaw)
+          }
+          continue
+        }
         for(const side of [-1,1]){
           const ox=Math.cos(yaw)*side*(width*.5+.1),oz=-Math.sin(yaw)*side*(width*.5+.1)
           box(x+ox,y+.55,z+oz,.16,1.1,Math.hypot(run,dy)+.1,kind==='escalator'?0x9aa3a6:0xc8c3b6,yaw,-Math.atan2(dy,run))
@@ -105,12 +140,35 @@ export class GuidedView{
       box(s.x+px*o,y+.012,s.z+pz*o,.3,.024,s.length,0xd8b540,yaw)
       box(s.x+px*t,y-1.1,s.z+pz*t,3,.2,s.length,0x4a4744,yaw)
     }
-    // Street opening at an exit: sky light through the top of the escalator or stair.
-    for(const [x,z] of openings){
-      const g=new T.PlaneGeometry(4,4),m=new T.MeshBasicMaterial({color:0xcfe0e6,side:T.DoubleSide})
-      this.extra.push({g,m});const sky=new T.Mesh(g,m);sky.rotation.x=Math.PI/2;sky.position.set(x,4.2,z);scene.add(sky)
-    }
+    // Street openings: until the street data is in, each shows the sky, flat pavement around the
+    // stair and daylight (or the street light) coming down it; exitTop() replaces it with the
+    // real street, terrain and headhouse.
+    for(const c of this.climbs)this.exitTop([c.b.x,c.b.z],{houses:[],ways:[],buildings:[],path:[[c.b.x,c.b.z]]},()=>0)
     for(const [c,arr] of buckets){const m=new T.MeshStandardMaterial({color:c});this.mats.set(c,m);const mesh=new T.InstancedMesh(this.geom,m,arr.length);arr.forEach((v,i)=>mesh.setMatrixAt(i,v));scene.add(mesh);this.inst.push(mesh)}
+  }
+  /** Show what the exit at `at` opens onto. `ground` is relative to the exit (0 at the exit point,
+   * the walk's street level); the street input is the same one the street walk draws. */
+  exitTop(at:[number,number],street:StreetInput,ground:Ground){
+    const c=this.climbs.find(q=>Math.hypot(q.b.x-at[0],q.b.z-at[1])<.05);if(!c)return false
+    const key=at[0].toFixed(2)+','+at[1].toFixed(2),old=this.tops.get(key)
+    if(old){old.group.removeFromParent();old.disposables.forEach(d=>d.dispose());old.mats.dispose()}
+    const group=new T.Group(),disposables:{dispose():void}[]=[],mats=new HouseMaterials({light:this.light,fog:false})
+    // The stair's own footprint stays open in the terrain, from the exit to where it is 0.4 m deep.
+    const run=Math.hypot(c.a.x-c.b.x,c.a.z-c.b.z),slope=Math.abs(c.a.y-c.b.y)/(run||1)
+    const reach=Math.min(run,.4/(slope||1)+(street.houses[0]?.house.length?street.houses[0].house.length:3))
+    const cut=(x:number,z:number)=>{const u=(x-c.b.x)*c.ux+(z-c.b.z)*c.uz,v=(x-c.b.x)*-c.uz+(z-c.b.z)*c.ux;return u>-.2&&u<reach+.75&&Math.abs(v)<2.2}
+    // No part may stand in the walk itself near the exit (the stair, and the first metres outside).
+    const probes:{x:number;y:number;z:number}[]=[]
+    for(let d=0;d<=this.walk.length+.01;d+=.4){if(d>14&&d<this.walk.length-14)continue;const p=this.walk.sample(d);for(const h of [.25,1.2,2.1])probes.push({x:p.x,y:p.y+h,z:p.z})}
+    for(let u=.4;u<2.2;u+=.4)for(const h of [.25,1.2,2.1])probes.push({x:c.b.x-c.ux*u,y:h,z:c.b.z-c.uz*u})
+    const blocks=(p:Part)=>probes.some(q=>{const dx=q.x-p.x,dz=q.z-p.z,s=Math.sin(p.yaw),co=Math.cos(p.yaw),lx=dx*co-dz*s,lz=dx*s+dz*co;return Math.abs(lx)<p.w/2+.15&&Math.abs(lz)<p.d/2+.15&&Math.abs(q.y-p.y)<p.h/2})
+    addStreet(group,street,ground,mats,{where:'inside',radius:70,step:2,cut,skip:blocks},disposables)
+    group.add(skyDome(this.light,{x:c.b.x,y:0,z:c.b.z},170,disposables))
+    // Daylight or the street light falling down the stair from the opening.
+    const lit=outdoorLight(this.light),spot=new T.SpotLight(lit.spot.color,lit.spot.i,Math.max(24,run+14),.75,.7,1.1)
+    spot.position.set(c.b.x-c.ux*.6,3.2,c.b.z-c.uz*.6);spot.target.position.set(c.a.x,c.a.y,c.a.z);group.add(spot,spot.target)
+    this.scene.add(group);this.tops.set(key,{group,mats,disposables})
+    return true
   }
   render(r:T.WebGLRenderer,aspect:number){
     const p=this.walk.sample(),a=this.walk.sample(this.walk.distance-.55),b=this.walk.sample(this.walk.distance+.55)
@@ -118,5 +176,5 @@ export class GuidedView{
     this.camera.rotation.set(this.pitch*.75+Math.atan2(b.y-a.y,Math.hypot(a.x-b.x,a.z-b.z))*.35,Math.atan2(a.x-b.x,a.z-b.z)+this.look,0,'YXZ')
     r.setRenderTarget(null);r.render(this.scene,this.camera)
   }
-  dispose(){this.extra.forEach(e=>{e.t?.dispose();e.m.dispose();e.g.dispose()});this.inst.forEach(m=>m.dispose());this.mats.forEach(m=>m.dispose());this.geom.dispose();this.scene.clear()}
+  dispose(){this.tops.forEach(t=>{t.disposables.forEach(d=>d.dispose());t.mats.dispose()});this.tops.clear();this.extra.forEach(e=>{e.t?.dispose();e.m.dispose();e.g.dispose()});this.inst.forEach(m=>m.dispose());this.mats.forEach(m=>m.dispose());this.geom.dispose();this.scene.clear()}
 }

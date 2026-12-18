@@ -11,13 +11,24 @@ import {signSizes} from '../wayfinding/sign-system.ts'
 import {gateEnterSign,gateExitSign,platformSign,stairEndSign,transferSign} from '../wayfinding/station-signs.ts'
 
 import {drawPassage} from './passage-view.ts'
+import type {Platform} from '../course.ts'
+import {provisionalHouse} from './exit-street.ts'
+import {exitStyle} from './headhouse-style.ts'
+import {addHouse,HouseMaterials,outdoorLight,skyDome,type Light} from './exit-scene.ts'
+import type {Part} from './headhouse-parts.ts'
 
 /** Lightweight, procedural demonstration of passenger circulation. No real fare system,
  * street, store interiors or claim of surveyed mezzanine/exit geometry. */
 export class AccessScene{
   private shell:Batch;private paddle:T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>
   private publicHall?:Batch;private hallKey=''
-  constructor(privateCourse:Course,kit:Surfaces,scene:T.Scene,private w:Walker,stop?:{name:string;code:string}){
+  /** What the top of the exit stair opens onto: the flight continuing up to street level, the
+   * headhouse over its top, the sky, and the light coming down (exit-scene.ts). Scenery only:
+   * the walk still ends at the landing (walker.ts is unchanged). */
+  private top?:{group:T.Group;mats:HouseMaterials;disposables:{dispose():void}[]}
+  private w:Walker
+  constructor(privateCourse:Course,kit:Surfaces,scene:T.Scene,w:Walker,stop?:{name:string;code:string},light:Light='day',st?:Platform){
+    this.w=w
     w.onChoice=()=>this.update(w)
     const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,atGrade=s.rise<0,h=s.floor+s.rise+(atGrade?0:.36)
     const floor=(a:number,z:number,y:number)=>b.box('base',d+(a+z)/2,x,y-.09,2.64,.18,z-a,0xc4c3b6)
@@ -81,6 +92,7 @@ export class AccessScene{
     placard(stairEndSign(code,atGrade,exitRef),d+endOfExit+.12,h2+.72,0,1.8)
     const profile=stop&&visualProfile(stop)
     if(profile?.gate&&profile.accent)ginzaGate(b,d+flight.gate,x,h,profile.gate,profile.accent)
+    if(stop)this.top=exitTop(b,scene,w,h2,stop,light,st)
     scene.add(b.finish().group)
     const p=this.paddle=new T.Mesh(new T.BoxGeometry(.99,.49,.08),new T.MeshBasicMaterial({color:0xb04c47}));scene.add(p)
     p.position.copy(b.coord(d+flight.gate,x,h+.63));p.rotation.y=b.frame(d+flight.gate).yaw
@@ -95,5 +107,45 @@ export class AccessScene{
     drawPassage(b,w,w.destination?[...w.publicTrail,w.destination]:w.publicTrail)
     this.shell.group.parent?.add(b.finish().group)
   }
-  dispose(){this.w.onChoice=undefined;this.publicHall?.dispose();this.shell.dispose();this.paddle.removeFromParent();this.paddle.geometry.dispose();this.paddle.material.dispose()}
+  dispose(){if(this.top){this.top.group.removeFromParent();this.top.disposables.forEach(d=>d.dispose());this.top.mats.dispose()};this.w.onChoice=undefined;this.publicHall?.dispose();this.shell.dispose();this.paddle.removeFromParent();this.paddle.geometry.dispose();this.paddle.material.dispose()}
+}
+
+/** The view up from the exit landing: the stair goes on, beyond the end of the walk, to street
+ * level (the station's ground height, at most 16 m up), under a headhouse of the station's
+ * operator, with the sky and daylight (or the street light at night) coming down it. */
+function exitTop(b:Batch,scene:T.Scene,w:Walker,h2:number,stop:{name:string;code:string},light:Light,st?:Platform):{group:T.Group;mats:HouseMaterials;disposables:{dispose():void}[]}|undefined{
+  const c=b.course,s=w.stair,x=s.x,dEnd=w.top+endOfExit+.3,f=b.frame(dEnd)
+  const ground=st?.ground??c.surfaceLevel(dEnd),rel=ground-f.y
+  // An elevated station's landing is above the street: its walk boundary stays as it was.
+  if(rel-h2< -1.5)return
+  const rise=Math.min(16,Math.max(0,rel-h2))>.6?Math.min(16,rel-h2):0
+  const n=Math.ceil(rise/.16),riser=n?rise/n:0,tread=.29,d0=dEnd+.05,d1=d0+n*tread,yTop=h2+rise
+  // The flight: treads, side walls up to just under the street, the ceiling (the street slab once
+  // the stair is near the top, then open to the headhouse) and its light strips.
+  for(let i=0;i<n;i++){
+    const ty=h2+(i+1)*riser,cd=d0+(i+.5)*tread
+    b.box('base',cd,x,ty-.17,2.64,.34,tread+.01,0xbfb6a3)
+    b.box('paint',cd-tread*.43,x,ty+.006,2.53,.012,.033,0xe9b956)
+    const wallTop=Math.min(ty+3.3,yTop-.03)
+    for(const dir of [-1,1]){if(wallTop>ty-.3)b.box('porcelain',cd,x+dir*1.38,(wallTop+ty-.3)/2,.12,wallTop-ty+.3,tread+.02,0xc5c7bf);b.box('steel',cd,x+dir*1.22,ty+.92,.05,.05,tread+.02,0xc6c9c6)}
+    if(ty+2.3<yTop-.4){const cy=Math.min(ty+3,yTop-.4);b.box('base',cd,x,cy+.08,2.9,.16,tread+.02,0xe0ded4);if(i%8===4)b.box('strip',cd,x,cy-.01,1.8,.035,.18,0xe8f1ec)}
+  }
+  // Street level beyond the top of the flight (rise 0: the landing is already at street level).
+  const dDoor=n?d1:dEnd+2.1,dx=f.dx,dz=f.dz
+  const pave=n?d1:dEnd;b.box('base',(pave+dDoor+7)/2,x,yTop-.09,6,.18,dDoor+7-pave,0xb7ae9e)
+  const p=b.coord(dDoor,x,yTop),fd=b.frame(dDoor)
+  const exit={x:p.x,z:p.z},house=provisionalHouse(exit,[-fd.dx,-fd.dz],n>0)
+  const style=exitStyle({exit:{key:stop.code+':'+c.dir+':landing',id:'',connects:'street'},code:stop.code,rises:n>0,house})
+  const group=new T.Group(),disposables:{dispose():void}[]=[],mats=new HouseMaterials({light,fog:true})
+  // Nothing of the headhouse may stand in the flight or on the landing (the walker's own space).
+  const probes:{x:number;y:number;z:number}[]=[]
+  for(let dd=w.top+flight.exit;dd<=dDoor+2;dd+=.4){const yy=dd<d0?h2:dd>d1?yTop:h2+(dd-d0)/tread*riser;for(const hh of [.25,1.2,2.1]){const q=b.coord(dd,x,yy+hh);probes.push({x:q.x,y:q.y,z:q.z})}}
+  const blocks=(part:Part)=>probes.some(q=>{const ex=q.x-part.x,ez=q.z-part.z,si=Math.sin(part.yaw),co=Math.cos(part.yaw);return Math.abs(ex*co-ez*si)<part.w/2+.1&&Math.abs(ex*si+ez*co)<part.d/2+.1&&Math.abs(q.y-part.y)<part.h/2})
+  addHouse(group,{exit,house,style,label:{title:'出口',sub:stop.name}},()=>p.y,mats,{where:'inside',skip:blocks},disposables)
+  // Underground, the sky beyond the opening is drawn here (the world's own sky is not in view).
+  if(n)group.add(skyDome(light,{x:p.x,y:p.y,z:p.z},70,disposables))
+  const lit=outdoorLight(light),spot=new T.SpotLight(lit.spot.color,lit.spot.i*1.4,rise*2.4+24,.7,.65,1.1)
+  spot.position.set(p.x+dx*1.2,p.y+2.7,p.z+dz*1.2);const q=b.coord(w.top+endOfExit,x,h2);spot.target.position.copy(q);group.add(spot,spot.target)
+  scene.add(group)
+  return {group,mats,disposables}
 }
