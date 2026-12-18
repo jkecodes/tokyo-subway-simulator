@@ -23,8 +23,9 @@ import {bindDriveInput} from './drive-input.ts'
 import {emergency,fullPower,notchStep} from './mascon.ts'
 import {$,prefs,toast,savePrefs} from './ui.ts'
 import {tr} from './i18n.ts'
-import {displayLine} from './identity.ts'
-import {announcementText,speak,stopAnnouncement} from './announce.ts'
+import {announcementFor} from './pa/journey.ts'
+import {PassengerPA} from './pa/passenger-pa.ts'
+import './pa/passenger-pa.css'
 import './hud.css'
 import './mascon.css'
 
@@ -32,6 +33,7 @@ import './mascon.css'
  * teleport a player or silently change their braking distance. */
 export class Game {
   audioContext?:AudioContext
+  private pa=new PassengerPA()
   private audio:RailAudio
   private net:Network
   private plan:Journey
@@ -118,6 +120,7 @@ export class Game {
     if(s.phase==='end')this.pause(true)
   }
   private playAudio(){
+    if(this.stage!=='on'||this.world?.onPlatform)this.pa.clear()
     if(this.sim&&this.world)this.audio.update(this.sim,this.world.mode,this.stage!=='on',prefs.muted?0:prefs.volume,this.rate,this.world.listenerCar,this.world.traffic?.distance)
   }
   private install(){
@@ -255,15 +258,9 @@ export class Game {
     this.hud.update(this.rate)
   }
   private announce(name:string){
-    const sim=this.sim
-    const kind=name==='depart'?'depart':name==='approach'?'approach':name==='arrival'&&sim.current.index===sim.final.index?'terminus':null
-    if(!kind||prefs.muted)return
-    const shown=kind==='terminus'?sim.current:sim.target
-    const ja=displayLine(this.plan.line.code),last=shown.index===sim.final.index
-    speak(announcementText(kind,{
-      lineJa:ja.name,lineEn:ja.en,nextJa:shown.stop.name,nextEn:shown.stop.en||shown.stop.name,
-      destJa:sim.final.stop.name,destEn:sim.final.stop.en||sim.final.stop.name,side:shown.side,last,
-    }),prefs.volume)
+    if(this.stage!=='on'||this.world?.onPlatform)return
+    const notice=announcementFor(this.net,this.sim,name)
+    if(notice)this.pa.play(notice,this.game,this.audioContext,prefs.muted?0:prefs.volume)
   }
   key(ev:KeyboardEvent){
     if(this.stage==='off'||this.stage==='loading')return
@@ -332,6 +329,7 @@ export class Game {
   refreshLanguage(){
     if(!this.hud||!this.world||this.stage==='off')return
     this.hud.refreshLanguage()
+    this.pa.refresh(this.game)
     this.world.refreshLanguage()
     this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     this.hud.update(this.rate)
@@ -358,7 +356,7 @@ export class Game {
   }
   applySettings(){
     if(!this.world||!this.sim)return
-    if(prefs.muted||!prefs.volume){this.stopHorn();stopAnnouncement()}
+    if(prefs.muted||!prefs.volume){this.stopHorn();this.pa.silence()}
     if(this.quality!==prefs.quality||this.light!==prefs.light){
       this.world.updateSettings()
       this.quality=prefs.quality;this.light=prefs.light
@@ -376,7 +374,7 @@ export class Game {
   dispose(reuseAudio=false){
     this.stopHorn()
     this.stage='off';this.abort.abort();cancelAnimationFrame(this.raf)
-    stopAnnouncement()
+    this.pa.clear()
     this.audio.dispose()
     if(!reuseAudio)void this.audioContext?.close().catch(()=>{})
     this.world?.dispose();this.game.replaceChildren()
