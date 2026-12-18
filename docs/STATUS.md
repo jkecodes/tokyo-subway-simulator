@@ -219,7 +219,7 @@ Report format (one row per reproducible result):
 - 未做：placeholder 平坦路線（IN、SW、KA、OT、KM、AP）與 ZD 田園都市段沒有洞門；圓形隧道口對向列車仍會穿過最前幾圈襯砌（M、Y、DT、ZD、JJ、JZ、JD，原本就有）。
 
 ### 月台型式照 Wikipedia（branch `claude/p6-platform-layouts`，基於 `claude/p5-portals`）
-- 資料：docs/stations/layouts/*.csv，逐站引用 ja.wikipedia（2025-04 存檔版），約 650／900 站已查；其餘約 250 站因查詢額度用完，第二輪補。重產：`node scripts/stations/build-layouts.mjs`。
+- 資料：docs/stations/layouts/*.csv，逐站引用 ja.wikipedia（2025-04 存檔版），898 站已查（第二輪補完；只有世田谷 SG05 查不到）。重產：`node scripts/stations/build-layouts.mjs`。
 - 套用：島式／相對式依資料改正（820 個方向別停車點）；順便修好 JR／私鐵反方向一律畫成島式、直通路線反方向島／相對對調的舊錯。赤坂見附、桜新町改為上下層。
 - 程式 SHA `0b06cafda5f37e995d0104eaced1a041d999336d`；npm test 446/446、build 成功；未實玩截圖。**待 Muse QA**：赤坂見附 G/M、霞ケ関 M15、小竹向原 Y/F、神谷町 H05、恵比寿／目黒 JK、二子玉川 DT。
 - 仍簡化：多島式站只畫一座島、頭端式沒有車擋、單線站仍有兩條軌、通過線沒畫；二子玉川／溝の口等軌距不均站端仍有舊穿模。完整清單見 docs/stations/platform-layouts.md。
