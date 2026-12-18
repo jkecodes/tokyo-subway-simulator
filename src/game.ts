@@ -30,7 +30,6 @@ import {$,prefs,toast,savePrefs} from './ui.ts'
 import {tr} from './i18n.ts'
 import {announcementFor} from './pa/journey.ts'
 import {PassengerPA} from './pa/passenger-pa.ts'
-import './pa/passenger-pa.css'
 import './hud.css'
 import './mascon.css'
 
@@ -137,7 +136,7 @@ export class Game {
     if(this.sim.phase==='end'&&!this.world.onPlatform)this.pause(true)
   }
   private playAudio(){
-    if(this.stage!=='on'||this.world?.onPlatform)this.pa.clear()
+    if(this.stage!=='on'||this.world?.onPlatform)this.pa.silence()
     if(this.sim&&this.world)this.audio.update(this.sim,this.world.mode,this.stage!=='on',prefs.muted?0:prefs.volume,this.rate,this.world.listenerCar,this.world.traffic?.distance)
   }
   private install(){
@@ -310,7 +309,7 @@ export class Game {
   private announce(name:string){
     if(this.stage!=='on'||this.world?.onPlatform)return
     const notice=announcementFor(this.net,this.sim,name)
-    if(notice)this.pa.play(notice,this.game,this.audioContext,prefs.muted?0:prefs.volume)
+    if(notice)this.pa.play(notice,this.audioContext,prefs.muted?0:prefs.volume)
   }
   key(ev:KeyboardEvent){
     if(this.stage==='off'||this.stage==='loading')return
@@ -381,7 +380,6 @@ export class Game {
   refreshLanguage(){
     if(!this.hud||!this.world||this.stage==='off')return
     this.hud.refreshLanguage()
-    this.pa.refresh(this.game)
     this.world.refreshLanguage()
     this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     this.hud.update(this.rate)
@@ -426,7 +424,7 @@ export class Game {
   dispose(reuseAudio=false){
     this.stopHorn()
     this.stage='off';this.abort.abort();cancelAnimationFrame(this.raf)
-    this.pa.clear()
+    this.pa.silence()
     this.audio.dispose()
     if(!reuseAudio)void this.audioContext?.close().catch(()=>{})
     this.world?.dispose();this.game.replaceChildren()

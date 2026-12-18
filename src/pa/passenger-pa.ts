@@ -24,37 +24,18 @@ export function attentionCue(ctx:AudioContext|undefined,volume:number){
 export class PassengerPA {
   private last=''
   private journey?:Notice['journey']
-  private caption?:HTMLElement
-  private timer?:ReturnType<typeof setTimeout>
   private quiet=()=>{}
   private spoke=false
-  private lines:ReturnType<typeof announcementText>=[]
-  private lang(){return document.documentElement.lang.toLowerCase()}
-  refresh(root:HTMLElement){
-    if(!this.lines.length)return
-    const parent=root.querySelector('#heads-up');if(!parent)return
-    if(!this.caption?.isConnected){
-      this.caption=document.createElement('div')
-      this.caption.className='pa-caption';this.caption.setAttribute('role','status')
-      this.caption.setAttribute('aria-atomic','true');parent.append(this.caption)
-    }
-    const code=this.lang(),index=code.startsWith('zh')?2:code.startsWith('en')?1:0
-    const line=this.lines[index]
-    this.caption.lang=line.lang;this.caption.textContent=line.text
-  }
-  play(notice:Notice,root:HTMLElement,ctx:AudioContext|undefined,volume:number){
+  play(notice:Notice,ctx:AudioContext|undefined,volume:number){
     if(notice.key===this.last&&this.journey===notice.journey)return
-    this.journey=notice.journey;this.last=notice.key;this.clear()
-    this.lines=announcementText(notice.kind,notice.info)
-    this.refresh(root)
-    const n=this.caption?.textContent?.length??0
-    this.timer=setTimeout(()=>this.clearCaption(),Math.min(24000,Math.max(8000,n*130)))
+    this.journey=notice.journey;this.last=notice.key;this.silence()
     if(!Number.isFinite(volume)||volume<=0)return
     // The cue still works on machines with no installed Japanese/English voice.
     this.quiet=attentionCue(ctx,volume)
     if(typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return
+    const lines=announcementText(notice.kind,notice.info)
     const voices=speechSynthesis.getVoices()
-    for(const line of [this.lines[0],this.lines[this.lang().startsWith('zh')?2:1]]){
+    for(const line of [lines[0],lines[document.documentElement.lang.toLowerCase().startsWith('zh')?2:1]]){
       const u=new SpeechSynthesisUtterance(line.text)
       u.lang=line.lang;u.volume=Math.min(volume,1);u.rate=line.lang==='ja-JP'?.95:.92
       const preferred=voices.find(v=>v.lang===u.lang)??voices.find(v=>v.lang.startsWith(u.lang.slice(0,2)))
@@ -66,9 +47,4 @@ export class PassengerPA {
     this.quiet();this.quiet=()=>{}
     if(this.spoke){speechSynthesis.cancel();this.spoke=false}
   }
-  private clearCaption(){
-    if(this.timer!==undefined)clearTimeout(this.timer)
-    this.timer=undefined;this.caption?.remove();this.caption=undefined;this.lines=[]
-  }
-  clear(){this.silence();this.clearCaption()}
 }
