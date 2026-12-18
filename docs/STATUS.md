@@ -2,6 +2,10 @@
 
 **This is the simulator, not a release or an instruction to merge.** Current follow-up candidate: `codex/tokyo-followup-integrated` (new branch). Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
 
+## Separate candidate: street facades and roofs
+
+This branch adds [procedural facade variation and mapped colour/area evidence](urban-facades.md) to the ten-fix baseline below. It is independent of the station-interiors branch; do not infer those features were merged here.
+
 ## Follow-up integration: what a player can check
 
 The original nightly is preserved. These corrections belong to the new candidate; individual patch results and combined observations are different evidence.
