@@ -162,30 +162,46 @@ export class Station {
       const sideLight=.35+.5*pool
       return (.91+sideLight*.39)*(['G09','G10','E28'].includes(st.stop.code)?1.25:1)
     }
+    // JR Shimbashi's ridden Yamanote platforms are on 2F above the Shiodome B1 gate.
+    // Cut every finish (including tactile paint) over the descending shaft, not just the slab.
+    const shimbashi=st.stop.code==='J29'?stationStairSpec(this.c,st):undefined
+    const stairHole=shimbashi&&stairOpening(shimbashi)
+    const deckSweep=(...args:Parameters<Batch['sweep']>)=>{
+      const [key,from,to,profile,...finish]=args
+      if(!stairHole){b.sweep(...args);return}
+      for(const [lo,hi,part] of coveredRoof(from,to,profile,stairHole))b.sweep(key,lo,hi,part,...finish)
+    }
+    if(shimbashi&&stairHole){
+      const bottom=f+shimbashi.rise,mid=(stairHole.a+stairHole.z)/2
+      for(const x of [stairHole.left-.06,stairHole.right+.06]){
+        b.box('cement',mid,x,(f+bottom)/2,.11,-shimbashi.rise,stairHole.z-stairHole.a,0xbabdb5)
+        b.pipe('steel',stairHole.a+.10,stairHole.z,x,f+1.02,.035,0xb4b5b2)
+      }
+    }
     const apron=(left:number,right:number)=>{
-      b.sweep('cement',a,z,[[left,-.39,.17],[left,.37,.38],[left+.135,f-.15,.54],[right-.135,f-.15,.54],[right,.37,.38],[right,-.39,.17]],0xa4a39d,2)
-      b.sweep('granite',a,z,[[left,f-.16,.55],[left,f],[left+.31,f,.9],[left+1.05,f,1.28],[(left+right)/2,f,1.1],[right-.45,f],[right,f],[right,f-.16,.38]],0xffffff,2.12,1.55,undefined,luminous)
+      deckSweep('cement',a,z,[[left,-.39,.17],[left,.37,.38],[left+.135,f-.15,.54],[right-.135,f-.15,.54],[right,.37,.38],[right,-.39,.17]],0xa4a39d,2)
+      deckSweep('granite',a,z,[[left,f-.16,.55],[left,f],[left+.31,f,.9],[left+1.05,f,1.28],[(left+right)/2,f,1.1],[right-.45,f],[right,f],[right,f-.16,.38]],0xffffff,2.12,1.55,undefined,luminous)
       for(const x of [left+.3,right-.3]){
-        b.sweep('paint',a,z,[[x-.025,f+.003],[x+.025,f+.003]],0xebe7d6)
+        deckSweep('paint',a,z,[[x-.025,f+.003],[x+.025,f+.003]],0xebe7d6)
       }
       for(const s of [-1,1]){
         const x=s<0?left:right
         if((x===wall||x===farWall)&&side<0)continue
         const mark=x-s*.64
-        b.sweep('bumps',a,z,[[mark-.152,f+.014],[mark+.152,f+.014]],0xffffff,.304,2)
+        deckSweep('bumps',a,z,[[mark-.152,f+.014],[mark+.152,f+.014]],0xffffff,.304,2)
         const x2=mark-s*.23
-        b.sweep('ribs',a,z,[[x2-.068,f+.011],[x2+.068,f+.011]],0xffffff,.29,2)
+        deckSweep('ribs',a,z,[[x2-.068,f+.011],[x2+.068,f+.011]],0xffffff,.29,2)
         const strip=x-s*.042
-        b.sweep('base',a,z,[[strip-.034,f+.005],[strip+.034,f+.005]],0xe3e1d6)
-        b.sweep('steel',a,z,[[x+s*.01,.72],[x+s*.01,.77]],0xb3bcc5)
-        b.sweep('reflection',a,z,[[x-s*1.27,f+.022],[x-s*2.48,f+.022]],0xe2ebff,1)
+        deckSweep('base',a,z,[[strip-.034,f+.005],[strip+.034,f+.005]],0xe3e1d6)
+        deckSweep('steel',a,z,[[x+s*.01,.72],[x+s*.01,.77]],0xb3bcc5)
+        deckSweep('reflection',a,z,[[x-s*1.27,f+.022],[x-s*2.48,f+.022]],0xe2ebff,1)
         for(let d=a+.3;d<z-.3;d+=.75){
           b.box('rubber',d,x-s*.13,f+.012,.18,.012,.055,0x292f31)
         }
       }
       if(left===wall||right===farWall){
         const x=left===wall?left+1.45:right-1.45
-        b.sweep('ribs',a,z,[[x-.15,f+.009],[x+.15,f+.009]],0xfbd484,.3)
+        deckSweep('ribs',a,z,[[x-.15,f+.009],[x+.15,f+.009]],0xfbd484,.3)
       }
     }
     if(side>0)apron(e,gap-e)

@@ -1,3 +1,4 @@
+import {isSiteOpen} from '../commerce/registry.ts'
 import {kandaControls,showKanda} from '../kanda/panel.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {plateTime} from '../platform-service/dispatch.ts'
@@ -26,6 +27,17 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   if(showKanda(el,world))return
   if(facilityPanel(el,world))return
   const label=(id:string,text:string)=>{const node=el.querySelector(id)!;if(node.textContent!==text)node.textContent=text}
+  const cw=world.commerce?.walk,cp=world.commerceEntrance
+  if(cw||cp){
+    const site=cw?.site??cp!.site,end=cw?.near
+    el.dataset.zone=cw?'commerce-public-walk':'unpaid-concourse'
+    label('#foot-zone',site.title+' · '+(cw?cw.place.ja:cp!.end.gate))
+    label('#foot-directions',tr('改札外の公共通路','Public walk outside the gates','閘外公共步道')+' · '+site.ends.map(e=>e.name+' '+e.code).join(' ↔ ')+(cw?' · '+Math.round(cw.travel)+' m':''))
+    door.hidden=true;tap.hidden=true;link.hidden=!!cw&&!end;link.disabled=!cw&&!isSiteOpen(site,world.clockNow)
+    link.textContent=cw?(end?end.name+'　'+end.gate+' (F)':''):tr('公共通路へ（F）','Enter public passage (F)','進入公共通道（F）')
+    if(link.disabled)link.textContent=tr('通行時間外','Passage closed','目前非開放時段')
+    return
+  }
   const street=world.surface?.walk
   if(street){
     const start=street.start,end=streetPortals[start].target
