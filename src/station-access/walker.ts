@@ -19,6 +19,16 @@ export function passageStart(name:string,code:string):string|undefined{
 export function openAt(phase:string,speed:number,doors:number,side:number,toward:number){
   return (phase==='open'||phase==='end')&&Math.abs(speed)<.02&&doors>=.99&&side===toward
 }
+/** Floor-standing platform fittings stop the walker: their drawn plan footprint (d along the
+ * track, x across, as StationFurniture.solids records it) grown by this body radius in metres.
+ * docs/platform-fixes.md. The edge strip, the stair landing and a 0.9 m walkway are kept free of
+ * every footprint by the clearance audit, so doors, stairs and gates stay reachable. */
+export const BODY_RADIUS=.25
+export type Footprint={d0:number;d1:number;x0:number;x1:number}
+export function blockedBy(solids:readonly Footprint[],d:number,x:number,r=BODY_RADIUS){
+  for(const s of solids)if(d>s.d0-r&&d<s.d1+r&&x>s.x0-r&&x<s.x1+r)return true
+  return false
+}
 export function doorAt(z:number,doors:readonly number[],width:number){
   return doors.find(d=>Math.abs(d-z)<=width/2-.18)
 }
@@ -28,6 +38,8 @@ export class Walker{
   onCross?:(enter:boolean)=>boolean
   /** Nearest furniture face + walking clearance on the concourse. */
   machineObstacles:{u:number;half:number}[]=[]
+  /** Footprints of the fittings standing on this platform (only blocks on the platform floor). */
+  solids:readonly Footprint[]=[]
   upper=false
   paid=true
   permit=0
@@ -81,7 +93,19 @@ export class Walker{
         else if(previousD>this.top)d=this.top+.11
         else x=previousX<s.x?s.x-s.width/2-.13:s.x+s.width/2+.13
       }
-      if(!this.upper){this.d=d;this.x=bound(x,a.minX,a.maxX);return}
+      if(!this.upper){
+        x=bound(x,a.minX,a.maxX)
+        // Slide along a fitting: keep whichever axis of the step stays clear. Never step into
+        // the stair's side walls while sliding. A walker already overlapping one (no spawn point
+        // does) may move freely until clear.
+        const stairBox=(dd:number,xx:number)=>dd>=s.d&&dd<=this.top+.1&&Math.abs(xx-s.x)<s.width/2+.12
+        if(blockedBy(this.solids,d,x)&&!blockedBy(this.solids,previousD,previousX)){
+          if(!blockedBy(this.solids,d,previousX)&&!stairBox(d,previousX))x=previousX
+          else if(!blockedBy(this.solids,previousD,x)&&!stairBox(previousD,x))d=previousD
+          else{d=previousD;x=previousX}
+        }
+        this.d=d;this.x=x;return
+      }
     }
     if(d<s.d){this.upper=false;this.d=s.d-.02;this.x=bound(x,a.minX,a.maxX);return}
     let u=d-this.top,lat=x-s.x
