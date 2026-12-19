@@ -14,3 +14,30 @@
 - [Tokyu Kamata](https://www.tokyu.co.jp/area/kamata/station/) and [platform diagram](https://www.tokyu.co.jp/railway/station_map/pdf/ik15-kamata.pdf): same paid area, four platform tracks. [JR East Kamata map](https://www.jreast.co.jp/estation/stations/478.html): Central Gate, JR ground platforms and second-floor concourse. [Keikyu station diagram](https://www.keikyu.co.jp/ride/kakueki/KK11.html): west deck entrance, ticket hall, lower and upper platform groups; tracks 4 and 1 can both serve airport trains. The playable transfer uses the lower group as a representative airport platform, **not** evidence assigning each simulated service a real departure track.
 - [Keikyu: about 12 minutes between the two stations](https://keikyufaq.fastcloud.jp/fa/keikyucall/web/knowledge654.html). [Street source, re-creation steps, and license](kamata-street.md). Scale is a geographic estimate. The **787.8 m** street measurement stops at the entrance thresholds, not at either train. Neither straight-line distance nor an unconditional twelve-minute gameplay timer. Raw public map extracts © OpenStreetMap contributors (ODbL); GSI terrain as credited in the street document. Indoor turns, wall finishes, railings, stair count, gate positions and vertical distances are **representative**. Exterior lift access is not a claim that the complete route is step-free.
 - Gates, station selection and platform service clocks are simulated; no real ticket, fare or schedule is implied. No live API is required to walk.
+
+## Reproducing the walk
+
+Start the Vite dev server on a known port in one terminal:
+
+```sh
+npm run dev -- --host 127.0.0.1 --port 5287
+```
+
+With Playwright's Chromium installed (or `CHROME=/path/to/chromium`), run each journey sequentially in a second terminal:
+
+```sh
+export PORT=5287
+node scripts/surface/kamata-browser.mjs IK TM
+node scripts/surface/kamata-browser.mjs TM IK
+node scripts/surface/kamata-browser.mjs IK JK
+node scripts/surface/kamata-browser.mjs JK IK
+node scripts/surface/kamata-browser.mjs JK AP
+node scripts/surface/kamata-browser.mjs AP JK
+node scripts/surface/kamata-picker.mjs
+```
+
+The browser enters through the normal map station search and chooses a real playable service. Its deterministic simulation clock advances the application's own frame handler; it never assigns the player's position, paid state, door state or train. The software renderer samples frames rather than attempting to measure hardware frame rate. The rail feed is offline, giving repeatable fallback services. Optional `CAPTURE_DIR` saves POV frames. For constrained CI only, `STREET_TEST_TEXTURE_DIR` accepts resized copies of the existing material JPEGs without replacing station geometry, street artwork or game state. The fixtures do not verify rush-hour timetables, screen reader access, physical hardware performance or a fully step-free transfer.
+
+**Developer verification (2026-12-19).** All six journeys above passed, including normal terminal disembarkation, the two-gate barriers, the west lift/escalator routes and waiting for/open-door boarding onto the connecting train. The native picker separately passed at Japanese/1040 px, English/1024 px and Traditional Chinese/393 px. [Per-journey results](qa/kamata-transfer-results.json). These are not an independent Muse sign-off nor a pixel-accurate station comparison.
+
+![Player-view captures of the Keikyu fare approach, west deck lift, public street and destination JR platform](images/kamata-transfer-verified.webp)

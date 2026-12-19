@@ -53,7 +53,7 @@ try{
   })
   const tick=s=>page.evaluate(n=>window.__tick(n),s)
   const move=async(code,s)=>{await page.keyboard.down(code);await tick(s);await page.keyboard.up(code)}
-  const capture=async(name)=>{if(process.env.CAPTURE_DIR&&['arrival','street-midpoint','lift-moving','reader-0'].includes(name)){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.CAPTURE_DIR+'/'+code+'-'+target+'-'+name+'.png',timeout:150000})}}
+  const capture=async(name)=>{if(process.env.CAPTURE_DIR&&['arrival','street-midpoint','lift-moving','reader-0','reader-approach'].includes(name)){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.CAPTURE_DIR+'/'+code+'-'+target+'-'+name+'.png',timeout:150000})}}
   if(terminal){for(let i=0;i<36;i++){if((await snap()).phase==='end')break;await tick(10)}assert.equal((await snap()).phase,'end');assert.equal(await page.evaluate(()=>window.__ride.stage),'on','Ride passenger must walk out at terminal without finish overlay')}
   let w=await snap();console.log('on train',w);await move(w.side>0?'KeyD':'KeyA',2);w=await snap();assert.equal(w.zone,'platform',JSON.stringify(w))
   // Start at the existing transfer entrance, never within the stair footprint.
@@ -75,7 +75,9 @@ try{
   // Record the actual public street mid-walk, still outside both gates, not its station arrival.
   for(let i=0;i<w.trip.readers.length;i++){
     if(i===1&&[code,target].includes('AP')){const streetMid=await page.evaluate(()=>{const v=window.__ride.world.kamata.walk,i=v.pts.findIndex(n=>n.id==='s30');return v.metres[i]});await walkTo(streetMid);assert.equal((await snap()).trip.paid,false);await capture('street-midpoint')}
-    const t=(await snap()).trip;await walkTo(t.readers[i]+2);w=await snap()
+    const t=(await snap()).trip
+    if(i===0&&process.env.CAPTURE_DIR){await walkTo(t.readers[i]-4);await capture('reader-approach')}
+    await walkTo(t.readers[i]+2);w=await snap()
     assert(Math.abs(w.trip.distance-t.readers[i])<.07,'cannot cross untapped reader');assert.equal(w.trip.paid,i===0)
     await page.keyboard.press('KeyG');assert.equal((await snap()).mode,'platform')
     await capture('reader-'+i);await page.keyboard.press('KeyE');await move('KeyW',.9)
@@ -86,7 +88,10 @@ try{
   w=await snap();assert(w.trip.paid&&w.trip.length-w.trip.distance<.01)
   await page.keyboard.press('KeyF')
   await page.waitForFunction(target=>window.__ride?.stage==='on'&&window.__ride.world.kamataFace===target&&!window.__ride.world.kamata,target,{timeout:300000})
-  w=await snap();assert.equal(w.zone,'platform');assert(Math.abs(w.remaining)<.5);await capture('arrival')
+  w=await snap();assert.equal(w.zone,'platform');assert(Math.abs(w.remaining)<.5)
+  // begin()'s first frame belongs to the deterministic driver. Actually paint the
+  // new platform before capturing, instead of leaving the previous loading frame.
+  await tick(.8);assert.equal((await snap()).zone,'platform');await capture('arrival')
   // No spawned-on-train transfer. Find and walk to a real berth while waiting on the new platform.
   const berth=await page.evaluate(()=>{const k=window.__ride.world,st=k.footStation,w=k.walker
     const ds=k.train.cars.flatMap((_,i)=>k.train.doorPositions(i).map(z=>st.d+k.course.halfTrain-(i+.5)*k.train.length-z)).filter(d=>d>w.apron.minD&&d<w.apron.maxD)

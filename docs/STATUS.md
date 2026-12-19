@@ -171,3 +171,12 @@ Report format (one row per reproducible result):
 
 ### Kanda transfer follow-up (also present in this candidate)
 `codex/tokyo-kanda-transfer` builds on `6aa8d336`. JR's three services now share the Kanda paid-area marker; Metro G13 remains across two fare gates. The route follows mapped passenger circulation in both directions, with eight selectable platform faces and a real waiting/boarding handoff. Open the Kanda station-area sheet from the station picker. See [Kanda source notes and limits](stations/kanda-transfer.md). This is **one** station, not completion of Tokyo; JR-only equipment selection is not proof of an end-to-end accessible Metro transfer.
+
+### 蒲田：三種步行轉乘（開發端驗收，2026-12-19）
+
+分支 `codex/tokyo-kamata-transfer`；[受測遊戲版本 bb557ce8](https://github.com/jkecodes/tokyo-subway-simulator/commit/bb557ce84c4bfa9f2c7e3e3b62dd1dd525dba28e)。沒有合併 main。
+- 池上線 ↔ 東急多摩川線：沿終端月台前方走，不出閘；另驗從前一站坐到終點後可直接走下車。
+- JR 京濱東北線 ↔ 東急池上線：1F JR 月台、2F 中央閘及東急月台之間換乘；不刷出站、進站兩道閘就不能通過。
+- JR 蒲田 ↔ 京急蒲田：是兩座車站；東口到京急西口的公共街道約 **787.8 m**，另加站內步行。在去程走西口手扶梯路徑、回程實搭西口電梯。
+- Chromium 實走上述六個方向：從原生地圖選車、下車、走到另一條線的月台、等車，最後從開啟的車門再上車；六向通過。日／英桌面與繁中手機寬度的站點選單均通過。**371/371** 測試、正式建置通過。
+- 這是開發端驗收，不是 Muse 簽核。室內位置、材質、階數及京急使用的下層月台為示意，沒有宣稱完整無障礙；沒有新增未實作的京急本線列車。[手動驗收與來源](kamata-transfer.md) · [各方向數據](qa/kamata-transfer-results.json) · [遊戲畫面](images/kamata-transfer-verified.webp)。
