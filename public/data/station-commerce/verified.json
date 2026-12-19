@@ -1,0 +1,343 @@
+{
+  "schema": 1,
+  "baseline": "eedb6fcff6380c1adbfb7d5477047b40eae6ca98",
+  "records": [
+    {
+      "id": "azabudai-central-walk",
+      "facility": "麻布台ヒルズ",
+      "relationship": "public-through",
+      "endpoints": [
+        {
+          "station": "神谷町",
+          "groupId": "003900",
+          "rideCode": "H05",
+          "publicCode": "H05",
+          "exitLabel": "5",
+          "level": null,
+          "fareSide": "outside"
+        },
+        {
+          "station": "六本木一丁目",
+          "groupId": "003884",
+          "rideCode": "N05",
+          "publicCode": "N05",
+          "exitLabel": "4",
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://www.azabudai-hills.com/access/",
+        "https://www.azabudai-hills.com/assets/files/topics/20251022_notice.pdf"
+      ],
+      "note": "Both station links are direct; the through Central Walk was completed in October 2025. Not a railway transfer designation.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "toranomon-hills",
+      "facility": "虎ノ門ヒルズ",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "虎ノ門",
+          "groupId": "003835",
+          "rideCode": "G07",
+          "publicCode": "G07",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside"
+        },
+        {
+          "station": "虎ノ門ヒルズ",
+          "groupId": "003866",
+          "rideCode": "H06",
+          "publicCode": "H06",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://www.tokyometro.jp/info/files/1onorikae_toute_goannai.pdf",
+        "https://www.toranomonhills.com/access/train.html"
+      ],
+      "note": "Official outside-gate transfer via a public passage (~450 m); commercial atria are destinations, not a compulsory route through shops. A 2020 drawing alone cannot fix today's gate positions.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "marunouchi-oazo",
+      "facility": "丸の内オアゾ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "M17",
+          "publicCode": "M17",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside"
+        },
+        {
+          "station": "大手町",
+          "groupId": "003719",
+          "rideCode": "T09",
+          "publicCode": "T09",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://visit-chiyoda.tokyo/app/spot/detail/323",
+        "https://www.marunouchi.com/building/oazo/information-access/"
+      ],
+      "note": "The tourism association explicitly names both subway connections. The operator also lists JR Tokyo. Same property does not establish a permissible 24-hour corridor; exclude the separate Shin-Maru/Tokio Marine route.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "coredo-muromachi-1",
+      "facility": "コレド室町1",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "三越前",
+          "groupId": "003716",
+          "rideCode": "G12",
+          "publicCode": "G12/Z09",
+          "exitLabel": "A6",
+          "level": null,
+          "fareSide": "outside"
+        },
+        {
+          "station": "新日本橋",
+          "groupId": "003703",
+          "rideCode": "JF20",
+          "publicCode": "JO20",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://mitsui-shopping-park.com/urban/muromachi/",
+        "https://www.jreast.co.jp/estation/station/info.aspx?StationCd=875"
+      ],
+      "note": "Both directly served per facility access. Do not apply this building's exit to COREDO 3, whose listed exit is A4. The simulator's JF20 is not the public JR code.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shinjuku-subnade",
+      "facility": "新宿サブナード",
+      "relationship": "public-through",
+      "endpoints": [
+        {
+          "station": "新宿",
+          "groupId": "003700",
+          "rideCode": "JC05",
+          "publicCode": "JC05",
+          "exitLabel": "東口",
+          "level": null,
+          "fareSide": "outside"
+        },
+        {
+          "station": "新宿三丁目",
+          "groupId": "003689",
+          "rideCode": "M09",
+          "publicCode": "M09/F13/S02",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside"
+        },
+        {
+          "station": "西武新宿",
+          "groupId": "003648",
+          "rideCode": null,
+          "publicCode": "SS01",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://www.kanko-shinjuku.jp/spot/kw-1-/article_557.html",
+        "https://www.atpress.ne.jp/news/365960"
+      ],
+      "note": "Operator's announcement and district tourism association describe a public underground shopping street between these three stations. B1 refers to Subnade, not the railway platforms.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "hibiya-fort-tower",
+      "facility": "日比谷フォートタワー",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "霞ヶ関",
+          "groupId": "003805",
+          "rideCode": "C08",
+          "publicCode": "C08",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside"
+        },
+        {
+          "station": "内幸町",
+          "groupId": "003842",
+          "rideCode": "I07",
+          "publicCode": "I07",
+          "exitLabel": "A6（日比谷国際ビル）",
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://hibiya-fort-tower.com/access/",
+        "https://www.hibiyacity.com/access/"
+      ],
+      "note": "Via the Hibiya Kokusai Building's underground public passage and an escalator to the Fort Tower entrance. Do not label the separate C3/A8 street approaches as the two underground exits, or imply C4 is a direct tenant entrance.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "sunshine-higashi",
+      "facility": "サンシャインシティ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東池袋",
+          "groupId": "003432",
+          "rideCode": "Y10",
+          "publicCode": "Y10",
+          "exitLabel": "6・7方面",
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://sunshinecity.jp/information/access_train.html"
+      ],
+      "note": "Dedicated underground approach from Higashi-Ikebukuro. Passage hours are not store hours.",
+      "publicHours": {
+        "open": "07:00",
+        "close": "23:00",
+        "zone": "Asia/Tokyo",
+        "scope": "Higashi-Ikebukuro-side passage"
+      },
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "sunshine-ikebukuro",
+      "facility": "サンシャインシティ",
+      "relationship": "street-approach",
+      "endpoints": [
+        {
+          "station": "池袋",
+          "groupId": "003390",
+          "rideCode": "M25",
+          "publicCode": "M25",
+          "exitLabel": "35",
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://sunshinecity.jp/information/access_train.html"
+      ],
+      "note": "Street walk from Exit 35; the underpass by Sunshine Vision has different opening hours. No all-underground link from Ikebukuro.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "solamachi",
+      "facility": "東京ソラマチ",
+      "relationship": "public-through",
+      "endpoints": [
+        {
+          "station": "押上",
+          "groupId": "003526",
+          "rideCode": "Z14",
+          "publicCode": "Z14",
+          "exitLabel": "B3・A2",
+          "level": "B3",
+          "fareSide": "outside"
+        },
+        {
+          "station": "とうきょうスカイツリー",
+          "groupId": "003524",
+          "rideCode": null,
+          "publicCode": "TS02",
+          "exitLabel": "東・西改札",
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://www.tokyo-solamachi.jp/access/train/"
+      ],
+      "note": "The facility describes entering from Oshiage and leaving by the other station via 2F Food Marché. Elevation and different gate areas matter; it is not a same-paid-zone transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "takashimaya-shinjuku",
+      "facility": "新宿高島屋",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "新宿三丁目",
+          "groupId": "003689",
+          "rideCode": "F13",
+          "publicCode": "F13",
+          "exitLabel": "地下鉄口",
+          "level": "B1",
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://www.takashimaya.co.jp/shinjuku/access/"
+      ],
+      "note": "The B1 subway entrance is directly linked; JR Shinjuku New South/Miraina gates are a separate two-minute walk. Do not infer a continuous underground walk to JR.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyo-midtown-roppongi",
+      "facility": "東京ミッドタウン",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "六本木",
+          "groupId": "003892",
+          "rideCode": "E23",
+          "publicCode": "E23",
+          "exitLabel": "8",
+          "level": null,
+          "fareSide": "outside"
+        }
+      ],
+      "sources": [
+        "https://www.tokyo-midtown.com/jp/access/public-transport/"
+      ],
+      "note": "Direct from the Oedo Line Roppongi exit. Nogizaka is separately listed as a walk; do not merge these stations.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    }
+  ]
+}
+
