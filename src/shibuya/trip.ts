@@ -45,6 +45,8 @@ export class ShibuyaTrip{
   get current(){return this.phase==='street'?this.street!:this.phase==='return'?this.back!:this.inside}
   get walk(){return this.current.walk}
   get streetReady(){return !!this.ctx.cells}
+  /** Mapped platform outlines the guided view draws (also drawn by the "You are here" inset). */
+  get platforms(){return this.ctx.platforms}
   set cells(c:Record<string,StreetTile>){const had=!!this.ctx.cells;this.ctx.cells=c;if(!had&&this.target.kind==='exit')this.top(this.inside,this.target.exit)}
   /** F at the end of the exit walk: step out onto the street. */
   toStreet(){

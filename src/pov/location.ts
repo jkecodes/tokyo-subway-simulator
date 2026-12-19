@@ -4,13 +4,15 @@ import type {Platform,Course} from '../course.ts'
 import type {PerspectiveCamera} from 'three'
 import {displayCode} from '../identity.ts'
 import {stationName,tr} from '../i18n.ts'
-export type Place={x:number;z:number}
+import type {ComplexTrip} from '../station-access/complex-trip.ts'
+import type {ShibuyaTrip} from '../shibuya/trip.ts'
+import {complexPicture,concoursePicture,shibuyaPicture,type Layer,type Place,type Mark,type WalkPicture} from './walk-maps.ts'
 /** `short` is what the inset may print instead when the full name has no free spot (QA #7). */
-export type Mark=Place&{name:string;short?:string}
+export type {Place,Mark,Layer}
 type Street={camera:PerspectiveCamera;walk:{start:string;pts:readonly (readonly [number,number])[];distance:number;length:number}}
 // Optional interfaces allow this independent branch to use station/transfer scenes when installed.
 type Vertical={id:'platform-lift'|'A5-lift'|'A6-escalators';floor:0|1;phase:string;aboard:boolean;car:number;s:number;level:number}
-type Walker={positionName:string;d:number;x:number;upper:boolean;paid:boolean;stair:{d:number;x:number};passageLabel?:string}
+type Walker={positionName:string;d:number;x:number;upper:boolean;paid:boolean;stair:{d:number;x:number;run?:number;rise?:number};passageLabel?:string;hub?:string}
 export interface PositionSource{
   camera:PerspectiveCamera;mode:string;course:Course;viewDistance:number
   sim?:{calls:readonly Platform[]}
@@ -20,6 +22,8 @@ export interface PositionSource{
   kamata?:PositionSource['kanda']
   walker?:Walker;footStation?:Platform;surface?:Street
   facilities?:{active?:Vertical;view?:{camera:PerspectiveCamera}}
+  /** Guided trips (they render their own scenes; the world camera stays where the trip began). */
+  complexTrip?:ComplexTrip;shibuya?:ShibuyaTrip
 }
 const zones:Record<string,readonly [string,string,string]>={
   platform:['ホーム','Platform','月台'],'platform-stairs':['ホーム階段','Platform stairs','月台樓梯'],
@@ -36,10 +40,14 @@ export function currentMap(s:PositionSource){
   const kanda=s.mode==='platform'?(s.kamata??s.kanda):undefined
   const tora=s.mode==='platform'?s.toranomon:undefined
   const az=s.mode==='platform'?s.azabudai:undefined
+  // A guided trip (Shibuya or any generic complex) draws its own picture: walk, plan, street.
+  const trip:WalkPicture|undefined=s.mode!=='platform'||az||tora||kanda?undefined
+    :s.shibuya?shibuyaPicture(s.shibuya,s.footStation,140):s.complexTrip?complexPicture(s.complexTrip,s.footStation,140):undefined
+  if(trip)return fromPicture(trip,s.course.line.color)
   const camera=az?.camera??tora?.camera??kanda?.camera??street?.camera??(facility?s.facilities?.view?.camera:undefined)??s.camera,{x,z}=camera.position,q=camera.quaternion
   const dx=-2*(q.x*q.z+q.w*q.y),dz=-(1-2*(q.x*q.x+q.y*q.y)),angle=Math.atan2(dx,-dz)
   const c=s.course,d=s.viewDistance,walk=s.mode==='platform',at=s.footStation??c.nearest(d)
-  const path:Place[]=[],marks:Mark[]=[]
+  const path:Place[]=[],marks:Mark[]=[],layers:Layer[]=[]
   const mark=(station:Platform)=>({ ...c.frame(station.d),name:displayCode(station.stop.code)})
   let caption='',key='',span=walk?110:1900,railAngle:number|undefined
   let geographic=true
@@ -79,7 +87,11 @@ export function currentMap(s:PositionSource){
     const floor=zones[zone]
     caption=stationName(at.stop)+' · '+(floor?tr(...floor):tr('構内','Station','站內'))
     if(at.level&&zone==='platform')caption+=' '+at.level
-    if(w&&w.positionName!=='public-passage'){
+    if(w?.upper){
+      // On the concourse: the gate line, the exit stair and the stair down to the platform.
+      const q=concoursePicture(w,c,at);path.push(...q.path);marks.push(...q.marks);layers.push(...q.layers)
+      if(w.positionName==='public-passage'&&w.passageLabel)caption+=' · '+w.passageLabel
+    }else if(w&&w.positionName!=='public-passage'){
       // Mark the walker's actual simulated stair foot. Not a surveyed station floor plan.
       const p=c.place(w.stair.d,w.stair.x);marks.push({...p,name:tr('ホーム階段','Platform stairs','月台樓梯'),short:tr('階段','Stairs','樓梯')})
     }else if(w?.positionName==='public-passage'&&w.passageLabel)caption+=' · '+w.passageLabel
@@ -102,5 +114,11 @@ export function currentMap(s:PositionSource){
     path.push(c.frame(hi))
     for(const st of c.stations)if(Math.abs(st.d-d)<=span)marks.push(mark(st))
   }
-  return {center:{x,z},angle,railAngle,span,path,marks,key,caption,geographic,color:c.line.color}
+  return {center:{x,z},angle,railAngle,span,path,marks,layers,key,caption,geographic,color:c.line.color}
+}
+/** Heading from the trip's active camera; position from its walk (where that camera renders). */
+function fromPicture(p:WalkPicture,color:string){
+  const q=p.camera.quaternion,dx=-2*(q.x*q.z+q.w*q.y),dz=-(1-2*(q.x*q.x+q.y*q.y))
+  return {center:p.center,angle:Math.atan2(dx,-dz),railAngle:undefined as number|undefined,span:p.span,path:p.path,marks:p.marks,layers:p.layers,
+    key:p.key,caption:p.caption,geographic:true,color:p.color??color}
 }

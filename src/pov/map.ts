@@ -3,6 +3,10 @@ import {currentMap,project,type PositionSource} from './location.ts'
 import {CAMERA_ARROW,DOT_R,RAIL_ARROW,layoutMap} from './map-layout.ts'
 import './map.css'
 
+const LAYER:Record<'building'|'road'|'footway'|'platform'|'corridor'|'house',{stroke:string;width:number;fill?:string}>={
+  building:{stroke:'#ffffff22',width:1,fill:'#ffffff0c'},road:{stroke:'#ffffff2e',width:1},footway:{stroke:'#ffffff26',width:1},
+  platform:{stroke:'#a9bfd480',width:1,fill:'#a9bfd41a'},corridor:{stroke:'#ffffff38',width:2},house:{stroke:'#d8a23acc',width:1.5,fill:'#d8a23a33'},
+}
 /** Draw at 8 Hz, pause entirely behind M/H or settings. No third-party tiles or DOM pointer target. */
 export class PovMap{
   private last=-Infinity
@@ -42,6 +46,16 @@ export class PovMap{
     for(let x=((width/2-m.center.x*k)%step+step)%step;x<=width;x+=step){g.moveTo(x,0);g.lineTo(x,height)}
     for(let y=((height/2-m.center.z*k)%step+step)%step;y<=height;y+=step){g.moveTo(0,y);g.lineTo(width,y)}
     g.stroke()
+    // Plan under the walk: buildings, streets, platforms, faint corridors, the exit headhouse.
+    g.lineJoin='round';g.lineCap='round'
+    for(const kind of ['building','road','footway','platform','corridor','house'] as const)for(const l of m.layers){
+      if(l.kind!==kind||l.pts.length<2)continue
+      const s=LAYER[kind];g.beginPath()
+      l.pts.forEach((v,i)=>{const q=p(v);if(i)g.lineTo(q.x,q.y);else g.moveTo(q.x,q.y)})
+      if(l.closed){g.closePath();if(s.fill){g.fillStyle=s.fill;g.fill()}}
+      g.strokeStyle=s.stroke;g.lineWidth=kind==='road'?Math.max(1,Math.min(8,(l.width??6)*k)):s.width;g.stroke()
+    }
+    g.lineCap='butt'
     g.strokeStyle=m.color;g.lineWidth=3;g.lineJoin='round';g.beginPath()
     m.path.forEach((v,i)=>{const q=p(v);if(i)g.lineTo(q.x,q.y);else g.moveTo(q.x,q.y)});g.stroke()
     g.font='bold 10px system-ui,sans-serif';g.textBaseline='middle';g.textAlign='left'

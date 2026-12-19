@@ -87,12 +87,14 @@ export function groundOf(sample:Sampler,fallback:number){
 export class ShibuyaStreetView{
   readonly scene=new T.Scene();readonly camera=new T.PerspectiveCamera(65,1,.05,700)
   readonly walk:PathWalk;readonly from:ShibuyaExit;readonly to:ShibuyaExit
+  /** The footway model this street walk was built from (the "You are here" inset draws it). */
+  readonly model:StreetModel
   look=0;pitch=0
   private disposables:{dispose():void}[]=[]
   private mats=new Map<number,T.MeshLambertMaterial>();private geom=new T.BoxGeometry()
   readonly ground:(x:number,z:number)=>number
   constructor(model:StreetModel,from:ShibuyaExit,to:ShibuyaExit,sample:Sampler,labels:Record<ShibuyaExit,{ja:string;en:string}>,light:Light='day'){
-    this.from=from;this.to=to;this.walk=new PathWalk(model.path)
+    this.from=from;this.to=to;this.model=model;this.walk=new PathWalk(model.path)
     const ground=this.ground=groundOf(sample,19.4),scene=this.scene,lit=outdoorLight(light)
     scene.background=new T.Color(lit.sky);scene.fog=new T.Fog(lit.fog,80,260)
     scene.add(new T.HemisphereLight(lit.hemi.sky,lit.hemi.ground,lit.hemi.i))
