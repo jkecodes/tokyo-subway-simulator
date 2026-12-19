@@ -64,7 +64,7 @@ export class Game {
   private world!:RailWorld
   private inset!:PovMap
   private hud!:Hud
-  private stage:'loading'|'on'|'pause'|'route'|'chart'|'finish'|'off'='loading'
+  private stage:'loading'|'on'|'pause'|'route'|'chart'|'station-map'|'finish'|'off'='loading'
   private keys=new Set<string>()
   private abort=new AbortController()
   private raf=0
@@ -331,6 +331,7 @@ export class Game {
           this.host.chart(this.net[s.course.line.code],s.course.chainage(this.world.footStation?.d??s.position),s.course.dir)
         }
         return
+      case 'station-map':if(this.stage==='on')void this.openStationMap();return
       case 'line':this.route();return
       case 'route-close':this.resume();return
       case 'restart':this.host.restart(s.mode,this.plan);return
@@ -582,6 +583,19 @@ export class Game {
     if(action==='view-reset'){this.releaseControl();this.world.reset();return}
     if(/^view-[1-5]$/.test(action)){this.view(views[Number(action.slice(-1))-1][0]);return}
     this.action(action==='game-map'?'chart':action)
+  }
+  /** The station map, over the game and paused: the walk's real position goes in as the "you are here" marker. Esc, ✕ or the button closes it. */
+  private async openStationMap(){
+    const world=this.world,st=world.footStation
+    if(!world.onPlatform||!st)return
+    this.restorePanelPov=world.suspendPov();this.stage='station-map';this.clearInput();this.playAudio()
+    try{
+      const {openGameStationMap}=await import('./station-map/from-game.ts')
+      await openGameStationMap(world,()=>{if(this.stage==='station-map')this.resume()})
+    }catch{
+      toast(tr('駅マップを開けませんでした','The station map could not be opened','無法開啟車站地圖'),2200)
+      if(this.stage==='station-map')this.resume()
+    }
   }
   private pause(end=false,restoreOnResume=false){
     if(this.hud.hidden)this.hud.toggle()

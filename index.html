@@ -26,6 +26,10 @@
   <body>
     <main id="app"><div id="boot"><img src="/mark.svg" alt="読み込み中"><a class="retry" href="">再読み込み / Reload</a></div></main>
     <noscript>シミュレーターの実行には JavaScript を有効にしてください。 Enable JavaScript to run the simulator.</noscript>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module">
+      // ?stationmap=<station> opens the standalone station map instead of the game.
+      if (new URLSearchParams(location.search).has('stationmap')) import('/src/station-map/entry.ts')
+      else import('/src/main.ts')
+    </script>
   </body>
 </html>

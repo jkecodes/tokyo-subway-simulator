@@ -18,7 +18,7 @@ export const bindings=[
   row('facility-escalator',['KeyI'],['platform']),row('access-door',['KeyG'],[...r,'platform']),
   row('ticket-machine',['KeyY'],['platform']),row('fare-machine',['KeyQ'],['platform']),
   row('fare-paper',['KeyZ'],['platform']),
-  row('fare-adjust',['Period'],['platform']),row('access-exterior',['BracketLeft'],['platform']),
+  row('fare-adjust',['Period'],['platform']),row('access-exterior',['BracketLeft'],['platform']),row('station-map',['Quote'],['platform']),
   row('seat',['KeyB','KeyE'],r),row('emergency',['KeyB'],d),
   row('walk-forward',['KeyW'],[...r,'platform']),row('walk-back',['KeyS'],[...r,'platform']),
   row('walk-left',['KeyA'],['ride','platform']),row('walk-right',['KeyD'],['ride','platform']),

@@ -18,7 +18,7 @@ import {destination,charge,icFare,paperFare} from './fares.ts'
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div id="foot-sign" class="foot-sign" hidden></div><div>
-<button data-act="access-options" hidden></button><button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${shibuyaControls}${complexControls}${toraControls}${kamataControls}
+<button data-act="access-options" hidden></button><button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="station-map" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${shibuyaControls}${complexControls}${toraControls}${kamataControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
@@ -32,6 +32,9 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const sign=el.querySelector<HTMLElement>('#foot-sign')!
   sign.hidden=true
   const wait=el.querySelector<HTMLButtonElement>('[data-act=access-wait]')!
+  const mapButton=el.querySelector<HTMLButtonElement>('[data-act=station-map]')!
+  mapButton.hidden=!world.onPlatform||!st
+  if(!mapButton.hidden)mapButton.textContent=tr('駅マップ（\'）','Station map (\')','車站地圖（\'）')
   const exhibit=el.querySelector<HTMLButtonElement>('[data-act=access-exterior]')!
   const site=world.verifiableEntrance
   exhibit.hidden=!site
@@ -53,9 +56,11 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   machine.hidden=!available
   paper.hidden=topUp.hidden=!fares.open
   wait.hidden=true
-  if(showTora(el,world)||showKamata(el,world)||showKanda(el,world))return
-  if(showShibuya(el,world))return
-  if(showComplex(el,world))return
+  // The guided panels hide every button of the strip; the station map stays reachable from all of them.
+  const keepMap=()=>{mapButton.hidden=!world.onPlatform||!st;return true}
+  if(showTora(el,world)||showKamata(el,world)||showKanda(el,world))return keepMap()
+  if(showShibuya(el,world))return keepMap()
+  if(showComplex(el,world))return keepMap()
   if(facilityPanel(el,world))return
   const label=(id:string,text:string)=>{const node=el.querySelector(id)!;if(node.textContent!==text)node.textContent=text}
   const az=world.azabudai?.walk,entrance=world.azabudaiEntrance
