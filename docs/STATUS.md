@@ -285,3 +285,11 @@ Report format (one row per reproducible result):
 - 程式 SHA `f1b1e4690b27b4e4bfaab53276142e2bffefe471`；npm test 691/691、build 成功；**本環境沒有瀏覽器，未實玩**。
 - **待 Muse QA：** 路景外觀與效能；月台站久一點看列車進出（有些班次最多晚約 50 秒，屬預期）；碰撞（柱子、長椅、販賣機）且樓梯、車門、閘門仍可通過；大崎站名牌（恵比寿 ← 大崎 → 西大井）與快速通過西大井；小地圖在出口、轉乘、地面、澀谷都有圖；G06 下車後等下一班 P190。
 - **仍未修：** JS 横浜–戸塚走錯軌道；JC 信濃町／代々木應移除；部分 JR 站缺；約 34 km 隧道頂高出地面；新宿地下街與百貨連通未可走（Subnade 分支待合併）。
+
+### 整合 p15（branch `claude/p15-shinjuku`，基於 `claude/p14-integrated`）
+- 合進 `claude/p14-integrated@2f5b36f`（Claude Code：站內 3D／周邊 2D 地圖接進遊戲，按 `'` 或「駅マップ」開啟）與 ChatGPT 的 `codex/tokyo-shinjuku-subnade@9c1b26d`（新宿東口→Metro Promenade→Subnade、高島屋入口；ChatGPT 額度用完，由 Claude 合併，6 檔衝突兩邊功能都保留）。
+- **新宿西口地下廣場（新增，非付費區，形狀為示意）：** 大江戸線新宿西口 E01 ↔ 廣場 ↔ 京王モール ↔ 京王新線口（S01）↔ 大江戸線 B 改札；小田急西口地下改札、京王廣場口只標地點（遊戲沒有小田急、京王列車）。位置取自 repo 的 OSM 資料，哪個閘口接哪條通道依 ja.wikipedia。docs/stations/shinjuku-commerce/connections.md。
+- **Gemini QA 修正：** F2·數字只在 F2 清單開著時顯示、觸控螢幕不顯示按鍵標籤；搜尋框 Esc 直接關閉；首頁地圖轉乘站名只畫一次；手機英文卡片營運商名稱換行不截斷；smoke.mjs 改用資料算路線數。
+- npm test 728/728、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **待 Muse／Gemini QA：** 新宿西口地下廣場與 Subnade 實走；首頁地圖站名；F2 清單開關時的按鍵標籤；手機英文卡片。
+- **仍未接：** JR 西改札／中央西改札 ↔ 廣場、小田急エース、ルミネ／NEWoMan／バスタ新宿入口（repo 沒有位置資料；都整備局室內資料的網站被這個環境擋住）。
