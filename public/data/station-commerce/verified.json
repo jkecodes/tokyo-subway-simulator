@@ -1,7 +1,272 @@
 {
   "schema": 1,
   "baseline": "eedb6fcff6380c1adbfb7d5477047b40eae6ca98",
+  "checkedOn": "2026-12-19",
   "records": [
+    {
+      "id": "akasaka-biz",
+      "facility": "赤坂Bizタワー SHOPS & DINING",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "赤坂",
+          "groupId": "003822",
+          "rideCode": "C06",
+          "publicCode": null,
+          "exitLabel": "1・3a・3b",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://mitsui-shopping-park.com/urban/akasakabiztower-sd/index.html"
+      ],
+      "note": "Exit labels are for the shopping area, not an invitation into tenant offices.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ark-hills",
+      "facility": "アークヒルズ サウスタワー",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "六本木一丁目",
+          "groupId": "003884",
+          "rideCode": "N05",
+          "publicCode": null,
+          "exitLabel": "3",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.arkhills.com/access/"
+      ],
+      "note": "South Tower direct connection; other ARK buildings have different approaches.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-higashinakano",
+      "facility": "アトレヴィ東中野",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東中野",
+          "groupId": "003549",
+          "rideCode": "JB08",
+          "publicCode": null,
+          "exitLabel": "西口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.jred.co.jp/projects/p075.html"
+      ],
+      "note": "The station building integrates a public passage with the west-side station entrance.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-kameido",
+      "facility": "アトレ亀戸",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "亀戸",
+          "groupId": "003635",
+          "rideCode": "JB23",
+          "publicCode": null,
+          "exitLabel": "北口側",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.yurindo.co.jp/store/tokyo-kameido/info/"
+      ],
+      "note": "Tenant confirms the station-side mall entrance immediately beyond the north gate.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-kichijoji",
+      "facility": "アトレ吉祥寺",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "吉祥寺",
+          "groupId": "003584",
+          "rideCode": "JC11",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.atre.co.jp/storage/pdf/newsrelease/tnp1260316171600.pdf"
+      ],
+      "note": "Operator explicitly lists JR and Inokashira Line links.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-meguro",
+      "facility": "アトレ目黒",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "目黒",
+          "groupId": "004072",
+          "rideCode": "J22",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.atre.co.jp/storage/pdf/newsrelease/866_20230516meguro.pdf"
+      ],
+      "note": "Atre identifies both JR and Tokyu station connections.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-nakano",
+      "facility": "アトレ中野",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "中野",
+          "groupId": "003568",
+          "rideCode": "JC06",
+          "publicCode": null,
+          "exitLabel": "西改札",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.atre.co.jp/nakano/news/8097/"
+      ],
+      "note": "West gate link opened 9 December 2026; the station is present in the older N02 base.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-oimachi",
+      "facility": "アトレ大井町",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "大井町",
+          "groupId": "004197",
+          "rideCode": "JK19",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.orihica.com/shop/store/0733"
+      ],
+      "note": "JR Keihin-Tohoku station access confirmed by a tenant; Atre 2 is distinct.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-otsuka",
+      "facility": "アトレヴィ大塚",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "大塚",
+          "groupId": "003375",
+          "rideCode": "J12",
+          "publicCode": null,
+          "exitLabel": "南口方面",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.loft.co.jp/shop_list/detail.php?shop_id=231"
+      ],
+      "note": "Tenant confirms direct JR approach versus the separate tram stop.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-shinagawa",
+      "facility": "アトレ品川",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "品川",
+          "groupId": "004095",
+          "rideCode": "JK20",
+          "publicCode": null,
+          "exitLabel": "港南口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://media.jreast.co.jp/articles/771"
+      ],
+      "note": "Port-side station-linked shopping mall.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "atre-shinanomachi",
+      "facility": "アトレ信濃町",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "信濃町",
+          "groupId": "003774",
+          "rideCode": "JB13",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.atre.co.jp/storage/pdf/newsrelease/674_1203shinanomachi.pdf#page=3"
+      ],
+      "note": "JR station directly attached per facility operator press release.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
     {
       "id": "azabudai-central-walk",
       "facility": "麻布台ヒルズ",
@@ -14,7 +279,8 @@
           "publicCode": "H05",
           "exitLabel": "5",
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         },
         {
           "station": "六本木一丁目",
@@ -23,7 +289,8 @@
           "publicCode": "N05",
           "exitLabel": "4",
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
@@ -36,67 +303,50 @@
       "implementation": "evidence-only"
     },
     {
-      "id": "toranomon-hills",
-      "facility": "虎ノ門ヒルズ",
-      "relationship": "public-passage-spur",
+      "id": "celeo-hachioji",
+      "facility": "セレオ八王子",
+      "relationship": "direct-endpoints",
       "endpoints": [
         {
-          "station": "虎ノ門",
-          "groupId": "003835",
-          "rideCode": "G07",
-          "publicCode": "G07",
+          "station": "八王子",
+          "groupId": "003947",
+          "rideCode": "JC22",
+          "publicCode": null,
           "exitLabel": null,
           "level": null,
-          "fareSide": "outside"
-        },
-        {
-          "station": "虎ノ門ヒルズ",
-          "groupId": "003866",
-          "rideCode": "H06",
-          "publicCode": "H06",
-          "exitLabel": null,
-          "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
-        "https://www.tokyometro.jp/info/files/1onorikae_toute_goannai.pdf",
-        "https://www.toranomonhills.com/access/train.html"
+        "https://www.jrccd.co.jp/stationswitch/",
+        "https://www.jrccd.co.jp/storage/pdf/newsrelease/tnp1261105154417.pdf"
       ],
-      "note": "Official outside-gate transfer via a public passage (~450 m); commercial atria are destinations, not a compulsory route through shops. A 2020 drawing alone cannot fix today's gate positions.",
+      "note": "JR station shopping building; the specific gates of each wing still need floor-plan checks.",
       "publicHours": null,
       "accessibility": null,
       "implementation": "evidence-only"
     },
     {
-      "id": "marunouchi-oazo",
-      "facility": "丸の内オアゾ",
+      "id": "celeo-kokubunji",
+      "facility": "セレオ国分寺",
       "relationship": "direct-endpoints",
       "endpoints": [
         {
-          "station": "東京",
-          "groupId": "003766",
-          "rideCode": "M17",
-          "publicCode": "M17",
+          "station": "国分寺",
+          "groupId": "003606",
+          "rideCode": "JC16",
+          "publicCode": null,
           "exitLabel": null,
           "level": null,
-          "fareSide": "outside"
-        },
-        {
-          "station": "大手町",
-          "groupId": "003719",
-          "rideCode": "T09",
-          "publicCode": "T09",
-          "exitLabel": null,
-          "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
-        "https://visit-chiyoda.tokyo/app/spot/detail/323",
-        "https://www.marunouchi.com/building/oazo/information-access/"
+        "https://b.ceremore.jp/shop/celeo-kokubunji/"
       ],
-      "note": "The tourism association explicitly names both subway connections. The operator also lists JR Tokyo. Same property does not establish a permissible 24-hour corridor; exclude the separate Shin-Maru/Tokio Marine route.",
+      "note": "JR/Seibu station link confirmed by a tenant, without declaring paid-side interchange.",
       "publicHours": null,
       "accessibility": null,
       "implementation": "evidence-only"
@@ -113,7 +363,8 @@
           "publicCode": "G12/Z09",
           "exitLabel": "A6",
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         },
         {
           "station": "新日本橋",
@@ -122,7 +373,8 @@
           "publicCode": "JO20",
           "exitLabel": null,
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
@@ -135,43 +387,1241 @@
       "implementation": "evidence-only"
     },
     {
-      "id": "shinjuku-subnade",
-      "facility": "新宿サブナード",
-      "relationship": "public-through",
+      "id": "ebisu-garden",
+      "facility": "恵比寿ガーデンプレイス",
+      "relationship": "public-passage-spur",
       "endpoints": [
         {
-          "station": "新宿",
-          "groupId": "003700",
-          "rideCode": "JC05",
-          "publicCode": "JC05",
+          "station": "恵比寿",
+          "groupId": "003991",
+          "rideCode": "J21",
+          "publicCode": null,
           "exitLabel": "東口",
           "level": null,
-          "fareSide": "outside"
-        },
-        {
-          "station": "新宿三丁目",
-          "groupId": "003689",
-          "rideCode": "M09",
-          "publicCode": "M09/F13/S02",
-          "exitLabel": null,
-          "level": null,
-          "fareSide": "outside"
-        },
-        {
-          "station": "西武新宿",
-          "groupId": "003648",
-          "rideCode": null,
-          "publicCode": "SS01",
-          "exitLabel": null,
-          "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
-        "https://www.kanko-shinjuku.jp/spot/kw-1-/article_557.html",
-        "https://www.atpress.ne.jp/news/365960"
+        "https://gardenplace.jp/access/"
       ],
-      "note": "Operator's announcement and district tourism association describe a public underground shopping street between these three stations. B1 refers to Subnade, not the railway platforms.",
+      "note": "Passenger approach follows the moving Skywalk; model a public pedestrian connection, not an underground shopping tunnel.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "echika-fit-ginza",
+      "facility": "Echika fit 銀座",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "銀座",
+          "groupId": "003823",
+          "rideCode": "M16",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.metro-pro.jp/enterprise/commerce/echikafit/"
+      ],
+      "note": "Metro Properties lists this in-station retail zone. Exact shop-by-shop fare side not inferred.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "echika-fit-nagatacho",
+      "facility": "Echika fit 永田町",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "永田町",
+          "groupId": "003782",
+          "rideCode": "Y16",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "B3",
+          "fareSide": null,
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.metro-pro.jp/enterprise/commerce/echikafit/"
+      ],
+      "note": "Metro Properties lists this in-station retail zone. Exact shop-by-shop fare side not inferred.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "echika-fit-tokyo",
+      "facility": "Echika fit 東京",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "M17",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.metro-pro.jp/enterprise/commerce/echikafit/"
+      ],
+      "note": "Metro Properties lists this in-station retail zone. Exact shop-by-shop fare side not inferred.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "echika-fit-ueno",
+      "facility": "Echika fit 上野",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "上野",
+          "groupId": "003505",
+          "rideCode": "G16",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.metro-pro.jp/enterprise/commerce/echikafit/"
+      ],
+      "note": "Metro Properties lists this in-station retail zone. Exact shop-by-shop fare side not inferred.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "echika-ikebukuro",
+      "facility": "Echika池袋",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "池袋",
+          "groupId": "003379",
+          "rideCode": "F09",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.metro-pro.jp/enterprise/commerce/echika_ikebukuro/"
+      ],
+      "note": "Metro station retail zone on the Fukutoshin side. No automatic paid-area shortcut.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "echika-omotesando",
+      "facility": "Echika表参道",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "表参道",
+          "groupId": "003883",
+          "rideCode": "G02",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.metro-pro.jp/enterprise/commerce/echika_omotesando/"
+      ],
+      "note": "The operator identifies this as an in-station shopping facility, not a passage to another station.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-akabane",
+      "facility": "エキュート赤羽",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "赤羽",
+          "groupId": "003155",
+          "rideCode": "JK38",
+          "publicCode": null,
+          "exitLabel": "南改札",
+          "level": null,
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.jrtk.jp/topics/archives/?id=3953"
+      ],
+      "note": "Official operator confirms shops inside the paid area. Retain fare gates; this specifically describes the inside shops, not all tenants or every floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-akihabara",
+      "facility": "エキュート秋葉原",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "秋葉原",
+          "groupId": "003624",
+          "rideCode": "JB19",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.ecute.jp/akihabara/access"
+      ],
+      "note": "Official operator confirms shops inside the paid area. Retain fare gates; this specifically describes the inside shops, not all tenants or every floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-iidabashi",
+      "facility": "エキュートエディション飯田橋",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "飯田橋",
+          "groupId": "003595",
+          "rideCode": "JB16",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.ecute.jp/edition_iidabashi/access"
+      ],
+      "note": "Official operator confirms shops inside the paid area. Retain fare gates; this specifically describes the inside shops, not all tenants or every floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-kanda",
+      "facility": "エキュートエディション御茶ノ水",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "御茶ノ水",
+          "groupId": "003615",
+          "rideCode": "JB18",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.ecute.jp/edition_ochanomizu/access"
+      ],
+      "note": "Official operator confirms shops inside the paid area. Retain fare gates; this specifically describes the inside shops, not all tenants or every floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-nippori",
+      "facility": "エキュート日暮里",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "日暮里",
+          "groupId": "003417",
+          "rideCode": "J07",
+          "publicCode": null,
+          "exitLabel": "北改札",
+          "level": null,
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://shop.jr-cross.co.jp/eki/spot/detail?code=1680000"
+      ],
+      "note": "Official operator confirms shops inside the paid area. Retain fare gates; this specifically describes the inside shops, not all tenants or every floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-shinagawa",
+      "facility": "エキュート品川",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "品川",
+          "groupId": "004095",
+          "rideCode": "J25",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://shop.jr-cross.co.jp/eki/spot/detail?code=1630000"
+      ],
+      "note": "Official operator confirms shops inside the paid area. Retain fare gates; this specifically describes the inside shops, not all tenants or every floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-tachikawa",
+      "facility": "エキュート立川",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "立川",
+          "groupId": "003634",
+          "rideCode": "JC19",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.ecute.jp/tachikawa/access"
+      ],
+      "note": "Official operator confirms shops inside the paid area. Retain fare gates; this specifically describes the inside shops, not all tenants or every floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-ueno",
+      "facility": "エキュート上野",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "上野",
+          "groupId": "003505",
+          "rideCode": "J05",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "3F",
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "上野",
+          "groupId": "003505",
+          "rideCode": "J05",
+          "publicCode": null,
+          "exitLabel": "公園改札",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.ecute.jp/ueno"
+      ],
+      "note": "Distinct in-gate 3F and outside Park Gate shops; the latter do not provide free access to the former.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ecute-yurakucho",
+      "facility": "エキュートエディション有楽町",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "有楽町",
+          "groupId": "003795",
+          "rideCode": "J30",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.ecute.jp/edition_yurakucho/access"
+      ],
+      "note": "Official operator confirms shops inside the paid area. Retain fare gates; this specifically describes the inside shops, not all tenants or every floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-akitsu",
+      "facility": "エミオ秋津",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "秋津",
+          "groupId": "003151",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-fujimidai",
+      "facility": "エミオ富士見台",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "富士見台",
+          "groupId": "003349",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-hibarigaoka",
+      "facility": "エミオひばりヶ丘",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "ひばりヶ丘",
+          "groupId": "003242",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-higashikurume",
+      "facility": "エミオ東久留米",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "東久留米",
+          "groupId": "003217",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-hoya",
+      "facility": "エミオ保谷",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "保谷",
+          "groupId": "003271",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-ikebukuro",
+      "facility": "エミオ池袋",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "池袋",
+          "groupId": "003390",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "same-name-service-unresolved"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-musashisakai",
+      "facility": "エミオ武蔵境",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "武蔵境",
+          "groupId": "003590",
+          "rideCode": "SW01",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-musashiseki",
+      "facility": "エミオ武蔵関",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "武蔵関",
+          "groupId": "003419",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-nakamurabashi",
+      "facility": "エミオ中村橋",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "中村橋",
+          "groupId": "003345",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-nerima",
+      "facility": "エミオ練馬",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "練馬",
+          "groupId": "003328",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "same-name-service-unresolved"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-nerimatakanodai",
+      "facility": "エミオ練馬高野台",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "練馬高野台",
+          "groupId": "003314",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-sakuradai",
+      "facility": "エミオ桜台",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "桜台",
+          "groupId": "003321",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-shakujiikoen",
+      "facility": "エミオ石神井公園",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "石神井公園",
+          "groupId": "003292",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-style",
+      "facility": "エミオ スタイル（BIGBOX高田馬場内）",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "高田馬場",
+          "groupId": "003508",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "same-name-service-unresolved"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "emio-tanashi",
+      "facility": "エミオ田無",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "田無",
+          "groupId": "003423",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seiburealestate-pm.co.jp/business/pm/commerce.html"
+      ],
+      "note": "Property manager identifies this Tokyo location in its station-retail portfolio. Gate side differs by building/tenant; do not open a new rail transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "equia-hikifune",
+      "facility": "EQUiA 曳舟",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "曳舟",
+          "groupId": "003479",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "same-name-service-unresolved"
+        }
+      ],
+      "sources": [
+        "https://www.tobu-equia.com/"
+      ],
+      "note": "Tobu station retail. A location by a gate or below the viaduct is not evidence of an enclosed cross-station link.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "equia-ikebukuro",
+      "facility": "EQUiA 池袋",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "池袋",
+          "groupId": "003390",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "B1",
+          "fareSide": null,
+          "rideStatus": "same-name-service-unresolved"
+        }
+      ],
+      "sources": [
+        "https://www.tobu-equia.com/"
+      ],
+      "note": "Tobu station retail. A location by a gate or below the viaduct is not evidence of an enclosed cross-station link.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "equia-kitasenju",
+      "facility": "EQUiA 北千住",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "北千住",
+          "groupId": "003260",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "same-name-service-unresolved"
+        }
+      ],
+      "sources": [
+        "https://www.tobu-equia.com/"
+      ],
+      "note": "Tobu station retail. A location by a gate or below the viaduct is not evidence of an enclosed cross-station link.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "equia-narimasu",
+      "facility": "EQUiA 成増",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "成増",
+          "groupId": "003156",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.tobu-equia.com/"
+      ],
+      "note": "Tobu station retail. A location by a gate or below the viaduct is not evidence of an enclosed cross-station link.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "equia-nishiarai",
+      "facility": "EQUiA 西新井",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "西新井",
+          "groupId": "003159",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": "改札前",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.tobu-equia.com/"
+      ],
+      "note": "Tobu station retail. A location by a gate or below the viaduct is not evidence of an enclosed cross-station link.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "equia-takenotsuka",
+      "facility": "EQUiA 竹ノ塚",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "竹ノ塚",
+          "groupId": "003101",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": "高架下",
+          "level": null,
+          "fareSide": null,
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.tobu-equia.com/"
+      ],
+      "note": "Tobu station retail. A location by a gate or below the viaduct is not evidence of an enclosed cross-station link.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "equia-tobunerima",
+      "facility": "EQUiA 東武練馬",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "東武練馬",
+          "groupId": "003194",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": "南口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.tobu-equia.com/"
+      ],
+      "note": "Tobu station retail. A location by a gate or below the viaduct is not evidence of an enclosed cross-station link.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "equia-tokiwadai",
+      "facility": "EQUiA ときわ台",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "ときわ台",
+          "groupId": "003223",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": "北口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.tobu-equia.com/"
+      ],
+      "note": "Tobu station retail. A location by a gate or below the viaduct is not evidence of an enclosed cross-station link.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "esola-ikebukuro",
+      "facility": "Esola池袋",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "池袋",
+          "groupId": "003390",
+          "rideCode": "Y09",
+          "publicCode": null,
+          "exitLabel": "有楽町線改札",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.metro-pro.jp/enterprise/commerce/esola_ikebukuro/"
+      ],
+      "note": "The property manager lists direct access at the Yurakucho Line gate.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "forum-tokyo",
+      "facility": "東京国際フォーラム",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003785",
+          "rideCode": "JE01",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "B1",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "有楽町",
+          "groupId": "003795",
+          "rideCode": "Y18",
+          "publicCode": null,
+          "exitLabel": "D5",
+          "level": "B1",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.t-i-forum.co.jp/contact/faq/"
+      ],
+      "note": "The Forum lists its JR Keiyo and Metro Yurakucho concourse entrances, not a direct JR Yurakucho gate or Marunouchi Line shortcut.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "futakotamagawa-rise",
+      "facility": "二子玉川ライズ・ショッピングセンター",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "二子玉川",
+          "groupId": "004177",
+          "rideCode": "DT07",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.tokyu-tmd.co.jp/property/rise-sc/"
+      ],
+      "note": "Tokyu operator lists Den-en-toshi and Oimachi station connection.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "ginza-six",
+      "facility": "GINZA SIX",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "銀座",
+          "groupId": "003823",
+          "rideCode": "G09",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "B2",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "東銀座",
+          "groupId": "003838",
+          "rideCode": "H10",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "B2",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.ginza6.tokyo/access/"
+      ],
+      "note": "Both stations connect to the facility B2 via public underground passage. A2 is currently closed; avoid routing through it.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "grandberry",
+      "facility": "グランベリーパーク",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "南町田グランベリーパーク",
+          "groupId": "004484",
+          "rideCode": "DT25",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://gbp.minamimachida-grandberrypark.com/access/"
+      ],
+      "note": "Tokyu Den-en-toshi station is directly linked; not every section is underground.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "granduo-kamata",
+      "facility": "グランデュオ蒲田",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "蒲田",
+          "groupId": "004330",
+          "rideCode": "JK17",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.granduo.jp/kamata/access/"
+      ],
+      "note": "Direct JR Keihin-Tohoku shopping facility; separate paid area from Tokyu.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "granduo-tachikawa",
+      "facility": "グランデュオ立川",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "立川",
+          "groupId": "003634",
+          "rideCode": "JC19",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.granduo.jp/tachikawa/access/"
+      ],
+      "note": "JR Chuo station connection to Granduo, distinct from Lumine.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "gransta-marunouchi",
+      "facility": "グランスタ丸の内",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "J01",
+          "publicCode": null,
+          "exitLabel": "丸の内地下改札",
+          "level": "B1",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.gransta.jp/news/info/gransta_arukikata/"
+      ],
+      "note": "JR lists this shopping zone outside the Marunouchi gates; do not confuse with the paid part of Gransta Tokyo.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "gransta-tokyo",
+      "facility": "グランスタ東京",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "J01",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "B1",
+          "fareSide": "inside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "J01",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "B1",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.gransta.jp/news/info/gransta_arukikata/"
+      ],
+      "note": "There are separate paid and unpaid B1 shops; the shared brand does not remove the boundary.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "haneda3",
+      "facility": "羽田エアポートガーデン",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "羽田空港第3ターミナル",
+          "groupId": "004382",
+          "rideCode": "AP16",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.shopping-sumitomo-rd.com/haneda/access"
+      ],
+      "note": "Via Terminal 3 public arrivals lobby passage. This shopping branch does not cross security or ticket gates.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "hibiya-chante",
+      "facility": "日比谷シャンテ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "日比谷",
+          "groupId": "003802",
+          "rideCode": "H08",
+          "publicCode": null,
+          "exitLabel": "A11・東京ミッドタウン日比谷連絡口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.hibiya-chanter.com/access"
+      ],
+      "note": "A public shopping connection via the Midtown Hibiya side.",
       "publicHours": null,
       "accessibility": null,
       "implementation": "evidence-only"
@@ -188,7 +1638,8 @@
           "publicCode": "C08",
           "exitLabel": null,
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         },
         {
           "station": "内幸町",
@@ -197,7 +1648,8 @@
           "publicCode": "I07",
           "exitLabel": "A6（日比谷国際ビル）",
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
@@ -205,6 +1657,971 @@
         "https://www.hibiyacity.com/access/"
       ],
       "note": "Via the Hibiya Kokusai Building's underground public passage and an escalator to the Fort Tower entrance. Do not label the separate C3/A8 street approaches as the two underground exits, or imply C4 is a direct tenant entrance.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "hope",
+      "facility": "東武ホープセンター",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "池袋",
+          "groupId": "003390",
+          "rideCode": "J13",
+          "publicCode": null,
+          "exitLabel": "西口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://tobuhopecenter.jp/info/access/",
+        "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/r7-tokyo-chikashinsuitaisaku-guidelines-1#page=12"
+      ],
+      "note": "West-side underground shopping centre, not the east-side ISP.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "isp",
+      "facility": "池袋ショッピングパーク（ISP）",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "池袋",
+          "groupId": "003390",
+          "rideCode": "J13",
+          "publicCode": null,
+          "exitLabel": "東口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.web-isp.co.jp/access/",
+        "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/r7-tokyo-chikashinsuitaisaku-guidelines-1#page=12"
+      ],
+      "note": "East-side underground centre; distinguish the Hope Centre on the other side.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "keio-mall",
+      "facility": "京王モール",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "新宿",
+          "groupId": "003700",
+          "rideCode": "S01",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://ekishop.keio-sc.jp/keiomall-keiomallannex/index.html",
+        "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/r7-tokyo-chikashinsuitaisaku-guidelines-1#page=12"
+      ],
+      "note": "The operator describes a direct station connection; the underground concourse is distinct from the paid areas.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "keio-sc-chofu",
+      "facility": "トリエ京王調布 A館",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "調布",
+          "groupId": "003966",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.keiosc.co.jp/uploads/pdfs/keioksc/000175/000175/497e6d80.pdf"
+      ],
+      "note": "The operator identifies the A building as connected; do not infer every annex is indoors.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "keio-sc-seiseki",
+      "facility": "京王聖蹟桜ヶ丘ショッピングセンター",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "聖蹟桜ヶ丘",
+          "groupId": "003971",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.keio-sc.jp/access/"
+      ],
+      "note": "Direct Keio station shopping centre; public floor geometry pending.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "keio-sc-takahata",
+      "facility": "京王高幡ショッピングセンター",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "高幡不動",
+          "groupId": "003904",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://space.keiosc.co.jp/buildings/takahata-sc"
+      ],
+      "note": "Direct Keio station; the attached tenant group does not prove any same-gate transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "kinshicho-termina",
+      "facility": "テルミナ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "錦糸町",
+          "groupId": "003639",
+          "rideCode": "JB22",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.termina.info/about/outline.php"
+      ],
+      "note": "TERMINA and TERMINA2 are identified as the station-connected buildings, not every property under this brand.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "kyobashi-edogrand",
+      "facility": "京橋エドグラン",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "京橋",
+          "groupId": "003792",
+          "rideCode": "G10",
+          "publicCode": null,
+          "exitLabel": "7・8",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.edogrand.tokyo/access/"
+      ],
+      "note": "Exits 7 and 8 are direct. Tokyo/Yaechika is a walk and is not a continuous tunnel here.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "lumine-est",
+      "facility": "ルミネエスト新宿",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "新宿",
+          "groupId": "003700",
+          "rideCode": "JC05",
+          "publicCode": null,
+          "exitLabel": "中央東・東改札",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://media.jreast.co.jp/articles/3134",
+        "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/r7-tokyo-chikashinsuitaisaku-guidelines-1#page=12"
+      ],
+      "note": "East-side station mall, listed separately from the southwest Lumine facilities.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "lumine-ikebukuro",
+      "facility": "ルミネ池袋",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "池袋",
+          "groupId": "003390",
+          "rideCode": "J13",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://media.jreast.co.jp/articles/3137"
+      ],
+      "note": "Direct JR Ikebukuro station building, not a new transfer.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "lumine-kitasenju",
+      "facility": "ルミネ北千住",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "北千住",
+          "groupId": "003260",
+          "rideCode": "H22",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.lumine.ne.jp/kitasenju/access/"
+      ],
+      "note": "Gate connections differ between B1 and 3F; not evidence all lines have the same platform floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "lumine-ogikubo",
+      "facility": "ルミネ荻窪",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "荻窪",
+          "groupId": "003575",
+          "rideCode": "M01",
+          "publicCode": null,
+          "exitLabel": "北口",
+          "level": "B1",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.lumine.ne.jp/ogikubo/access/"
+      ],
+      "note": "The JR/Metro north connection is B1; JR also has a 2F west connection.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "lumine-shinjuku",
+      "facility": "ルミネ新宿",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "新宿",
+          "groupId": "003700",
+          "rideCode": "JC05",
+          "publicCode": null,
+          "exitLabel": "ルミネ口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.lumine.ne.jp/shinjuku/access/index.html"
+      ],
+      "note": "Use the Lumine gate; not the separate Lumine Est commercial route.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "lumine-tachikawa",
+      "facility": "ルミネ立川",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "立川",
+          "groupId": "003634",
+          "rideCode": "JC19",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://media.jreast.co.jp/articles/3138"
+      ],
+      "note": "Direct Tachikawa station building; distinct from the Granduo side.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "marunouchi-oazo",
+      "facility": "丸の内オアゾ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "M17",
+          "publicCode": "M17",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "大手町",
+          "groupId": "003719",
+          "rideCode": "T09",
+          "publicCode": "T09",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://visit-chiyoda.tokyo/app/spot/detail/323",
+        "https://www.marunouchi.com/building/oazo/information-access/",
+        "https://office.mec.co.jp/search/detail/011416"
+      ],
+      "note": "The tourism association explicitly names both subway connections. The operator also lists JR Tokyo. Same property does not establish a permissible 24-hour corridor; exclude the separate Shin-Maru/Tokio Marine route.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "metro-korakuen",
+      "facility": "メトロ・エム後楽園",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "後楽園",
+          "groupId": "003542",
+          "rideCode": "M22",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.metropro-sc.jp/metro-m-korakuen/shop/page.jsp?id=1"
+      ],
+      "note": "Marunouchi and Namboku station exits connect to this shopping centre, not to every Tokyo Dome City venue.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "midtown-hibiya",
+      "facility": "東京ミッドタウン日比谷",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "日比谷",
+          "groupId": "003802",
+          "rideCode": "H08",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "銀座",
+          "groupId": "003823",
+          "rideCode": "G09",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "有楽町",
+          "groupId": "003795",
+          "rideCode": "Y18",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.hibiya.tokyo-midtown.com/jp/access/",
+        "https://www.hibiya.tokyo-midtown.com/jp/event-space/"
+      ],
+      "note": "Three outside-gate approaches; Hibiya is the immediate station. Do not replace the multi-segment others with straight corridors.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "midtown-yaesu",
+      "facility": "東京ミッドタウン八重洲",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "M17",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.yaesu.tokyo-midtown.com/access"
+      ],
+      "note": "The verified indirect path runs through Yaechika. Nihombashi is listed as a separate walk.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "newoman-shinjuku",
+      "facility": "NEWoMan新宿",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "新宿",
+          "groupId": "003700",
+          "rideCode": "JC05",
+          "publicCode": null,
+          "exitLabel": "新南方面",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "新宿三丁目",
+          "groupId": "003689",
+          "rideCode": "F13",
+          "publicCode": null,
+          "exitLabel": "地下鉄口",
+          "level": "B1",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.lumine.ne.jp/luminezero/access.html"
+      ],
+      "note": "JR south area and the Fukutoshin-side B1 entrance described by the venue; not a claim the route stays on B1.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "nihonbashi-takashimaya",
+      "facility": "日本橋高島屋S.C.",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "日本橋",
+          "groupId": "003756",
+          "rideCode": "G11",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.takashimaya.co.jp/nihombashi/departmentstore/access/"
+      ],
+      "note": "Facility lists direct Ginza/Tozai Line access; do not confuse with COREDO Muromachi at Mitsukoshimae.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "odakyu-ace",
+      "facility": "小田急エース",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "新宿",
+          "groupId": "003700",
+          "rideCode": "JC05",
+          "publicCode": null,
+          "exitLabel": "西口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.odakyu-scd.co.jp/works/",
+        "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/r7-tokyo-chikashinsuitaisaku-guidelines-1#page=12"
+      ],
+      "note": "West underground arcade. Check construction and current entrance coverage before modeling; do not confuse with the department store.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "odakyu-seijo",
+      "facility": "成城コルティ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "成城学園前",
+          "groupId": "004036",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://space.odakyu-sc.com/buildings/seijo-corty"
+      ],
+      "note": "Odakyu confirms a direct station shopping centre; no corresponding ride service on this baseline.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "osaki-newcity",
+      "facility": "大崎ニュー・シティ",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "大崎",
+          "groupId": "004135",
+          "rideCode": "J24",
+          "publicCode": null,
+          "exitLabel": "北改札東口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.twr.co.jp/guide/tabid/150/pdid/8103/Default.aspx"
+      ],
+      "note": "Public O pedestrian bridge from the east side of the north gate.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "pepe-shinjuku",
+      "facility": "西武新宿ペペ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "西武新宿",
+          "groupId": "003648",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": "2F",
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seibu-shop.jp/shinjuku/access/"
+      ],
+      "note": "Seibu Shinjuku station connects on the second floor; JR Shinjuku is a separate station.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "roppongi-hills",
+      "facility": "六本木ヒルズ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "六本木",
+          "groupId": "003892",
+          "rideCode": "H04",
+          "publicCode": null,
+          "exitLabel": "1C",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://art-view.roppongihills.com/jp/info/"
+      ],
+      "note": "Hibiya Line concourse and escalators lead to the public shopping area.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "seibu-grand-emio",
+      "facility": "グランエミオ大泉学園",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "大泉学園",
+          "groupId": "003263",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": "北口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.seibu-shop.jp/oizumi/sp/access/index.html"
+      ],
+      "note": "Pedestrian deck from the north gate, not an underground passage.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shapo-koiwa",
+      "facility": "シャポー小岩",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "小岩",
+          "groupId": "003360",
+          "rideCode": "JB26",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://shapo.jrtk.jp/koiwa/shop/access.jsp"
+      ],
+      "note": "Operator confirms the JR Sobu station shopping centre.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shibuya-hikarie",
+      "facility": "渋谷ヒカリエ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "渋谷",
+          "groupId": "003922",
+          "rideCode": "TQ01",
+          "publicCode": null,
+          "exitLabel": "B5",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.hikarie.jp/access/index.html"
+      ],
+      "note": "The Tokyu and participating Metro lines share the B5 connection.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shibuya-mark-city",
+      "facility": "渋谷マークシティ",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "渋谷",
+          "groupId": "003922",
+          "rideCode": "IN01",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.s-markcity.co.jp/company/"
+      ],
+      "note": "The complex connects directly to the Keio Inokashira terminus.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shibuya-scramble",
+      "facility": "渋谷スクランブルスクエア",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "渋谷",
+          "groupId": "003922",
+          "rideCode": "F16",
+          "publicCode": null,
+          "exitLabel": "B6",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.shibuya-scramble-square.com/access/"
+      ],
+      "note": "Atop the station, with underground entry B6.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shibuya-stream",
+      "facility": "渋谷ストリーム",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "渋谷",
+          "groupId": "003922",
+          "rideCode": "DT01",
+          "publicCode": null,
+          "exitLabel": "C2",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.shibuyastream.jp/access/"
+      ],
+      "note": "The property names the Tokyu/Metro connection and its C2 entrance.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shimbashi-shiodome",
+      "facility": "汐留シオサイト（カレッタ汐留）",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "新橋",
+          "groupId": "003872",
+          "rideCode": "J29",
+          "publicCode": null,
+          "exitLabel": "汐留改札",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "汐留",
+          "groupId": "003887",
+          "rideCode": "E19",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.caretta.jp/access/index",
+        "https://www.sio-site.or.jp/map/map1_2.html"
+      ],
+      "note": "Shiodome public walkway, with venue spur and rail gates remaining distinct. Not a requirement to walk through shops.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shinagawa-intercity",
+      "facility": "品川インターシティ",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "品川",
+          "groupId": "004095",
+          "rideCode": "JK20",
+          "publicCode": null,
+          "exitLabel": "港南口",
+          "level": "2F",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.sicity.co.jp/about/central-garden/"
+      ],
+      "note": "Pedestrian Sky Way links the Konan side with the buildings at 2F; no underground-only shortcut.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shinjuku-subnade",
+      "facility": "新宿サブナード",
+      "relationship": "public-through",
+      "endpoints": [
+        {
+          "station": "新宿",
+          "groupId": "003700",
+          "rideCode": "JC05",
+          "publicCode": "JC05",
+          "exitLabel": "東口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "新宿三丁目",
+          "groupId": "003689",
+          "rideCode": "M09",
+          "publicCode": "M09/F13/S02",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "西武新宿",
+          "groupId": "003648",
+          "rideCode": null,
+          "publicCode": "SS01",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.kanko-shinjuku.jp/spot/kw-1-/article_557.html",
+        "https://www.atpress.ne.jp/news/365960",
+        "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/r7-tokyo-chikashinsuitaisaku-guidelines-1#page=12"
+      ],
+      "note": "Operator's announcement and district tourism association describe a public underground shopping street between these three stations. B1 refers to Subnade, not the railway platforms.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "shiodome-city",
+      "facility": "汐留シティセンター",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "新橋",
+          "groupId": "003872",
+          "rideCode": "J29",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "汐留",
+          "groupId": "003887",
+          "rideCode": "E19",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.shiodome-cc.com/access/?vm=r"
+      ],
+      "note": "Use the underground district paths shown on the property access map; distinct from the Caretta branch.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "solamachi",
+      "facility": "東京ソラマチ",
+      "relationship": "public-through",
+      "endpoints": [
+        {
+          "station": "押上",
+          "groupId": "003526",
+          "rideCode": "Z14",
+          "publicCode": "Z14",
+          "exitLabel": "B3・A2",
+          "level": "B3",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "とうきょうスカイツリー",
+          "groupId": "003524",
+          "rideCode": null,
+          "publicCode": "TS02",
+          "exitLabel": "東・西改札",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.tokyo-solamachi.jp/access/train/"
+      ],
+      "note": "The facility describes entering from Oshiage and leaving by the other station via 2F Food Marché. Elevation and different gate areas matter; it is not a same-paid-zone transfer.",
       "publicHours": null,
       "accessibility": null,
       "implementation": "evidence-only"
@@ -221,7 +2638,8 @@
           "publicCode": "Y10",
           "exitLabel": "6・7方面",
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
@@ -249,45 +2667,14 @@
           "publicCode": "M25",
           "exitLabel": "35",
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
         "https://sunshinecity.jp/information/access_train.html"
       ],
       "note": "Street walk from Exit 35; the underpass by Sunshine Vision has different opening hours. No all-underground link from Ikebukuro.",
-      "publicHours": null,
-      "accessibility": null,
-      "implementation": "evidence-only"
-    },
-    {
-      "id": "solamachi",
-      "facility": "東京ソラマチ",
-      "relationship": "public-through",
-      "endpoints": [
-        {
-          "station": "押上",
-          "groupId": "003526",
-          "rideCode": "Z14",
-          "publicCode": "Z14",
-          "exitLabel": "B3・A2",
-          "level": "B3",
-          "fareSide": "outside"
-        },
-        {
-          "station": "とうきょうスカイツリー",
-          "groupId": "003524",
-          "rideCode": null,
-          "publicCode": "TS02",
-          "exitLabel": "東・西改札",
-          "level": null,
-          "fareSide": "outside"
-        }
-      ],
-      "sources": [
-        "https://www.tokyo-solamachi.jp/access/train/"
-      ],
-      "note": "The facility describes entering from Oshiage and leaving by the other station via 2F Food Marché. Elevation and different gate areas matter; it is not a same-paid-zone transfer.",
       "publicHours": null,
       "accessibility": null,
       "implementation": "evidence-only"
@@ -304,13 +2691,134 @@
           "publicCode": "F13",
           "exitLabel": "地下鉄口",
           "level": "B1",
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
         "https://www.takashimaya.co.jp/shinjuku/access/"
       ],
       "note": "The B1 subway entrance is directly linked; JR Shinjuku New South/Miraina gates are a separate two-minute walk. Do not infer a continuous underground walk to JR.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "todaimae",
+      "facility": "泉ガーデン・六本木グランドタワー",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "六本木一丁目",
+          "groupId": "003884",
+          "rideCode": "N05",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://izumigarden.jp/access/"
+      ],
+      "note": "Local rail shopping/public connection; do not enter tenant floors or infer a second-station through path.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tofrom",
+      "facility": "TOFROM YAESU",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "M17",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://tofrom-yaesu.com/access/"
+      ],
+      "note": "Yaechika connects this development to Tokyo Station; no additional through route to Kyobashi or Nihombashi.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyo-dome",
+      "facility": "東京ドームシティ ラクーア",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "後楽園",
+          "groupId": "003542",
+          "rideCode": "M22",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.tokyo-dome.co.jp/laqua/access"
+      ],
+      "note": "Official directions exit the station and cross a footbridge; do not depict an uninterrupted underground passage.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyo-kioi",
+      "facility": "東京ガーデンテラス紀尾井町",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "永田町",
+          "groupId": "003782",
+          "rideCode": "N07",
+          "publicCode": null,
+          "exitLabel": "9a",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.tgt-kioicho.jp/access/"
+      ],
+      "note": "Direct Nagatacho exit; Akasaka-Mitsuke has a separate approach.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyo-kitte",
+      "facility": "KITTE丸の内",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "M17",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://marunouchi.jp-kitte.jp/guide/access.jsp"
+      ],
+      "note": "The operator identifies a direct underground Marunouchi Line concourse approach.",
       "publicHours": null,
       "accessibility": null,
       "implementation": "evidence-only"
@@ -327,7 +2835,8 @@
           "publicCode": "E23",
           "exitLabel": "8",
           "level": null,
-          "fareSide": "outside"
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
         }
       ],
       "sources": [
@@ -337,7 +2846,269 @@
       "publicHours": null,
       "accessibility": null,
       "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyo-square-garden",
+      "facility": "東京スクエアガーデン",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "京橋",
+          "groupId": "003792",
+          "rideCode": "G10",
+          "publicCode": null,
+          "exitLabel": "3",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://tokyo-sg.com/access/"
+      ],
+      "note": "Direct to Ginza Line Exit 3.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyo-station-city",
+      "facility": "東京駅一番街",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "J01",
+          "publicCode": null,
+          "exitLabel": "八重洲地下中央口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.tokyoeki-1bangai.co.jp/faq/"
+      ],
+      "note": "Retail complex immediately outside the underground Yaesu central gates.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyo-teleport",
+      "facility": "有明フロンティアビル",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "東京ビッグサイト",
+          "groupId": "004087",
+          "rideCode": null,
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "atlas-only-at-baseline"
+        }
+      ],
+      "sources": [
+        "https://www.tokyo-teleport.co.jp/b/ariake/"
+      ],
+      "note": "Direct Yurikamome deck; the Rinkai Kokusai-tenjijo approach is a walk, not another directly attached station.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyu-sangenjaya",
+      "facility": "キャロットタワー",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "三軒茶屋",
+          "groupId": "004016",
+          "rideCode": "DT03",
+          "publicCode": null,
+          "exitLabel": "三茶パティオ口",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "三軒茶屋",
+          "groupId": "004016",
+          "rideCode": "SG01",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.setagaya-ldc.net/access/"
+      ],
+      "note": "Different station entrances for Den-en-toshi and Setagaya services; facility describes an underpass and patio between the two. Do not merge their gates.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyu-square-gotanda",
+      "facility": "五反田東急スクエア",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "五反田",
+          "groupId": "004110",
+          "rideCode": "IK01",
+          "publicCode": null,
+          "exitLabel": "東急池上線連絡口",
+          "level": "4F",
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.gotanda-tokyu-square.com/faq/"
+      ],
+      "note": "Ikegami and JR Yamanote access meets the shopping facility on its fourth floor.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "tokyu-square-kamata",
+      "facility": "東急プラザ蒲田",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "蒲田",
+          "groupId": "004330",
+          "rideCode": "IK15",
+          "publicCode": null,
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.tokyu-plaza.com/kamata/access/"
+      ],
+      "note": "Named Tokyu terminus connection; this does not lead directly to Keikyu Kamata.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "toranomon-hills",
+      "facility": "虎ノ門ヒルズ",
+      "relationship": "public-passage-spur",
+      "endpoints": [
+        {
+          "station": "虎ノ門",
+          "groupId": "003835",
+          "rideCode": "G07",
+          "publicCode": "G07",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        },
+        {
+          "station": "虎ノ門ヒルズ",
+          "groupId": "003866",
+          "rideCode": "H06",
+          "publicCode": "H06",
+          "exitLabel": null,
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.tokyometro.jp/info/files/1onorikae_toute_goannai.pdf",
+        "https://www.toranomonhills.com/access/train.html"
+      ],
+      "note": "Official outside-gate transfer via a public passage (~450 m); commercial atria are destinations, not a compulsory route through shops. A 2020 drawing alone cannot fix today's gate positions.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "toyosu-bayside",
+      "facility": "豊洲ベイサイドクロスタワー",
+      "relationship": "direct-endpoints",
+      "endpoints": [
+        {
+          "station": "豊洲",
+          "groupId": "003951",
+          "rideCode": "Y22",
+          "publicCode": null,
+          "exitLabel": "2B方面",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.toyosu-baysidecross.jp/access/"
+      ],
+      "note": "Verify this particular building connection separately from LaLaport's other wings.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "wing-shimbashi",
+      "facility": "ウィング新橋（しんちか）",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "新橋",
+          "groupId": "003872",
+          "rideCode": "J29",
+          "publicCode": null,
+          "exitLabel": "汐留地下改札",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.wing-net.ne.jp/shimbashi/access/",
+        "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/r7-tokyo-chikashinsuitaisaku-guidelines-1#page=12"
+      ],
+      "note": "Station's east-side underground shopping centre; the JR approach is distinct from Asakusa Line platforms.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
+    },
+    {
+      "id": "yaechika",
+      "facility": "ヤエチカ",
+      "relationship": "station-facility",
+      "endpoints": [
+        {
+          "station": "東京",
+          "groupId": "003766",
+          "rideCode": "J01",
+          "publicCode": null,
+          "exitLabel": "八重洲地下",
+          "level": null,
+          "fareSide": "outside",
+          "rideStatus": "verified-stop"
+        }
+      ],
+      "sources": [
+        "https://www.yaechika.com/access/",
+        "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/r7-tokyo-chikashinsuitaisaku-guidelines-1#page=12"
+      ],
+      "note": "Yaesu underground mall. Walking directions from Nihombashi and Kyobashi do not by themselves establish enclosed passages.",
+      "publicHours": null,
+      "accessibility": null,
+      "implementation": "evidence-only"
     }
   ]
 }
-

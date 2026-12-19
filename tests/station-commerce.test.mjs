@@ -31,3 +31,37 @@ test('commercial public access is not an inferred paid transfer or a continuous 
  assert.equal(get('coredo-muromachi-1').endpoints[1].publicCode,'JO20')
  assert.equal(get('coredo-muromachi-1').endpoints[1].rideCode,'JF20')
 })
+
+const loadDoc=name=>JSON.parse(readFileSync(new URL('../docs/stations/commerce/'+name+'.json',import.meta.url)))
+test('discovery covers all Tokyo atlas group IDs without promoting URL leads',()=>{
+ const {rows}=loadDoc('discovery-ledger')
+ assert.equal(rows.length,652)
+ assert.deepEqual(new Set(rows.map(r=>r.station)),new Set(byGroup.values()))
+ const visited=new Set()
+ for(const r of rows){
+   assert.equal(r.lookup,'searched'); assert.ok(r.leads.length<=2)
+   for(const u of r.leads)assert.equal(new URL(u).protocol,'https:')
+   for(const g of r.groupIds){assert.equal(byGroup.get(g),r.station);assert.ok(!visited.has(g));visited.add(g)}
+   assert.deepEqual([...r.verifiedRecordIds].sort(),records.filter(x=>x.endpoints.some(e=>e.station===r.station)).map(x=>x.id).sort())
+ }
+ assert.deepEqual(visited,new Set(byGroup.keys()))
+})
+test('explicit endpoint status and separate mode/gates survive compound stations',()=>{
+ for(const e of records.flatMap(r=>r.endpoints)){
+   const sameName=rail.some(s=>norm(s.name)===norm(e.station))
+   assert.equal(e.rideStatus,e.rideCode?'verified-stop':sameName?'same-name-service-unresolved':'atlas-only-at-baseline')
+ }
+ const byId=new Map(records.map(r=>[r.id,r]))
+ assert.equal(byId.get('forum-tokyo').endpoints.find(e=>e.station==='東京').groupId,'003785')
+ assert.equal(byId.get('marunouchi-oazo').endpoints.find(e=>e.station==='東京').groupId,'003766')
+ assert.deepEqual(new Set(byId.get('ecute-ueno').endpoints.map(e=>e.fareSide)),new Set(['inside','outside']))
+ assert.equal(byId.get('equia-ikebukuro').endpoints[0].rideCode,null)
+ assert.equal(byId.get('echika-ikebukuro').endpoints[0].groupId,'003379')
+})
+test('all evidence rows assigned once; exclusions never manufacture a playable link',()=>{
+ const batches=loadDoc('build-batches');const ids=batches.flatMap(x=>x.recordIds)
+ assert.equal(ids.length,new Set(ids).size);assert.deepEqual(new Set(ids),new Set(records.map(x=>x.id)))
+ const excluded=loadDoc('exclusions')
+ for(const row of excluded){assert.ok(!ids.includes(row.id));assert.ok(row.sources?.length);assert.ok(row.status)}
+ assert.equal(excluded.find(x=>x.id==='coredo-nihonbashi-closed').status,'temporarily-closed')
+})

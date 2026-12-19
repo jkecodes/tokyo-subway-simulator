@@ -1,0 +1,7206 @@
+{
+ "schema": 1,
+ "scope": "All 657 in-Tokyo N02 groups; a shared station name is surveyed once. Candidate URLs are research leads only, not verified route evidence.",
+ "checkedOn": "2026-12-19",
+ "queryTemplate": "東京「{station}駅」 駅直結 商業施設 駅ビル 商店 地下通路 アクセス 公式",
+ "rows": [
+  {
+   "station": "お花茶屋",
+   "groupIds": [
+    "003274"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://new-www.keisei.co.jp/keisei/tetudou/accessj/ohanajaya.php",
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/ohanajaya.php"
+   ]
+  },
+  {
+   "station": "お台場海浜公園",
+   "groupIds": [
+    "004091"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "すずかけ台",
+   "groupIds": [
+    "004466"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/suzukakedai/station/"
+   ]
+  },
+  {
+   "station": "つくし野",
+   "groupIds": [
+    "004441"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/tsukushino/station/"
+   ]
+  },
+  {
+   "station": "つつじヶ丘",
+   "groupIds": [
+    "003933"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/company/corporate/corporate_manual/rental-business.html"
+   ]
+  },
+  {
+   "station": "テレコムセンター",
+   "groupIds": [
+    "004144"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "とうきょうスカイツリー",
+   "groupIds": [
+    "003524"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "solamachi"
+   ],
+   "leads": [
+    "https://www.tobu.co.jp/corporation/dev/narihirabashi/"
+   ]
+  },
+  {
+   "station": "ときわ台",
+   "groupIds": [
+    "003223"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "equia-tokiwadai"
+   ],
+   "leads": [
+    "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/017/828/r2-01-tou-1.pdf#page=3",
+    "https://www.tobu.co.jp/file.jsp?id=97172#page=31"
+   ]
+  },
+  {
+   "station": "ひばりヶ丘",
+   "groupIds": [
+    "003242"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-hibarigaoka"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/hibarigaoka/",
+    "https://www.seiburailway.jp/safety/stationrenewal/hibarigaoka/"
+   ]
+  },
+  {
+   "station": "めじろ台",
+   "groupIds": [
+    "004019"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/ko50_mejirodai/"
+   ]
+  },
+  {
+   "station": "モノレール浜松町",
+   "groupIds": [
+    "003946"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/press/2024/20240722_ho01.pdf#page=7"
+   ]
+  },
+  {
+   "station": "阿佐ヶ谷",
+   "groupIds": [
+    "003574"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://beans.jrtk.jp/asagaya/shop/access.jsp",
+    "https://beans.jrtk.jp/asagaya/shop/hours.jsp"
+   ]
+  },
+  {
+   "station": "芦花公園",
+   "groupIds": [
+    "003832"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "綾瀬",
+   "groupIds": [
+    "003214"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/ayase/index.html",
+    "https://www.jreast.co.jp/estation/stations/78.html"
+   ]
+  },
+  {
+   "station": "井の頭公園",
+   "groupIds": [
+    "003642"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/in16_inokashira-koen.pdf#page=1"
+   ]
+  },
+  {
+   "station": "井荻",
+   "groupIds": [
+    "003440"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/iogi/"
+   ]
+  },
+  {
+   "station": "一橋学園",
+   "groupIds": [
+    "003455"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/hitotsubashi-gakuen/"
+   ]
+  },
+  {
+   "station": "一之江",
+   "groupIds": [
+    "003724"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.edogawa.tokyo.jp/e031/kuseijoho/gaiyo/shisetsuguide/bunya/bunkachiiki/c_plaza_ichinoe/guide.html"
+   ]
+  },
+  {
+   "station": "稲荷町",
+   "groupIds": [
+    "003519"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/inaricho/index.html",
+    "https://www.tokyometro.jp/station/inaricho/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "稲城",
+   "groupIds": [
+    "004056"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.inagi.tokyo.jp/shisei/koho/1008772/1008792/1008796/1012118.html",
+    "https://www.city.inagi.tokyo.jp/_res/projects/default_project/_page_/001/012/118/r7_2.pdf#page=2"
+   ]
+  },
+  {
+   "station": "稲城長沼",
+   "groupIds": [
+    "004011"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.inagi.tokyo.jp/en/_res/projects/default_project/_page_/001/010/960/r6_9.pdf#page=2"
+   ]
+  },
+  {
+   "station": "羽村",
+   "groupIds": [
+    "003226"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1250.html"
+   ]
+  },
+  {
+   "station": "羽田空港第1・第2ターミナル",
+   "groupIds": [
+    "004368"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "羽田空港第1ターミナル",
+   "groupIds": [
+    "004372"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "羽田空港第2ターミナル",
+   "groupIds": [
+    "004361"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "羽田空港第3ターミナル",
+   "groupIds": [
+    "004382"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "haneda3"
+   ],
+   "leads": [
+    "https://www.shopping-sumitomo-rd.com/haneda/access"
+   ]
+  },
+  {
+   "station": "鵜の木",
+   "groupIds": [
+    "004299"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/unoki/station/",
+    "https://www.tokyu.co.jp/area/unoki/"
+   ]
+  },
+  {
+   "station": "荏原中延",
+   "groupIds": [
+    "004181"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "荏原町",
+   "groupIds": [
+    "004225"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/ebara-machi/station/"
+   ]
+  },
+  {
+   "station": "曳舟",
+   "groupIds": [
+    "003479"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "equia-hikifune"
+   ],
+   "leads": [
+    "https://www.tobu-equia.com/hikifune/",
+    "https://new-www.keisei.co.jp/keisei/tetudou/accessj/keisei-hikifune.php"
+   ]
+  },
+  {
+   "station": "栄町",
+   "groupIds": [
+    "003253"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "永田町",
+   "groupIds": [
+    "003782"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "echika-fit-nagatacho",
+    "tokyo-kioi"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/nagatacho/index.html",
+    "https://www.tokyu-land.co.jp/news_data/54ef26ce99e701a1735c0f9054effabe_9.pdf#page=3"
+   ]
+  },
+  {
+   "station": "永福町",
+   "groupIds": [
+    "003794"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/company/stockholder/results_briefing/pdf/2009_briefing_full.pdf#page=38",
+    "https://www.keio.co.jp/company/stockholder/results_briefing/pdf/2008_briefing_2Q_03.pdf#page=14"
+   ]
+  },
+  {
+   "station": "越中島",
+   "groupIds": [
+    "003859"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/286.html"
+   ]
+  },
+  {
+   "station": "奥多摩",
+   "groupIds": [
+    "003069"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/368.html",
+    "https://www.jreast.co.jp/th/estation/stations/368.html"
+   ]
+  },
+  {
+   "station": "奥沢",
+   "groupIds": [
+    "004223"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/image/news/pdf/20220217-2.pdf#page=2",
+    "https://www.tokyu.co.jp/image/news/pdf/20220217-2.pdf#page=1"
+   ]
+  },
+  {
+   "station": "押上",
+   "groupIds": [
+    "003526"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "solamachi"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/oshiage/index.html",
+    "https://www.tokyometro.jp/station/oshiage/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "王子",
+   "groupIds": [
+    "003236"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/oji/index.html",
+    "https://www.jreast.co.jp/estation/stations/301.html"
+   ]
+  },
+  {
+   "station": "王子駅前",
+   "groupIds": [
+    "003239"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.kita.lg.jp/_res/projects/default_project/_page_/001/025/605/hokutopiakaisyuukihonkeikak.pdf#page=6"
+   ]
+  },
+  {
+   "station": "王子神谷",
+   "groupIds": [
+    "003207"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/oji-kamiya/index.html"
+   ]
+  },
+  {
+   "station": "荻窪",
+   "groupIds": [
+    "003575"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "lumine-ogikubo"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/ogikubo/index.html",
+    "https://media.jreast.co.jp/articles/3140"
+   ]
+  },
+  {
+   "station": "下井草",
+   "groupIds": [
+    "003444"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/shimo-igusa/",
+    "https://www.seibu-shop.jp/floorguide/station/?station=st53"
+   ]
+  },
+  {
+   "station": "下丸子",
+   "groupIds": [
+    "004310"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/shimomaruko/",
+    "https://www.tokyu.co.jp/area/shimomaruko/station/"
+   ]
+  },
+  {
+   "station": "下高井戸",
+   "groupIds": [
+    "003874"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko07_shimo-takaido.pdf#page=1"
+   ]
+  },
+  {
+   "station": "下神明",
+   "groupIds": [
+    "004188"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/shimo-shimmei/station/"
+   ]
+  },
+  {
+   "station": "下赤塚",
+   "groupIds": [
+    "003184"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "下板橋",
+   "groupIds": [
+    "003285"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "下北沢",
+   "groupIds": [
+    "003908"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://space.odakyu-sc.com/buildings/shimokita-ekiue"
+   ]
+  },
+  {
+   "station": "下落合",
+   "groupIds": [
+    "003491"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/shimo-ochiai/"
+   ]
+  },
+  {
+   "station": "河辺",
+   "groupIds": [
+    "003134"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/474.html",
+    "https://www.tokyu-store.co.jp/Portals/0/PDF/newsrelease/2007/2007.4.12kabe.pdf#page=1"
+   ]
+  },
+  {
+   "station": "花小金井",
+   "groupIds": [
+    "003430"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/hana-koganei/",
+    "https://www.seibu-shop.jp/floorguide/station/index_station-st61.html"
+   ]
+  },
+  {
+   "station": "霞ヶ関",
+   "groupIds": [
+    "003805"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "hibiya-fort-tower"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/kasumigaseki/index.html"
+   ]
+  },
+  {
+   "station": "外苑前",
+   "groupIds": [
+    "003834"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/gaiemmae/index.html",
+    "https://www.tokyometro.jp/station/gaiemmae/index.html?theme=3"
+   ]
+  },
+  {
+   "station": "学芸大学",
+   "groupIds": [
+    "004094"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "学習院下",
+   "groupIds": [
+    "003490"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "梶原",
+   "groupIds": [
+    "003246"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "葛西",
+   "groupIds": [
+    "003894"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kasai/index.html"
+   ]
+  },
+  {
+   "station": "葛西臨海公園",
+   "groupIds": [
+    "004012"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/424.html"
+   ]
+  },
+  {
+   "station": "蒲田",
+   "groupIds": [
+    "004330"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "granduo-kamata",
+    "tokyu-square-kamata"
+   ],
+   "leads": [
+    "https://www.tokyu-land.co.jp/urban/shopping/list/035.html",
+    "https://www.tokyu-plaza.com/kamata/access/"
+   ]
+  },
+  {
+   "station": "茅場町",
+   "groupIds": [
+    "003773"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kayabacho/index.html",
+    "https://www.tokyometro.jp/station/kayabacho/index.html?vm=r"
+   ]
+  },
+  {
+   "station": "岩本町",
+   "groupIds": [
+    "003655"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "喜多見",
+   "groupIds": [
+    "004053"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://space.odakyu-sc.com/buildings/odakyu-marche-kitami",
+    "https://www.odakyu.jp/station/kitami/"
+   ]
+  },
+  {
+   "station": "旗の台",
+   "groupIds": [
+    "004219"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/hatanodai/station/"
+   ]
+  },
+  {
+   "station": "鬼子母神前",
+   "groupIds": [
+    "003468"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "亀戸",
+   "groupIds": [
+    "003635"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-kameido"
+   ],
+   "leads": [
+    "https://www.yurindo.co.jp/store/tokyo-kameido/info/",
+    "https://www.atre.co.jp/storage/pdf/newsrelease/tnp1260217094604.pdf#page=4"
+   ]
+  },
+  {
+   "station": "亀戸水神",
+   "groupIds": [
+    "003610"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "亀有",
+   "groupIds": [
+    "003199"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://beans.jrtk.jp/kameari/shop/access.jsp"
+   ]
+  },
+  {
+   "station": "菊川",
+   "groupIds": [
+    "003709"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "吉祥寺",
+   "groupIds": [
+    "003584"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-kichijoji"
+   ],
+   "leads": [
+    "https://www.atre.co.jp/storage/pdf/newsrelease/tnp1260316171600.pdf#page=2",
+    "https://www.atre.co.jp/storage/pdf/newsrelease/tnp1231114143718.pdf#page=2"
+   ]
+  },
+  {
+   "station": "久が原",
+   "groupIds": [
+    "004292"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/kugahara/",
+    "https://www.tokyu.co.jp/area/kugahara/station/"
+   ]
+  },
+  {
+   "station": "久我山",
+   "groupIds": [
+    "003710"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/in14_kugayama.pdf#page=1",
+    "https://www.keio.co.jp/news/update/announce/announce2026/pdf/20261015_elv.pdf#page=1"
+   ]
+  },
+  {
+   "station": "久米川",
+   "groupIds": [
+    "003262"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/kumegawa/"
+   ]
+  },
+  {
+   "station": "宮の坂",
+   "groupIds": [
+    "003989"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/miyanosaka/station/"
+   ]
+  },
+  {
+   "station": "宮ノ前",
+   "groupIds": [
+    "003259"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "宮ノ平",
+   "groupIds": [
+    "003127"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "牛込神楽坂",
+   "groupIds": [
+    "003602"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kagurazaka/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "牛込柳町",
+   "groupIds": [
+    "003618"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "牛田",
+   "groupIds": [
+    "003288"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tobu.co.jp/railway/guide/station/info/1110.html"
+   ]
+  },
+  {
+   "station": "牛浜",
+   "groupIds": [
+    "003353"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "京王よみうりランド",
+   "groupIds": [
+    "004070"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/ko37_keio-yomiuri-land/",
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko37_keio-yomiuri-land.pdf#page=1"
+   ]
+  },
+  {
+   "station": "京王永山",
+   "groupIds": [
+    "004086"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko40_keio-nagayama.pdf#page=1"
+   ]
+  },
+  {
+   "station": "京王多摩センター",
+   "groupIds": [
+    "004116"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keiostore.co.jp/business/store60.html",
+    "https://space.keiosc.co.jp/buildings/tama-center-sc"
+   ]
+  },
+  {
+   "station": "京王多摩川",
+   "groupIds": [
+    "004013"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko35_keio-tamagawa.pdf#page=1",
+    "https://www.keio.co.jp/train/station/ko35_keio-tamagawa/"
+   ]
+  },
+  {
+   "station": "京王八王子",
+   "groupIds": [
+    "003934"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/news/update/news_release/news_release2023/pdf/nr20231215_hachiojisc.pdf#page=1",
+    "https://www.keio.co.jp/news/update/news_release/news_release2021/nr20220217_KBPhachioji.pdf#page=2"
+   ]
+  },
+  {
+   "station": "京王片倉",
+   "groupIds": [
+    "004009"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/ko48_keio-katakura/",
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko48_keio-katakura.pdf#page=1"
+   ]
+  },
+  {
+   "station": "京王堀之内",
+   "groupIds": [
+    "004120"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko42_keio-horinouchi.pdf#page=1"
+   ]
+  },
+  {
+   "station": "京急蒲田",
+   "groupIds": [
+    "004331"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keikyu.co.jp/resource_pastnews/pdf/company/news/2017/20171129HP_17187NS.pdf#page=3",
+    "https://www.keikyu.co.jp/visit/magazine/pdf/nagisa651.pdf#page=12"
+   ]
+  },
+  {
+   "station": "京橋",
+   "groupIds": [
+    "003792"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "kyobashi-edogrand",
+    "tokyo-square-garden"
+   ],
+   "leads": [
+    "https://tokyo-sg.com/access/",
+    "https://www.edogrand.tokyo/access/"
+   ]
+  },
+  {
+   "station": "京成曳舟",
+   "groupIds": [
+    "003477"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/keisei-hikifune.php"
+   ]
+  },
+  {
+   "station": "京成関屋",
+   "groupIds": [
+    "003290"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/keisei-sekiya.php"
+   ]
+  },
+  {
+   "station": "京成金町",
+   "groupIds": [
+    "003195"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/keisei-kanamachi.php"
+   ]
+  },
+  {
+   "station": "京成高砂",
+   "groupIds": [
+    "003248"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "京成小岩",
+   "groupIds": [
+    "003303"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/keisei-koiwa.php"
+   ]
+  },
+  {
+   "station": "京成上野",
+   "groupIds": [
+    "003521"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.culture.city.taito.lg.jp/ja/facilities/00001c0000000000000200000054006f"
+   ]
+  },
+  {
+   "station": "京成立石",
+   "groupIds": [
+    "003323"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "競艇場前",
+   "groupIds": [
+    "003943"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/kyoteijo-mae/"
+   ]
+  },
+  {
+   "station": "狭間",
+   "groupIds": [
+    "004035"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "玉川学園前",
+   "groupIds": [
+    "004324"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://space.odakyu-sc.com/buildings/odakyu-marche-tamagawagakuenmae",
+    "https://www.odakyu.jp/station/tamagawagakuen_mae/yard/"
+   ]
+  },
+  {
+   "station": "玉川上水",
+   "groupIds": [
+    "003371"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/tamagawa-josui/"
+   ]
+  },
+  {
+   "station": "錦糸町",
+   "groupIds": [
+    "003639"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "kinshicho-termina"
+   ],
+   "leads": [
+    "https://www.termina.info/about/outline.php",
+    "https://www.termina.info/"
+   ]
+  },
+  {
+   "station": "金町",
+   "groupIds": [
+    "003191"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/462.html"
+   ]
+  },
+  {
+   "station": "銀座",
+   "groupIds": [
+    "003823"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "echika-fit-ginza",
+    "ginza-six",
+    "midtown-hibiya"
+   ],
+   "leads": [
+    "https://ginza6.tokyo/wp-content/themes/G6/pdf/pressroom/pressrelease_ja_250404.pdf#page=4",
+    "https://ginza6.tokyo/wp-content/uploads/2024/04/GINZA-SIX-magazine-2024-ISSUE12-SS_PC.pdf#page=28"
+   ]
+  },
+  {
+   "station": "銀座一丁目",
+   "groupIds": [
+    "003801"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/ginza-itchome/index.html",
+    "https://www.tokyometro.jp/station/ginza-itchome/index.html?newwindow=true"
+   ]
+  },
+  {
+   "station": "九段下",
+   "groupIds": [
+    "003657"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kudanshita/index.html"
+   ]
+  },
+  {
+   "station": "九品仏",
+   "groupIds": [
+    "004216"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "駒込",
+   "groupIds": [
+    "003343"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/komagome/index.html",
+    "https://www.tokyometro.jp/station/komagome/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "駒場東大前",
+   "groupIds": [
+    "003929"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.meguro.tokyo.jp/kikakukeiei/kusei/keikaku/melody_komabatoudaimae.html",
+    "https://www.keio.co.jp/train/station/station_map/pdf/in03_komaba-todaimae.pdf#page=1"
+   ]
+  },
+  {
+   "station": "駒沢大学",
+   "groupIds": [
+    "004069"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/komazawa-daigaku/article/arti-01KJPJMYNKSKAQJ1MVRQNAFYQY/",
+    "https://www.tokyu.co.jp/company/information/detail/greenunderground_1.html"
+   ]
+  },
+  {
+   "station": "熊川",
+   "groupIds": [
+    "003411"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "熊野前",
+   "groupIds": [
+    "003266"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "軍畑",
+   "groupIds": [
+    "003074"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "恵比寿",
+   "groupIds": [
+    "003991"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ebisu-garden"
+   ],
+   "leads": [
+    "https://www.yurindo.co.jp/store/tokyo-ebisu/",
+    "https://www.yurindo.co.jp/store/tokyo-ebisu/?platform=hootsuite"
+   ]
+  },
+  {
+   "station": "経堂",
+   "groupIds": [
+    "003970"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/company/otherbiz/real_estate/",
+    "https://www.odakyu-scd.co.jp/works/"
+   ]
+  },
+  {
+   "station": "穴守稲荷",
+   "groupIds": [
+    "004364"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keikyu.co.jp/ride/kakueki/KK14.html"
+   ]
+  },
+  {
+   "station": "月島",
+   "groupIds": [
+    "003889"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/tsukishima/index.html",
+    "https://www.tokyometro.jp/station/tsukishima/index.html?vm=r"
+   ]
+  },
+  {
+   "station": "見沼代親水公園",
+   "groupIds": [
+    "003060"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "原宿",
+   "groupIds": [
+    "003828"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "古里",
+   "groupIds": [
+    "003053"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/719.html"
+   ]
+  },
+  {
+   "station": "戸越",
+   "groupIds": [
+    "004161"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/kamata/article/arti-01JVVCZW486KJCKBHDBH5T54Z9/"
+   ]
+  },
+  {
+   "station": "戸越銀座",
+   "groupIds": [
+    "004155"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "戸越公園",
+   "groupIds": [
+    "004186"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "虎ノ門",
+   "groupIds": [
+    "003835"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "toranomon-hills"
+   ],
+   "leads": [
+    "https://www.mori.co.jp/projects/toranomonhills/station-tower/?modal=retail-facilities",
+    "https://www.mori.co.jp/projects/toranomonhills/business-tower/?modal=christoph-ingenhoven"
+   ]
+  },
+  {
+   "station": "虎ノ門ヒルズ",
+   "groupIds": [
+    "003866"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "toranomon-hills"
+   ],
+   "leads": [
+    "https://www.mori.co.jp/projects/toranomonhills/station-tower/?modal=retail-facilities",
+    "https://www.mori.co.jp/_mori_assets/files/assets/3f2dbd9a710d4daaaa8451a27e512959/019840378be24938b116caaa8c69c797/investors2025.pdf#page=24"
+   ]
+  },
+  {
+   "station": "五反田",
+   "groupIds": [
+    "004110"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "tokyu-square-gotanda"
+   ],
+   "leads": [
+    "https://www.tokyu-tmd.co.jp/property/gotanda-tokyusquare/",
+    "https://www.gotanda-tokyu-square.com/access/"
+   ]
+  },
+  {
+   "station": "五反野",
+   "groupIds": [
+    "003200"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "後楽園",
+   "groupIds": [
+    "003542"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "metro-korakuen",
+    "tokyo-dome"
+   ],
+   "leads": [
+    "https://www.metro-pro.jp/enterprise/commerce/metrom_korakuen/",
+    "https://www.tokyometro.jp/station/korakuen/index.html"
+   ]
+  },
+  {
+   "station": "御岳山",
+   "groupIds": [
+    "003114"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "御成門",
+   "groupIds": [
+    "003911"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "御茶ノ水",
+   "groupIds": [
+    "003615"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ecute-kanda"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/ochanomizu/index.html"
+   ]
+  },
+  {
+   "station": "御徒町",
+   "groupIds": [
+    "003555"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.culture.city.taito.lg.jp/ja/facilities/00001c0000000000000200000054006f",
+    "https://www.jreast.co.jp/estation/stations/355.html"
+   ]
+  },
+  {
+   "station": "御嶽",
+   "groupIds": [
+    "003087"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1464.html",
+    "https://www.jreast.co.jp/zh-CHT/estation/stations/1464.html"
+   ]
+  },
+  {
+   "station": "御嶽山",
+   "groupIds": [
+    "004273"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ik10-ontakesan_0.pdf#page=1"
+   ]
+  },
+  {
+   "station": "護国寺",
+   "groupIds": [
+    "003474"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/gokokuji/index.html",
+    "https://www.tokyometro.jp/station/gokokuji/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "光が丘",
+   "groupIds": [
+    "003225"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "向原",
+   "groupIds": [
+    "003407"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "広尾",
+   "groupIds": [
+    "003969"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/hiro-o/index.html",
+    "https://www.tokyometro.jp/station/hiro-o/index.html?ct_01f80036a6f5YbYO=1.1.90.56h73353ee6tbc9t.365.7e9cYDi65edyyY63i33LXD3X.xbw3zc383x6673wlzel7bbe9.null"
+   ]
+  },
+  {
+   "station": "庚申塚",
+   "groupIds": [
+    "003319"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "江古田",
+   "groupIds": [
+    "003337"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/ekoda/",
+    "https://www.seibu-shop.jp/floorguide/station/index_station-st04.html"
+   ]
+  },
+  {
+   "station": "江戸川",
+   "groupIds": [
+    "003331"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/corporate/enterprise/related_business/commerce/index.html",
+    "https://www.jred.co.jp/projects/p170.html"
+   ]
+  },
+  {
+   "station": "江戸川橋",
+   "groupIds": [
+    "003534"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/edogawabashi/index.html"
+   ]
+  },
+  {
+   "station": "江北",
+   "groupIds": [
+    "003171"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "甲州街道",
+   "groupIds": [
+    "003783"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "荒川一中前",
+   "groupIds": [
+    "003357"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "荒川区役所前",
+   "groupIds": [
+    "003350"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "荒川七丁目",
+   "groupIds": [
+    "003306"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "荒川車庫前",
+   "groupIds": [
+    "003252"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "荒川二丁目",
+   "groupIds": [
+    "003322"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "荒川遊園地前",
+   "groupIds": [
+    "003254"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "高井戸",
+   "groupIds": [
+    "003752"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/news/update/recommend/recommend2021/20220324_lerepas.pdf#page=1",
+    "https://www.keio.co.jp/train/station/station_map/pdf/in12_takaido.pdf#page=1"
+   ]
+  },
+  {
+   "station": "高円寺",
+   "groupIds": [
+    "003573"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "高松",
+   "groupIds": [
+    "003528"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "高田馬場",
+   "groupIds": [
+    "003508"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-style"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/takadanobaba/index.html",
+    "https://www.tokyometro.jp/station/takadanobaba/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "高島平",
+   "groupIds": [
+    "003117"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shop/others/metro_m_takashimadaira/index.html",
+    "https://www.tokyometro.jp/corporate/enterprise/related_business/commerce/index.html"
+   ]
+  },
+  {
+   "station": "高幡不動",
+   "groupIds": [
+    "003904"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "keio-sc-takahata"
+   ],
+   "leads": [
+    "https://www.keio.co.jp/area/seiseki-takahata/",
+    "https://space.keiosc.co.jp/buildings/takahata-sc"
+   ]
+  },
+  {
+   "station": "高尾",
+   "groupIds": [
+    "004029"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://space.keiosc.co.jp/buildings/takao",
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko52_takao.pdf#page=1"
+   ]
+  },
+  {
+   "station": "高尾山",
+   "groupIds": [
+    "004084"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "高尾山口",
+   "groupIds": [
+    "004075"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko53_takaosanguchi.pdf#page=1",
+    "https://www.keio.co.jp/train/station/ko53_takaosanguchi/?site=pc"
+   ]
+  },
+  {
+   "station": "高野",
+   "groupIds": [
+    "003196"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "高輪ゲートウェイ",
+   "groupIds": [
+    "004061"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/tokyomovinground/exhibition/hand2021/index.html"
+   ]
+  },
+  {
+   "station": "高輪台",
+   "groupIds": [
+    "004079"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "豪徳寺",
+   "groupIds": [
+    "003960"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/gotokuji/",
+    "https://www.odakyu.jp/station/gotokuji/yard/"
+   ]
+  },
+  {
+   "station": "麹町",
+   "groupIds": [
+    "003737"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kojimachi/index.html",
+    "https://www.tokyometro.jp/station/kojimachi/index.html?_=1466640000036"
+   ]
+  },
+  {
+   "station": "国会議事堂前",
+   "groupIds": [
+    "003799"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kokkai-gijidomae/index.html",
+    "https://www.tokyometro.jp/station/kokkai-gijidomae/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "国際展示場",
+   "groupIds": [
+    "004065"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "国分寺",
+   "groupIds": [
+    "003606"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "celeo-kokubunji"
+   ],
+   "leads": [
+    "https://www.isetan.mistore.jp/common/mi-ts/access.html"
+   ]
+  },
+  {
+   "station": "国立",
+   "groupIds": [
+    "003622"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "国立競技場",
+   "groupIds": [
+    "003775"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "国領",
+   "groupIds": [
+    "003973"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko16_kokuryo.pdf#page=1"
+   ]
+  },
+  {
+   "station": "狛江",
+   "groupIds": [
+    "004076"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://space.odakyu-sc.com/buildings/odakyu-marche-komae",
+    "https://www.odakyu.jp/news/b4fuqs00000012v9-att/b4fuqs00000012vg.pdf#page=1"
+   ]
+  },
+  {
+   "station": "根津",
+   "groupIds": [
+    "003483"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/nezu/index.html",
+    "https://www.tokyometro.jp/station/nezu/index.html?vm=r"
+   ]
+  },
+  {
+   "station": "砂川七番",
+   "groupIds": [
+    "003447"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "鷺ノ宮",
+   "groupIds": [
+    "003451"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/saginomiya/",
+    "https://www.seibu-shop.jp/floorguide/station/index_station-st52.html"
+   ]
+  },
+  {
+   "station": "桜街道",
+   "groupIds": [
+    "003320"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "桜上水",
+   "groupIds": [
+    "003862"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko08_sakurajosui.pdf#page=1"
+   ]
+  },
+  {
+   "station": "桜新町",
+   "groupIds": [
+    "004078"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu-tmd.co.jp/wp-content/uploads/2024/06/newsletter-tmd-20240619.pdf#page=7",
+    "https://www.tokyu.co.jp/image/information/pdf/20240619_850_GUGLab.open_d.pdf#page=7"
+   ]
+  },
+  {
+   "station": "桜台",
+   "groupIds": [
+    "003321"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-sakuradai"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/sakuradai/"
+   ]
+  },
+  {
+   "station": "桜田門",
+   "groupIds": [
+    "003787"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/sakuradamon/index.html"
+   ]
+  },
+  {
+   "station": "笹塚",
+   "groupIds": [
+    "003806"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "雑司が谷",
+   "groupIds": [
+    "003471"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/zoshigaya/index.html",
+    "https://www.tokyometro.jp/station/zoshigaya/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "雑色",
+   "groupIds": [
+    "004367"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "鮫洲",
+   "groupIds": [
+    "004220"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "三ノ輪",
+   "groupIds": [
+    "003399"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/minowa/index.html",
+    "https://www.tokyometro.jp/station/minowa/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "三ノ輪橋",
+   "groupIds": [
+    "003370"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "三越前",
+   "groupIds": [
+    "003716"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "coredo-muromachi-1"
+   ],
+   "leads": [
+    "https://mitsui-shopping-park.com/urban/muromachi/",
+    "https://www.tokyometro.jp/station/mitsukoshimae/index.html"
+   ]
+  },
+  {
+   "station": "三河島",
+   "groupIds": [
+    "003359"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1456.html"
+   ]
+  },
+  {
+   "station": "三軒茶屋",
+   "groupIds": [
+    "004016"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "tokyu-sangenjaya"
+   ],
+   "leads": [
+    "https://www.setagaya-ldc.net/access/",
+    "https://www.tokyu.co.jp/area/sangen-jaya/article/arti-01KS6TTH11RW90FTVAPSV1CS9M/"
+   ]
+  },
+  {
+   "station": "三鷹",
+   "groupIds": [
+    "003587"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.atre.co.jp/mitaka/shopnews/5384/59429/",
+    "https://www.atre.co.jp/storage/pdf/newsrelease/tnp1250324160109.pdf#page=4"
+   ]
+  },
+  {
+   "station": "三鷹台",
+   "groupIds": [
+    "003674"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/in15_mitakadai/",
+    "https://www.keio.co.jp/train/station/station_map/pdf/in15_mitakadai.pdf#page=1"
+   ]
+  },
+  {
+   "station": "三田",
+   "groupIds": [
+    "003986"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://marunouchi.jp-kitte.jp/guide/"
+   ]
+  },
+  {
+   "station": "参宮橋",
+   "groupIds": [
+    "003778"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "山下",
+   "groupIds": [
+    "003957"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/yamashita/station/"
+   ]
+  },
+  {
+   "station": "山田",
+   "groupIds": [
+    "004010"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "四ツ谷",
+   "groupIds": [
+    "003728"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/yotsuya/index.html",
+    "https://www.tokyometro.jp/station/yotsuya/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "四ツ木",
+   "groupIds": [
+    "003376"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/yotsugi.php",
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/assets/pdf/sta_yotsugi.pdf#page=1"
+   ]
+  },
+  {
+   "station": "四谷三丁目",
+   "groupIds": [
+    "003713"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/yotsuya-sanchome/index.html"
+   ]
+  },
+  {
+   "station": "市ヶ谷",
+   "groupIds": [
+    "003671"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/ichigaya/index.html",
+    "https://www.tokyometro.jp/station/ichigaya/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "市場前",
+   "groupIds": [
+    "004001"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "志村坂上",
+   "groupIds": [
+    "003165"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "志村三丁目",
+   "groupIds": [
+    "003158"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "志茂",
+   "groupIds": [
+    "003153"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shimo/index.html",
+    "https://www.tokyometro.jp/station/shimo/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "自由が丘",
+   "groupIds": [
+    "004196"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ty07-jiyugaoka_1.pdf#page=1"
+   ]
+  },
+  {
+   "station": "汐留",
+   "groupIds": [
+    "003887"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "shimbashi-shiodome",
+    "shiodome-city"
+   ],
+   "leads": [
+    "https://www.mori-trust.co.jp/assets/media/1e8241e7c8204ea76018cf06cf2aa98d.pdf#page=7"
+   ]
+  },
+  {
+   "station": "篠崎",
+   "groupIds": [
+    "003565"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "柴崎",
+   "groupIds": [
+    "003959"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/corporate/enterprise/related_business/commerce/index.html"
+   ]
+  },
+  {
+   "station": "柴崎体育館",
+   "groupIds": [
+    "003697"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "柴又",
+   "groupIds": [
+    "003232"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "芝浦ふ頭",
+   "groupIds": [
+    "004030"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "芝公園",
+   "groupIds": [
+    "003962"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "舎人",
+   "groupIds": [
+    "003078"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "舎人公園",
+   "groupIds": [
+    "003098"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "若松河田",
+   "groupIds": [
+    "003623"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "若林",
+   "groupIds": [
+    "003996"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/wakabayashi/",
+    "https://www.tokyu.co.jp/area/wakabayashi/station/"
+   ]
+  },
+  {
+   "station": "秋川",
+   "groupIds": [
+    "003413"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "秋津",
+   "groupIds": [
+    "003151"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-akitsu"
+   ],
+   "leads": [
+    "https://jrtk.jp/business/develop/data/station_buil_list.html",
+    "https://www.seiburailway.jp/railways/ad/ekizu/bench/216xk4.pdf#page=1"
+   ]
+  },
+  {
+   "station": "秋葉原",
+   "groupIds": [
+    "003624"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ecute-akihabara"
+   ],
+   "leads": []
+  },
+  {
+   "station": "住吉",
+   "groupIds": [
+    "003704"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/sumiyoshi/index.html",
+    "https://www.tokyometro.jp/station/sumiyoshi/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "十条",
+   "groupIds": [
+    "003218"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "渋谷",
+   "groupIds": [
+    "003922"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "shibuya-hikarie",
+    "shibuya-mark-city",
+    "shibuya-scramble",
+    "shibuya-stream"
+   ],
+   "leads": [
+    "https://www.hikarie.jp/?id=5603",
+    "https://www.hikarie.jp/?site=pc6"
+   ]
+  },
+  {
+   "station": "春日",
+   "groupIds": [
+    "003529"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/corporate/enterprise/related_business/commerce/index.html"
+   ]
+  },
+  {
+   "station": "初台",
+   "groupIds": [
+    "003764"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "曙橋",
+   "groupIds": [
+    "003673"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "勝どき",
+   "groupIds": [
+    "003927"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "小岩",
+   "groupIds": [
+    "003360"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "shapo-koiwa"
+   ],
+   "leads": [
+    "https://shapo.jrtk.jp/koiwa/shop/access.jsp",
+    "https://www.jred.co.jp/projects/p170.html"
+   ]
+  },
+  {
+   "station": "小宮",
+   "groupIds": [
+    "003726"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/715.html"
+   ]
+  },
+  {
+   "station": "小作",
+   "groupIds": [
+    "003168"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "小菅",
+   "groupIds": [
+    "003224"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "小川",
+   "groupIds": [
+    "003333"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/ogawa/"
+   ]
+  },
+  {
+   "station": "小川町",
+   "groupIds": [
+    "003659"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/360.html"
+   ]
+  },
+  {
+   "station": "小村井",
+   "groupIds": [
+    "003525"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "小台",
+   "groupIds": [
+    "003255"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "小竹向原",
+   "groupIds": [
+    "003294"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "小伝馬町",
+   "groupIds": [
+    "003692"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kodemmacho/index.html",
+    "https://www.tokyometro.jp/station/kodemmacho/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "小田急永山",
+   "groupIds": [
+    "004090"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/odakyu_nagayama/index.html",
+    "https://www.odakyu.jp/station/odakyu_nagayama/"
+   ]
+  },
+  {
+   "station": "小田急多摩センター",
+   "groupIds": [
+    "004118"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/town-life/tama_center/",
+    "https://space.odakyu-sc.com/buildings/odakyu-marche-tama-center"
+   ]
+  },
+  {
+   "station": "小平",
+   "groupIds": [
+    "003340"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/kodaira/",
+    "https://www.seiburailway.jp/railways/ad/ekizu/ekibari/260xp1.pdf#page=1"
+   ]
+  },
+  {
+   "station": "昭島",
+   "groupIds": [
+    "003507"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "昭和島",
+   "groupIds": [
+    "004312"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "松が谷",
+   "groupIds": [
+    "004077"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "松陰神社前",
+   "groupIds": [
+    "004017"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/shoin-jinja-mae/station/"
+   ]
+  },
+  {
+   "station": "松原",
+   "groupIds": [
+    "003915"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/matsubara/station/",
+    "https://www.tobu-equia.com/matsubara/"
+   ]
+  },
+  {
+   "station": "沼袋",
+   "groupIds": [
+    "003475"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "沼部",
+   "groupIds": [
+    "004279"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/numabe/station/"
+   ]
+  },
+  {
+   "station": "鐘ヶ淵",
+   "groupIds": [
+    "003355"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.sumida.lg.jp/matizukuri/matizukuri_suisin/zigyoubetu/kf/kanegafuchi.files/paneru.pdf#page=1",
+    "https://www.city.sumida.lg.jp/matizukuri/matizukuri_map/sumida_tutumi/kanegafuchi.files/R5panerukekka.pdf#page=5"
+   ]
+  },
+  {
+   "station": "上井草",
+   "groupIds": [
+    "003437"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/kami-igusa/"
+   ]
+  },
+  {
+   "station": "上石神井",
+   "groupIds": [
+    "003427"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/kami-shakujii/",
+    "https://www.seibu-shop.jp/floorguide/station/?station=st56"
+   ]
+  },
+  {
+   "station": "上中里",
+   "groupIds": [
+    "003277"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/493.html"
+   ]
+  },
+  {
+   "station": "上町",
+   "groupIds": [
+    "004020"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/kamimachi/station/",
+    "https://www.tokyu.co.jp/area/kamimachi/"
+   ]
+  },
+  {
+   "station": "上板橋",
+   "groupIds": [
+    "003212"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/060/907/news.pdf#page=1",
+    "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/060/907/news.pdf#page=2"
+   ]
+  },
+  {
+   "station": "上北台",
+   "groupIds": [
+    "003283"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "上北沢",
+   "groupIds": [
+    "003849"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko09_kami-kitazawa.pdf#page=1"
+   ]
+  },
+  {
+   "station": "上野",
+   "groupIds": [
+    "003505"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "echika-fit-ueno",
+    "ecute-ueno"
+   ],
+   "leads": [
+    "https://media.jreast.co.jp/articles/114",
+    "https://www.tokyometro.jp/station/ueno/index.html"
+   ]
+  },
+  {
+   "station": "上野御徒町",
+   "groupIds": [
+    "003543"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.culture.city.taito.lg.jp/ja/facilities/00001c0000000000000200000054006f"
+   ]
+  },
+  {
+   "station": "上野広小路",
+   "groupIds": [
+    "003545"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.culture.city.taito.lg.jp/ja/facilities/00001c0000000000000200000054006f",
+    "https://www.tokyometro.jp/station/ueno-hirokoji/index.html"
+   ]
+  },
+  {
+   "station": "上野毛",
+   "groupIds": [
+    "004175"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/kaminoge/station/"
+   ]
+  },
+  {
+   "station": "信濃町",
+   "groupIds": [
+    "003774"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-shinanomachi"
+   ],
+   "leads": [
+    "https://www.atre.co.jp/storage/pdf/newsrelease/674_1203shinanomachi.pdf#page=1",
+    "https://www.jreast.co.jp/estation/stations/798.html"
+   ]
+  },
+  {
+   "station": "新井薬師前",
+   "groupIds": [
+    "003489"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/araiyakushi-mae/"
+   ]
+  },
+  {
+   "station": "新橋",
+   "groupIds": [
+    "003872"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "shimbashi-shiodome",
+    "shiodome-city",
+    "wing-shimbashi"
+   ],
+   "leads": [
+    "https://www.tokyoeki-1bangai.co.jp/shimbashieki-1bangai/index.html",
+    "https://www.tokyometro.jp/station/shimbashi/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "新御茶ノ水",
+   "groupIds": [
+    "003645"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shin-ochanomizu/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "新御徒町",
+   "groupIds": [
+    "003556"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新庚申塚",
+   "groupIds": [
+    "003310"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新江古田",
+   "groupIds": [
+    "003367"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新高円寺",
+   "groupIds": [
+    "003632"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shin-koenji/index.html",
+    "https://www.tokyometro.jp/station/shin-koenji/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "新高島平",
+   "groupIds": [
+    "003112"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新桜台",
+   "groupIds": [
+    "003311"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/shin-sakuradai/"
+   ]
+  },
+  {
+   "station": "新三河島",
+   "groupIds": [
+    "003339"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://new-www.keisei.co.jp/keisei/tetudou/accessj/shim-mikawashima.php"
+   ]
+  },
+  {
+   "station": "新柴又",
+   "groupIds": [
+    "003244"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新秋津",
+   "groupIds": [
+    "003152"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://iewww.jrtk.jp/business/develop/data/detail/?id=69",
+    "https://www-.jrtk.jp/business/develop/data/station_buil_list.html"
+   ]
+  },
+  {
+   "station": "新宿",
+   "groupIds": [
+    "003700"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "keio-mall",
+    "lumine-est",
+    "lumine-shinjuku",
+    "newoman-shinjuku",
+    "odakyu-ace",
+    "shinjuku-subnade"
+   ],
+   "leads": [
+    "https://mitsui-shopping-park.com/urban/nakamuraya/",
+    "https://mitsui-shopping-park.com/urban/nakamuraya/index.html"
+   ]
+  },
+  {
+   "station": "新宿御苑前",
+   "groupIds": [
+    "003707"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shinjuku-gyoemmae/yardmap/index_print.html",
+    "https://www.tokyometro.jp/station/shinjuku-gyoemmae/index.html?ct_01f80036a6f5YbYO=1.1.90.60MI03M8e0112cc9.365.0IN820e8IeNkU613cUe0310f.X21UUcff69BXe005vbv31400.null"
+   ]
+  },
+  {
+   "station": "新宿三丁目",
+   "groupIds": [
+    "003689"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "newoman-shinjuku",
+    "shinjuku-subnade",
+    "takashimaya-shinjuku"
+   ],
+   "leads": [
+    "https://www.tokyu-land.co.jp/urban/shopping/list/037.html",
+    "https://www.tokyu-land.co.jp/news_data/083d4d4bd97d7056262d44ea281d06e8_1.pdf#page=5"
+   ]
+  },
+  {
+   "station": "新宿西口",
+   "groupIds": [
+    "003669"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seibu-shop.jp/shinjuku/access/index.html"
+   ]
+  },
+  {
+   "station": "新小岩",
+   "groupIds": [
+    "003486"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jred.co.jp/projects/p154.html",
+    "https://shapo.jrtk.jp/shinkoiwa/shop/access.jsp"
+   ]
+  },
+  {
+   "station": "新小金井",
+   "groupIds": [
+    "003653"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/shin-koganei/"
+   ]
+  },
+  {
+   "station": "新小平",
+   "groupIds": [
+    "003385"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新整備場",
+   "groupIds": [
+    "004393"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新代田",
+   "groupIds": [
+    "003901"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新大久保",
+   "groupIds": [
+    "003601"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/857.html"
+   ]
+  },
+  {
+   "station": "新大塚",
+   "groupIds": [
+    "003431"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shin-otsuka/index.html",
+    "https://www.tokyometro.jp/station/shin-otsuka/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "新中野",
+   "groupIds": [
+    "003638"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shin-nakano/index.html"
+   ]
+  },
+  {
+   "station": "新日本橋",
+   "groupIds": [
+    "003703"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "coredo-muromachi-1"
+   ],
+   "leads": [
+    "https://mitsui-shopping-park.com/urban/muromachi/"
+   ]
+  },
+  {
+   "station": "新馬場",
+   "groupIds": [
+    "004153"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新板橋",
+   "groupIds": [
+    "003268"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新富町",
+   "groupIds": [
+    "003833"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shintomicho/index.html",
+    "https://www.tokyometro.jp/station/shintomicho/yardmap/index.html"
+   ]
+  },
+  {
+   "station": "新豊洲",
+   "groupIds": [
+    "003981"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "新木場",
+   "groupIds": [
+    "003997"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shin-kiba/index.html",
+    "https://www.tokyometro.jp/station/shin-kiba/shop/index.html"
+   ]
+  },
+  {
+   "station": "森下",
+   "groupIds": [
+    "003711"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "神楽坂",
+   "groupIds": [
+    "003578"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kagurazaka/index.html",
+    "https://www.tokyometro.jp/station/kagurazaka/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "神泉",
+   "groupIds": [
+    "003938"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "神谷町",
+   "groupIds": [
+    "003900"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "azabudai-central-walk"
+   ],
+   "leads": [
+    "https://www.mori-trust.co.jp/business/retail/torakami/kamiyacho_mtbldg/",
+    "https://www.tokyometro.jp/station/kamiyacho/index.html"
+   ]
+  },
+  {
+   "station": "神田",
+   "groupIds": [
+    "003677"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kanda/index.html",
+    "https://www.tokyometro.jp/station/kanda/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "神保町",
+   "groupIds": [
+    "003651"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/jimbocho/index.html",
+    "https://www.tokyometro.jp/station/jimbocho/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "人形町",
+   "groupIds": [
+    "003721"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/ningyocho/index.html",
+    "https://www.tokyometro.jp/station/ningyocho/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "水天宮前",
+   "groupIds": [
+    "003753"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/suitengumae/index.html"
+   ]
+  },
+  {
+   "station": "水道橋",
+   "groupIds": [
+    "003580"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "瑞江",
+   "groupIds": [
+    "003667"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.edogawa.tokyo.jp/toshikeikaku/kokyokotsu/history/mizue.html"
+   ]
+  },
+  {
+   "station": "世田谷",
+   "groupIds": [
+    "004021"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/setagaya/station/",
+    "https://www.tokyu.co.jp/area/setagaya/"
+   ]
+  },
+  {
+   "station": "世田谷代田",
+   "groupIds": [
+    "003931"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/setagaya_daita/",
+    "https://www.odakyu.jp/station/setagaya_daita/yard/"
+   ]
+  },
+  {
+   "station": "是政",
+   "groupIds": [
+    "003944"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seibu-shop.jp/floorguide/station/?station=st90"
+   ]
+  },
+  {
+   "station": "成城学園前",
+   "groupIds": [
+    "004036"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "odakyu-seijo"
+   ],
+   "leads": [
+    "https://space.odakyu-sc.com/buildings/seijo-corty",
+    "https://www.odakyu-scd.co.jp/works/"
+   ]
+  },
+  {
+   "station": "成瀬",
+   "groupIds": [
+    "004414"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "成増",
+   "groupIds": [
+    "003156"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "equia-narimasu"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/chikatetsu-narimasu/index.html",
+    "https://www.tokyometro.jp/station/chikatetsu-narimasu/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "整備場",
+   "groupIds": [
+    "004348"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "清澄白河",
+   "groupIds": [
+    "003754"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kiyosumi-shirakawa/index.html",
+    "https://www.tokyometro.jp/station/toppdf/kiyosumi-shirakawa.pdf#page=3"
+   ]
+  },
+  {
+   "station": "清瀬",
+   "groupIds": [
+    "003179"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/kiyose/",
+    "https://www.city.kiyose.lg.jp/bunkasportskankou/rekishi/1012712/1012713/1013861.html"
+   ]
+  },
+  {
+   "station": "清滝",
+   "groupIds": [
+    "004083"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "聖蹟桜ヶ丘",
+   "groupIds": [
+    "003971"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "keio-sc-seiseki"
+   ],
+   "leads": [
+    "https://www.keio-sc.jp/access/",
+    "https://www.keiosc.co.jp/_statics_cms/news/261209/release.pdf#page=5"
+   ]
+  },
+  {
+   "station": "西ヶ原",
+   "groupIds": [
+    "003279"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西ヶ原四丁目",
+   "groupIds": [
+    "003289"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西永福",
+   "groupIds": [
+    "003777"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西荻窪",
+   "groupIds": [
+    "003579"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西葛西",
+   "groupIds": [
+    "003890"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/nishi-kasai/index.html",
+    "https://www.tokyometro.jp/station/nishi-kasai/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "西高島平",
+   "groupIds": [
+    "003104"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西国分寺",
+   "groupIds": [
+    "003611"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/hachioji/info/20120419/20120419_info01.pdf#page=1"
+   ]
+  },
+  {
+   "station": "西国立",
+   "groupIds": [
+    "003665"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1155.html"
+   ]
+  },
+  {
+   "station": "西小山",
+   "groupIds": [
+    "004157"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/nishi-koyama/",
+    "https://www.tokyu-tmd.co.jp/property/nishikoyama/"
+   ]
+  },
+  {
+   "station": "西新井",
+   "groupIds": [
+    "003159"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "equia-nishiarai"
+   ],
+   "leads": [
+    "https://www.tobu-equia.com/nishiarai/"
+   ]
+  },
+  {
+   "station": "西新井大師西",
+   "groupIds": [
+    "003144"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西新宿",
+   "groupIds": [
+    "003662"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu-scd.co.jp/works/",
+    "https://www.tokyometro.jp/station/nishi-shinjuku/index.html"
+   ]
+  },
+  {
+   "station": "西新宿五丁目",
+   "groupIds": [
+    "003696"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西早稲田",
+   "groupIds": [
+    "003544"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/nishi-waseda/index.html"
+   ]
+  },
+  {
+   "station": "西巣鴨",
+   "groupIds": [
+    "003293"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西太子堂",
+   "groupIds": [
+    "004006"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/nishi-taishido/station/"
+   ]
+  },
+  {
+   "station": "西台",
+   "groupIds": [
+    "003128"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西大井",
+   "groupIds": [
+    "004235"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西大島",
+   "groupIds": [
+    "003702"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.koto.lg.jp/392201/machizukuri/opinion/documents/20250617140654.pdf#page=38"
+   ]
+  },
+  {
+   "station": "西調布",
+   "groupIds": [
+    "003937"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西日暮里",
+   "groupIds": [
+    "003368"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/nishi-nippori/index.html",
+    "https://www.tokyometro.jp/station/nishi-nippori/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "西馬込",
+   "groupIds": [
+    "004270"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西八王子",
+   "groupIds": [
+    "003942"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1168.html"
+   ]
+  },
+  {
+   "station": "西府",
+   "groupIds": [
+    "003831"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "西武園",
+   "groupIds": [
+    "003197"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/seibuen/",
+    "https://www.seibu-shop.jp/floorguide/"
+   ]
+  },
+  {
+   "station": "西武新宿",
+   "groupIds": [
+    "003648"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "pepe-shinjuku",
+    "shinjuku-subnade"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railways/ad/station-layout/pdf/SEIBU_mediaguide2024_profile_Shinjuku.pdf#page=1",
+    "https://www.seibu-shop.jp/shinjuku/access/index.html"
+   ]
+  },
+  {
+   "station": "西武柳沢",
+   "groupIds": [
+    "003409"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/seibu-yagisawa/"
+   ]
+  },
+  {
+   "station": "西武立川",
+   "groupIds": [
+    "003428"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/seibu-tachikawa/"
+   ]
+  },
+  {
+   "station": "西立川",
+   "groupIds": [
+    "003581"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1162.html"
+   ]
+  },
+  {
+   "station": "青井",
+   "groupIds": [
+    "003177"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "青海",
+   "groupIds": [
+    "004119"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "青山一丁目",
+   "groupIds": [
+    "003812"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://office.mec.co.jp/search/detail/011601/",
+    "https://www.tokyometro.jp/station/aoyama-itchome/index.html"
+   ]
+  },
+  {
+   "station": "青砥",
+   "groupIds": [
+    "003280"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/aoto.php"
+   ]
+  },
+  {
+   "station": "青梅",
+   "groupIds": [
+    "003110"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.ome.tokyo.jp/site/omekanko/117071.html",
+    "https://www.jreast.co.jp/estation/stations/303.html"
+   ]
+  },
+  {
+   "station": "青梅街道",
+   "groupIds": [
+    "003382"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/ome-kaido/",
+    "https://www.city.ome.tokyo.jp/site/omekanko/117071.html"
+   ]
+  },
+  {
+   "station": "青物横丁",
+   "groupIds": [
+    "004184"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "石神井公園",
+   "groupIds": [
+    "003292"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-shakujiikoen"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/shakujii-koen/",
+    "https://www.seibu-shop.jp/emio/sp/floorguide/?emio=emio05"
+   ]
+  },
+  {
+   "station": "石神前",
+   "groupIds": [
+    "003096"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/113.html"
+   ]
+  },
+  {
+   "station": "石川台",
+   "groupIds": [
+    "004247"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/ishikawa-dai/station/"
+   ]
+  },
+  {
+   "station": "赤羽",
+   "groupIds": [
+    "003155"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ecute-akabane"
+   ],
+   "leads": [
+    "https://beans.jrtk.jp/akabane/shop/access.jsp",
+    "https://beans.jrtk.jp/akabane/"
+   ]
+  },
+  {
+   "station": "赤羽岩淵",
+   "groupIds": [
+    "003141"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/akabane-iwabuchi/index.html",
+    "https://www.tokyometro.jp/station/akabane-iwabuchi/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "赤羽橋",
+   "groupIds": [
+    "003954"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "赤坂",
+   "groupIds": [
+    "003822"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "akasaka-biz"
+   ],
+   "leads": [
+    "https://mitsui-shopping-park.com/urban/akasakabiztower-sd/index.html",
+    "https://mitsui-shopping-park.com/urban/akasakabiztower-sd/"
+   ]
+  },
+  {
+   "station": "赤坂見附",
+   "groupIds": [
+    "003788"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://mitsui-shopping-park.com/urban/akasakabiztower-sd/index.html",
+    "https://www.tokyometro.jp/station/akasaka-mitsuke/index.html"
+   ]
+  },
+  {
+   "station": "赤土小学校前",
+   "groupIds": [
+    "003298"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "雪が谷大塚",
+   "groupIds": [
+    "004259"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ik09-yukigaya-otsuka_1.pdf#page=1",
+    "https://www.tokyu.co.jp/company/information/pdf/20250121_roobby_t.pdf#page=3"
+   ]
+  },
+  {
+   "station": "仙川",
+   "groupIds": [
+    "003903"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keiostore.co.jp/business/store38.html",
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko13_sengawa.pdf#page=1"
+   ]
+  },
+  {
+   "station": "千歳烏山",
+   "groupIds": [
+    "003861"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "千歳船橋",
+   "groupIds": [
+    "003988"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/chitose_funabashi/",
+    "https://www.odakyu.jp/station/chitose_funabashi/yard/"
+   ]
+  },
+  {
+   "station": "千住大橋",
+   "groupIds": [
+    "003301"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://new-www.keisei.co.jp/keisei/tetudou/accessj/senjuohashi.php",
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/senjuohashi.php"
+   ]
+  },
+  {
+   "station": "千石",
+   "groupIds": [
+    "003415"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "千川",
+   "groupIds": [
+    "003324"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/senkawa/index.html",
+    "https://www.tokyometro.jp/station/senkawa/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "千駄ヶ谷",
+   "groupIds": [
+    "003767"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "千駄木",
+   "groupIds": [
+    "003434"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/sendagi/index.html"
+   ]
+  },
+  {
+   "station": "千鳥町",
+   "groupIds": [
+    "004305"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/chidoricho/station/"
+   ]
+  },
+  {
+   "station": "川井",
+   "groupIds": [
+    "003062"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "扇大橋",
+   "groupIds": [
+    "003209"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "泉岳寺",
+   "groupIds": [
+    "004042"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keikyu.co.jp/company/development/",
+    "https://www.keikyu.co.jp/visit/magazine/pdf/local_vol29.pdf#page=13"
+   ]
+  },
+  {
+   "station": "泉体育館",
+   "groupIds": [
+    "003476"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "浅草",
+   "groupIds": [
+    "003502",
+    "003522"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://t-navi.city.taito.lg.jp/spot/1012",
+    "https://www.tokyometro.jp/station/asakusa/index.html"
+   ]
+  },
+  {
+   "station": "浅草橋",
+   "groupIds": [
+    "003636"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "洗足",
+   "groupIds": [
+    "004180"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/senzoku/station/",
+    "https://www.tokyu-store.co.jp/Portals/0/PDF/newsrelease/2023/20230620.Little_senzoku.pdf#page=1"
+   ]
+  },
+  {
+   "station": "洗足池",
+   "groupIds": [
+    "004239"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/senzoku-ike/",
+    "https://www.tokyu.co.jp/area/senzoku-ike/station/"
+   ]
+  },
+  {
+   "station": "船堀",
+   "groupIds": [
+    "003745"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "祖師ヶ谷大蔵",
+   "groupIds": [
+    "004024"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/soshigaya_okura/",
+    "https://www.odakyu.jp/station/soshigaya_okura/yard/"
+   ]
+  },
+  {
+   "station": "早稲田",
+   "groupIds": [
+    "003514",
+    "003570"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/waseda/index.html",
+    "https://www.tokyometro.jp/station/waseda/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "巣鴨",
+   "groupIds": [
+    "003354"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "巣鴨新田",
+   "groupIds": [
+    "003351"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "相原",
+   "groupIds": [
+    "004206"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.machida.tokyo.jp/kurashi/sumai/toshikei/ekisyuhenmachidukuri/aihara/aihara-east/higashiguchimachidukurikousou.files/aihara-east-kousou.pdf#page=11"
+   ]
+  },
+  {
+   "station": "蔵前",
+   "groupIds": [
+    "003571"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "足立小台",
+   "groupIds": [
+    "003235"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "多摩センター",
+   "groupIds": [
+    "004121"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keiostore.co.jp/business/store60.html",
+    "https://space.keiosc.co.jp/buildings/tama-center-sc"
+   ]
+  },
+  {
+   "station": "多摩境",
+   "groupIds": [
+    "004234"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/ko44_tamasakai/",
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko44_tamasakai.pdf#page=1"
+   ]
+  },
+  {
+   "station": "多摩湖",
+   "groupIds": [
+    "003201"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/tamako/",
+    "https://www.seibu-shop.jp/floorguide/station/index_station-st43.html"
+   ]
+  },
+  {
+   "station": "多摩川",
+   "groupIds": [
+    "004261"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/tamagawa/station/",
+    "https://www.tokyu.co.jp/area/tamagawa/"
+   ]
+  },
+  {
+   "station": "多摩動物公園",
+   "groupIds": [
+    "003977"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/ko47_tama-dobutsukoen/",
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko47_tama-dobutsukoen.pdf#page=1"
+   ]
+  },
+  {
+   "station": "多磨",
+   "groupIds": [
+    "003790"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/tama/",
+    "https://www.seiburailway.jp/railways/youran-fbook/2023/pageindices/index43.html"
+   ]
+  },
+  {
+   "station": "多磨霊園",
+   "groupIds": [
+    "003871"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/ko22_tama-reien/"
+   ]
+  },
+  {
+   "station": "代々木",
+   "groupIds": [
+    "003743"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "代々木公園",
+   "groupIds": [
+    "003845"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/yoyogi-koen/index.html",
+    "https://www.tokyometro.jp/station/yoyogi-koen/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "代々木上原",
+   "groupIds": [
+    "003847"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/yoyogi-uehara/index.html",
+    "https://space.odakyu-sc.com/buildings/acorde-yoyogi-uehara"
+   ]
+  },
+  {
+   "station": "代々木八幡",
+   "groupIds": [
+    "003837"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/yoyogi_hachiman/"
+   ]
+  },
+  {
+   "station": "代官山",
+   "groupIds": [
+    "003985"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "代田橋",
+   "groupIds": [
+    "003830"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko05_daitabashi.pdf#page=1"
+   ]
+  },
+  {
+   "station": "台場",
+   "groupIds": [
+    "004112"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "大井競馬場前",
+   "groupIds": [
+    "004251"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "大井町",
+   "groupIds": [
+    "004197"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-oimachi"
+   ],
+   "leads": [
+    "https://www.tokyu.co.jp/company/news/detail/2405.html",
+    "https://www.tokyu.co.jp/company/news/pdf/160329-1-1.pdf#page=1"
+   ]
+  },
+  {
+   "station": "大岡山",
+   "groupIds": [
+    "004200"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/railway/station_map/pdf/mg06-ookayama_0.pdf#page=1"
+   ]
+  },
+  {
+   "station": "大久保",
+   "groupIds": [
+    "003604"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/316.html",
+    "https://www.jreast.co.jp/zh-CHT/estation/stations/316.html"
+   ]
+  },
+  {
+   "station": "大崎",
+   "groupIds": [
+    "004135"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "osaki-newcity"
+   ],
+   "leads": []
+  },
+  {
+   "station": "大崎広小路",
+   "groupIds": [
+    "004127"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/osakihirokoji/station/",
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ik02-osakihirokoji.pdf#page=1"
+   ]
+  },
+  {
+   "station": "大山",
+   "groupIds": [
+    "003269"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tobu.co.jp/odekake/enjoy/tojo-line/02.html"
+   ]
+  },
+  {
+   "station": "大師前",
+   "groupIds": [
+    "003150"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tobu.co.jp/file.jsp?id=97172#page=31"
+   ]
+  },
+  {
+   "station": "大手町",
+   "groupIds": [
+    "003719"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "marunouchi-oazo"
+   ],
+   "leads": [
+    "https://office.mec.co.jp/search/detail/011506/",
+    "https://www.marunouchi.com/building/shinmaru/information-access/"
+   ]
+  },
+  {
+   "station": "大森",
+   "groupIds": [
+    "004264"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu-store.co.jp/shop/detail.html?pdid=11",
+    "https://www.atre.co.jp/omori/access/"
+   ]
+  },
+  {
+   "station": "大森海岸",
+   "groupIds": [
+    "004268"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "大森町",
+   "groupIds": [
+    "004307"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "大泉学園",
+   "groupIds": [
+    "003263"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "seibu-grand-emio"
+   ],
+   "leads": [
+    "https://www.seibu-shop.jp/oizumi/sp/access/index.html"
+   ]
+  },
+  {
+   "station": "大鳥居",
+   "groupIds": [
+    "004356"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keikyu.co.jp/ride/kakueki/KK13.html"
+   ]
+  },
+  {
+   "station": "大塚",
+   "groupIds": [
+    "003375"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-otsuka"
+   ],
+   "leads": []
+  },
+  {
+   "station": "大塚・帝京大学",
+   "groupIds": [
+    "004051"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "大塚駅前",
+   "groupIds": [
+    "003378"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "大島",
+   "groupIds": [
+    "003698"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "大門",
+   "groupIds": [
+    "003939"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "鷹の台",
+   "groupIds": [
+    "003450"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/takanodai/",
+    "https://www.seibu-shop.jp/floorguide/station/?station=st75"
+   ]
+  },
+  {
+   "station": "滝本",
+   "groupIds": [
+    "003099"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "滝野川一丁目",
+   "groupIds": [
+    "003276"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "沢井",
+   "groupIds": [
+    "003076"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "辰巳",
+   "groupIds": [
+    "003999"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/tatsumi/index.html",
+    "https://www.tokyometro.jp/station/tatsumi/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "谷在家",
+   "groupIds": [
+    "003120"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "谷保",
+   "groupIds": [
+    "003765"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1599.html"
+   ]
+  },
+  {
+   "station": "淡路町",
+   "groupIds": [
+    "003661"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/awajicho/index.html",
+    "https://www.tokyometro.jp/station/awajicho/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "地下鉄成増",
+   "groupIds": [
+    "003163"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/chikatetsu-narimasu/index.html",
+    "https://www.tokyometro.jp/station/chikatetsu-narimasu/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "地下鉄赤塚",
+   "groupIds": [
+    "003186"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/chikatetsu-akatsuka/index.html",
+    "https://www.tokyometro.jp/corporate/enterprise/related_business/commerce/index.html"
+   ]
+  },
+  {
+   "station": "池ノ上",
+   "groupIds": [
+    "003914"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "池上",
+   "groupIds": [
+    "004309"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/ikegami/",
+    "https://www.tokyu.co.jp/company/news/pdf/20200807_1.pdf#page=1"
+   ]
+  },
+  {
+   "station": "池尻大橋",
+   "groupIds": [
+    "003972"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/ikejiri-ohashi/station/"
+   ]
+  },
+  {
+   "station": "池袋",
+   "groupIds": [
+    "003379",
+    "003390"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "echika-ikebukuro",
+    "emio-ikebukuro",
+    "equia-ikebukuro",
+    "esola-ikebukuro",
+    "hope",
+    "isp",
+    "lumine-ikebukuro",
+    "sunshine-ikebukuro"
+   ],
+   "leads": [
+    "https://www.metro-pro.jp/enterprise/commerce/esola_ikebukuro/"
+   ]
+  },
+  {
+   "station": "築地",
+   "groupIds": [
+    "003860"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/tsukiji/index.html",
+    "https://www.tokyometro.jp/station/tsukiji/index.html?mobile-app=true&theme=wiki"
+   ]
+  },
+  {
+   "station": "築地市場",
+   "groupIds": [
+    "003886"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "竹ノ塚",
+   "groupIds": [
+    "003101"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "equia-takenotsuka"
+   ],
+   "leads": []
+  },
+  {
+   "station": "竹橋",
+   "groupIds": [
+    "003691"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/takebashi/index.html",
+    "https://www.tokyometro.jp/station/takebashi/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "竹芝",
+   "groupIds": [
+    "003958"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "中井",
+   "groupIds": [
+    "003495"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/file.jsp?id=3742#page=1",
+    "https://www.seiburailway.jp/file.jsp?news%2Fnews-release%2F2021%2F20210806_tomonynakai.pdf=#page=1"
+   ]
+  },
+  {
+   "station": "中延",
+   "groupIds": [
+    "004215"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "中央大学・明星大学",
+   "groupIds": [
+    "004031"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "中河原",
+   "groupIds": [
+    "003920"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.katsushika.lg.jp/_res/projects/default_project/_page_/001/014/767/ekisyuhen-12.pdf#page=2",
+    "https://www.city.fuchu.tokyo.jp/gyosei/kekaku/kekaku/tosikiban/barrier-free/bf-basic-plan.files/barrier-free_basic_plan_public-comment.pdf#page=10"
+   ]
+  },
+  {
+   "station": "中神",
+   "groupIds": [
+    "003536"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1087.html",
+    "https://www.jreast.co.jp/en/estation/stations/1087.html"
+   ]
+  },
+  {
+   "station": "中村橋",
+   "groupIds": [
+    "003345"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-nakamurabashi"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/nakamurabashi/",
+    "https://www.seibu-shop.jp/floorguide/station/?station=st07"
+   ]
+  },
+  {
+   "station": "中板橋",
+   "groupIds": [
+    "003233"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/017/828/r2-01-tou-1.pdf#page=3",
+    "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/061/879/shiryou2-3.pdf#page=2"
+   ]
+  },
+  {
+   "station": "中目黒",
+   "groupIds": [
+    "004014"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/naka-meguro/index.html",
+    "https://www.tokyometro.jp/station/naka-meguro/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "中野",
+   "groupIds": [
+    "003568"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-nakano"
+   ],
+   "leads": [
+    "https://www.yurindo.co.jp/information/39157/",
+    "https://www.city.tokyo-nakano.lg.jp/kusei/public/houdou/2026/20260707press.html"
+   ]
+  },
+  {
+   "station": "中野坂上",
+   "groupIds": [
+    "003643"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/nakano-sakaue/index.html",
+    "https://www.metro-pro.jp/app/files/170622_nakanosakaueMP_final.pdf#page=1"
+   ]
+  },
+  {
+   "station": "中野新橋",
+   "groupIds": [
+    "003679"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/nakano-shimbashi/index.html"
+   ]
+  },
+  {
+   "station": "中野富士見町",
+   "groupIds": [
+    "003688"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/nakano-fujimicho/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "仲御徒町",
+   "groupIds": [
+    "003560"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/naka-okachimachi/index.html",
+    "https://www.culture.city.taito.lg.jp/ja/facilities/00001c0000000000000200000054006f"
+   ]
+  },
+  {
+   "station": "潮見",
+   "groupIds": [
+    "003928"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/776.html"
+   ]
+  },
+  {
+   "station": "町屋",
+   "groupIds": [
+    "003302"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/machiya/index.html",
+    "https://www.tokyometro.jp/station/machiya/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "町屋駅前",
+   "groupIds": [
+    "003299"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/machiya/index.html",
+    "https://www.tokyometro.jp/station/machiya/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "町屋二丁目",
+   "groupIds": [
+    "003291"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/machiya/index.html"
+   ]
+  },
+  {
+   "station": "町田",
+   "groupIds": [
+    "004387"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.machida.tokyo.jp/kanko/miru_aso/terminalplaza.html",
+    "https://space.odakyu-sc.com/buildings/odakyu-marche-machida"
+   ]
+  },
+  {
+   "station": "調布",
+   "groupIds": [
+    "003966"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "keio-sc-chofu"
+   ],
+   "leads": []
+  },
+  {
+   "station": "長原",
+   "groupIds": [
+    "004232"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ik06-nagahara_0.pdf#page=1",
+    "https://www.tokyu.co.jp/image/information/pdf/20221118_nagahara.pdf#page=2"
+   ]
+  },
+  {
+   "station": "長沼",
+   "groupIds": [
+    "004027"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko32_naganuma.pdf#page=1"
+   ]
+  },
+  {
+   "station": "椎名町",
+   "groupIds": [
+    "003426"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/shiinamachi/",
+    "https://www.seiburailway.jp/railways/ad/ekizu/eki/202xe0.pdf#page=1"
+   ]
+  },
+  {
+   "station": "鶴川",
+   "groupIds": [
+    "004278"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://space.odakyu-sc.com/buildings/odakyu-marche-tsurukawa",
+    "https://www.odakyu.jp/station/tsurukawa/index.html"
+   ]
+  },
+  {
+   "station": "程久保",
+   "groupIds": [
+    "003950"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "天王洲アイル",
+   "groupIds": [
+    "004123"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "天空橋",
+   "groupIds": [
+    "004373"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keikyu.co.jp/visit/enjoy-haneda/hic/01.html",
+    "https://www.keikyu.co.jp/company/news/2020/20200617_20024TS.html"
+   ]
+  },
+  {
+   "station": "田園調布",
+   "groupIds": [
+    "004245"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu-tmd.co.jp/property/tokyusquare-gardensite/",
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ty08-den-en-chofu_0.pdf#page=1"
+   ]
+  },
+  {
+   "station": "田原町",
+   "groupIds": [
+    "003530"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/tawaramachi/index.html",
+    "https://www.tokyometro.jp/station/tawaramachi/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "田端",
+   "groupIds": [
+    "003335"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/972.html"
+   ]
+  },
+  {
+   "station": "田町",
+   "groupIds": [
+    "004000"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.mitsuifudosan.co.jp/corporate/news/2025/1001/",
+    "https://www.jreast.co.jp/press/2025/20251001_ho01.pdf#page=4"
+   ]
+  },
+  {
+   "station": "田無",
+   "groupIds": [
+    "003423"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-tanashi"
+   ],
+   "leads": [
+    "https://www.city.nishitokyo.lg.jp/siseizyoho/koho/kankobutsu/shiho/sihomama/2025/2025_no619.files/R07_1215_No619_11.pdf#page=1"
+   ]
+  },
+  {
+   "station": "都庁前",
+   "groupIds": [
+    "003690"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.shinjuku.lg.jp/content/kohoshinjuku20250825.pdf#page=12"
+   ]
+  },
+  {
+   "station": "都電雑司ヶ谷",
+   "groupIds": [
+    "003443"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "都立家政",
+   "groupIds": [
+    "003453"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/toritsu-kasei/"
+   ]
+  },
+  {
+   "station": "都立大学",
+   "groupIds": [
+    "004143"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/toritsu-daigaku/station/",
+    "https://www.tokyu.co.jp/area/toritsu-daigaku/"
+   ]
+  },
+  {
+   "station": "唐木田",
+   "groupIds": [
+    "004154"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/karakida/",
+    "https://www.odakyu.jp/station/karakida/homeview/"
+   ]
+  },
+  {
+   "station": "東あずま",
+   "groupIds": [
+    "003548"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東雲",
+   "groupIds": [
+    "004034"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東久留米",
+   "groupIds": [
+    "003217"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-higashikurume"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/higashi-kurume/"
+   ]
+  },
+  {
+   "station": "東京",
+   "groupIds": [
+    "003766",
+    "003785"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "echika-fit-tokyo",
+    "forum-tokyo",
+    "gransta-marunouchi",
+    "gransta-tokyo",
+    "marunouchi-oazo",
+    "midtown-yaesu",
+    "tofrom",
+    "tokyo-kitte",
+    "tokyo-station-city",
+    "yaechika"
+   ],
+   "leads": [
+    "https://www.tokyoeki-1bangai.co.jp/faq/",
+    "https://www.tokyoeki-1bangai.co.jp/faq/?anchor=1&category=item0006"
+   ]
+  },
+  {
+   "station": "東京テレポート",
+   "groupIds": [
+    "004108"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東京ビッグサイト",
+   "groupIds": [
+    "004087"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "tokyo-teleport"
+   ],
+   "leads": []
+  },
+  {
+   "station": "東京国際クルーズターミナル",
+   "groupIds": [
+    "004128"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東銀座",
+   "groupIds": [
+    "003838"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ginza-six"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/higashi-ginza/index.html",
+    "https://www.tokyometro.jp/station/higashi-ginza/index.html?ct_01f80036a6f5YbYO=1.1.90.4Qn0608c302an48f.365.xxad30wkw4k7f0j6cf42XXdf.zJ2zNSNS336J96fic0a40416.null"
+   ]
+  },
+  {
+   "station": "東向島",
+   "groupIds": [
+    "003442"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東高円寺",
+   "groupIds": [
+    "003628"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/higashi-koenji/index.html"
+   ]
+  },
+  {
+   "station": "東秋留",
+   "groupIds": [
+    "003433"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1266.html",
+    "https://www.jreast.co.jp/es/estation/stations/1266.html"
+   ]
+  },
+  {
+   "station": "東十条",
+   "groupIds": [
+    "003210"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1285.html"
+   ]
+  },
+  {
+   "station": "東小金井",
+   "groupIds": [
+    "003594"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東松原",
+   "groupIds": [
+    "003899"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/in07_higashi-matsubara.pdf#page=1"
+   ]
+  },
+  {
+   "station": "東新宿",
+   "groupIds": [
+    "003612"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/higashi-shinjuku/index.html",
+    "https://www.tokyometro.jp/station/higashi-shinjuku/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "東青梅",
+   "groupIds": [
+    "003113"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1269.html",
+    "https://www.jreast.co.jp/ko/estation/stations/1269.html"
+   ]
+  },
+  {
+   "station": "東村山",
+   "groupIds": [
+    "003220"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/higashi-murayama/",
+    "https://www.seiburailway.jp/file.jsp?id=3687#page=1"
+   ]
+  },
+  {
+   "station": "東大前",
+   "groupIds": [
+    "003481"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/todaimae/index.html",
+    "https://www.tokyometro.jp/station/todaimae/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "東大島",
+   "groupIds": [
+    "003695"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東大和市",
+   "groupIds": [
+    "003365"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/higashi-yamatoshi/"
+   ]
+  },
+  {
+   "station": "東池袋",
+   "groupIds": [
+    "003432"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "sunshine-higashi"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/higashi-ikebukuro/index.html"
+   ]
+  },
+  {
+   "station": "東池袋四丁目",
+   "groupIds": [
+    "003436"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東中神",
+   "groupIds": [
+    "003562"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1293.html"
+   ]
+  },
+  {
+   "station": "東中野",
+   "groupIds": [
+    "003549"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-higashinakano"
+   ],
+   "leads": [
+    "https://www.jred.co.jp/projects/p075.html",
+    "https://www.atre.co.jp/storage/pdf/newsrelease/801_20220818higashinakano.pdf#page=1"
+   ]
+  },
+  {
+   "station": "東長崎",
+   "groupIds": [
+    "003393"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/higashi-nagasaki/",
+    "https://www.seibu-shop.jp/floorguide/station/index_station-st03.html"
+   ]
+  },
+  {
+   "station": "東日本橋",
+   "groupIds": [
+    "003676"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東尾久三丁目",
+   "groupIds": [
+    "003284"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東府中",
+   "groupIds": [
+    "003850"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "東武練馬",
+   "groupIds": [
+    "003194"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "equia-tobunerima"
+   ],
+   "leads": [
+    "https://www.tobu-equia.com/tobunerima/",
+    "https://www.tobu-equia.com/"
+   ]
+  },
+  {
+   "station": "東伏見",
+   "groupIds": [
+    "003408"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/higashi-fushimi/"
+   ]
+  },
+  {
+   "station": "東福生",
+   "groupIds": [
+    "003282"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1304.html"
+   ]
+  },
+  {
+   "station": "東北沢",
+   "groupIds": [
+    "003880"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/higashi_kitazawa/",
+    "https://www.odakyu.jp/station/higashi_kitazawa/yard/"
+   ]
+  },
+  {
+   "station": "東陽町",
+   "groupIds": [
+    "003839"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/toyocho/index.html",
+    "https://www.tokyometro.jp/station/toppdf/toyocho.pdf#page=3"
+   ]
+  },
+  {
+   "station": "湯島",
+   "groupIds": [
+    "003558"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/yushima/index.html"
+   ]
+  },
+  {
+   "station": "等々力",
+   "groupIds": [
+    "004191"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/todoroki/station/",
+    "https://www.tokyu.co.jp/company/news/detail/417.html"
+   ]
+  },
+  {
+   "station": "内幸町",
+   "groupIds": [
+    "003842"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "hibiya-fort-tower"
+   ],
+   "leads": []
+  },
+  {
+   "station": "南阿佐ヶ谷",
+   "groupIds": [
+    "003619"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "南砂町",
+   "groupIds": [
+    "003854"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/info/files/20260328_minamisunamachi_3exit.pdf#page=1",
+    "https://www.tokyometro.jp/info/files/250331_minamisunamachi_kairyou.pdf#page=1"
+   ]
+  },
+  {
+   "station": "南新宿",
+   "groupIds": [
+    "003750"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "南千住",
+   "groupIds": [
+    "003363"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/minami-senju/index.html",
+    "https://www.tokyometro.jp/station/minami-senju/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "南多摩",
+   "groupIds": [
+    "003980"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1490.html"
+   ]
+  },
+  {
+   "station": "南大沢",
+   "groupIds": [
+    "004163"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "南町田グランベリーパーク",
+   "groupIds": [
+    "004484"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "grandberry"
+   ],
+   "leads": [
+    "https://www.tokyu-tmd.co.jp/property/grandberry-park/",
+    "https://www.tokyu-tmd.co.jp/wp-content/uploads/2025/09/newsletter-gbp-20250911.pdf#page=3"
+   ]
+  },
+  {
+   "station": "南平",
+   "groupIds": [
+    "003952"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko30_minamidaira.pdf#page=1"
+   ]
+  },
+  {
+   "station": "二子玉川",
+   "groupIds": [
+    "004177"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "futakotamagawa-rise"
+   ],
+   "leads": [
+    "https://www.tokyu-tmd.co.jp/property/rise-sc/",
+    "https://www.tokyu-tmd.co.jp/wp-content/uploads/2025/09/pressrelease-rise-20250911.pdf#page=4"
+   ]
+  },
+  {
+   "station": "二重橋前",
+   "groupIds": [
+    "003772"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://office.mec.co.jp/search/detail/011473/",
+    "https://www.tokyometro.jp/station/nijubashimae/index.html"
+   ]
+  },
+  {
+   "station": "二俣尾",
+   "groupIds": [
+    "003080"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "日の出",
+   "groupIds": [
+    "003979"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "日向和田",
+   "groupIds": [
+    "003121"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "日比谷",
+   "groupIds": [
+    "003802"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "hibiya-chante",
+    "midtown-hibiya"
+   ],
+   "leads": [
+    "https://www.hibiya.tokyo-midtown.com/jp/about/facilities/",
+    "https://www.hibiya.tokyo-midtown.com/jp/access/"
+   ]
+  },
+  {
+   "station": "日暮里",
+   "groupIds": [
+    "003417"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ecute-nippori"
+   ],
+   "leads": [
+    "https://new-www.keisei.co.jp/keisei/tetudou/accessj/nippori.php",
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/nippori.php"
+   ]
+  },
+  {
+   "station": "日本橋",
+   "groupIds": [
+    "003756"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "nihonbashi-takashimaya"
+   ],
+   "leads": [
+    "https://www.takashimaya.co.jp/nihombashi/departmentstore/access/",
+    "https://mitsui-shopping-park.com/urban/muromachi/"
+   ]
+  },
+  {
+   "station": "日野",
+   "groupIds": [
+    "003779"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1328.html",
+    "https://www.city.hino.lg.jp/_res/projects/default_project/_page_/001/022/038/1031_fin_master_hino_hcg.pdf#page=4"
+   ]
+  },
+  {
+   "station": "入谷",
+   "groupIds": [
+    "003469"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/iriya/index.html",
+    "https://www.tokyometro.jp/station/iriya/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "乃木坂",
+   "groupIds": [
+    "003868"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/nogizaka/index.html",
+    "https://www.city.minato.tokyo.jp/documents/5645/63.pdf#page=5"
+   ]
+  },
+  {
+   "station": "馬喰横山",
+   "groupIds": [
+    "003675"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "馬喰町",
+   "groupIds": [
+    "003668"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "馬込",
+   "groupIds": [
+    "004248"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "拝島",
+   "groupIds": [
+    "003462"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/haijima/",
+    "https://www.jreast.co.jp/ko/estation/stations/1213.html"
+   ]
+  },
+  {
+   "station": "梅ヶ丘",
+   "groupIds": [
+    "003945"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.odakyu.jp/station/umegaoka/",
+    "https://www.odakyu.jp/station/umegaoka/index.html"
+   ]
+  },
+  {
+   "station": "梅屋敷",
+   "groupIds": [
+    "004319"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "梅島",
+   "groupIds": [
+    "003176"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "萩山",
+   "groupIds": [
+    "003312"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/hagiyama/",
+    "https://www.seiburailway.jp/railways/ad/ekizu/kanban/282xk0.pdf#page=1"
+   ]
+  },
+  {
+   "station": "白丸",
+   "groupIds": [
+    "003065"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/853.html"
+   ]
+  },
+  {
+   "station": "白金高輪",
+   "groupIds": [
+    "004025"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shirokane-takanawa/index.html"
+   ]
+  },
+  {
+   "station": "白金台",
+   "groupIds": [
+    "004044"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/shirokanedai/index.html"
+   ]
+  },
+  {
+   "station": "白山",
+   "groupIds": [
+    "003461"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "白糸台",
+   "groupIds": [
+    "003873"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/shiraitodai/"
+   ]
+  },
+  {
+   "station": "箱根ヶ崎",
+   "groupIds": [
+    "003180"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "幡ヶ谷",
+   "groupIds": [
+    "003791"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko03_hatagaya.pdf#page=1"
+   ]
+  },
+  {
+   "station": "八王子",
+   "groupIds": [
+    "003947"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "celeo-hachioji"
+   ],
+   "leads": [
+    "https://www.jrccd.co.jp/storage/pdf/newsrelease/tnp1260128152821.pdf#page=1",
+    "https://www.keio.co.jp/news/update/news_release/news_release2023/pdf/nr20231215_hachiojisc.pdf#page=1"
+   ]
+  },
+  {
+   "station": "八王子みなみ野",
+   "groupIds": [
+    "004082"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "八広",
+   "groupIds": [
+    "003422"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://new-www.keisei.co.jp/keisei/tetudou/accessj/yahiro.php",
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/yahiro.php"
+   ]
+  },
+  {
+   "station": "八坂",
+   "groupIds": [
+    "003287"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/yasaka/"
+   ]
+  },
+  {
+   "station": "八丁堀",
+   "groupIds": [
+    "003797"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/hatchobori/index.html",
+    "https://www.tokyometro.jp/station/hatchobori/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "八幡山",
+   "groupIds": [
+    "003836"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.setagaya.lg.jp/documents/4519/7.pdf#page=1"
+   ]
+  },
+  {
+   "station": "鳩ノ巣",
+   "groupIds": [
+    "003058"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "半蔵門",
+   "groupIds": [
+    "003729"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/hanzomon/index.html",
+    "https://mitsui-shopping-park.com/urban/muromachi/"
+   ]
+  },
+  {
+   "station": "板橋",
+   "groupIds": [
+    "003286"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.itabashi.tokyo.jp/kusei/chosha/kouyuuchi/1063767/index.html",
+    "https://www.city.itabashi.tokyo.jp/bousai/1059698/1060431/1060503/1062691.html"
+   ]
+  },
+  {
+   "station": "板橋区役所前",
+   "groupIds": [
+    "003245"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/061/941/r80216_ki_7-3.pdf#page=4",
+    "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/061/793/gh_honpen.pdf#page=4"
+   ]
+  },
+  {
+   "station": "板橋本町",
+   "groupIds": [
+    "003216"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "飯田橋",
+   "groupIds": [
+    "003595"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ecute-iidabashi"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/iidabashi/index.html",
+    "https://www.tokyometro.jp/station/iidabashi/index.html?vm=r"
+   ]
+  },
+  {
+   "station": "飛鳥山",
+   "groupIds": [
+    "003256"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "飛田給",
+   "groupIds": [
+    "003916"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "尾久",
+   "groupIds": [
+    "003278"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/367.html"
+   ]
+  },
+  {
+   "station": "尾山台",
+   "groupIds": [
+    "004205"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "百草園",
+   "groupIds": [
+    "003936"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/ko28_mogusaen/"
+   ]
+  },
+  {
+   "station": "氷川台",
+   "groupIds": [
+    "003261"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/hikawadai/index.html",
+    "https://www.tokyometro.jp/station/hikawadai/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "表参道",
+   "groupIds": [
+    "003883"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "echika-omotesando"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/omote-sando/index.html"
+   ]
+  },
+  {
+   "station": "品川",
+   "groupIds": [
+    "004095"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-shinagawa",
+    "ecute-shinagawa",
+    "shinagawa-intercity"
+   ],
+   "leads": [
+    "https://media.jreast.co.jp/articles/771",
+    "https://www.atre.co.jp/storage/pdf/newsrelease/46_20070815shinagawa.pdf#page=5"
+   ]
+  },
+  {
+   "station": "品川シーサイド",
+   "groupIds": [
+    "004182"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "浜松町",
+   "groupIds": [
+    "003949"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jred.co.jp/projects/p134.html",
+    "https://www.jreast.co.jp/press/2024/20240722_ho01.pdf#page=7"
+   ]
+  },
+  {
+   "station": "浜町",
+   "groupIds": [
+    "003706"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "浜田山",
+   "groupIds": [
+    "003763"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/in11_hamadayama.pdf#page=1"
+   ]
+  },
+  {
+   "station": "不動前",
+   "groupIds": [
+    "004114"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/image/news/pdf/120627-1-1.pdf#page=1"
+   ]
+  },
+  {
+   "station": "富士見ヶ丘",
+   "groupIds": [
+    "003736"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "富士見台",
+   "groupIds": [
+    "003349"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-fujimidai"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/fujimidai/"
+   ]
+  },
+  {
+   "station": "布田",
+   "groupIds": [
+    "003975"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko17_fuda.pdf#page=1"
+   ]
+  },
+  {
+   "station": "府中",
+   "groupIds": [
+    "003821"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko24_fuchu.pdf#page=1"
+   ]
+  },
+  {
+   "station": "府中競馬正門前",
+   "groupIds": [
+    "003856"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "府中本町",
+   "groupIds": [
+    "003876"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "浮間舟渡",
+   "groupIds": [
+    "003107"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "武蔵引田",
+   "groupIds": [
+    "003395"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1533.html",
+    "https://www.city.akiruno.tokyo.jp/cmsfiles/contents/0000006/6942/R6siseikai3.pdf#page=9"
+   ]
+  },
+  {
+   "station": "武蔵関",
+   "groupIds": [
+    "003419"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-musashiseki"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/musashi-seki/",
+    "https://www.seibu-shop.jp/floorguide/station/index_station-st57.html"
+   ]
+  },
+  {
+   "station": "武蔵境",
+   "groupIds": [
+    "003590"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-musashisakai"
+   ],
+   "leads": [
+    "https://www.jrccd.co.jp/storage/pdf/newsrelease/tnp1260929101131.pdf#page=1"
+   ]
+  },
+  {
+   "station": "武蔵五日市",
+   "groupIds": [
+    "003372"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1524.html"
+   ]
+  },
+  {
+   "station": "武蔵砂川",
+   "groupIds": [
+    "003404"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/musashi-sunagawa/",
+    "https://www.seiburailway.jp/railways/ad/ekizu/kanban/292xk0.pdf#page=1"
+   ]
+  },
+  {
+   "station": "武蔵小金井",
+   "groupIds": [
+    "003600"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/hachioji/info/090903/musashikoganei_press.pdf#page=1"
+   ]
+  },
+  {
+   "station": "武蔵小山",
+   "groupIds": [
+    "004133"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/musashi-koyama/station/",
+    "https://www.tokyu.co.jp/company/news/pdf/170814-1.pdf#page=1"
+   ]
+  },
+  {
+   "station": "武蔵新田",
+   "groupIds": [
+    "004317"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/musashi-nitta/station/"
+   ]
+  },
+  {
+   "station": "武蔵増戸",
+   "groupIds": [
+    "003383"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "武蔵大和",
+   "groupIds": [
+    "003231"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/musashi-yamato/"
+   ]
+  },
+  {
+   "station": "武蔵野台",
+   "groupIds": [
+    "003891"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko21_musashinodai.pdf#page=1"
+   ]
+  },
+  {
+   "station": "福生",
+   "groupIds": [
+    "003300"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1376.html"
+   ]
+  },
+  {
+   "station": "分倍河原",
+   "groupIds": [
+    "003853"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko25_bubaigawara.pdf#page=1",
+    "https://www.jreast.co.jp/estation/stations/1385.html"
+   ]
+  },
+  {
+   "station": "平井",
+   "groupIds": [
+    "003561"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://shapo.jrtk.jp/hirai/shop/access.jsp",
+    "https://shapo.jrtk.jp/hirai/shop/floor.jsp"
+   ]
+  },
+  {
+   "station": "平山城址公園",
+   "groupIds": [
+    "003990"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "平和台",
+   "groupIds": [
+    "003228"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/heiwadai/index.html",
+    "https://www.tokyometro.jp/station/heiwadai/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "平和島",
+   "groupIds": [
+    "004294"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "片倉",
+   "groupIds": [
+    "004038"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/447.html",
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko48_keio-katakura.pdf#page=1"
+   ]
+  },
+  {
+   "station": "保谷",
+   "groupIds": [
+    "003271"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-hoya"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railways/fillute/course/202508-01/",
+    "https://www.library.city.nishitokyo.lg.jp/images/upload/toshokandayori030p2.pdf#page=1"
+   ]
+  },
+  {
+   "station": "宝町",
+   "groupIds": [
+    "003796"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "方南町",
+   "groupIds": [
+    "003751"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/honancho/index.html"
+   ]
+  },
+  {
+   "station": "豊洲",
+   "groupIds": [
+    "003951"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "toyosu-bayside"
+   ],
+   "leads": [
+    "https://www.mitsuifudosan.co.jp/corporate/news/2026/0311/",
+    "https://www.city.koto.lg.jp/103010/bunkasports/kanko/spot/rinkaitoyosu.html"
+   ]
+  },
+  {
+   "station": "豊田",
+   "groupIds": [
+    "003921"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "豊島園",
+   "groupIds": [
+    "003305"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/toshimaen/"
+   ]
+  },
+  {
+   "station": "北綾瀬",
+   "groupIds": [
+    "003162"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.mitsuifudosan.co.jp/corporate/news/2025/0423/",
+    "https://www.tokyometro.jp/station/kita-ayase/index.html"
+   ]
+  },
+  {
+   "station": "北参道",
+   "groupIds": [
+    "003780"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kita-sando/index.html",
+    "https://www.tokyometro.jp/station/kita-sando/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "北赤羽",
+   "groupIds": [
+    "003130"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "北千住",
+   "groupIds": [
+    "003260"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "equia-kitasenju",
+    "lumine-kitasenju"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/kita-senju/index.html",
+    "https://media.jreast.co.jp/articles/3136"
+   ]
+  },
+  {
+   "station": "北千束",
+   "groupIds": [
+    "004212"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "北池袋",
+   "groupIds": [
+    "003315"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/corporate/enterprise/related_business/commerce/index.html"
+   ]
+  },
+  {
+   "station": "北八王子",
+   "groupIds": [
+    "003841"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/583.html"
+   ]
+  },
+  {
+   "station": "北品川",
+   "groupIds": [
+    "004125"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "北府中",
+   "groupIds": [
+    "003771"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "北野",
+   "groupIds": [
+    "004007"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "堀切",
+   "groupIds": [
+    "003297"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "堀切菖蒲園",
+   "groupIds": [
+    "003273"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "本郷三丁目",
+   "groupIds": [
+    "003546"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/hongo-sanchome/index.html"
+   ]
+  },
+  {
+   "station": "本駒込",
+   "groupIds": [
+    "003441"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/hon-komagome/index.html",
+    "https://www.tokyometro.jp/station/hon-komagome/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "本所吾妻橋",
+   "groupIds": [
+    "003538"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "本蓮沼",
+   "groupIds": [
+    "003193"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "麻布十番",
+   "groupIds": [
+    "003941"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/azabu-juban/index.html",
+    "https://www.tokyometro.jp/station/azabu-juban/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "末広町",
+   "groupIds": [
+    "003586"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/suehirocho/yardmap/index.html",
+    "https://www.tokyometro.jp/station/suehirocho/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "万願寺",
+   "groupIds": [
+    "003829"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "明治神宮前",
+   "groupIds": [
+    "003844"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.metro-pro.jp/app/files/%E3%80%90NewsRelease%E3%80%91%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE%E5%89%8D%E3%83%A1%E3%83%88%E3%83%AD%E3%83%94%E3%82%A2%E3%80%8C%E3%83%AD%E3%83%BC%E3%82%BD%E3%83%B3%E3%80%8D%E6%A7%98.pdf#page=2"
+   ]
+  },
+  {
+   "station": "明大前",
+   "groupIds": [
+    "003846"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko06in08_meidaimae.pdf#page=1"
+   ]
+  },
+  {
+   "station": "面影橋",
+   "groupIds": [
+    "003509"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "木場",
+   "groupIds": [
+    "003840"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kiba/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "目黒",
+   "groupIds": [
+    "004072"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "atre-meguro"
+   ],
+   "leads": [
+    "https://www.yurindo.co.jp/store/tokyo-meguro/",
+    "https://www.yurindo.co.jp/store/tokyo-meguro/info/"
+   ]
+  },
+  {
+   "station": "目白",
+   "groupIds": [
+    "003470"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1553.html"
+   ]
+  },
+  {
+   "station": "門前仲町",
+   "groupIds": [
+    "003818"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/monzen-nakacho/index.html",
+    "https://www.tokyometro.jp/station/monzen-nakacho/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "野方",
+   "groupIds": [
+    "003473"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "矢口渡",
+   "groupIds": [
+    "004329"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/yaguchi-no-watashi/",
+    "https://www.tokyu.co.jp/area/yaguchi-no-watashi/station/"
+   ]
+  },
+  {
+   "station": "矢川",
+   "groupIds": [
+    "003733"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1571.html"
+   ]
+  },
+  {
+   "station": "矢野口",
+   "groupIds": [
+    "004032"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/1591.html"
+   ]
+  },
+  {
+   "station": "有楽町",
+   "groupIds": [
+    "003795"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ecute-yurakucho",
+    "forum-tokyo",
+    "midtown-hibiya"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/yurakucho/index.html"
+   ]
+  },
+  {
+   "station": "有明",
+   "groupIds": [
+    "004064"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "有明テニスの森",
+   "groupIds": [
+    "004037"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "祐天寺",
+   "groupIds": [
+    "004050"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu-store.co.jp/shop/detail.html?pdid=184",
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ty04-yutenji_0.pdf#page=1"
+   ]
+  },
+  {
+   "station": "用賀",
+   "groupIds": [
+    "004109"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/yoga/",
+    "https://www.tokyu.co.jp/area/yoga/station/"
+   ]
+  },
+  {
+   "station": "要町",
+   "groupIds": [
+    "003361"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/kanamecho/index.html",
+    "https://www.tokyometro.jp/station/kanamecho/index.html?ct_01f80036a6f5YbYO=1.1.90.Ccp_M5I0OYZvfKFl.365.Csp_M5I0OYZvfKFl.C8p_M5I0OYZvfKFl.null"
+   ]
+  },
+  {
+   "station": "落合",
+   "groupIds": [
+    "003523"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/ochiai/index.html",
+    "https://www.tokyometro.jp/station/ochiai/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "落合南長崎",
+   "groupIds": [
+    "003448"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "立会川",
+   "groupIds": [
+    "004244"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "立川",
+   "groupIds": [
+    "003634"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ecute-tachikawa",
+    "granduo-tachikawa",
+    "lumine-tachikawa"
+   ],
+   "leads": [
+    "https://www.granduo.jp/tachikawa/",
+    "https://media.jreast.co.jp/articles/3138"
+   ]
+  },
+  {
+   "station": "立川南",
+   "groupIds": [
+    "003649"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "立川北",
+   "groupIds": [
+    "003617"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "立飛",
+   "groupIds": [
+    "003499"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://mfshogyo.mitsuifudosan.co.jp/popup/tachikawa/index.html",
+    "https://mitsui-shopping-park.com/lalaport/tachikawa/access/train_bus.html"
+   ]
+  },
+  {
+   "station": "流通センター",
+   "groupIds": [
+    "004285"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "溜池山王",
+   "groupIds": [
+    "003810"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/tameike-sanno/index.html"
+   ]
+  },
+  {
+   "station": "両国",
+   "groupIds": [
+    "003646",
+    "003654"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://misa.jrtk.jp/edonoren/",
+    "https://map.jrtk.jp/edonoren/"
+   ]
+  },
+  {
+   "station": "緑が丘",
+   "groupIds": [
+    "004210"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/midorigaoka/station/"
+   ]
+  },
+  {
+   "station": "恋ヶ窪",
+   "groupIds": [
+    "003520"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/koigakubo/",
+    "https://www.city.kokubunji.tokyo.jp/_res/projects/default_project/_page_/001/022/994/shiryou01.pdf#page=23"
+   ]
+  },
+  {
+   "station": "練馬",
+   "groupIds": [
+    "003328"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-nerima"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railways/ad/ekizu/eki/206be0.pdf#page=1",
+    "https://www.city.nerima.tokyo.jp/kusei/koho/kuho/backnumber/2026/20260821.files/page7.pdf#page=1"
+   ]
+  },
+  {
+   "station": "練馬高野台",
+   "groupIds": [
+    "003314"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "emio-nerimatakanodai"
+   ],
+   "leads": [
+    "https://www.seiburailway.jp/railway/station/nerima-takanodai/"
+   ]
+  },
+  {
+   "station": "練馬春日町",
+   "groupIds": [
+    "003243"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "蓮根",
+   "groupIds": [
+    "003140"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "蓮沼",
+   "groupIds": [
+    "004323"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyu.co.jp/area/hasunuma/"
+   ]
+  },
+  {
+   "station": "六郷土手",
+   "groupIds": [
+    "004399"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keikyu.co.jp/visit/magazine/pdf/local_vol25.pdf#page=13",
+    "https://www.keikyu.co.jp/cp/sumikko10th/data/stamprally.pdf#page=1"
+   ]
+  },
+  {
+   "station": "六町",
+   "groupIds": [
+    "003133"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": []
+  },
+  {
+   "station": "六本木",
+   "groupIds": [
+    "003892"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "roppongi-hills",
+    "tokyo-midtown-roppongi"
+   ],
+   "leads": []
+  },
+  {
+   "station": "六本木一丁目",
+   "groupIds": [
+    "003884"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [
+    "ark-hills",
+    "azabudai-central-walk",
+    "todaimae"
+   ],
+   "leads": [
+    "https://www.tokyometro.jp/station/roppongi-itchome/index.html",
+    "https://www.tokyometro.jp/station/roppongi-itchome/index.html?stationYardmap=Transit"
+   ]
+  },
+  {
+   "station": "和泉多摩川",
+   "groupIds": [
+    "004105"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://space.odakyu-sc.com/buildings/odakyu-marche-izumitamagawa",
+    "https://www.odakyu.jp/station/izumi_tamagawa/"
+   ]
+  },
+  {
+   "station": "糀谷",
+   "groupIds": [
+    "004349"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.keikyu.co.jp/resource_pastnews/pdf/company/news/2017/20171129HP_17187NS.pdf#page=3"
+   ]
+  },
+  {
+   "station": "茗荷谷",
+   "groupIds": [
+    "003484"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.tokyometro.jp/station/myogadani/index.html"
+   ]
+  },
+  {
+   "station": "鶯谷",
+   "groupIds": [
+    "003460"
+   ],
+   "lookup": "searched",
+   "verifiedRecordIds": [],
+   "leads": [
+    "https://www.jreast.co.jp/estation/stations/209.html",
+    "https://www.jreast.co.jp/ko/estation/stations/209.html"
+   ]
+  }
+ ]
+}

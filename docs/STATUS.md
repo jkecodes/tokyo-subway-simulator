@@ -171,3 +171,6 @@ Report format (one row per reproducible result):
 
 ### Kanda transfer follow-up (also present in this candidate)
 `codex/tokyo-kanda-transfer` builds on `6aa8d336`. JR's three services now share the Kanda paid-area marker; Metro G13 remains across two fare gates. The route follows mapped passenger circulation in both directions, with eight selectable platform faces and a real waiting/boarding handoff. Open the Kanda station-area sheet from the station picker. See [Kanda source notes and limits](stations/kanda-transfer.md). This is **one** station, not completion of Tokyo; JR-only equipment selection is not proof of an end-to-end accessible Metro transfer.
+
+### Station commerce evidence handoff (standalone branch)
+`codex/tokyo-mall-link-inventory` adds a [source audit and staged modeling queue](stations/station-commerce.md) against eedb6fc, not a world integration or gate change. 652 station names / 657 Tokyo geography groups reviewed in discovery; 121 evidence cases, 139 linked endpoints, 90 geographic groups represented. Remaining candidate URLs and unresolved geography are not verified links. Independent QA should distinguish real destinations from rail transfers, test both directions on each later implementation, and never mark this data-only branch as 121 playable paths.
