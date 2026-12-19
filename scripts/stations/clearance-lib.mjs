@@ -1,4 +1,5 @@
 // Headless, geometric clearance audit of every platform the game builds (docs/stations/clearance-audit.md).
+// Importing it patches Batch and Station prototypes to record primitives: use it in its own process.
 // No renderer and no pixels: Station is built with its Batch primitives recorded as boxes in
 // course-local metres (d along the track, x to the right, y above the railhead), and checked
 // against the stair, its landing, the platform edges, the walls, the walkway and the train envelope.
@@ -204,7 +205,6 @@ export function stairVolumeFindings(m){
     let worst=0
     for(let d=Math.max(p.d0,spec.d-LIMITS.landing);d<=Math.min(p.d1,spec.d+spec.run)+1e-9;d+=.1){
       const t=tread(d),lo=t+.12,hi=t+LIMITS.headroom
-      const o=Math.min(overlap(p.y0,p.y1,lo,hi),p.y1-p.y0>.001?Infinity:1)
       if(overlap(p.y0,p.y1,lo,hi)>LIMITS.eps)worst=Math.max(worst,Math.min(overlap(p.y0,p.y1,lo,hi),overlap(p.x0,p.x1,spec.x-hw,spec.x+hw)))
     }
     if(worst>LIMITS.eps)out.push({station:label(m),category:'stair-volume',object:`${p.tag}/${p.shape}:${p.key}`,blocks:p.d1<spec.d?'stair landing headroom':'stair headroom',overlap:r2(worst),d:r2(p.d0-m.st.d),x:r2(p.x0),y:r2(p.y0-f)})
@@ -443,3 +443,12 @@ export async function auditAccess({filter}={}){
   }
   return {runs,findings}
 }
+
+// ---- known exceptions ------------------------------------------------------------------------
+/** Findings that cannot be fixed by placement code. Each is matched by category and station label
+ * prefix; the reason is printed with it. docs/stations/clearance-audit.md lists them. */
+export const KNOWN=[
+  {category:'terrain',stations:['四ツ谷','赤坂見附','目黒'],reason:'running-tunnel / station roof above the DEM from the course profile; being fixed in the course data by another session (src/course.ts and public/data/courses.json are out of scope here)'},
+  {category:'terrain',stations:['たまプラーザ','八王子みなみ野','大宮','川崎','洗足','大岡山','反町','日吉','用賀','三軒茶屋','西小山','武蔵小山','南砂町','洋光台'],reason:'underground platform whose rail profile (course data) puts the station roof above the DEM: fixing it means changing the rail profile, which this audit may not edit'}
+]
+export const known=f=>KNOWN.find(k=>k.category===f.category&&k.stations.some(s=>f.station.startsWith(s+' ')||f.station===s))
