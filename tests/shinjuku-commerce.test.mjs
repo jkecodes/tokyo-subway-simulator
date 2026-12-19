@@ -30,3 +30,8 @@ test('no fictional escalator through the store: basement and elevated deck are d
  const w=new CommerceWalk(basement.site,basement.end);walk(w,basement.site.guide);assert.equal(w.near,undefined)
  assert(w.dist(F.takashimaya.anchors.lift)>20);const r=new CommerceWalk(deck.site,deck.end);walk(r,deck.site.guide);assert.equal(r.near,undefined);assert(r.travel>=99&&r.travel<120)
 })
+
+test('all Shinjuku public landings and facility places carry Traditional Chinese wayfinding',()=>{
+ for(const s of shinjukuSites){assert.match(s.zh,/新宿/);for(const e of s.ends){assert(e.zh&&e.gateEn&&e.gateZh)}for(const p of s.points)assert(p.zh)}
+ assert.match(shinjukuSites[0].points.find(p=>p.en.includes('no playable')).zh,/不可搭車/)
+})

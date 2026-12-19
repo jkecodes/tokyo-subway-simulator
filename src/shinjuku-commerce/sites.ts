@@ -22,5 +22,18 @@ const f13:CommerceSite={id:'takashimaya-basement',title:'新宿高島屋 地下�
 const terrace:CommerceSite={id:'takashimaya-deck',title:'新宿高島屋 2階JR口',en:'Takashimaya · JR deck',source:'https://www.takashimaya.co.jp/shinjuku/wheelchair/',floor:F.terrace.floor,openAir:true,
  guide:F.terrace.paths['jr:door'],ends:[end('J17','J','新宿','Shinjuku','JR 新南改札',c.jr,Math.PI)],
  points:[mark(c.jr,'新南改札','New South gate','hall'),mark([53,6],'2階デッキ　高島屋方面','2F deck · Takashimaya'),mark(c.door,'高島屋　2階JR口','Takashimaya · 2F JR entrance','shop')],elevation:()=>0,decorate:scene=>decorate(scene,'deck',F.terrace.floor,()=>0)}
-export const shinjukuSites=[sub,f13,terrace]
+// Optional locale fields are consumed by the shared commerce panel. Physical in-station
+// signage keeps Japanese + English, as on the existing station and arcade fixtures.
+function localize(site:CommerceSite,zh:string,ends:([string,string,string])[],places:string[]){
+ if(ends.length!==site.ends.length||places.length!==site.points.length)throw Error('Missing Shinjuku wayfinding translation')
+ Object.assign(site,{zh});site.ends.forEach((e,i)=>{const [zh,gateEn,gateZh]=ends[i];Object.assign(e,{zh,gateEn,gateZh})})
+ site.points.forEach((p,i)=>Object.assign(p,{zh:places[i]}));return site
+}
+export const shinjukuSites=[
+ localize(sub,'新宿 Subnade 地下街',[['新宿','JR East Gate','JR 東側閘口'],['新宿','Marunouchi East Gate','丸之內線東側閘口'],['新宿三丁目','Isetan-side gate','伊勢丹方向閘口']],
+  ['JR 東側閘口','丸之內線新宿站','B10：下樓通往地下街','新宿 Subnade 地下街 B1','往西武新宿站','1、2 號出口旁公共通道（不可搭車）','伊勢丹方向閘口']),
+ localize(f13,'新宿高島屋地下鐵入口',[['新宿三丁目','Takashimaya-side gate','高島屋方向閘口']],
+  ['高島屋方向地鐵閘口','E8 地面出口與百貨地下入口岔路','高島屋 B1 地下鐵入口','往 E8 地面電梯']),
+ localize(terrace,'新宿高島屋 2 樓 JR 入口',[['新宿','JR New South Gate','JR 新南閘口']],
+  ['JR 新南閘口','2 樓空橋，往高島屋','高島屋 2 樓 JR 入口'])]
 export const arcadeSideWalk=join(p['b10:arc'],p['arc:west'],p['west:seibu'])
