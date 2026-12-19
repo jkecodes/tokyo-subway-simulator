@@ -345,4 +345,5 @@ Report format (one row per reproducible result):
 - **JJ 上野–日暮里：** 從 OSM（JR東北本線／常磐線／常磐快速線的軌道，平行軌合併）重畫，與 p20 的日暮里–北千住合成一個 `reroutes` 項目（上野→北千住，經日暮里），日暮里站移到 OSM 上的真實位置（原本離真實位置 176 m），上野端 500 m、北千住端 900 m 用平滑曲線接回月台。上野–日暮里 1.76 km → 約 1.94 km；整段（含 p20）+1604.2 m。clearance 測試沒放寬、全數通過。
 - **鶯谷：** 不是 JJ 的停靠站；遊戲裡只有 JK 有鶯谷，月台座標離 JJ 軌道 140 m（JK 自己的路徑在這一帶離真實軌道約 100 m），所以下一站牌的「通過」清單沒有變。
 - 重跑 `tunnel-cover.mjs` 與 `tunnel-over-ground.mjs`：露出地面 0.15 km、同樣 2 段（京急空港線），JJ 沒有；坡度 <5%（`tests/jj-nippori-kitasenju.test.mjs`）。測試常數：全網長度 +1604.2 m（相對 p19）。
+- 瀏覽器截圖：`docs/stations/p21/katsuura.webp`（勝浦站名牌本體，無符號框）、`nippori.webp`（日暮里月台）；`name-boards-browser.mjs` 加了 `TURN`／`TILT` 轉視角。
 - **沒做到／沒測到：** 高程沿用舊剖面按長度拉伸，沒有重取 DEM；日暮里站移動後的出口／周邊、列車實際進出站流程未實測。

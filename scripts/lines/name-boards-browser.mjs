@@ -31,14 +31,8 @@ for(const [code,index,label] of stops){
     const mode=await p.evaluate(()=>window.__g.world.mode)
     assert.equal(mode,'platform')
     await tick(.5)
-    if(process.env.FACE){ // aim at the nearest 駅名標 (name board texture 1536x320) so the board itself is in frame
-      const found=await p.evaluate(()=>{const w=window.__g.world,boards=[];w.scene.updateMatrixWorld(true)
-        w.scene.traverse(o=>{const img=o.material?.map?.image;if(o.isMesh&&img&&img.width===1536&&img.height===320)boards.push(o)})
-        const cam=w.camera.getWorldPosition(new w.camera.position.constructor());let best,bd=1e9
-        for(const o of boards){const q=o.getWorldPosition(new w.camera.position.constructor()),d=q.distanceTo(cam);if(d<bd){bd=d;best=q}}
-        if(!best)return null
-        w.rot={x:Math.atan2(-(best.x-cam.x),-(best.z-cam.z)),y:Math.atan2(best.y-cam.y,Math.hypot(best.x-cam.x,best.z-cam.z))};return {n:boards.length,dist:bd}})
-      console.log('name boards',found);await tick(.3)
+    if(process.env.TURN){ // turn the view by TURN radians (yaw) and tilt by TILT so a 駅名標 is in frame
+      await p.evaluate(([t,u])=>{const w=window.__g.world;w.rot={x:w.rot.x+t,y:w.rot.y+u}},[+process.env.TURN,+(process.env.TILT||0)]);await tick(.3)
     }
     await p.screenshot({path:resolve(dir,label+'.png')})
     console.log(code,index,here,'platform view captured',label,errors.length?errors:'')
