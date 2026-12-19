@@ -267,3 +267,11 @@ Report format (one row per reproducible result):
 - 程式 SHA `ac48a3cfab4eddbfc0ca79d08a4b1533a9841f51`；npm test 537/537、build 成功；**截圖 0 張**（本環境沒有瀏覽器），實玩交給 Muse。
 - **待 Muse QA：** 銀座 A9／A3 與渋谷 A8／A6b 出口頂端（白天和夜間）；目黒月台在 390×844 與桌面，含從 N/I 方向進站；中目黒站名牌和方向牌；小地圖三語；渋谷 F 往橫濱方向牌。另需回歸：售票機 G08↔G09、#5 站名牌、#6 五站站體。
 - **未解決：** 四ツ谷 1、赤坂見附 C/D、目黒兩個 OSM 出口附近，隧道頂高出地面（軌道高程問題）；83 個出口的道路寬度是估計值；建築物入口型只有 9 個；手機效能沒量過。
+
+### 整合 p11（branch `claude/p11-integrated`，基於 `codex/tokyo-integrated-p8@548f7013a22efc7995a4c49914d6ff4701adc1ca`）
+- 把 `claude/p10-announcements@f85fe7cfcca531bae8456d8f165436587fb8a97a` 合進 ChatGPT 的售票／商場通道整合版（p8 已在裡面）。沒有衝突，保留兩邊歷史，沒有 rebase 或 squash。
+- p10 帶進三項：**全站穿模檢查**（docs/stations/clearance-audit.md；擋樓梯的柱子、四線站列車穿月台、步行通道穿牆都已修）、**隧道頂與地下站高出地面**（docs/infrastructure/tunnel-cover.md；18 站，含四ツ谷、赤坂見附、目黒）、**車內廣播**（docs/pa/announcement-voice.md；644 站與路線名用假名唸，不論介面語言一律先日文再英文）。
+- 審查 548f701：兩邊只改一邊的檔案都完整保留；4 個檔案為了接上而調整（閘門讀卡改成須經錢包核准才放行，變嚴格；G08↔G09 IC 用既有的 icFare ¥178，沒有新金額）。
+- npm test 595/595、build 成功；**本環境沒有瀏覽器，未實玩、未聽過廣播**。
+- **待 Muse QA：** ChatGPT 的 11 條實走在這版重跑；穿模修正後的京橋、六本木、二子玉川、御茶ノ水月台；四ツ谷、赤坂見附、目黒出口附近地面；廣播唸法（三田、大門、蓮根）與切換介面語言時廣播不變。
+- **仍未修：** 全線約 34 km 隧道頂仍高出地面（山區線、丸ノ內線其他段、東西線）；A8 出地面後小地圖可能仍寫 Platform（ChatGPT 回報）。
