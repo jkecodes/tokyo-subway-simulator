@@ -279,3 +279,9 @@ Report format (one row per reproducible result):
 - npm test 595/595、build 成功；**本環境沒有瀏覽器，未實玩、未聽過廣播**。
 - **待 Muse QA：** ChatGPT 的 11 條實走在這版重跑；穿模修正後的京橋、六本木、二子玉川、御茶ノ水月台；四ツ谷、赤坂見附、目黒出口附近地面；廣播唸法（三田、大門、蓮根）與切換介面語言時廣播不變。
 - **仍未修：** 全線約 34 km 隧道頂仍高出地面（山區線、丸ノ內線其他段、東西線）；A8 出地面後小地圖可能仍寫 Platform（ChatGPT 回報）。
+
+### 整合 p14（branch `claude/p14-integrated`，基於 `codex/tokyo-musashi-kosugi-access@7feb9302e07b300b472b86f6dcb5d47fd1fd0088`）
+- 包含：ChatGPT 的快捷鍵與面板操作（`codex/tokyo-integrated-p10-controls@4a91ca4`）、武藏小杉出口與轉乘、`claude/p12-trackside@f045701`（路景：架線只在架空線、圍欄、高架隔音牆、示意號誌與速限牌、電線桿與行道樹；docs/scenery/trackside.md）、`claude/p13-platform-fixes@ac0026e`（月台列車不再在視線內突然出現或消失、月台物件碰撞；docs/platform-fixes.md）、`claude/p13-next-stop@d6fbece`（大崎下一站：JS 補西大井、新川崎，加快速／特別快速；JJ 新橋、JF 稲毛／都賀／四街道／物井；docs/next-stop-signs.md）、小地圖各種步行模式都有圖（docs/pov-map.md）。
+- 程式 SHA `f1b1e4690b27b4e4bfaab53276142e2bffefe471`；npm test 691/691、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **待 Muse QA：** 路景外觀與效能；月台站久一點看列車進出（有些班次最多晚約 50 秒，屬預期）；碰撞（柱子、長椅、販賣機）且樓梯、車門、閘門仍可通過；大崎站名牌（恵比寿 ← 大崎 → 西大井）與快速通過西大井；小地圖在出口、轉乘、地面、澀谷都有圖；G06 下車後等下一班 P190。
+- **仍未修：** JS 横浜–戸塚走錯軌道；JC 信濃町／代々木應移除；部分 JR 站缺；約 34 km 隧道頂高出地面；新宿地下街與百貨連通未可走（Subnade 分支待合併）。
