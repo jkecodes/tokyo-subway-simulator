@@ -45,3 +45,16 @@ test('Shinjuku express pass-through keeps the following call and hides door cues
   assert.equal(lcd.stops[lcd.nextStopIndex].nameJa, sim.target.stop.name)
   assert.equal(lcd.stops[lcd.nextStopIndex].skipped, false)
 })
+
+test('boarding one stop before the terminus still shows the stations already run through', () => {
+  const course = new Course(network.G, 1, tracks)
+  const n = course.stations.length
+  const sim = new Simulation(course, {line: network.G, start: course.stations[n - 2].i, dir: 1}, 'ride')
+  const lcd = simulationToLcd(sim)
+  assert.ok(lcd.stops.length >= 8, 'more than the boarding stop and the terminus')
+  assert.equal(lcd.stops[0].nameJa, course.stations[0].stop.name, 'the route starts at the line origin')
+  assert.equal(lcd.stops.at(-1).nameJa, sim.final.stop.name)
+  assert.equal(lcd.stops[lcd.currentStopIndex].nameJa, sim.current.stop.name)
+  assert.equal(lcd.stops[lcd.nextStopIndex].nameJa, sim.target.stop.name)
+  assert.ok(lcd.stops.slice(0, lcd.currentStopIndex).every(s => !s.skipped), 'stops already made are calls, not passes')
+})

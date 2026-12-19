@@ -19,6 +19,8 @@ export interface LcdSimulationSnapshot {
   readonly final: LcdPlatform
   readonly passing: LcdPlatform | undefined
   readonly calls: readonly LcdPlatform[]
+  /** Stops the service made before the player boarded (optional; older snapshots omit it). */
+  readonly earlier?: readonly LcdPlatform[]
   readonly course: {
     readonly line: { readonly code: string; readonly color: string }
     readonly stations: readonly LcdPlatform[]
@@ -69,8 +71,11 @@ export function simulationToLcd(
   options: LcdSimulationOptions = {},
 ): LcdInput {
   const phase = presentationPhase(sim)
-  const called = new Set(sim.calls.map(p => p.index))
-  const first = sim.calls[0]?.index ?? sim.current.index
+  // The route starts where the service started, not where the player boarded: boarding one stop
+  // before the terminus must still show the stations already run through, greyed as passed.
+  const earlier = sim.earlier ?? []
+  const called = new Set([...earlier, ...sim.calls].map(p => p.index))
+  const first = earlier[0]?.index ?? sim.calls[0]?.index ?? sim.current.index
   // Course.stations is ordered in travel direction. Preserve intermediate non-calls for the map;
   // finding by Platform.index avoids assuming that itinerary indices start at course index zero.
   const route = sim.course.stations.filter(p => p.index >= first && p.index <= sim.final.index)

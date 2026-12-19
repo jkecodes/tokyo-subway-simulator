@@ -30,6 +30,8 @@ export class Simulation {
   current:Platform
   target:Platform
   calls:Platform[]
+  /** Stops this service made before the player boarded, oldest first; the in-car LCD shows them as passed. */
+  earlier:Platform[]
   final:Platform
   results:Result[]=[]
   events:(name:EventName)=>void=()=>{}
@@ -70,6 +72,7 @@ export class Simulation {
     }
     this.calls=stations.filter(st=>st.index>=start&&st.index<=this.final.index&&
       (st.index===start||st.index===this.final.index||!indices.length||indices.includes(st.i)))
+    this.earlier=stations.filter(st=>st.index<start&&(!indices.length||indices.includes(st.i)))
     this.current=this.calls[0];this.target=this.calls[1]
     this.position=stations[segment].d
     this.notch=mode==='ride'?-4:0

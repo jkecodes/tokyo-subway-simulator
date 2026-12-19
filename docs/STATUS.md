@@ -387,3 +387,7 @@ Report format (one row per reproducible result):
 - npm test 766/766、build 成功；**本環境沒有瀏覽器，未實玩**。
 - **已知限制：** 記錄只在同一次遊玩內有效；同一次遊玩中若改搭列車回到同一站，上樓仍會回到上次進來的 site。
 - **待 QA：** 西口廣場 → JR 西改札 → 進站 → 回到月台上樓按 F，應回到 JR 西改札（不是 Subnade）；J17、M08 同樣。從 JR 月台直接上樓（沒走過西口）仍進 Subnade。
+
+### p26 補：車內 LCD 在終點前一站上車只剩一站
+- JKE 回報：在終點站前一站上車，LCD 只顯示終點站一站。原因：`simulationToLcd` 的路線從玩家上車站開始。修正：`Simulation.earlier` 記下這班車在上車前已停的站，LCD 路線從該班車起點開始，已過的站照常變灰；8 格視窗邏輯沒改。測試加在 `tests/train-vision-lcd-simulation.test.mjs`。
+- npm test 767/767、build 成功；未實玩。
