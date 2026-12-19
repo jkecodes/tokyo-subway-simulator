@@ -10,7 +10,7 @@ export class PassageView{
  private cube=new T.BoxGeometry();private mats:T.Material[]=[];private batches:T.InstancedMesh[]=[];private signs:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>[]=[]
  constructor(start:End){
   this.walk=new TransferWalk(start);const s=this.scene
-  s.background=new T.Color(0xc0cbd1);s.fog=new T.FogExp2(0xb7bdbe,.012)
+  s.background=new T.Color(0x555c62);s.fog=new T.FogExp2(0xb7bdbe,.012)
   s.add(new T.HemisphereLight(0xfff7e7,0xe4d1c0,2.0))
   const light=new T.DirectionalLight(0xfff7e8,1.7);light.position.set(11,23,4);s.add(light)
   const mats=new Map<number,T.Matrix4[]>(),o=new T.Object3D()
@@ -34,8 +34,8 @@ export class PassageView{
     put(0,h+.05,width+.22,.16,Math.hypot(span,dy/n)+.05,0xe0ddcf,slope)
     // Open square at a bend, not a sealed wall across the adjoining bay.
     for(const side of [-1,1]){if(!isSpur&&Object.values(spurs).some(v=>{const p=sample(v.at);return side===v.sign&&Math.hypot(p.x-x,p.z-z)<3.3}))continue
-      if(j===0||j===n-1)continue
-      put(side*width/2,h/2,.15,h,span+.09,wall,slope);put(side*(width/2-.09),.56,.075,1.12,span+.05,0xa4aaa8,slope)
+      if(isSpur&&j<Math.ceil(2.45/span))continue
+      put(side*width/2,h/2,.15,h,span+.09,wall,slope);put(side*(width/2-.09),.56,.075,1.12,span+.05,0xa4aaa8,slope);if(j%2===0)put(side*(width/2-.095),h*.52,.018,h*.91,.025,0x929794,slope)
       put(side*(width/2-.15),1.19,.065,.055,span+.05,0xb8a17b,slope)
     }
     if(j%3===0)put(0,h-.06,.31,.06,Math.min(1.9,span),0xffedd1,slope)
@@ -47,10 +47,28 @@ export class PassageView{
   for(const [id,v] of Object.entries(spurs)){
    const p=sample(v.at),angle=p.yaw+v.sign*Math.PI/2,u={x:p.x-Math.sin(angle)*v.length,y:p.y,z:p.z-Math.cos(angle)*v.length},atrium=id==='atrium',h=atrium?8.4:3.9,w=atrium?8:4.2
    gallery(p,u,w,h,atrium?0xc3cecf:0xbaaf9d,atrium?0xd4d0bf:0xc5b3a1,true)
-   // Cap beyond the public landing; no false invitation to walk into shops.
-   box(u.x-Math.sin(angle)*1.5,u.y+h/2,u.z-Math.cos(angle)*1.5,w,h,.18,angle,atrium?0x8bafc2:0x95734f)
-   poster({x:u.x-Math.sin(angle)*1.38,y:u.y+1.7,z:u.z-Math.cos(angle)*1.38},angle,atrium?'ステーションアトリウム':'B3 出口 · ビジネスタワー',atrium?'Station Atrium · B2':'Exit B3 · Business Tower',3,.64)
+   // Keep the stopping point inside a composed space, not directly against a text plane.
+   const far={x:u.x-Math.sin(angle)*5.6,y:u.y,z:u.z-Math.cos(angle)*5.6}
+   gallery(u,far,w,h,atrium?0xc3cecf:0xbaaf9d,atrium?0xd4d0bf:0xc5b3a1)
+   const detail=(x:number,y:number,dist:number,width:number,height:number,depth:number,c:number)=>
+    box(u.x+Math.cos(angle)*x-Math.sin(angle)*dist,u.y+y,u.z-Math.sin(angle)*x-Math.cos(angle)*dist,width,height,depth,angle,c)
+   detail(0,h/2,5.58,w+.22,h,.22,atrium?0xc5dce0:0xbdad94)
+   if(atrium){
+    // Original interpretation of the B2 double-height, daylit station plaza. High glazing,
+    // reveals and rafters suggest the public volume; not a replica of shops or the skyline.
+    for(let x=-3.8;x<3.82;x+=.95){detail(x,4.9,5.38,.075,6.86,.12,0x637a84);detail(x,8.08,.8,.09,.20,9.6,0x87959b)}
+    for(const y of [1.55,3.8,6.3,7.95])detail(0,y,5.31,7.9,.085,.13,0x647983)
+    for(const side of [-1,1]){detail(side*3.7,3.95,.65,.55,7.9,.65,0xc8c7bf);detail(side*3.46,.7,3.7,.68,1.4,3.25,0xa69a88)}
+   }else{
+    // Exit B3 marker + open public vestibule, separated from unmodeled private shopping space.
+    for(const side of [-1,1]){detail(side*1.38,1.44,5.31,1.1,2.88,.08,0x879b9d);detail(side*.90,1.45,5.20,.08,2.90,.14,0x52646b);detail(side*1.4,1.14,5.13,.89,.06,.12,0xc1c0b5)}
+    detail(0,2.97,5.16,w,.16,.15,0x705943)
+   }
+   poster({x:far.x+Math.sin(angle)*.45,y:u.y+(atrium?2.8:2.38),z:far.z+Math.cos(angle)*.45},angle,atrium?'ステーションアトリウム':'B3 出口 · ビジネスタワー',atrium?'Station Atrium · B2':'Exit B3 · Business Tower',atrium?3.6:2.9,.64)
+
   }
+  // Close the walkable model boundary behind each platform transition.
+  for(const d of [0,spine.at(-1)!.d]){const p=sample(d),side=d===0?-1:1;box(p.x-side*Math.sin(p.yaw)*.65,p.y+1.65,p.z-side*Math.cos(p.yaw)*.65,5.0,3.3,.12,p.yaw,0xa3a8a4)}
   for(const d of [5,28,91,164,247,279,337,412,gateH-13,483]){
     const p=sample(d)
     for(const side of [1,-1]){
@@ -61,7 +79,7 @@ export class PassageView{
   for(const d of [gateG,gateH]){const p=sample(d);for(const side of [-1,1]){const x=p.x+Math.cos(p.yaw)*side*.69,z=p.z-Math.sin(p.yaw)*side*.69
    box(x,p.y+.47,z,.38,.94,1.40,p.yaw,0x738a91);box(x,p.y+.97,z,.4,.07,1.42,p.yaw,0x333c40);box(x,p.y+1.02,z,.26,.02,.37,p.yaw,0x35abbe)}
    const title=d===gateG?'西新橋方面改札':'虎ノ門ヒルズ駅　改札'
-   for(const side of [1,-1])poster({x:p.x+side*Math.sin(p.yaw)*.09,y:p.y+2.06,z:p.z+side*Math.cos(p.yaw)*.09},p.yaw+(side>0?0:Math.PI),title,d===gateG?'B1 · Nishi-shimbashi gate':'B2 · Toranomon Hills gate',2.55,.49)
+   for(const side of [1,-1])poster({x:p.x-side*Math.sin(p.yaw)*2.85,y:p.y+2.24,z:p.z-side*Math.cos(p.yaw)*2.85},p.yaw+(side>0?0:Math.PI),title,d===gateG?'B1 · Nishi-shimbashi gate':'B2 · Toranomon Hills gate',2.55,.49)
   }
   for(const [col,matrices] of mats){const material=new T.MeshStandardMaterial({color:col,roughness:.78,metalness:col===0x738a91?.42:.09,...(col===0xffedd1?{emissive:0xffe7bb,emissiveIntensity:.55}:{})});this.mats.push(material);const mesh=new T.InstancedMesh(this.cube,material,matrices.length);matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));s.add(mesh);this.batches.push(mesh)}
  }
