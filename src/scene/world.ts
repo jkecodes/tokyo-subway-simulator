@@ -1,3 +1,5 @@
+import {ticketSeat,sellableSeats} from '../shinkansen/seats.ts'
+import {runId,isHighSpeed,sampleFor} from '../shinkansen/catalog.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -70,7 +72,31 @@ export class RailWorld {
   car=0
   sitting=false
   /** Chosen seat in car-local coordinates while sitting. */
-  private sitAt:{side:number;z:number}|null=null
+  private sitAt:{side:number;z:number;x?:number;id?:string}|null=null
+  /** Gate handoffs set 'paid' and install both callbacks before returning control.
+   * Map-initiated scenarios never acquire a fare entitlement from practice mode. */
+  highSpeedAccess:'practice'|'paid'='practice'
+  highSpeedFare?:{canBoard:(run:string,line:string)=>boolean;canSit:(context:{run:string;line:string;position:number;carClass:'reserved'|'free';seat:string;occupied:boolean})=>boolean}
+  private hsrSample(){const line=this.course.line.code,dir=this.course.dir
+    if(!isHighSpeed(line))return
+    const s=sampleFor(line,dir,this.activeNumber??this.sim.plan.service?.id)
+    return s&&s.stock===this.course.line.train.code?s:undefined
+  }
+  get highSpeedRunId(){const s=this.hsrSample();return s&&runId(s)}
+  /** Current physical car only; caller cannot teleport to a different car or
+   * satisfy a reserved coupon with a neighbouring empty seat. */
+  tryShinkansenSeat(id:string){
+    const s=this.hsrSample();if(!s||!this.riding)return false
+    const n=this.train.carNumber(this.car),seat=ticketSeat(s,n,id)
+    if(!seat)return false
+    const anchor=this.train.cars[this.car].getObjectByName('seat '+seat.id)
+    if(!anchor||anchor.userData.seatId!==seat.id)return false
+    const context={run:runId(s),line:s.line,position:this.course.chainage(this.sim.position),carClass:seat.carClass,seat:seat.id,occupied:!!anchor.userData.occupied}
+    if(context.occupied||!(this.highSpeedAccess==='paid'?this.highSpeedFare?.canBoard(context.run,s.line)&&this.highSpeedFare.canSit(context):seat.carClass==='free'))return false
+    if(this.mode==='window')this.switchTo('passenger')
+    this.sitAt=seat;this.sitting=true;this.offset=0;this.seat=0;this.rot={x:0,y:0}
+    return true
+  }
   private aimSide=1
   get riding(){return this.mode==='passenger'||this.mode==='window'}
   get listenerCar(){return this.riding||this.mode==='platform'?this.car:0}
@@ -134,7 +160,7 @@ export class RailWorld {
   }
   private startService(r:Run){
     const st=this.footStation!
-    const old=this.sim,plan={line:this.course.line,start:st.i,dir:this.course.dir,service:{id:r.id,type:r.type,stopIndices:r.calls}}
+    const old=this.sim,plan={line:this.course.line,start:st.i,dir:this.course.dir,service:{id:isHighSpeed(r.code)?r.number:r.id,type:r.type,stopIndices:r.calls}}
     const next=new Simulation(this.course,plan,'ride')
     next.elapsed=this.clockNow-this.clockStart;next.driverAssist=old.driverAssist
     this.sim=next;this.timedRun=r;this.activeNumber=r.number;this.absent=false
@@ -352,7 +378,7 @@ export class RailWorld {
   }
   private buildTrain(){
     const sim=this.sim
-    this.train=makeTrain(this.course.line.code,sim.destination,this.activeNumber??sim.plan.train?.number??'21S',this.course.line.stops,
+    this.train=makeTrain(this.course.line.code,sim.destination,this.activeNumber??sim.plan.train?.number??(isHighSpeed(this.course.line.code)?sampleFor(this.course.line.code,this.course.dir,sim.plan.service?.id)?.number:undefined)??'21S',this.course.line.stops,
       {calls:sim.calls.map(st=>st.stop),type:sim.service,dir:this.course.dir},this.course.line.train.code)
     this.train.setInteriorCar(this.listenerCar)
     this.scene.add(...this.train.cars)
@@ -496,6 +522,7 @@ export class RailWorld {
   getOn(){
     const w=this.walker,st=this.footStation,t=this.train
     if(this.facilities.active||this.absent||!this.onPlatform||!w||!st||w.upper||!w.paid||this.sim.current.index!==st.index||Math.abs(this.sim.position-st.d)>1.25||!this.doorIsOpen(st.side)||w.x*st.side>st.edge+.65)return false
+    if(isHighSpeed(this.course.line.code)&&this.highSpeedAccess==='paid'&&(!this.highSpeedRunId||!this.highSpeedFare?.canBoard(this.highSpeedRunId,this.course.line.code)))return false
     const i=Math.floor((this.sim.position+this.course.halfTrain-w.d)/t.length)
     if(i<0||i>=t.cars.length)return false
     const z=this.carCentre(i)-w.d
@@ -522,6 +549,7 @@ export class RailWorld {
     if(this.mode==='window'&&sitting)this.switchTo('passenger')
     this.offset=0;this.seat=0;this.rot={x:0,y:0}
     // Carrying a seat to another car keeps the same side, near the middle of the car.
+    this.sitting=false;this.sitAt=null
     if(sitting)this.sitDown(from?.side??1,0)
     else{this.sitting=false;this.sitAt=null}
   }
@@ -533,6 +561,11 @@ export class RailWorld {
   }
   /** Sit on the seat nearest to `z`, preferring `side`. */
   private sitDown(side:number,z:number){
+    if(isHighSpeed(this.course.line.code)){
+      const s=this.hsrSample();if(!s)return false
+      const choices=sellableSeats(s,this.train.carNumber(this.car)).sort((a,b)=>(a.side!==side?2:0)+Math.abs(a.z-z)-(b.side!==side?2:0)-Math.abs(b.z-z))
+      return choices.some(seat=>Math.abs(seat.z-z)<1.7&&this.tryShinkansenSeat(seat.id))
+    }
     const here=this.seatsHere()
     const pick=(list:{side:number;z:number}[])=>list.reduce<{side:number;z:number}|null>(
       (best,s)=>!best||Math.abs(s.z-z)<Math.abs(best.z-z)?s:best,null)
@@ -564,6 +597,11 @@ export class RailWorld {
   /** Move along the bench to the next seat; `step` is +1 towards the viewer's right. */
   shiftSeat(step:number){
     if(!this.sitting||!this.sitAt)return false
+    if(isHighSpeed(this.course.line.code)){
+      const s=this.hsrSample();if(!s)return false
+      const seats=sellableSeats(s,this.train.carNumber(this.car)),i=seats.findIndex(q=>q.id===this.sitAt?.id),next=seats[i+Math.sign(step)]
+      return !!next&&this.tryShinkansenSeat(next.id)
+    }
     const dir=-this.sitAt.side*step
     const row=this.seatsHere().filter(s=>s.side===this.sitAt!.side).sort((a,b)=>a.z-b.z)
     const i=row.findIndex(s=>Math.abs(s.z-this.sitAt!.z)<1e-6)
@@ -737,8 +775,8 @@ export class RailWorld {
         this.point.copy(t.passenger);pitch=-.089
         if(this.sitting){
           const q=this.sitAt!
-          this.point.set(q.side*(t.width/2-.432),t.floor+1.13,q.z)
-          yaw=q.side*1.16;pitch=-.012
+          this.point.set(q.x??q.side*(t.width/2-.432),t.floor+1.13,q.z)
+          yaw=q.id?0:q.side*1.16;pitch=-.012
         }
       }
       if(mode==='window'){this.point.set(.12*this.aimSide,t.floor+1.4,t.doorPositions(this.car).at(-1)!-.08);yaw=-this.aimSide*1.32;pitch=-.04}

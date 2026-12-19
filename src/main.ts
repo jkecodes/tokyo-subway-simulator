@@ -165,7 +165,7 @@ async function init(){
     const short=place(rawDest)
     const through=rawDest!==destination.name
     document.documentElement.style.setProperty('--route',line.color)
-    const photoCode=stock.train.code,photo=commuterCard(photoCode,stock.train.series,stock.train.count)||privateCard(photoCode)||(photoCodes.has(photoCode)?'/art/photo/'+photoCode+'.webp':'')
+    const photoCode=stock.train.code,photo=(['BX','NX','NXV'].includes(photoCode)?'/art/shinkansen/'+photoCode+'.svg':'')||commuterCard(photoCode,stock.train.series,stock.train.count)||privateCard(photoCode)||(photoCodes.has(photoCode)?'/art/photo/'+photoCode+'.webp':'')
     const title=lineName(host.code)
     const type=escape(boardingType(serviceName(journey)))
     const vehicleText=train?`<button data-do="trains" class="journey-source" title="${escape(train.number)} · ${type}">${icon('Radio',15)}<b>${escape(train.number)} · ${type}</b> <span>${basis(train)}${train.basis==='live'?'　'+jst(train.updatedAt):''}</span>${icon('ChevronRight',14)}</button>`:
@@ -173,7 +173,8 @@ async function init(){
         <span>${tr('種別・停車駅','Service & stops')}</span>${icon('ChevronDown',15)}</button>`
     $('#card').innerHTML=`<div class="card-heading">
         <button data-do="lines" id="choose-line">${badge(host,host.code)}
-          <span class="line-name"><span class="operator-name">${operatorLabel(host.code)}</span><strong>${title}</strong><small lang="${tr('en','ja')}"> ${throughRoutes[line.code]?tr('直通運転','Through service')+' · '+escape(short):tr(label.en,label.name)}</small></span>${icon('ChevronDown',16)}</button>
+          <span class="line-name"><span class="operator-name">${operatorLabel(host.code)}</span><strong>${title}</strong><small lang="${tr('en','ja')}"> ${['BX','NX'].includes(line.code)?'<small class="rail-practice">'+tr('区間体験・2026/12/19 ダイヤの一例（きっぷではありません）','Practice segment · 19 Dec 2026 timetable sample, not a ticket','區間體驗・2026/12/19 時刻範例，不是車票')+'</small>':''}
+        ${throughRoutes[line.code]?tr('直通運転','Through service')+' · '+escape(short):tr(label.en,label.name)}</small></span>${icon('ChevronDown',16)}</button>
         <button data-do="status" id="line-status">${jstatus(feed?.lines[line.code])}</button>
         ${action('collapse','X',tr('車両パネルを閉じる','Collapse train panel'),17,'hide-card')}
       </div>

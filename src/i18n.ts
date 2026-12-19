@@ -99,7 +99,8 @@ export function serviceType(jp:string){
   if(isTraditionalChinese())return zhHant[serviceEnglish(label)]??label
   return serviceEnglish(label)
 }
-export const serviceEnglish=(jp:string)=>marketed[jp.normalize('NFKC')]??services.get(displayText(jp))??'Service type unavailable'
+const namedHighSpeed:Record<string,string>={'のぞみ21号':'Nozomi 21','のぞみ24号':'Nozomi 24','はやぶさ1号':'Hayabusa 1','あさま601号':'Asama 601','とき304号':'Toki 304'}
+export const serviceEnglish=(jp:string)=>namedHighSpeed[jp]??marketed[jp.normalize('NFKC')]??services.get(displayText(jp))??'Service type unavailable'
 
 type Status=Feed['lines'][string]
 export function statusMessage(s?:Status){

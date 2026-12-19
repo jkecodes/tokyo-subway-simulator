@@ -17,7 +17,7 @@ export const samples:ShinkansenSample[]=[
 export const runId=(s:ShinkansenSample)=>[serviceDate,s.line,s.number,s.dir].join(':')
 export function sampleFor(code:string,dir:number,id?:string){const available=samples.filter(s=>s.line===code&&s.dir===dir);return available.find(s=>s.number===id)??available[0]}
 export const configs={
- BX:{names:['東京','品川','新横浜'],en:['Tokyo','Shinagawa','Shin-Yokohama'],levels:['2F','1F','3F'],gates:['八重洲中央口','新幹線北口','東口改札']},
+ BX:{names:['東京','品川','新横浜'],en:['Tokyo','Shinagawa','Shin-yokohama'],levels:['2F','1F','3F'],gates:['八重洲中央口','新幹線北口','東口改札']},
  NX:{names:['東京','上野','大宮'],en:['Tokyo','Ueno','Omiya'],levels:['2F','B4F','3F'],gates:['新幹線南のりかえ口','新幹線のりかえ口','新幹線南のりかえ口']}
 }
 export function rail(code:string){
