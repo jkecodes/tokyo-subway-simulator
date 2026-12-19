@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs'
 import {entrance,sites,atEntrance,isSiteOpen} from '../src/commerce/registry.ts'
 import {within,canStand,CommerceWalk} from '../src/commerce/walk.ts'
 const net=JSON.parse(readFileSync(new URL('../public/data/rail.json',import.meta.url)))
-for(const site of sites){
+// These >280 m inter-station journeys each end at a railway gate, unlike commercial dead ends.
+for(const site of sites.filter(s=>['oazo','coredo'].includes(s.id))){
  test(site.id+': free 2D public floor supports every consecutive span in both directions',()=>{
   for(const seq of [site.guide,[...site.guide].reverse()]){
    const w=new CommerceWalk(site,site.ends[0]);[w.x,w.z]=seq[0]

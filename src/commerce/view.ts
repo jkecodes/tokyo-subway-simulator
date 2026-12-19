@@ -91,7 +91,8 @@ export class CommerceView{
    if(!site.openAir)box(0xfff1d8,p[0],y+height-.08,p[1],.30,.08,1.75,a)
    if((s-2)%32===0){
     const dest=sorted.find(d=>d.s>s+2)??sorted.at(-1)!,back=sorted.filter(d=>d.s<s-2).at(-1)??sorted[0]
-    plaque(p[0],p[1],y+height-.53,a+Math.PI,'↑ '+dest.e.name+'　'+dest.e.gate,dest.e.en+' · '+site.en)
+    const leaf=site.ends.length===1?site.points.find(p=>p.kind==='shop'):undefined
+    plaque(p[0],p[1],y+height-.53,a+Math.PI,leaf?'↑ '+leaf.ja:'↑ '+dest.e.name+'　'+dest.e.gate,leaf?leaf.en:dest.e.en+' · '+site.en)
     plaque(p[0],p[1],y+height-.53,a,'↑ '+back.e.name+'　'+back.e.gate,back.e.en+' · '+site.en)
    }
   }
