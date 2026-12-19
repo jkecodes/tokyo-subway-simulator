@@ -16,12 +16,19 @@ export const westSite:CommerceSite&{zh:string}={id:'shinjuku-west',title:'新宿
   // Exit-only in this build: the Marunouchi platform's own concourse already enters Subnade.
   end('M08','M','新宿','Shinjuku','丸ノ内線 西改札',a.m8w,Math.PI/2,{zh:'新宿',gateEn:'Marunouchi Line west gate',gateZh:'丸之內線西側閘口'}),
   end('S01','S','新宿','Shinjuku','京王新線口改札',a.s01,-Math.PI/2,{zh:'新宿',gateEn:'Keio New Line gate (Shinjuku Line)',gateZh:'京王新線口閘口（新宿線）'}),
-  end('E27','E','新宿','Shinjuku','大江戸線 改札B',a.e27,Math.PI/2,{zh:'新宿',gateEn:'Oedo Line gate B',gateZh:'大江戶線 B 閘口'})],
+  end('E27','E','新宿','Shinjuku','大江戸線 改札B',a.e27,Math.PI/2,{zh:'新宿',gateEn:'Oedo Line gate B',gateZh:'大江戶線 B 閘口'}),
+  // The JR gates are arrival ends like M08: the JR platform's own stair still starts the east walk (entrance() takes the first site),
+  // the code only says which JR Shinjuku stop the arrival continues from. Gate rows are TMG `barrier=gate` lines (entrances.json).
+  end('JC05','JC','新宿','Shinjuku','JR 西改札',a.jrw,Math.PI/2,{zh:'新宿',gateEn:'JR West gate',gateZh:'JR 西口閘口'}),
+  end('J17','J','新宿','Shinjuku','JR 中央西改札（京王口）',a.jrcw,0,{zh:'新宿',gateEn:'JR Central West gate (Keio side)',gateZh:'JR 中央西口（京王口）閘口'})],
  points:[
   mark([-44,0],'新宿駅西口地下広場','West Underground Plaza','新宿站西口地下廣場','hall'),
   mark(a.odakyu,'小田急線 西口地下改札','Odakyu west underground gate · no playable Odakyu train','小田急線西口地下閘口（不可搭車）','hall'),
   mark(a.keio,'京王線 広場口改札（出場専用）','Keio plaza gate · exit only · no playable Keio train','京王線廣場口閘口（僅出站，不可搭車）','hall'),
   mark([-31,190],'京王モール','Keio Mall · public passage','京王 Mall 公共通道','shop'),
+  // TMG records the Ace B1 shops, not an entrance: these mark where the Ace wings are, inside the plaza floor.
+  mark(a['ace-s'],'小田急エース 南館 B1','Odakyu Ace · south wing B1 (TMG shop position)','小田急 Ace 南館 B1','shop'),
+  mark(a['ace-n'],'小田急エース 北館 B1','Odakyu Ace · north wing B1 (TMG shop position)','小田急 Ace 北館 B1','shop'),
   mark(a['exit-9'],'出口9・8　西口バスのりば方面','Exits 9 / 8 · west bus terminal','9、8 號出口・西口巴士站','stairs'),
   mark(a['exit-B17'],'B16・B17　新宿西口駅方面','Exits B16 / B17 · toward Shinjuku-nishiguchi','B16、B17 號出口・往新宿西口站','stairs'),
   mark([-24,300],'京王新線口・都営線改札方面','Keio New Line / Toei gates','京王新線口・都營線閘口方向')],

@@ -97,12 +97,27 @@ export function mergeShibuya(generic:StationMapModel):StationMapModel{
   for(const f of shibuyaFaces)for(const [c] of [...f.departs,...f.arrives])covered.add(c)
   const colourOf=new Map(generic.platforms.map(p=>[p.code,p.color]))
   const level=(l:'B3'|'B5')=>l==='B3'?-3:-5
+  // The hand-built net is drawn from OSM and sits up to ~110 m from where the game's courses really stop (the Tokyu / Fukutoshin
+  // platforms most). Each hand-built platform takes the position, direction and length of the course platform of its first line;
+  // the net nodes on the same floor follow the platform nearest to them, so the stairs and passages stay attached to it.
+  const game=(codes:string[],x:number,z:number)=>generic.platforms.filter(p=>p.lines.includes(codes[0])||p.code===codes[0])
+    .sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]
+  const shift:{x:number;z:number;floor:number;dx:number;dz:number}[]=[]
   const hand:MapPlatform[]=shibuyaFaces.map(f=>{
     const [x,z,floor]=shibuyaNet.nodes[f.id]
     const codes=[...new Set(f.departs.map(([c])=>c))]
-    return {id:'H:'+f.id,lines:codes,code:codes[0],color:colourOf.get(codes[0])??colourOf.get('DT')??'#8aa0b8',towards:f.towards,x,z,
-      floor:floor??level(f.level),ax:1,az:0,half:STAND_IN_HALF,measured:false,handBuilt:true}
+    const g=game(codes,x,z),fl=floor??level(f.level)
+    if(g)shift.push({x,z,floor:fl,dx:g.x-x,dz:g.z-z})
+    return {id:'H:'+f.id,lines:codes,code:codes[0],color:colourOf.get(codes[0])??colourOf.get('DT')??'#8aa0b8',towards:f.towards,x:g?.x??x,z:g?.z??z,
+      floor:fl,ax:g?.ax??1,az:g?.az??0,half:g?.half??STAND_IN_HALF,measured:g?.measured??false,handBuilt:true}
   })
+  // Underground nodes follow the platform nearest to them (a floor counts as 6 m), so a passage between B3 and B5 is carried along by both.
+  const follow=(x:number,z:number,floor:number)=>{
+    if(floor>=0)return {x,z}
+    const cost=(s:typeof shift[number])=>Math.hypot(s.x-x,s.z-z)+6*Math.abs(s.floor-floor)
+    const near=[...shift].sort((a,b)=>cost(a)-cost(b))[0]
+    return near?{x:x+near.dx,z:z+near.dz}:{x,z}
+  }
   const others=generic.platforms.filter(p=>![...new Set(p.lines)].some(c=>covered.has(c)))
   const keep=new Set(others.map(p=>p.id))
   const platformNodes=new Set(shibuyaFaces.map(f=>f.id as string))
@@ -114,7 +129,7 @@ export function mergeShibuya(generic:StationMapModel):StationMapModel{
     if(platformNodes.has(id))continue
     const isExit=id in shibuyaNet.exits
     if(isExit)continue
-    nodes.push({id:'H:'+id,kind:shibuyaNet.gates.includes(id)?'gate':stairNode.test(id)?'stair':'junction',x,z,floor,label:gateLabel[id]})
+    nodes.push({id:'H:'+id,kind:shibuyaNet.gates.includes(id)?'gate':stairNode.test(id)?'stair':'junction',...follow(x,z,floor),floor,label:gateLabel[id]})
   }
   const ref=(id:string)=>platformNodes.has(id)?'H:'+id:id in shibuyaNet.exits?'HE:'+id:'H:'+id
   for(const [a0,b0,source] of shibuyaNet.edges){

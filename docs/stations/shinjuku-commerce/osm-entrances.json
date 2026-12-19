@@ -1,0 +1,242 @@
+{
+ "copyright": "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+ "queried": "2026-12-19 via the maps.mail.ru Overpass mirror: bbox 35.685,139.696,35.696,139.708 for railway=train_station_entrance / entrance=* / indoor=*, and name~ルミネ|NEWoMan|バスタ|ミロード",
+ "elements": [
+  {
+   "type": "node",
+   "id": 2375822964,
+   "lat": 35.6885378,
+   "lon": 139.7008091,
+   "tags": {
+    "indoor": "yes",
+    "level": "2",
+    "name": "新宿南口交通ターミナル",
+    "public_transport": "platform"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11200889191,
+   "lat": 35.6911751,
+   "lon": 139.6999883,
+   "tags": {
+    "access": "customers",
+    "indoor": "yes",
+    "level": "-1",
+    "name": "西改札",
+    "name:en": "West Exit",
+    "ref": "西改札"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11200889192,
+   "lat": 35.6911802,
+   "lon": 139.7000403,
+   "tags": {
+    "access": "customers",
+    "indoor": "yes",
+    "level": "-1",
+    "name": "西改札",
+    "name:en": "West Exit",
+    "ref": "西改札"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11200889193,
+   "lat": 35.6911934,
+   "lon": 139.7001721,
+   "tags": {
+    "access": "customers",
+    "indoor": "yes",
+    "level": "-1",
+    "name": "西改札",
+    "name:en": "West Exit",
+    "ref": "西改札"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11200889194,
+   "lat": 35.6912004,
+   "lon": 139.7002428,
+   "tags": {
+    "access": "customers",
+    "indoor": "yes",
+    "level": "-1",
+    "name": "西改札",
+    "name:en": "West Exit",
+    "ref": "西改札"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11200889196,
+   "lat": 35.6911995,
+   "lon": 139.7000926,
+   "tags": {
+    "entrance": "yes",
+    "level": "-1",
+    "name": "JR西口",
+    "name:en": "JR West Gate",
+    "ref": "西口"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11876198666,
+   "lat": 35.6890578,
+   "lon": 139.6995724,
+   "tags": {
+    "entrance": "yes",
+    "name": "LUMINE 1"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11963437865,
+   "lat": 35.6907259,
+   "lon": 139.7001165,
+   "tags": {
+    "access": "customers",
+    "entrance": "yes",
+    "level": "-1",
+    "name": "イイトルミネ",
+    "name:en": "EATo LUMINE"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11964628083,
+   "lat": 35.6909608,
+   "lon": 139.700084,
+   "tags": {
+    "access": "customers",
+    "entrance": "yes",
+    "level": "-1",
+    "name": "イイトルミネ",
+    "name:en": "EATo LUMINE"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11965084508,
+   "lat": 35.6906487,
+   "lon": 139.7004076,
+   "tags": {
+    "access": "customers",
+    "entrance": "yes",
+    "level": "-1",
+    "name": "イイトルミネ",
+    "name:en": "EATo LUMINE"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12022971361,
+   "lat": 35.690974,
+   "lon": 139.7001791,
+   "tags": {
+    "access": "customers",
+    "entrance": "yes",
+    "level": "-1",
+    "name": "イイトルミネ",
+    "name:en": "EATo LUMINE"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13623129577,
+   "lat": 35.6891672,
+   "lon": 139.6995044,
+   "tags": {
+    "entrance": "yes",
+    "name": "ルミネ口"
+   }
+  },
+  {
+   "type": "way",
+   "id": 541888594,
+   "lat": 35.6884494,
+   "lon": 139.7003988,
+   "tags": {
+    "amenity": "restaurant",
+    "indoor": "room",
+    "level": "1",
+    "name": "NEWoMan"
+   }
+  },
+  {
+   "type": "way",
+   "id": 673575577,
+   "lat": 35.691875,
+   "lon": 139.6987572,
+   "tags": {
+    "indoor": "room",
+    "level": "-1",
+    "name": "小田急エース",
+    "name:en": "Odakyu Ace",
+    "shop": "department_store"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1417305269,
+   "lat": 35.6902432,
+   "lon": 139.6992002,
+   "tags": {
+    "indoor": "yes",
+    "name": "JR・京王連絡通路;JR 中央西口"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1417305274,
+   "lat": 35.689621,
+   "lon": 139.7000104,
+   "tags": {
+    "indoor": "yes",
+    "name": "JR・小田急のりかえ口",
+    "ref": "4"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4096527450,
+   "lat": 35.6883325,
+   "lon": 139.7009925,
+   "tags": {
+    "level": "3",
+    "name": "バスタ新宿",
+    "name:en": "Shinjuku Expressway Bus Terminal",
+    "public_transport": "platform"
+   }
+  },
+  {
+   "type": "way",
+   "id": 137189956,
+   "lat": 35.6885224,
+   "lon": 139.700912,
+   "tags": {
+    "amenity": "bus_station",
+    "level": "2",
+    "name": "バスタ新宿",
+    "name:en": "Shinjuku Expressway Bus Terminal",
+    "public_transport": "station"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 16502754,
+   "lat": 35.6912616,
+   "lon": 139.7010924,
+   "tags": {
+    "building": "retail",
+    "name": "ルミネエスト新宿",
+    "name:en": "Lumine EST Shinjuku",
+    "shop": "mall"
+   }
+  }
+ ]
+}

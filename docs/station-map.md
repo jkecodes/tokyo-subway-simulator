@@ -46,8 +46,10 @@ While walking in a station the map opens over the game (verified on a Shibuya pl
   game's own pause key closes it and the walk resumes where it was.
 - "you are here" is the walk's real position (`src/station-map/from-game.ts`): the point shown by the game's own inset map
   (`currentMap(world).center`). On a platform the marker stands on the map's platform for the course's line (where the walk really is when
-  the map's platform is there, else the middle of that platform: Shibuya's hand-built platforms are OSM-based and about 95 m from the course's
-  platform). In a guided trip the floor is the walk's own height / 4 m; in the street phase it is the street; elsewhere the eye height above
+  the map's platform is there, else the middle of that platform). Shibuya's hand-built platforms used to be drawn from OSM and sat up to ~110 m from
+  the course's platforms (TQ 111 m, F 75 m, DT 60 m, Z 12 m); since p16 each takes the position, direction and length of the course platform of its
+  first line (`mergeShibuya`), and the underground net nodes follow the nearest platform, so the walk's marker is on the platform the player stands on.
+  The B3/B5 passage between the platforms is therefore schematic in length; the hand-built face with no course platform keeps its own place. In a guided trip the floor is the walk's own height / 4 m; in the street phase it is the street; elsewhere the eye height above
   the terrain.
 - inside the overlay: **V** switches 3D / 2D (M stays the game's), Esc closes; the other keys are the ones listed above.
 

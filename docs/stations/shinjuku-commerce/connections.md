@@ -1,6 +1,6 @@
 # Shinjuku: connected facilities, connection by connection
 
-Status on branch `claude/p15-shinjuku`. Every row is a **public, unpaid** walk (outside the fare gates).
+Status on branch `claude/p16-shinjuku-entrances` (from `claude/p15-shinjuku`). Every row is a **public, unpaid** walk (outside the fare gates).
 You still tap out at the real gate of the station you leave and tap in at the gate of the station you
 arrive at; nothing here skips, adds or loosens a gate, and no fare/ticket amount is involved.
 Walking a public passage is never a rail transfer discount (ja.wikipedia 新宿西口駅: 大江戸線 新宿西口 and
@@ -29,6 +29,9 @@ A *place* (no F) is a signed point you can walk to and back from; it never board
 | 西口地下広場 | 京王線 広場口改札 | place, exit-only gate (no Keio train in game) | unpaid | anchor *atlas* north end of Keio platforms 673390871-3; Wikipedia: "頭端部から階段を上ると西口地下広場への出口専用の広場口改札" | **yes** |
 | 西口地下広場 | 京王モール → 京王新線口改札 (S01, 都営新宿線) | station ↔ station | unpaid | Keio Mall line between OSM street openings 2449165898/902; S01 anchor above the centre of platform ring 670952109; Wikipedia: "改札外フロアは「京王モール」を介して…西口・中央地下西口とつながっている", gate on B1 | **yes** |
 | 京王新線口 (S01) | 大江戸線 改札B (E27) | station ↔ station | unpaid | anchor above Oedo platform ring 670950120; Wikipedia: 大江戸線 "地下1階に改札Bがあり" | **yes** |
+| 西口地下広場 | JR 西改札 (JC05, 西口) | arrival only (see note 2) | unpaid | TMG 西口 gate row (entity 1759788, B1, local x 53.4, z −15.8…−1.3), [entrances.json](entrances.json) | **yes** (spur from the plaza's east side, 7 m wide) |
+| 西口地下広場 | JR 中央西改札（京王口） (J17) | arrival only (see note 2) | unpaid | TMG 中央西口（京王口）gate row (entity 1759782, local (4.5, 120.5)) | **yes** (corridor corner) |
+| 西口地下広場 | 小田急エース 南店 / 北店 | places (shops, no train) | unpaid | TMG shop positions (J・マーケット エース南店 (−61.5, 93.1), エース北店 (−78.9, −70.3)); they are shop positions, not entrance doors | **yes** |
 
 Plaza places also signed: exits 9・8 (west bus terminal) and B16・B17 (toward Shinjuku-nishiguchi), positions from the atlas exit nodes.
 
@@ -42,20 +45,30 @@ Note 1 — the game models one stair branch per platform, and the Marunouchi Shi
 So the M08 west gate is an *arrival* end of the west plaza: you can walk from the plaza to M08 and ride, but starting a walk
 from the Marunouchi platform still enters at the east side. Arriving from the west lands on the same modelled M08 concourse.
 
+Note 2 — JR Shinjuku is one station in the game, so a JR gate needs a stop code: the simulator's JR stop codes are JC05 (east gate, already used by the
+Subnade walk) and J17 (新南). The west gates are therefore *arrival* ends registered under JC05 (西改札) and J17 (中央西改札): you can walk from the plaza
+to them and ride from there, but `entrance('JC05')` / `entrance('J17')` still return the Subnade site (first listed), so nothing already walkable changes.
+The pairing of code to gate is a bookkeeping choice, not a claim that JR numbers them so. Verification: the TMG JR/小田急 中央地下連絡口 (local (58.9, 120.5))
+lies 3 m from the repository's existing Odakyu anchor (60.6, 117.9), which was taken from the OSM atlas — two independent sources agree. TMG 小田急西口地下改札口 is at
+(41.8, 86.1), 37 m west of that anchor; it is recorded in entrances.json as verification only and not moved.
+
 ## Not built (missing)
 
 | Facility | Why not |
 | --- | --- |
-| JR 西改札 / 中央西改札 ↔ 西口地下広場 | No JR gate position in repo data (the atlas has platforms and street exits, not JR's north/central passages). The TMG indoor package that has them could not be downloaded from this environment (host refused). |
-| 小田急エース (北館・南館) | Topology is documented (Wikipedia: 中央西改札 → "小田急エース南館・京王モール方面"), but no outline/entrance positions in repo data. |
 | 京王新線口 ↔ ルミネ1 B2 / JR・小田急 南口 (exits 2–8) | Documented in Wikipedia, no positions. |
-| JR 東口・西口・南口・新南口 ↔ ルミネ / ルミネエスト / NEWoMan / バスタ新宿 entrances | Only facility names and gate names (verified.json, Wikipedia); no entrance coordinates. バスタ新宿 is on the artificial deck south of 甲州街道 above 新南改札 (Wikipedia) — not placed. |
+| ルミネ口 (JR) / 京王線ルミネ口 ↔ ルミネ1 / EATo LUMINE | OSM has the entrance node (34, 229.5) and 4 EATo LUMINE doors, but no source documents a public link from the west plaza to them; placing a passage would invent one. Left in entrances.json as `no`. |
+| ルミネエスト | OSM relation 16502754 and the TMG 1F polygon only; it is on the east side, no entrance node. |
+| NEWoMan | OSM `room` way 541888594 only (south side); no entrance node. |
+| バスタ新宿 | OSM `bus_station` way and two stops; a bus terminal area on the deck above 新南口, not a passenger entrance; not placed. |
+| JR 中央西口（出口専用） (TMG (63.1, 91.3)) / OSM JR West Gate node (87.2, 3.2) | Exit-only; the OSM node is 34 m from the TMG 西口 gate row (TMG used, OSM is the lower-detail source). |
 | 新宿パレットビル ↔ 新宿西口 (E01) | Documented direct link; no position. |
 | 西武新宿駅 itself | No Seibu line in the simulator; the Subnade end is a public landing only. |
 | JR 甲州街道改札 / ミライナタワー改札 | Gate names only. |
 
-To fill these, the next step is the Tokyo Metropolitan Government Shinjuku indoor GeoJSON package
-(same source as Subnade, see [sources](sources.md)) or OSM indoor ways, both needing network access this session did not have.
+The TMG package downloads from the maintainers' machine (CC BY, see [sources](sources.md)); the catalog page is behind a 403 but the ZIP link works.
+`python -B -X utf8 scripts/shinjuku-commerce/entrances.py <tmg.zip>` rebuilds [entrances.json](entrances.json): every candidate with its source, coordinates,
+whether it was placed (`end` / `place` / `verification`) or not (`no` plus the reason). Nothing is placed without source coordinates.
 
 ## Checks
 
@@ -65,4 +78,5 @@ To fill these, the next step is the Tokyo Metropolitan Government Shinjuku indoo
 * `tests/shinjuku-west-clearance.test.mjs`: `walkFindings` from `scripts/stations/clearance-lib.mjs` along every site's guide
   (all commerce sites, all west-plaza paths): no probe passes through a drawn box, plaque or gate frame. This found the COREDO G12
   gate frame standing in the main passage; its schematic end point moved 1.4 m to the side.
-* No browser was available for this batch: nothing here has been looked at in a rendered game.
+* `tests/shinjuku-west.test.mjs` also checks the JR west gate anchors against the TMG gate rows and the entrance register (placed ⇒ has source coordinates; every refusal has a reason).
+* p16: the new ends and places were looked at in a browser; see docs/STATUS.md for what was and was not seen.
