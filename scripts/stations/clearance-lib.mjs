@@ -448,7 +448,7 @@ export async function auditAccess({filter}={}){
 /** Findings that cannot be fixed by placement code. Each is matched by category and station label
  * prefix; the reason is printed with it. docs/stations/clearance-audit.md lists them. */
 export const KNOWN=[
-  {category:'terrain',stations:['四ツ谷','赤坂見附','目黒'],reason:'running-tunnel / station roof above the DEM from the course profile; being fixed in the course data by another session (src/course.ts and public/data/courses.json are out of scope here)'},
-  {category:'terrain',stations:['たまプラーザ','八王子みなみ野','大宮','川崎','洗足','大岡山','反町','日吉','用賀','三軒茶屋','西小山','武蔵小山','南砂町','洋光台'],reason:'underground platform whose rail profile (course data) puts the station roof above the DEM: fixing it means changing the rail profile, which this audit may not edit'}
+  // Empty: the 16 stations whose box roof stood above the DEM (terrain category) were fixed in the
+  // course profile by the tunnel cover repair (docs/infrastructure/tunnel-cover.md).
 ]
 export const known=f=>KNOWN.find(k=>k.category===f.category&&k.stations.some(s=>f.station.startsWith(s+' ')||f.station===s))

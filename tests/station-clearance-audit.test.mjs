@@ -39,10 +39,10 @@ test('every platform face: no furniture on stairs, landings, edge strips, walls 
   assert.ok(r.solids>100000,`${r.solids} declared solids`)
   const open=r.findings.filter(f=>!L.known(f))
   assert.deepEqual(show(open),[],`${open.length} clearance problems`)
-  // Known exceptions stay known: no new station joins the terrain list (rail profile vs DEM).
-  for(const f of r.findings.filter(f=>L.known(f)))assert.equal(f.category,'terrain',JSON.stringify(f))
-  const terrain=new Set(r.findings.filter(f=>f.category==='terrain').map(f=>f.station.split(' ')[0]))
-  assert.ok(terrain.size<=16,[...terrain].join(' '))
+  // No known exceptions: no underground station box stands above the terrain (rail profile vs DEM,
+  // repaired in docs/infrastructure/tunnel-cover.md).
+  assert.equal(L.KNOWN.length,0)
+  assert.deepEqual(show(r.findings.filter(f=>f.category==='terrain')),[])
 })
 
 test('quadruple-track platforms are laid out for the opposite track along their whole length',async()=>{

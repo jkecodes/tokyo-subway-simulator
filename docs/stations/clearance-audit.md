@@ -68,7 +68,7 @@ solid declarations added, so the same checks can run.
 | walk (guided views) | 18,300 | 0 | 3,005 of 3,682 walks at 413 stations |
 | access (walker concourse) | 96 | 0 | 銀座 (gate hall pilasters) |
 | edge, walkway, undeclared | 0 | 0 | — |
-| terrain (known, see below) | 37 | 37 | 16 stations |
+| terrain | 37 | 0 | 16 stations (fixed in the rail profile: `docs/infrastructure/tunnel-cover.md`) |
 
 ## Fixes (general rules, not per-station edits)
 
@@ -96,13 +96,11 @@ solid declarations added, so the same checks can run.
 
 ## Known exceptions
 
-- **Terrain (rail profile vs DEM)**: underground station roofs above the DEM at 赤坂見附 M13,
-  目黒 (J22 and the MG/NM/IM through courses), たまプラーザ, 八王子みなみ野, 大宮, 川崎, 洗足, 大岡山, 反町,
-  日吉, 用賀, 三軒茶屋, 西小山, 武蔵小山, 南砂町, 洋光台 (37 faces; up to 23 m at 反町 on FT). The station
-  box sits on the course's rail profile; fixing it means changing `src/course.ts` /
-  `public/data/courses.json`, which this work may not edit. 四ツ谷, 赤坂見附 and 目黒 are the
-  tunnel-roof cases another session is fixing (`tests/exit-headhouse.test.mjs` allows them). The
-  test fails if a new station joins the list.
+- **Terrain (rail profile vs DEM)**: none left. The 37 faces at 16 stations (赤坂見附, 目黒, たまプラーザ,
+  八王子みなみ野, 大宮, 川崎, 洗足, 大岡山, 反町, 日吉, 用賀, 三軒茶屋, 西小山, 武蔵小山, 南砂町, 洋光台; up to
+  23 m at 反町 on FT) were fixed in the course profile and cover by the tunnel cover repair
+  (`docs/infrastructure/tunnel-cover.md`); `KNOWN` in `scripts/stations/clearance-lib.mjs` is empty
+  and the test asserts no terrain finding.
 - **Other courses' tracks** (`--tracks`, informational, not in the test): only the ridden course and
   its opposite track (at `gapAt`) are drawn at a time, so another course's polyline crossing a
   platform is never on screen with it. The list mostly shows the two directions of one line digitised

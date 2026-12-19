@@ -245,7 +245,7 @@ test('銀座 A-exits and 渋谷 from the Fukutoshin (B5) platform: the exit tops
   }
 })
 
-test('tunnel boxes near exits stay under the terrain, except the known cases on the world track profile',()=>{
+test('tunnel boxes near exits stay under the terrain',()=>{
   const exits=all.flatMap(({c})=>c.plan.exits.map(e=>({name:c.plan.station,e})))
   const grid=new Map();for(const q of exits){const k=Math.floor(q.e.x/64)+','+Math.floor(q.e.z/64);(grid.get(k)??grid.set(k,[]).get(k)).push(q)}
   const over=new Set();let checked=0
@@ -262,10 +262,9 @@ test('tunnel boxes near exits stay under the terrain, except the known cases on 
     }
   }
   assert.ok(checked>20000,`${checked} tunnel samples near exits`)
-  // 四ツ谷 (丸ノ内線 crossing the moat valley), 赤坂見附 and 目黒: rail profile vs DEM in the
-  // world model, not exit geometry. Listed in the doc; no new station may join them.
-  assert.deepEqual([...over].sort(),['四ツ谷','目黒','赤坂見附'].filter(n=>over.has(n)).sort())
-  assert.ok([...over].every(n=>['四ツ谷','目黒','赤坂見附'].includes(n)),[...over].join(' '))
+  // 四ツ谷, 赤坂見附 and 目黒 used to be listed here: the cover repair (docs/infrastructure/tunnel-cover.md)
+  // moved the portals and lowered the profile there. No exception is left.
+  assert.deepEqual([...over].sort(),[],[...over].join(' '))
 })
 
 test('in-station walker: the exit landing looks up a stair that reaches street level under a headhouse, with the sky beyond',async()=>{
