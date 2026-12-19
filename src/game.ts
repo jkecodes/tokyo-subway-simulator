@@ -1,3 +1,4 @@
+import {virtualWallet} from './fares/adapter.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
@@ -74,6 +75,7 @@ export class Game {
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
     if(this.abort.signal.aborted)return
+    if(this.mode==='ride'&&!landing)virtualWallet.scenarioRide()
     this.sim=new Simulation(new Course(this.plan.line,this.plan.dir,tracks),this.plan,this.mode)
     this.sim.driverAssist=prefs.assist
     this.sim.events=name=>{
@@ -254,6 +256,8 @@ export class Game {
       case 'sound':this.host.sound();return
     }
     if(this.stage!=='on')return
+    if(k==='ticket-machine'){this.clearInput();this.world.releasePov();this.world.ticketBank?.open(this.game);return}
+    if(k==='fare-adjust'){this.world.payExtraFare();return}
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     const world=this.world,kanda=world.kanda
@@ -333,6 +337,7 @@ export class Game {
   }
   key(ev:KeyboardEvent){
     if(this.stage==='off'||this.stage==='loading')return
+    if(this.world.ticketBank?.openNow)return
     const code=ev.code
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(code)&&code!=='Tab')ev.preventDefault()
     if(code==='Escape'||code==='KeyP'){
@@ -340,6 +345,7 @@ export class Game {
       return
     }
     if(this.stage!=='on')return
+    if(code==='KeyT'&&this.world.ticketBank?.nearest){if(!ev.repeat)this.action('ticket-machine');return}
     if(code==='KeyK'||((ev.target as HTMLElement).id==='horn'&&(code==='Space'||code==='Enter'))){
       ev.preventDefault()
       if(!ev.repeat)this.startHorn(code)

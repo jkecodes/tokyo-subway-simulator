@@ -1,3 +1,6 @@
+import {TicketBank,ticketLanguage} from '../fares/station.ts'
+import {errors,virtualWallet,fareStop} from '../fares/adapter.ts'
+import {toast} from '../ui.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -192,6 +195,11 @@ export class RailWorld {
     }
     this.clockNow+=t;this.schedulePoll=-1;this.stepService(.001);return true
   }
+  ticketBank?:TicketBank
+  private atFareGate(code=this.course.line.code){const line=this.net[code],station=this.footStation?.stop;const st=station&&line?.stops.find(s=>s.name===station.name);return line&&st?fareStop(line,st):undefined}
+  private crossGate(enter:boolean,code=this.course.line.code){const st=this.atFareGate(code);if(!st)return false;const r=virtualWallet.cross(enter,st);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400);return r.ok}
+  get extraFare(){const at=this.atFareGate();return this.walker?.atReader&&this.walker.paid&&!this.kanda&&at?virtualWallet.adjustmentDue(at):0}
+  payExtraFare(){const at=this.atFareGate();if(!at||!this.extraFare)return;const r=virtualWallet.adjust(at);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400)}
   private accessScene?:AccessScene
   kanda?:KandaView
   private kandaD=0
@@ -200,7 +208,7 @@ export class RailWorld {
   beginKanda(to:string,mode:Access='stairs'){
     const from=this.kandaFace,w=this.walker
     if(!this.onPlatform||!from||!w||w.upper||!w.paid||this.kanda||Math.abs(this.kandaOffset)>2.1||!faces.some(f=>f.id===to)||to===from)return false
-    this.kanda=new KandaView(from,to as Face,mode);return true
+    this.kanda=new KandaView(from,to as Face,mode);this.kanda.walk.onCross=(enter,face)=>this.crossGate(enter,faces.find(f=>f.id===face)!.code);return true
   }
   enterKanda(face:Face){
     const st=this.sim.current
@@ -466,6 +474,7 @@ export class RailWorld {
     const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop);this.accessScene.update(w)
+    w.onCross=enter=>this.crossGate(enter);this.ticketBank?.dispose();this.ticketBank=new TicketBank(this.scene,c,st,w)
     void this.prepareStreet();return w
   }
   /** Enter only the destination's public stair landing after walking its full street approach.
@@ -501,7 +510,7 @@ export class RailWorld {
     const z=this.carCentre(i)-w.d
     if(doorAt(z,t.doorPositions(i),this.course.line.train.doorWidth)===undefined)return false
     const yaw=this.rot.x,pitch=this.rot.y+.089,fov=this.fov+viewSettings.platform-viewSettings.passenger
-    this.footStation=undefined;this.walker=undefined;this.accessScene?.dispose();this.accessScene=undefined
+    this.ticketBank?.dispose();this.ticketBank=undefined;this.footStation=undefined;this.walker=undefined;this.accessScene?.dispose();this.accessScene=undefined
     this.enterCar(i);this.switchTo('passenger');this.offset=z-t.passenger.z;this.seat=st.side*(t.width/2-.14)-t.passenger.x
     this.rot={x:yaw,y:pitch};this.fov=fov
     this.doorwayView.capture(this.camera,this.poseTime)
@@ -522,7 +531,7 @@ export class RailWorld {
     if(this.mode==='window'&&sitting)this.switchTo('passenger')
     this.offset=0;this.seat=0;this.rot={x:0,y:0}
     // Carrying a seat to another car keeps the same side, near the middle of the car.
-    if(sitting)this.sitDown(from?.side??1,0)
+    if(sitting){this.sitting=false;this.sitAt=null;this.sitDown(from?.side??1,0)}
     else{this.sitting=false;this.sitAt=null}
   }
   /** Seats of the current car. The trailing cab car is built turned around. */
@@ -531,13 +540,21 @@ export class RailWorld {
     const flip=this.car===this.train.cars.length-1
     return this.train.seats.map(s=>flip?{side:-s.side,z:-s.z}:s)
   }
+  /** Names of train patterns alone do not provide a seat map. Until a validated inventory exists,
+   * proxy reserved stock permits standing/walking but not claiming a fictitious place. */
+  private seatPermitted(seat:{side:number;z:number}){
+    const s=this.sim,type=s.service,run=this.timedRun?.id??s.plan.train?.id??s.plan.service?.id??'scenario'
+    const designated=['reserved','limited'].includes(s.plan.service?.id??'')||['S-TRAIN','THライナー','特急'].includes(type)
+    const carClass=designated?'reserved':'commuter';const id=[this.car+1,this.deck,seat.side,seat.z].join(':')
+    return virtualWallet.canSit({run,line:s.course.line.code,position:s.course.chainage(s.position),carClass,seat:id,occupied:false})
+  }
   /** Sit on the seat nearest to `z`, preferring `side`. */
   private sitDown(side:number,z:number){
     const here=this.seatsHere()
     const pick=(list:{side:number;z:number}[])=>list.reduce<{side:number;z:number}|null>(
       (best,s)=>!best||Math.abs(s.z-z)<Math.abs(best.z-z)?s:best,null)
     const seat=pick(here.filter(s=>s.side===side))??pick(here)
-    if(!seat)return false
+    if(!seat||!this.seatPermitted(seat))return false
     this.sitAt=seat;this.sitting=true;this.offset=0;this.seat=0
     return true
   }
@@ -568,7 +585,7 @@ export class RailWorld {
     const row=this.seatsHere().filter(s=>s.side===this.sitAt!.side).sort((a,b)=>a.z-b.z)
     const i=row.findIndex(s=>Math.abs(s.z-this.sitAt!.z)<1e-6)
     const next=row[i+Math.sign(dir)]
-    if(!next)return false
+    if(!next||!this.seatPermitted(next))return false
     this.sitAt=next
     return true
   }
@@ -889,6 +906,7 @@ export class RailWorld {
 
   }
   dispose(){
+    this.ticketBank?.dispose();this.ticketBank=undefined
     if(this.closed)return
     this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()

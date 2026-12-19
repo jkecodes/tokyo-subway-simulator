@@ -184,6 +184,18 @@ try{
     w=await snap();assert.equal(w.zone,'paid-concourse');assert(w.paid)
     await move('KeyW',.7);w=await snap();assert(w.paid);assert.equal(w.notice,'tap')
     await capture('inside-gate');await page.keyboard.press('KeyE');await move('KeyW',.48);w=await snap();assert(!w.paid);assert.equal(w.permit,0)
+    if(process.argv.includes('--ticket-machine')){
+      await go(w.top+7.06);await tick(.12)
+      const openMachine=page.locator('[data-act=ticket-machine]');assert(await openMachine.isVisible());await openMachine.click();const dialog=page.locator('dialog:modal');await dialog.waitFor()
+      const opt=id=>dialog.locator(`[data-action="${id}"]`),footer=()=>dialog.locator('footer').innerText()
+      assert.match(await footer(),/5,000/);await opt('top-up').click();await opt('a:500').click();await opt('commit').click();assert.match(await footer(),/1,500/);assert.match(await footer(),/4,500/)
+      await opt('home').click();await opt('purchase').click();const dest=dialog.locator('button[data-action^="o:"]').first();await dest.click();await opt('p:ordinary').click();await opt('commit').click();assert.match(await footer(),/4,320/)
+      if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.CAPTURE_DIR+'/ginza-ticket-sale.png'})}
+      await dialog.getByRole('button',{name:'Leave machine'}).click();await go(w.gate+.48);await page.keyboard.press('KeyE');await move('KeyS',.50);assert((await snap()).paid)
+      const book=()=>page.evaluate(async()=>{const a=await import('/src/fares/adapter.ts');return {cash:a.virtualWallet.cash,ic:a.virtualWallet.ic,tickets:[...a.virtualWallet.tickets.values()].map(t=>({state:t.state,to:t.product.destination.station}))}})
+      assert.deepEqual((await book()).tickets.map(t=>t.state),['entered']);await page.keyboard.press('KeyE');await move('KeyW',.8);assert(!(await snap()).paid);assert.deepEqual((await book()).tickets.map(t=>t.state),['unused']);assert.equal((await book()).ic,1500)
+      console.log('PASS: walked out, opened Ginza machine, topped up 500, bought paper ticket, re-entered on paper rather than IC, cancelled same-station entry without debiting IC',await book())
+    }
     await move('KeyS',.8);w=await snap();assert(!w.paid);assert.equal(w.notice,'tap')
     await page.keyboard.press('KeyE');await move('KeyS',.48);assert((await snap()).paid)
     await page.keyboard.press('KeyE');await move('KeyW',.85);w=await snap();assert(!w.paid)

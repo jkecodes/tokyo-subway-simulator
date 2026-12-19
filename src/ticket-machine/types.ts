@@ -10,7 +10,7 @@ export interface TicketOffer {
   id: string; label: LText; detail?: LText; category: 'local' | 'limited-express' | 'shinkansen'; products: TicketProduct[]
 }
 export interface OwnedTicket {id:string; label:LText; detail?:LText; canChange:boolean; canRefund:boolean}
-export interface TicketSnapshot {station:LText; balance:number; offers:TicketOffer[]; owned:OwnedTicket[]; topUps:number[]}
+export interface TicketSnapshot {station:LText; balance:number; cash?:number; offers:TicketOffer[]; owned:OwnedTicket[]; topUps:number[]}
 export type TicketAction =
   | {type:'top-up'; amount:number}
   | {type:'purchase'; offerId:string; productId:string; seatId?:string}

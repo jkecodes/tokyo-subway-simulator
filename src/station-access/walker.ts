@@ -25,6 +25,9 @@ export function doorAt(z:number,doors:readonly number[],width:number){
 /** A station traveller owns a fixed platform, independent of train motion. Movement is
  * substepped in metres; jumping a rail, barrier or intermediate floor in a long frame is impossible. */
 export class Walker{
+  onCross?:(enter:boolean)=>boolean
+  /** Nearest furniture face + walking clearance on the concourse. */
+  machineObstacles:{u:number;half:number}[]=[]
   upper=false
   paid=true
   permit=0
@@ -101,9 +104,10 @@ export class Walker{
     }else lat=bound(lat,-(u<0?r:.99),u<0?r:.99)
     // Gate lane is confined between pedestals. Only a fresh tap from the present zone authorizes one crossing.
     const insideGate=Math.abs(u-flight.gate)<.88
+    if(this.machineObstacles.some(k=>Math.abs(u-k.u)<k.half+.19))lat=Math.max(lat,-.53)
     if(insideGate)lat=bound(lat,-.47,.47)
-    if(this.paid&&u>=flight.gate){if(this.permit===1){this.paid=false;this.permit=0}else{u=flight.gate-.025;this.notice='tap'}}
-    if(!this.paid&&u<flight.gate){if(this.permit===-1){this.paid=true;this.permit=0}else{u=flight.gate+.025;this.notice='tap'}}
+    if(this.paid&&u>=flight.gate){if(this.permit===1&&(!this.onCross||this.onCross(false))){this.paid=false;this.permit=0}else{u=flight.gate-.025;this.permit=0;this.notice='tap'}}
+    if(!this.paid&&u<flight.gate){if(this.permit===-1&&(!this.onCross||this.onCross(true))){this.paid=true;this.permit=0}else{u=flight.gate+.025;this.permit=0;this.notice='tap'}}
     if(Math.abs(u-flight.gate)>1.7)this.permit=0
     if(u>=endOfExit){u=endOfExit;this.notice='top'}
     this.d=this.top+u;this.x=s.x+lat

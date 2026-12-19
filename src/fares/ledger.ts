@@ -39,9 +39,11 @@ export class FareLedger{
       if(this.ic<180)return no('funds');this.admitted={type:'ic',origin:{...at}};return yes}
     const j=this.admitted;if(!j)return no('wrong-gate')
     if(j.type==='paper'){const t=this.tickets.get(j.ticket);if(!t||t.state!=='entered')return no('used');if(equal(t.product.origin,at)){t.state='unused'}else if(equal(t.product.destination,at)){t.state='used'}else return no('wrong-gate')}
-    if(j.type==='ic'){if(j.origin.operator!==at.operator)return no('wrong-gate');const cost=gameFare(j.origin,at);if(this.ic<cost)return no('funds');this.ic-=cost}
+    if(j.type==='ic'){const cost=gameFare(j.origin,at);if(this.ic<cost)return no('funds');this.ic-=cost}
     this.admitted=undefined;return yes
   }
+  adjustmentDue(at:FareStop){const j=this.admitted;return j?.type==='ic'?Math.max(0,gameFare(j.origin,at)-this.ic):0}
+  adjust(at:FareStop):Decision{const due=this.adjustmentDue(at);if(!due)return no('invalid');if(this.cash<due)return no('funds');this.cash-=due;this.ic+=due;return yes}
   canSit(s:SeatContext):boolean{if(s.occupied)return false;if(s.carClass==='commuter')return true
     const j=this.admitted,t=j?.type==='paper'?this.tickets.get(j.ticket):undefined;if(!t||t.state!=='entered')return false
     const p=t.product;if(p.run!==s.run||p.origin.line!==s.line||!Number.isFinite(s.position))return false
