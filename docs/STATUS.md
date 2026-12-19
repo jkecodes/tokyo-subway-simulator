@@ -1,5 +1,9 @@
 # Tokyo simulator: integration and independent player QA
 
+## 商業票務 × p8 整合：請看本輪驗收
+
+分支 `codex/tokyo-integrated-p8`，雙親合併 `cdf3e76e7b11a2745a83ad54bec2ff14c45ff08d`。兩邊原測試均保留；新增 4 項跨功能回歸後，**576/576 通過**，正式建置通過。[本輪逐項玩家實跑、截圖與限制](qa/p8/README.md)。下方各段為來源版本的歷史紀錄，不能當作本輪截圖或獨立簽核。
+
 ## 商業連通道、蒲田與售票整合：開發端驗收完成，待 Muse 獨立驗收
 
 Test only `codex/tokyo-commerce-ticket-integrated`. Combines the two complete Hills walks, the Tokyo commercial-access **inventory** (not 121 playable walks), Kamata geography / gameplay and local ticket machines, based on the independent Muse retest candidate `eedb6fc`. Cross-scene real gate transactions are integrated; walking between the two Tokyu platforms keeps the same admission. **403/403 tests, production build and six combined browser journeys passed**. [繁中測試表、玩家畫面與給 Muse 的驗收步驟](qa/commerce-ticket-integration.md)。Not released to main or independently signed off. High-speed train/seat/gate expansion, OAZO/COREDO and later 3D batches are separate.

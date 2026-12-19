@@ -1,0 +1,382 @@
+{
+  "sha": "261b6e00e89a3ef1d2728014217c4f13cbb453d2",
+  "port": "5497",
+  "steps": [
+    {
+      "label": "ride origin",
+      "stage": "on",
+      "mode": "passenger",
+      "offset": 0,
+      "side": 1,
+      "rot": 0,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "",
+      "detail": "",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-b3-b5-b4",
+      "stage": "on",
+      "mode": "platform",
+      "station": "Z01",
+      "face": "B3E",
+      "offset": 0.05999999999922778,
+      "side": 1,
+      "zone": "platform",
+      "dx": 3.279612857567713,
+      "stair": 7.17,
+      "rot": 0,
+      "phase": "inside",
+      "path": [
+        "B3E",
+        "b3c",
+        "b3st",
+        "b4w",
+        "b4",
+        "b4s",
+        "B5S"
+      ],
+      "tripped": {
+        "kind": "face",
+        "face": "B5S",
+        "code": "TQ",
+        "dir": 1
+      },
+      "paid": true,
+      "readers": [],
+      "floor": "B4",
+      "distance": 39.47999999999412,
+      "length": 74.5714339440654,
+      "end": false,
+      "streetReady": false,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "渋谷 · B4 · Inside gates → Yokohama Main Line · for Yokohama · B5",
+      "detail": "39 / 75 m · W/S walk · A/D look · © OpenStreetMap",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-b3-b5-arrive",
+      "stage": "on",
+      "mode": "platform",
+      "station": "Z01",
+      "face": "B3E",
+      "offset": 0.05999999999922778,
+      "side": 1,
+      "zone": "platform",
+      "dx": 3.279612857567713,
+      "stair": 7.17,
+      "rot": 0,
+      "phase": "inside",
+      "path": [
+        "B3E",
+        "b3c",
+        "b3st",
+        "b4w",
+        "b4",
+        "b4s",
+        "B5S"
+      ],
+      "tripped": {
+        "kind": "face",
+        "face": "B5S",
+        "code": "TQ",
+        "dir": 1
+      },
+      "paid": true,
+      "readers": [],
+      "floor": "B5",
+      "distance": 74.5714339440654,
+      "length": 74.5714339440654,
+      "end": true,
+      "streetReady": false,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "渋谷 · B5 · Inside gates → Yokohama Main Line · for Yokohama · B5",
+      "detail": "75 / 75 m · Arrived: F to join platform · © OpenStreetMap",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-b3-b5-platform",
+      "stage": "on",
+      "mode": "platform",
+      "station": "TQ01",
+      "face": "B5S",
+      "offset": 0,
+      "side": -1,
+      "zone": "platform",
+      "dx": -4.492000000000001,
+      "stair": -5.728,
+      "rot": 0,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "Shibuya · Platform",
+      "detail": "Stair foot: ↑91.8 m · ←1.2 m (relative to track)",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-b3-b5 PASS",
+      "metres": 74.5714339440654,
+      "paid": true,
+      "gateCount": 0
+    },
+    {
+      "label": "shibuya-b5-b3-b4",
+      "stage": "on",
+      "mode": "platform",
+      "station": "TQ01",
+      "face": "B5S",
+      "offset": 0,
+      "side": -1,
+      "zone": "platform",
+      "dx": -4.492000000000001,
+      "stair": -5.728,
+      "rot": 0,
+      "phase": "inside",
+      "path": [
+        "B5S",
+        "b4s",
+        "b4",
+        "b4w",
+        "b3st",
+        "b3c",
+        "B3E"
+      ],
+      "tripped": {
+        "kind": "face",
+        "face": "B3E",
+        "code": "Z",
+        "dir": 1
+      },
+      "paid": true,
+      "readers": [],
+      "floor": "B4",
+      "distance": 16.45000000000116,
+      "length": 74.5714339440654,
+      "end": false,
+      "streetReady": false,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "渋谷 · B4 · Inside gates → Suitengu Line · for Oshiage · B3",
+      "detail": "16 / 75 m · W/S walk · A/D look · © OpenStreetMap",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-b5-b3-arrive",
+      "stage": "on",
+      "mode": "platform",
+      "station": "TQ01",
+      "face": "B5S",
+      "offset": 0,
+      "side": -1,
+      "zone": "platform",
+      "dx": -4.492000000000001,
+      "stair": -5.728,
+      "rot": 0,
+      "phase": "inside",
+      "path": [
+        "B5S",
+        "b4s",
+        "b4",
+        "b4w",
+        "b3st",
+        "b3c",
+        "B3E"
+      ],
+      "tripped": {
+        "kind": "face",
+        "face": "B3E",
+        "code": "Z",
+        "dir": 1
+      },
+      "paid": true,
+      "readers": [],
+      "floor": "B3",
+      "distance": 74.5714339440654,
+      "length": 74.5714339440654,
+      "end": true,
+      "streetReady": false,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "渋谷 · B3 · Inside gates → Suitengu Line · for Oshiage · B3",
+      "detail": "75 / 75 m · Arrived: F to join platform · © OpenStreetMap",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-b5-b3-platform",
+      "stage": "on",
+      "mode": "platform",
+      "station": "Z01",
+      "face": "B3E",
+      "offset": 0,
+      "side": 1,
+      "zone": "platform",
+      "dx": 7.715705380909906,
+      "stair": 7.17,
+      "rot": 0,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "Shibuya · Platform",
+      "detail": "Stair foot: ↑2.7 m · ←0.5 m (relative to track)",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-b5-b3 PASS",
+      "metres": 74.5714339440654,
+      "paid": true,
+      "gateCount": 0
+    },
+    {
+      "label": "shibuya-a8-reader-blocked",
+      "stage": "on",
+      "mode": "platform",
+      "station": "Z01",
+      "face": "B3E",
+      "offset": 0,
+      "side": 1,
+      "zone": "platform",
+      "dx": 7.715705380909906,
+      "stair": 7.17,
+      "rot": 0,
+      "phase": "inside",
+      "path": [
+        "B3E",
+        "b3mid",
+        "hkIn",
+        "hkGate",
+        "hkOut",
+        "mall",
+        "A8"
+      ],
+      "tripped": {
+        "kind": "exit",
+        "exit": "A8"
+      },
+      "paid": true,
+      "reader": 82.11116689246779,
+      "readers": [
+        82.11116689246779
+      ],
+      "floor": "B2",
+      "distance": 82.07116689246779,
+      "length": 122.81473866766487,
+      "end": false,
+      "streetReady": true,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "渋谷 · B2 · Inside gates → Exit A8 · Hachiko Square (via Hachiko gate)",
+      "detail": "82 / 123 m · Tap IC (E), then walk through · © OpenStreetMap",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-a8-exit-top",
+      "stage": "on",
+      "mode": "platform",
+      "station": "Z01",
+      "face": "B3E",
+      "offset": 0,
+      "side": 1,
+      "zone": "platform",
+      "dx": 7.715705380909906,
+      "stair": 7.17,
+      "rot": 0,
+      "phase": "inside",
+      "path": [
+        "B3E",
+        "b3mid",
+        "hkIn",
+        "hkGate",
+        "hkOut",
+        "mall",
+        "A8"
+      ],
+      "tripped": {
+        "kind": "exit",
+        "exit": "A8"
+      },
+      "paid": false,
+      "readers": [
+        82.11116689246779
+      ],
+      "floor": "1F",
+      "distance": 122.81473866766487,
+      "length": 122.81473866766487,
+      "end": true,
+      "streetReady": true,
+      "street": [
+        null,
+        null
+      ],
+      "hud": "渋谷 · 1F · Outside gates → Exit A8 · Hachiko Square (via Hachiko gate)",
+      "detail": "123 / 123 m · Street level: F to walk to A6b · © OpenStreetMap",
+      "fares": 0
+    },
+    {
+      "label": "shibuya-a8-outdoor",
+      "stage": "on",
+      "mode": "platform",
+      "station": "Z01",
+      "face": "B3E",
+      "offset": 0,
+      "side": 1,
+      "zone": "platform",
+      "dx": 7.715705380909906,
+      "stair": 7.17,
+      "rot": 0,
+      "phase": "street",
+      "path": [
+        "B3E",
+        "b3mid",
+        "hkIn",
+        "hkGate",
+        "hkOut",
+        "mall",
+        "A8"
+      ],
+      "tripped": {
+        "kind": "exit",
+        "exit": "A8"
+      },
+      "readers": [
+        82.11116689246779
+      ],
+      "distance": 7.0500000000020595,
+      "length": 112.18706740534395,
+      "streetReady": true,
+      "street": [
+        "A8",
+        "A6b"
+      ],
+      "streetPoints": 16,
+      "hud": "渋谷 A8 → A6b · Street level · outside gates",
+      "detail": "W/S walk · A/D look · 7 / 112 m · © OpenStreetMap contributors · ODbL · DEM: GSI",
+      "fares": 0
+    },
+    {
+      "label": "real exit PASS",
+      "exit": "A8",
+      "to": "A6b",
+      "metresAfterExit": 7.0500000000020595,
+      "streetPathLength": 112.18706740534395,
+      "gateCount": 1
+    }
+  ],
+  "failed": null
+}

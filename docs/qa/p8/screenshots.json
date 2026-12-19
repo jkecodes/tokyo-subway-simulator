@@ -1,0 +1,111 @@
+{
+  "toranomon": {
+    "frames": [
+      "G07-atrium.png",
+      "G07-reboarded.png"
+    ],
+    "file": "toranomon.webp",
+    "width": 680,
+    "height": 960,
+    "sha256": "290b00905ac765a1401512ec54ef9061dcb9d0e5a06f12ed5604e0d6966bab01"
+  },
+  "azabudai-h05": {
+    "frames": [
+      "H05-middle-of-walk.png",
+      "H05-real-train-on-destination-platform.png"
+    ],
+    "file": "azabudai-h05.webp",
+    "width": 750,
+    "height": 920,
+    "sha256": "e76cd27b499a8b79a674009fefb207863b836178e3da11cad745f15dcd44ee11"
+  },
+  "azabudai-n05": {
+    "frames": [
+      "N05-middle-of-walk.png",
+      "N05-real-train-on-destination-platform.png"
+    ],
+    "file": "azabudai-n05.webp",
+    "width": 750,
+    "height": 920,
+    "sha256": "891dc079305f292e853a23c173405c4d1a612765321592cc1f0f0ceac9f4f6b9"
+  },
+  "kamata-jr": {
+    "frames": [
+      "JK-AP-street-midpoint.png",
+      "JK-AP-arrival.png"
+    ],
+    "file": "kamata-jr.webp",
+    "width": 640,
+    "height": 800,
+    "sha256": "fe32d145394d2c2b91f4cef606ae8287b7271716ed5811eb0f53133da48ff449"
+  },
+  "kamata-tokyu": {
+    "frames": [
+      "IK-TM-arrival.png"
+    ],
+    "file": "kamata-tokyu.webp",
+    "width": 640,
+    "height": 400,
+    "sha256": "4e8635a5a2df8c73685f539d05bfa4d4e58f045bb37007256e83f06d42c9db1b"
+  },
+  "ginza-paper": {
+    "frames": [
+      "ginza-ticket-sale.png",
+      "next-service.png"
+    ],
+    "file": "ginza-paper.webp",
+    "width": 600,
+    "height": 820,
+    "sha256": "2513af13f278a572a3751a1957a73e242cc1ea9764344c8ae0b91d90d3922938"
+  },
+  "ic-g08-g09": {
+    "frames": [
+      "machine.png",
+      "receipt.png"
+    ],
+    "file": "ic-g08-g09.webp",
+    "width": 600,
+    "height": 820,
+    "sha256": "21bf196c70da86aecfa2c02b93dfd8def3936461432c969b8965d8786e1a4bea"
+  },
+  "ic-g09-g08": {
+    "frames": [
+      "machine.png",
+      "receipt.png"
+    ],
+    "file": "ic-g09-g08.webp",
+    "width": 600,
+    "height": 820,
+    "sha256": "396d1ed7264c98f22beb0bf586747ef211a899d217b35f777f29ca723c50e4bf"
+  },
+  "shibuya-b3-b5": {
+    "frames": [
+      "shibuya-b3-b5-b4.png",
+      "shibuya-b3-b5-platform.png"
+    ],
+    "file": "shibuya-b3-b5.webp",
+    "width": 800,
+    "height": 960,
+    "sha256": "a306848d79c59cf94311074616056522057de581185e5aaf6a3aa83a1d420d05"
+  },
+  "shibuya-b5-b3": {
+    "frames": [
+      "shibuya-b5-b3-b4.png",
+      "shibuya-b5-b3-platform.png"
+    ],
+    "file": "shibuya-b5-b3.webp",
+    "width": 800,
+    "height": 960,
+    "sha256": "c6b9b0e623c44d3dc44ee702a301ca162bf69ea5dd584c6fc0badad1ae91a6c3"
+  },
+  "shibuya-a8": {
+    "frames": [
+      "shibuya-a8-reader-blocked.png",
+      "shibuya-a8-outdoor.png"
+    ],
+    "file": "shibuya-a8.webp",
+    "width": 800,
+    "height": 960,
+    "sha256": "1da8501683f4b94dcf679574f9ea5aadcc5e5e86a1846d28398bf8015698f1a4"
+  }
+}
