@@ -49,6 +49,7 @@
 | Z | きっぷを選ぶ | Select paper ticket | 選用普通票 | 站內步行 |
 | . | 不足額精算 | Adjust fare | 補票差額 | 站內步行 |
 | [ | 地上出口 | Street exit | 地面出口 | 站內步行 |
+| ' | 駅マップ（立体＋周辺） | Station map (3D + surroundings) | 車站地圖（立體＋周邊） | 站內步行 |
 | B / E | 座る／立つ | Sit / stand | 坐下／起身 | 乘客、已就座 |
 | B | 非常ブレーキ | Emergency brake | 緊急煞車 | 駕駛、控制桿焦點 |
 | W | 前へ歩く | Walk forward | 向前走 | 乘客、已就座、站內步行 |
