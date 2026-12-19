@@ -125,10 +125,10 @@ export class Hud {
             <div class="glass game-buttons">
               <time id="watch"></time>
               <button id="time-rate" class="ib" data-act="speed" title="${tr('時間倍率（T）','Simulation speed (T)')}">1×</button>
-              ${act('pause',tr('一時停止（P）','Pause (P)'),'Pause')}${action('sound','Volume2',tr('サウンド（U）','Toggle sound (U)'),18,'sound')}
+              ${act('pause',tr('一時停止（P）','Pause (P)'),'Pause')}${action('sound','Volume2',tr('サウンド','Toggle sound'),18,'sound')}
               ${act('hide',tr('HUD 表示切り替え（M／H）','Toggle HUD (M/H)'),'EyeOff')}
               ${act('pause',tr('メニュー（Esc）','Menu (Esc)'),'Settings','game-settings')}
-              ${act('chart',tr('現在地と運行マップ（G）','Show my position on the network map (G)'),'MapIcon')}
+              ${act('chart',tr('現在地と運行マップ','Show my position on the network map'),'MapIcon')}
             </div>
             <div id="state-pill" class="glass"><i></i><span></span></div>
             ${accessPanelHtml()}

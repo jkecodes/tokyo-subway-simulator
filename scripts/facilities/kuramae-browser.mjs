@@ -90,7 +90,7 @@ try{
   }
   await rideLift(true);await capture('B1-paid-lift');await press('KeyO')
   w=await snap();assert.equal(w.zone,'paid-concourse');await go(w.top+8);assert((await snap()).paid)
-  await press('KeyI');assert(!(await snap()).kind);await press('KeyE');await go(w.top+10)
+  await press('KeyI');assert(!(await snap()).kind);await press('KeyX');await go(w.top+10)
   assert(!(await snap()).paid);await press('KeyO');assert.equal((await snap()).kind,'A5-lift')
   await rideLift(true);await capture('A5-street');await press('KeyO');assert.equal((await snap()).kind,'A5-lift','A5 must not link into A6')
   await rideLift(false);await press('KeyO');assert.equal((await snap()).zone,'unpaid-concourse')
@@ -103,7 +103,7 @@ try{
   // Return from A6 using fixed stairs beside both verified ascending lanes.
   await press('KeyI');await move('KeyS',3.15);await move('KeyD',1);await move('KeyS',4);assert.equal((await snap()).end,0)
   await press('KeyO');w=await snap();await go(w.top+2);assert(!((await snap()).paid),'entry gate also denies untapped crossing')
-  await press('KeyE');await go(w.top+2);assert((await snap()).paid)
+  await press('KeyX');await go(w.top+2);assert((await snap()).paid)
   await press('KeyO');await rideLift(false);await press('KeyO');assert.equal((await snap()).zone,'platform')
   w=await snap();await go(w.top+2);assert.equal((await snap()).zone,'paid-concourse','original platform stair remains walkable')
   await go(w.stair.d-1.1);assert.equal((await snap()).zone,'platform');assert.equal((await snap()).phase,'driving')

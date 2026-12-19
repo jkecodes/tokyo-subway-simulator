@@ -64,13 +64,13 @@ try{
     w=await snap();if(d!==undefined&&Math.abs(d-w.d)>.035)await move(d>w.d?'KeyW':'KeyS',Math.abs(d-w.d)/2.35)}
   await go(w.stair.d-1);await go(undefined,w.stair.x);await go(w.gate+.5)
   assert((await snap()).paid,'no street access before tap-out');await page.keyboard.press('KeyF');assert(!(await snap()).street)
-  await page.keyboard.press('KeyE');await go(w.top+23)
+  await page.keyboard.press('KeyX');await go(w.top+23)
   w=await snap();assert(!w.paid);assert.equal(w.zone,'exit-top');await page.waitForFunction(()=>window.__ride.world.streetState==='ready')
   await page.keyboard.press('KeyF');await tick(.1);w=await snap();assert.equal(w.street.start,oedo?'A6':'A4')
   console.log('Street loaded from gate/landing:',w.street.start)
   await capture(oedo?'A6-start':'A4-start')
   await move('KeyW',40);w=await snap();assert(w.street.distance>85&&w.street.distance<100)
-  await page.keyboard.press('KeyE');await page.keyboard.press('KeyF');assert(!((await snap()).paid));assert((await snap()).street)
+  await page.keyboard.press('KeyX');await page.keyboard.press('KeyF');assert(!((await snap()).paid));assert((await snap()).street)
   await capture('street-mid');await move('KeyW',85);w=await snap();assert(w.street.atEnd)
   assert((await page.locator('#foot-directions').textContent()).includes('unpaid landing'))
   await capture('other-exit')
@@ -81,7 +81,7 @@ try{
   assert.equal(await page.evaluate(()=>window.__ride.world.clockNow),originClock)
   // At the remote entrance the camera faces *into* the station. W walks down the stairs.
   await move('KeyW',14);w=await snap();assert(!w.paid);assert.equal(w.notice,'tap')
-  await page.keyboard.press('KeyE');await move('KeyW',14);w=await snap();assert(w.paid);assert.equal(w.zone,'platform')
+  await page.keyboard.press('KeyX');await move('KeyW',14);w=await snap();assert(w.paid);assert.equal(w.zone,'platform')
   // Find the closest real doorway along this actual consist. These are observations
   // only: walk there in camera space, wait, then enter with a lateral WASD movement.
   const berth=await page.evaluate(()=>{const k=window.__ride.world,st=k.footStation,w=k.walker

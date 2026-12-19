@@ -17,11 +17,14 @@ import {destination,charge,icFare,paperFare} from './fares.ts'
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div id="foot-sign" class="foot-sign" hidden></div><div>
-<button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${shibuyaControls}${complexControls}${toraControls}${kamataControls}
+<button data-act="access-options" hidden></button><button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${shibuyaControls}${complexControls}${toraControls}${kamataControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
   const el=root.querySelector<HTMLElement>('#foot');if(!el)return
+  const choices=el.querySelector<HTMLButtonElement>('[data-act=access-options]')!
+  choices.textContent=tr('駅の選択肢（U）','Station choices (U)','車站選項（U）')
+  queueMicrotask(()=>{choices.hidden=!Array.from(el.querySelectorAll<HTMLSelectElement>('label:not([hidden]) select:not([hidden])')).some(select=>!select.disabled&&select.options.length>0)})
   const w=world.walker,s=world.sim,st=world.footStation
   const door=el.querySelector<HTMLButtonElement>('[data-act=access-door]')!,tap=el.querySelector<HTMLButtonElement>('[data-act=access-tap]')!,link=el.querySelector<HTMLButtonElement>('[data-act=access-link]')!
   el.hidden=s.mode!=='ride'||(!w&&(!world.riding||s.doors<.99||(s.phase!=='open'&&!(s.phase==='end'&&world.atKamataTerminal))));if(el.hidden)return
@@ -33,7 +36,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   exhibit.hidden=!site
   if(site)exhibit.textContent=world.exteriorPreview?tr('出口踊り場に戻る','Back to landing','回到出口平台'):tr('出口外観を見る：','View entrance: ','查看出口外觀：')+site.tag
   const kiosk=el.querySelector<HTMLButtonElement>('[data-act=ticket-machine]')!,near=world.ticketBank?.nearest
-  kiosk.hidden=!near||!!world.kanda||!!world.surface||!!world.facilities.active;if(near)kiosk.textContent=stationMachineLabel(near.kind)+' (T)'
+  kiosk.hidden=!near||!!world.kanda||!!world.surface||!!world.facilities.active;if(near)kiosk.textContent=stationMachineLabel(near.kind)+' (Y)'
   const chooser=el.querySelector<HTMLLabelElement>('#fare-medium')!,sel=chooser.querySelector('select')!,options=world.fareOptions
   chooser.hidden=!options.length
   const key=document.documentElement.lang+':'+options.map(q=>q.id).join('/')
@@ -83,7 +86,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
     if(!w.upper)hint=tr('階段入口：','Stair foot: ')+(diff>=0?'↑':'↓')+Math.abs(diff).toFixed(1)+' m · '+(dx>=0?'→':'←')+Math.abs(dx).toFixed(1)+' m '+tr('（進行方向基準）','(relative to track)')
     else if(w.nearJunction||w.inPassage)hint=(w.hub?passageName(w.hub):'')+(w.destination?' → '+passageName(w.destination):'')+tr('（模式通路・来た道を戻れます）',' · schematic; retrace to return')
     else if(w.positionName==='exit-top')hint=tr('ここから先の地上は未実装です。振り返って戻れます。','Street ends here. Turn around to return.')
-    else hint=w.atReader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · cross now'):tr('入出場とも IC タッチ（E）が必要','Tap E before crossing in either direction')):tr('階段と改札に沿って進んでください','Follow the stairs and fare gate')
+    else hint=w.atReader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · cross now'):tr('入出場とも IC タッチ（X）が必要','Tap X before crossing in either direction')):tr('階段と改札に沿って進んでください','Follow the stairs and fare gate')
   }
   if(w&&!w.upper&&w.paid){
     const r=world.upcoming
@@ -101,11 +104,11 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const tag=held?(held.paper?tr('きっぷ','Ticket','車票'):'IC')+' '+held.from+' → '+held.to:''
   label('#foot-directions',[hint,facilities,tag].filter(Boolean).join(' · '))
   door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')
-  tap.hidden=!w?.atReader;tap.textContent=tr('乗車券／IC（E）','Use ticket / IC (E)','使用車票／IC（E）')
+  tap.hidden=!w?.atReader;tap.textContent=tr('乗車券／IC（X）','Use ticket / IC (X)','使用車票／IC（X）')
   if(w?.atReader&&st){
     const code=st.stop.code,to=available
     const ticket=w.paid?fares.riding?.paper:fares.ticket?.from===code
-    if(ticket)tap.textContent=tr('きっぷを通す（E）','Insert ticket (E)','插入車票（E）')
+    if(ticket)tap.textContent=tr('きっぷを通す（X）','Insert ticket (X)','插入車票（X）')
     if(!w.permit&&!w.paid&&to){
       if(fares.open)label('#foot-zone',tr('普通券・IC チャージ','Tickets & IC top-up','普通券與 IC 加值')+' · '+stationName(st.stop))
       const dest=to==='G09'?tr('銀座','Ginza','銀座'):tr('新橋','Shimbashi','新橋')

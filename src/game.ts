@@ -1,3 +1,4 @@
+import {resolveBinding,type BindingContext} from './controls/bindings.ts'
 import {ends,type AzabudaiLanding} from './azabudai/walk.ts'
 import {endpoints,type ToranomonLanding} from './toranomon/walk.ts'
 import {services as kamataServices,type Face as KamataFace,type Landing as KamataLanding} from './kamata/walk.ts'
@@ -38,7 +39,7 @@ import {RailAudio} from './audio.ts'
 import {PovMap} from './pov/map.ts'
 import {Hud,views} from './hud.ts'
 import {bindDriveInput} from './drive-input.ts'
-import {emergency,fullPower,notchStep} from './mascon.ts'
+import {emergency,fullPower} from './mascon.ts'
 import {$,prefs,toast,savePrefs} from './ui.ts'
 import {tr} from './i18n.ts'
 import {announcementFor} from './pa/journey.ts'
@@ -101,7 +102,7 @@ export class Game {
     this.world.dispatch=dispatch;this.world.clockStart=start;this.world.clockNow=start
     this.world.onService=s=>{s.events=this.sim.events;this.plan=s.plan;this.sim=s;this.lastObservation=-500;this.hud.setService(s)}
     this.hud.view(this.world.mode)
-    this.world.allowPov=()=>this.stage==='on'
+    this.world.allowPov=()=>this.stage==='on'&&!this.world.fares.open
     this.world.onDrag=()=>{if(this.stage==='pause')this.world.render()}
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
@@ -156,6 +157,7 @@ export class Game {
     this.inset.update(t,this.world,prefs.povMap)
     if(t-this.lastUiTime>40||dt===0){
       this.hud.update(this.rate);showAccess(this.game,this.world);this.lastUiTime=t
+      if(this.restoreFarePov&&!this.world.fares.open)this.closePracticeFare()
       this.playAudio()
     }
     if(this.sim.phase==='end'&&!this.world.onPlatform&&!(this.sim.mode==='ride'&&this.world.atKamataTerminal))this.pause(true)
@@ -211,6 +213,11 @@ export class Game {
       if(e.detail>0&&(act==='brake'||act==='power'||act==='emergency'))return
       if(act)this.action(act)
     },{signal})
+    this.game.querySelector('#view')?.addEventListener('pointerdown',event=>{
+      const e=event as PointerEvent
+      if(e.button!==0||!e.isPrimary||this.stage!=='on'||!this.world.ticketMachineAt(e.clientX,e.clientY))return
+      e.preventDefault();e.stopImmediatePropagation();this.action('ticket-machine')
+    },{signal,capture:true})
     this.game.addEventListener('contextmenu',e=>e.preventDefault(),{signal})
     $('#view').addEventListener('webglcontextlost',e=>{
       e.preventDefault();this.autoPause()
@@ -252,6 +259,63 @@ export class Game {
     s.switchMode();this.hud.mode();this.view(s.mode==='ride'?'passenger':'cab')
     this.hud.update(this.rate)
   }
+  pausePointerForPanel(){
+    this.clearInput()
+    const restore=this.world.suspendPov()
+    return ()=>{if(this.stage==='on')restore()}
+  }
+  private openAccessOptions(){
+    const foot=this.game.querySelector('#foot')
+    const choices=Array.from(foot?.querySelectorAll<HTMLSelectElement>('label:not([hidden]) select')??[])
+    if(!choices.some(select=>!select.hidden&&!select.disabled&&select.options.length>0)||document.querySelector('dialog[open]'))return
+    const d=document.createElement('dialog'),restore=this.pausePointerForPanel()
+    d.className='access-options-dialog'
+    d.setAttribute('aria-label',tr('出口・乗換を選択','Station choices','車站出口／轉乘選單'))
+    const heading=document.createElement('h2')
+    heading.textContent=d.getAttribute('aria-label');d.append(heading)
+    const copies:{original:HTMLSelectElement;copy:HTMLSelectElement;wrap:HTMLLabelElement}[]=[]
+    for(const original of choices){
+      const wrap=document.createElement('label'),copy=original.cloneNode(true) as HTMLSelectElement
+      copy.removeAttribute('name');copy.removeAttribute('id');copy.value=original.value
+      const text=original.parentElement?.querySelector('span')?.textContent||original.getAttribute('aria-label')||heading.textContent
+      wrap.append(text??'',copy);d.append(wrap)
+      copies.push({original,copy,wrap})
+      copy.onchange=()=>{
+        original.value=copy.value;original.dispatchEvent(new Event('change',{bubbles:true}))
+        showAccess(this.game,this.world);updateChoices()
+      }
+    }
+    function updateChoices(){
+      for(const {original,copy,wrap} of copies){
+        wrap.hidden=original.hidden||!!original.closest('label[hidden]')||!original.options.length
+        copy.disabled=original.disabled
+        if(copy.innerHTML!==original.innerHTML)copy.replaceChildren(...Array.from(original.options,option=>option.cloneNode(true)))
+        copy.value=original.value
+        copy.hidden=original.hidden
+      }
+      for(const [source,button] of starts){button.textContent=source.textContent;button.disabled=source.disabled;button.hidden=source.hidden}
+    }
+    let closed=false
+    const close=(act?:()=>void)=>{if(closed)return;closed=true;d.close();d.remove();act?.();restore()}
+    const starts=new Map<HTMLButtonElement,HTMLButtonElement>()
+    for(const button of foot?.querySelectorAll<HTMLButtonElement>('[data-act$="-start"]:not([hidden])')??[]){
+      const next=document.createElement('button');next.type='button';next.textContent=button.textContent
+      next.onclick=()=>{if(!button.disabled&&!button.hidden)close(()=>button.click())};d.append(next);starts.set(button,next)
+    }
+    const done=document.createElement('button');done.type='button'
+    done.textContent=tr('閉じる（Esc）','Close (Esc)','關閉（Esc）')
+    done.onclick=()=>close();d.append(done)
+    d.addEventListener('cancel',e=>{e.preventDefault();close()})
+    updateChoices();this.game.append(d);d.showModal();d.querySelector<HTMLSelectElement>('label:not([hidden]) select:not(:disabled)')?.focus()
+  }
+  private restoreFarePov?:()=>void
+  private closePracticeFare(restore=true){
+    this.world.fares.open=false
+    const resume=this.restoreFarePov
+    this.restoreFarePov=undefined
+    if(restore)resume?.()
+  }
+  private restorePanelPov?:()=>void
   private action(k:string){
     const s=this.sim
     if(this.stage==='loading'||this.stage==='off')return
@@ -260,7 +324,7 @@ export class Game {
       case 'exit':this.world.releasePov();this.host.back();return
       case 'chart':
         if(this.stage==='on'){
-          this.world.releasePov();this.stage='chart';this.clearInput();this.playAudio()
+          this.restorePanelPov=this.world.suspendPov();this.stage='chart';this.clearInput();this.playAudio()
           this.host.chart(this.net[s.course.line.code],s.course.chainage(this.world.footStation?.d??s.position),s.course.dir)
         }
         return
@@ -271,13 +335,14 @@ export class Game {
         if(this.stage==='finish'&&s.mode==='ride'){this.world.switchTo('passenger');if(this.world.getOff()){this.hud.view('platform',this.world.car);this.resume()}}
         return
       case 'turn':this.host.restart(s.mode,{...stationRun(this.net[this.plan.line.code],s.final.i,this.plan.dir===1?-1:1,this.plan.service?.id),stockCode:this.plan.stockCode,hostCode:this.plan.hostCode});return
-      case 'settings':this.world.releasePov();this.host.settings();return
-      case 'help':this.world.releasePov();this.host.help();return
+      case 'settings':this.host.settings();return
+      case 'help':this.host.help();return
       case 'full':this.host.full();return
       case 'sound':this.host.sound();return
     }
     if(this.stage!=='on')return
-    if(k==='ticket-machine'){this.clearInput();this.world.releasePov();this.world.ticketBank?.open(this.game);return}
+    if(k==='access-options'){this.openAccessOptions();return}
+    if(k==='ticket-machine'){this.clearInput();this.world.ticketBank?.open(this.game,()=>this.world.suspendPov());return}
     if(k==='fare-adjust'){this.world.payExtraFare();return}
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
@@ -325,8 +390,11 @@ export class Game {
       const w=world.walker,code=world.footStation?.stop.code
       if(!code||!w?.atReader||w.paid||w.permit||world.surface||world.facilities.active||kanda||world.shibuya||world.complexTrip)return
       const wallet=world.fares
-      if(k==='fare-machine')wallet.open=!wallet.open
-      else if(wallet.open&&k==='fare-paper')wallet.buy(code,world.course.dir)
+      if(k==='fare-machine'){
+        if(wallet.open)this.closePracticeFare()
+        else{this.restoreFarePov=this.pausePointerForPanel();wallet.open=true}
+      }
+      else if(wallet.open&&k==='fare-paper'&&wallet.buy(code,world.course.dir))this.closePracticeFare()
       else if(wallet.open&&k==='fare-charge')wallet.topUp()
       return
     }
@@ -445,67 +513,65 @@ export class Game {
     const notice=announcementFor(this.net,this.sim,name)
     if(notice)this.pa.play(notice,this.audioContext,prefs.muted?0:prefs.volume)
   }
+  bindingContext(target?:HTMLElement|null):BindingContext{
+    return this.stage!=='on'?'paused':this.world.onPlatform?'platform':this.sim.mode==='drive'
+      ?target?.id==='mascon'?'mascon':'drive':this.world.sitting?'seated':'ride'
+  }
   key(ev:KeyboardEvent){
-    if(this.stage==='off'||this.stage==='loading')return
-    if(this.world.ticketBank?.openNow)return
-    const code=ev.code
-    if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(code)&&code!=='Tab')ev.preventDefault()
-    if(code==='Escape'||code==='KeyP'){
-      if(!ev.repeat)this.togglePause()
-      return
+    if(this.stage==='off'||this.stage==='loading'||this.world.ticketBank?.openNow)return
+    const code=ev.code,target=ev.target as HTMLElement|null
+    if(this.stage==='on'&&code==='Escape'&&this.world.fares.open){
+      ev.preventDefault();if(!ev.repeat)this.closePracticeFare();return
     }
+    if(this.world.fares.open&&['KeyW','KeyA','KeyS','KeyD'].includes(code)){
+      ev.preventDefault();return
+    }
+    // A focused native control keeps its standard accept/step behavior.
+    if(['Enter','Space'].includes(code)&&target?.matches('button,a,summary')&&target.id!=='horn')return
+    const context=this.bindingContext(target)
+    const stroke=ev.shiftKey&&(/^(Arrow|Equal$|Minus$)/.test(code))?'Shift+'+code:code
+    const bind=resolveBinding(context,stroke,prefs.powerKey)
+    const action=target?.id==='horn'&&['Space','Enter'].includes(code)&&this.stage==='on'?'horn':bind
+    if(!action)return
+    ev.preventDefault()
+    if(action==='pause'){if(!ev.repeat)this.togglePause();return}
     if(this.stage!=='on')return
-    if(code==='KeyT'&&this.world.ticketBank?.nearest){if(!ev.repeat)this.action('ticket-machine');return}
-    if(code==='KeyK'||((ev.target as HTMLElement).id==='horn'&&(code==='Space'||code==='Enter'))){
-      ev.preventDefault()
-      if(!ev.repeat)this.startHorn(code)
-      return
+    if(action==='horn'){if(!ev.repeat)this.startHorn(code);return}
+    if(action.startsWith('look-')){
+      const p=action.slice(5)
+      this.world.look(p==='left'?55:p==='right'?-55:0,p==='up'?45:p==='down'?-45:0)
+      this.world.onDrag();return
     }
-    if(this.world.onPlatform&&(code==='KeyO'||code==='KeyI')){if(!ev.repeat)this.action(code==='KeyO'?'facility-lift':'facility-escalator');return}
-    if(this.sim.mode==='ride'&&code==='KeyG'&&!ev.repeat&&(this.world.riding||this.world.onPlatform)){
-      this.action('access-door');return
-    }
-    if(this.world.onPlatform&&!ev.repeat&&code==='KeyJ'){this.action('access-wait');return}
-    if(this.world.onPlatform&&!ev.repeat&&(code==='KeyE'||code==='KeyF')){
-      this.action(code==='KeyE'?'access-tap':'access-link');return
-    }
-    if(this.sim.mode==='ride'&&code==='KeyE'&&!ev.repeat&&this.world.riding){
-      if(this.world.sitting)this.world.stand();else this.world.sit()
-      this.hud.view(this.world.mode,this.world.car,this.world.sitting)
-      return
-    }
-    if(this.sim.mode==='ride'&&this.world.sitting&&['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(code)){
-      if(!ev.repeat)this.world.shiftSeat(code==='KeyD'||code==='ArrowRight'?1:-1)
-      return
-    }
-    if(this.sim.mode==='ride'&&['KeyW','KeyS','KeyA','KeyD'].includes(code)){
-      this.keys.add(code);return
-    }
-    const delta=notchStep(code,prefs.powerKey)
-    if(delta){
+    if(action==='zoom-in'||action==='zoom-out'){this.world.zoomBy(action==='zoom-in'?-3:3);return}
+    if(action.startsWith('walk-')){this.keys.add(code);return}
+    if(action==='power'||action==='brake'){
       if(!this.sim.canSetNotch)return
       if(ev.repeat&&(code!==this.repeatKey||performance.now()-this.lastStep<105))return
       this.releaseControl()
       this.repeatKey=code;this.lastStep=performance.now()
-      return this.setNotch(this.sim.notch+delta)
+      this.setNotch(this.sim.notch+(action==='power'?1:-1));return
     }
     if(ev.repeat)return
-    if((ev.target as HTMLElement).id==='mascon'&&['Home','End','ArrowLeft','ArrowRight'].includes(code)){
-      ev.preventDefault()
+    if(action.startsWith('mascon-')){
+      if(!this.sim.canSetNotch)return
       this.clearInput()
-      return this.setNotch(code==='Home'?emergency:code==='End'?fullPower:this.sim.notch+(code==='ArrowLeft'?-1:1))
+      this.setNotch(action==='mascon-home'?emergency:action==='mascon-end'?fullPower:this.sim.notch+(action==='mascon-left'?-1:1));return
     }
-    const mapping:Record<string,string>={
-      KeyN:'neutral',Space:'door',KeyB:'emergency',KeyC:'swap',KeyM:'hide',KeyH:'hide',KeyT:'speed',KeyL:'line',KeyG:'chart'
+    if(action==='seat-left'||action==='seat-right'){this.world.shiftSeat(action==='seat-right'?1:-1);return}
+    if(action==='seat'&&!this.world.riding)return
+    if(action==='access-door'&&!this.world.riding&&!this.world.onPlatform)return
+    if(['ticket-machine','fare-machine','fare-paper','fare-charge','fare-adjust','access-exterior'].includes(action)){
+      const button=this.game.querySelector<HTMLButtonElement>(`[data-act="${action}"]`)
+      if(!button||button.hidden||button.disabled||button.closest('[hidden]'))return
     }
-    if(mapping[code])return this.action(mapping[code])
-    if(code==='KeyV')return this.view(views[(views.findIndex(v=>v[0]===this.world.mode)+1)%views.length][0])
-    if(/^Digit[1-5]$/.test(code))return this.view(views[Number(code.slice(-1))-1][0])
-    if(code==='KeyR'){this.releaseControl();this.world.reset()}
+    if(action==='view-cycle'){this.view(views[(views.findIndex(v=>v[0]===this.world.mode)+1)%views.length][0]);return}
+    if(action==='view-reset'){this.releaseControl();this.world.reset();return}
+    if(/^view-[1-5]$/.test(action)){this.view(views[Number(action.slice(-1))-1][0]);return}
+    this.action(action==='game-map'?'chart':action)
   }
   private pause(end=false){
     if(this.hud.hidden)this.hud.toggle()
-    this.world.releasePov();this.stage=end?'finish':'pause'
+    this.closePracticeFare(false);this.world.releasePov();this.stage=end?'finish':'pause'
     this.clearInput();this.playAudio()
     this.hud.pause(end)
   }
@@ -532,11 +598,12 @@ export class Game {
     else if(this.stage==='pause'||this.stage==='route')this.resume()
   }
   private route(){
-    this.world.releasePov();this.stage='route';this.clearInput();this.hud.route();this.playAudio()
+    this.restorePanelPov=this.pausePointerForPanel();this.stage='route';this.clearInput();this.hud.route();this.playAudio()
   }
   private resume(){
     $('#route-layer').hidden=true;$('#pause-layer').hidden=true
     this.stage='on';this.last=performance.now()
+    const restore=this.restorePanelPov;this.restorePanelPov=undefined;restore?.()
     if(this.audioContext?.state==='suspended')void this.audioContext.resume().catch(()=>{})
     this.playAudio()
   }

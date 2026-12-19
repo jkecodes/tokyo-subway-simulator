@@ -1,3 +1,4 @@
+import {mapCommand} from '../map-keys.ts'
 import {City,unzip,type Viewport} from '../city.ts'
 import {tr} from '../i18n.ts'
 import {decodePath,pathLayer,prepare,emptyBounds,extend,type Bounds,type RawAtlas} from './geometry.ts'
@@ -29,7 +30,8 @@ export async function openRailAtlas(onClose:()=>void=()=>{}){
     <label>${tr('地理的な範囲','Coverage')}<select data-scope><option value="local">${tr('東京都内','Within Tokyo Metropolis')}</option>
     <option value="whole">${tr('選択路線の都外区間も表示','Include sections beyond Tokyo')}</option></select></label>
     <label>${tr('駅へ移動','Find a station')}<select data-station></select></label></div>
-  <div class="atlas-stage"><canvas tabindex="0" aria-label="${tr('路線図。矢印キーで移動、プラス・マイナスで拡大縮小。','Rail atlas. Pan with arrow keys, zoom with plus or minus.')}"></canvas>
+  <div class="atlas-stage"><canvas tabindex="0" aria-label="${tr('矢印：移動、＋／−：拡大縮小、Home：全体、[／]：表示中の駅、Enter：中央の駅を選択','Arrows: pan · +/−: zoom · Home: fit · [ / ]: cycle visible stations · Enter: select station at center','方向鍵：平移 · ＋／－：縮放 · Home：全圖 · [／]：切換畫面中的車站 · Enter：選取中心的車站')}"></canvas>
+    <span class="map-keyboard-cursor" aria-hidden="true"></span>
     <div class="atlas-nav"><button data-plus aria-label="${tr('拡大','Zoom in')}">+</button><button data-minus aria-label="${tr('縮小','Zoom out')}">−</button>
     <button data-fit>${tr('全体','Fit')}</button></div></div>
   <div class="atlas-note" role="status">${tr('地図を読み込み中…','Loading atlas…')}</div>
@@ -151,11 +153,30 @@ export async function openRailAtlas(onClose:()=>void=()=>{}){
         if(best>=0)showStop(best)
       }invalidate()}
     canvas.onpointercancel=()=>{drag=undefined;invalidate()}
-    canvas.onkeydown=e=>{if(e.key==='+'||e.key==='=')zoom(1.7);else if(e.key==='-')zoom(1/1.7)
-      else if(e.key.startsWith('Arrow')){
-        e.preventDefault();v.x+=({ArrowLeft:-1,ArrowRight:1}[e.key]||0)*70/v.z
-        v.y+=({ArrowUp:-1,ArrowDown:1}[e.key]||0)*70/v.z;constrain();invalidate()
-      }}
+    let keyboardStop:Stop|undefined
+    canvas.onblur=()=>{keyboardStop=undefined}
+    canvas.onkeydown=e=>{
+      const command=mapCommand(e);if(!command||command.type==='clear')return
+      e.preventDefault();e.stopPropagation()
+      if(command.type==='pan'||command.type==='fit'||command.type==='zoom')keyboardStop=undefined
+      switch(command.type){
+        case 'pan':v.x+=command.x*70/v.z;v.y+=command.y*70/v.z;constrain();invalidate();break
+        case 'zoom':zoom(command.inward?1.7:1/1.7);break
+        case 'fit':fit();break
+        case 'pick':{
+          const i=keyboardStop?currentStops.findIndex(({s})=>s===keyboardStop):currentStops.findIndex(({s})=>Math.hypot((s.xy[0]-v.x)*v.z,(s.xy[1]-v.y)*v.z)<9)
+          if(i>=0)showStop(i)
+          break
+        }
+        case 'cycle':{
+          const visible=currentStops.map(({s},i)=>({s,i})).filter(({s})=>Math.abs((s.xy[0]-v.x)*v.z)<=v.cx&&Math.abs((s.xy[1]-v.y)*v.z)<=v.cy)
+          const i=visible.findIndex(({s})=>s===keyboardStop)
+          const next=(i<0?(command.step>0?-1:0):i)+command.step
+          if(visible.length){const pick=visible[(next+visible.length)%visible.length];focus=keyboardStop=pick.s;stations.value=String(pick.i);invalidate()}
+          break
+        }
+      }
+    }
     select();observer=new ResizeObserver(()=>{viewport();invalidate()});observer.observe(canvas)
   }catch{if(d.open)note.textContent=tr('地図を読み込めません。閉じて、もう一度開いてください。','Could not load the atlas. Close and reopen to retry.')}
 }

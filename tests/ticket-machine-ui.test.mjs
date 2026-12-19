@@ -50,3 +50,12 @@ test('rejected adapter transaction recovers without showing success',async()=>{
  const {ui,adapter,go}=fixture();adapter.dispatch=async()=>{throw Error('out')}
  await go('top-up','a:1000','commit');assert.equal(ui.view().title,'未完成');assert.equal(ui.view().busy,false)
 })
+
+test('explicit cancel or leaving a machine discards the draft without charging a wallet',async()=>{
+ const {ui,go,calls}=fixture()
+ for(const flow of ['cancel','leave']){
+   await go('top-up','a:500')
+   if(flow==='cancel')await go('cancel');else ui.discardDraft()
+   assert.equal(ui.view().title,'請選擇服務');await go('commit');assert.deepEqual(calls,[])
+ }
+})

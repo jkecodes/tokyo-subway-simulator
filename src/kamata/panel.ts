@@ -10,7 +10,7 @@ export function showKamata(el:HTMLElement,w:RailWorld){
  const route=w.kamata?.walk,btn=(k:string)=>el.querySelector<HTMLButtonElement>('[data-act=access-'+k+']')!
  if(route){for(const b of el.querySelectorAll<HTMLElement>('[data-act]:not([data-act=fare-adjust])'))b.hidden=true
   const tap=btn('tap'),link=btn('link');tap.hidden=route.atReader===undefined&&!route.liftReady;tap.disabled=false
-  tap.textContent=route.liftReady?t('エレベーター E','Call lift (E)','搭電梯 (E)'):t('ICタッチ E','Tap IC (E)','刷卡 (E)')
+  tap.textContent=route.liftReady?t('エレベーター X','Call lift (X)','搭電梯 (X)'):t('ICタッチ X','Tap IC (X)','刷卡 (X)')
   link.hidden=!route.end&&route.distance>.05;link.disabled=false;link.textContent=route.end?t('ホームへ F','Join platform (F)','走上月台 (F)'):t('戻る F','Back (F)','返回 (F)')
   el.dataset.zone='kamata-transfer';el.querySelector('#foot-zone')!.textContent=title(route.from)+' → '+title(route.to)+' · '+route.sample().floor+' · '+(route.paid?t('改札内','Inside gates','付費區'):t('改札外','Outside gates','非付費區'))
   el.querySelector('#foot-directions')!.textContent=Math.round(route.distance)+' / '+Math.round(route.length)+' m · '+(route.lifting?t('昇降中','Lift moving','電梯運行中'):route.end?link.textContent:!tap.hidden?tap.textContent:t('W/S 歩行 · A/D 見回す','W/S walk · A/D look','W/S 步行 · A/D 環顧'))+' · © OpenStreetMap';return true}

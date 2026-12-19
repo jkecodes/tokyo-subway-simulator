@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {ticketButtonKeys} from '../controls/scopes.ts'
 import type {MachineKind} from './types.ts'
 import type {KioskPage} from './presenter.ts'
 export const KIOSK_WIDTH=900,KIOSK_HEIGHT=620
@@ -100,17 +101,18 @@ export function createMachineModel(kind:MachineKind){
     c.fillStyle=accent;c.fillRect(0,0,900,78)
     print(c,p.kind,26,10,420,54,36,750,'#fff');print(c,p.station,480,12,390,50,27,550,'#fff')
     print(c,p.title,26,90,850,49,35,750,'#142a28');print(c,p.subtitle,26,145,850,67,25,500,'#304b48')
+    const keyTag=(i:number,x:number,y:number)=>{const k=ticketButtonKeys[i];if(k){rect(x,y,28,28,4,'#d4e6de');print(c,k,x+6,y,19,28,17,700,'#163b31')}}
     const cards=p.buttons
     cards.forEach((b,i)=>{
       const x=26+(i%2)*432,y=224+Math.floor(i/2)*110
       rect(x,y,414,96,10,b.disabled?'#dbe2df':'#ffffff')
       rect(x,y,7,96,2,b.disabled?'#9ba6a2':accent)
-      print(c,b.label,x+21,y+8,375,b.detail?42:78,29,730,b.disabled?'#52605d':'#152e2b')
+      print(c,b.label,x+21,y+8,339,b.detail?42:78,29,730,b.disabled?'#52605d':'#152e2b')
       if(b.detail)print(c,b.detail,x+21,y+50,372,37,21,520,'#415851')
-      targets.push({id:b.id,x,y,w:414,h:96,disabled:b.disabled})
+      keyTag(i,x+376,y+9);targets.push({id:b.id,x,y,w:414,h:96,disabled:b.disabled})
     })
     p.nav.forEach((b,i)=>{const x=26+i*184,y=464
-      rect(x,y,168,61,7,b.disabled?'#e1e5e2':pale);print(c,b.label,x+12,y+5,145,51,21,650,b.disabled?'#717d79':accent);targets.push({id:b.id,x,y,w:168,h:61,disabled:b.disabled})
+      rect(x,y,168,61,7,b.disabled?'#e1e5e2':pale);print(c,b.label,x+10,y+5,119,51,21,650,b.disabled?'#717d79':accent);keyTag(cards.length+i,x+133,y+15);targets.push({id:b.id,x,y,w:168,h:61,disabled:b.disabled})
     })
     print(c,p.page,760,470,100,41,21,650,'#38514d')
     c.fillStyle='#243d38';c.fillRect(0,544,900,76)

@@ -262,3 +262,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px
   .fictional #line-status{min-width:12px;min-height:28px}
   .fictional #line-status .status{font-size:0;gap:0;justify-content:center}
 }
+
+/* Focused canvas selection point; does not participate in hit testing. */
+.map-keyboard-cursor{display:none;position:absolute;z-index:3;left:50%;top:50%;width:16px;height:16px;border:2px solid #f8d475;border-radius:50%;box-shadow:0 0 0 2px #101820;transform:translate(-50%,-50%);pointer-events:none}
+canvas:focus-visible + .map-keyboard-cursor{display:block}

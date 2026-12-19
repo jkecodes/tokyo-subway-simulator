@@ -16,10 +16,10 @@ export function showKanda(el:HTMLElement,w:RailWorld){
     for(const b of el.querySelectorAll<HTMLElement>('[data-act]:not([data-act=fare-adjust])'))b.hidden=true
     el.dataset.zone='kanda-transfer'
     el.querySelector('#foot-zone')!.textContent='神田 · '+trip.floor+' · '+(trip.paid?t('改札内','Inside gates','付費區'):t('改札外','Outside gates','非付費區'))+' → '+title(trip.to)
-    const equipmentHint=trip.cabin?t('エレベーター移動中','Riding lift','電梯運行中'):trip.needsLift?t('E で乗って移動','Press E to take lift','按 E 搭電梯'):undefined
+    const equipmentHint=trip.cabin?t('エレベーター移動中','Riding lift','電梯運行中'):trip.needsLift?t('X で乗って移動','Press X to take lift','按 X 搭電梯'):undefined
     const m=Math.round(trip.distance)+' / '+Math.round(trip.length)+' m'
-    el.querySelector('#foot-directions')!.textContent=m+' · '+(equipmentHint??(trip.end?t('到着：Fでホームへ','Arrived: F to join platform','已抵達：按 F 走上月台'):trip.atReader!==undefined?t('IC タッチ（E）して通過','Tap IC (E), then walk through','按 E 刷卡，再步行通過'):t('W/S 歩行・A/D 見回す','W/S walk · A/D look','W/S 步行、A/D 環顧')))+' · © OpenStreetMap'
-    const tap=btn('tap'),link=btn('link');tap.hidden=trip.atReader===undefined&&!trip.needsLift;tap.textContent=trip.needsLift?t('エレベーター (E)','Take lift (E)','搭電梯 (E)'):t('IC タッチ（E）','Tap IC (E)','刷卡 (E)')
+    el.querySelector('#foot-directions')!.textContent=m+' · '+(equipmentHint??(trip.end?t('到着：Fでホームへ','Arrived: F to join platform','已抵達：按 F 走上月台'):trip.atReader!==undefined?t('IC タッチ（X）して通過','Tap IC (X), then walk through','按 X 刷卡，再步行通過'):t('W/S 歩行・A/D 見回す','W/S walk · A/D look','W/S 步行、A/D 環顧')))+' · © OpenStreetMap'
+    const tap=btn('tap'),link=btn('link');tap.hidden=trip.atReader===undefined&&!trip.needsLift;tap.textContent=trip.needsLift?t('エレベーター (X)','Take lift (X)','搭電梯 (X)'):t('IC タッチ（X）','Tap IC (X)','刷卡 (X)')
     link.hidden=!trip.end&&trip.distance>.05;link.disabled=false;link.textContent=trip.end?t('ホームへ（F）','Join platform (F)','走上月台 (F)'):t('戻る（F）','Back (F)','返回 (F)')
     return true
   }

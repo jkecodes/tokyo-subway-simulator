@@ -36,7 +36,7 @@ try{
  await move(s.delta>=0?'KeyW':'KeyS',Math.abs(s.delta));assert(Math.abs((await snap()).delta)<.1,'reach transfer entrance on platform')
  await key('KeyF');await tick(.1);s=await snap();assert.equal(s.t.platform,orig);assert(s.t.paid)
  await move('KeyW',34);s=await snap();assert(s.t.paid&&s.t.reader);await cap('origin-gate')
- await key('KeyE');await move('KeyW',7);assert(!(await snap()).t.paid)
+ await key('KeyX');await move('KeyW',7);assert(!(await snap()).t.paid)
  await key('KeyG');assert.equal((await snap()).mode,'platform')
  for(const [b,d] of (dir===1?[['business',279],['atrium',455]]:[['atrium',455],['business',279]])){
    await walkTo(d);await key('KeyF');s=await snap();assert.equal(s.t.b,b)
@@ -44,7 +44,7 @@ try{
    await move('KeyS',28);await key('KeyF');assert.equal((await snap()).t.b,undefined)
  }
  await move('KeyW',600);s=await snap();assert(!s.t.paid&&s.t.reader);await cap('destination-gate')
- await key('KeyE');await move('KeyW',32);await tick(.1);s=await snap();assert.equal(s.t.platform,dest);assert(s.t.paid)
+ await key('KeyX');await move('KeyW',32);await tick(.1);s=await snap();assert.equal(s.t.platform,dest);assert(s.t.paid)
  await page.selectOption('[name=tora-direction]',dir===1?'1':'-1');await key('KeyF');await page.waitForFunction(to=>window.__ride?.stage==='on'&&window.__ride.world.footStation?.stop.code===to,dest,{timeout:240000})
  await tick(.2);s=await snap();console.log('destination platform',s);assert(s.paid&&!s.up&&!s.t);assert.equal(s.mode,'platform')
  // A real timetable may already have a train at the destination. Let a berthed train

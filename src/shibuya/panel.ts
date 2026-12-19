@@ -41,8 +41,8 @@ export function showShibuya(el:HTMLElement,w:RailWorld){
     const m=Math.round(walk.distance)+' / '+Math.round(walk.length)+' m'
     const arrived=walk.end&&(trip.phase==='return'?walk.paid:trip.target.kind==='face'?walk.paid:!walk.paid)
     const waiting=walk.end&&trip.phase==='inside'&&trip.target.kind==='exit'&&!trip.streetReady
-    label('#foot-directions',m+' · '+(waiting?tr('地上の地図を読み込み中','Loading the street','載入地面地圖中'):arrived?(trip.phase==='inside'&&trip.target.kind==='exit'?tr('地上へ：F で '+otherExit(trip.target.exit)+' まで歩く','Street level: F to walk to '+otherExit(trip.target.exit),'到地面：按 F 走到 '+otherExit(trip.target.exit)):tr('到着：F でホームへ','Arrived: F to join platform','已抵達：按 F 走上月台')):walk.atReader!==undefined?tr('IC タッチ（E）して通過','Tap IC (E), then walk through','按 E 刷卡，再步行通過'):tr('W/S 歩行・A/D 見回す','W/S walk · A/D look','W/S 步行、A/D 環顧'))+' · © OpenStreetMap')
-    tap.hidden=walk.atReader===undefined;tap.textContent=tr('IC タッチ（E）','Tap IC (E)','刷卡 (E)')
+    label('#foot-directions',m+' · '+(waiting?tr('地上の地図を読み込み中','Loading the street','載入地面地圖中'):arrived?(trip.phase==='inside'&&trip.target.kind==='exit'?tr('地上へ：F で '+otherExit(trip.target.exit)+' まで歩く','Street level: F to walk to '+otherExit(trip.target.exit),'到地面：按 F 走到 '+otherExit(trip.target.exit)):tr('到着：F でホームへ','Arrived: F to join platform','已抵達：按 F 走上月台')):walk.atReader!==undefined?tr('IC タッチ（X）して通過','Tap IC (X), then walk through','按 X 刷卡，再步行通過'):tr('W/S 歩行・A/D 見回す','W/S walk · A/D look','W/S 步行、A/D 環顧'))+' · © OpenStreetMap')
+    tap.hidden=walk.atReader===undefined;tap.textContent=tr('IC タッチ（X）','Tap IC (X)','刷卡 (X)')
     link.hidden=!(arrived&&!waiting)&&walk.distance>.05
     link.textContent=arrived?(trip.phase==='inside'&&trip.target.kind==='exit'?tr('地上を歩く（F）','Walk the street (F)','走上街道 (F)'):tr('ホームへ（F）','Join platform (F)','走上月台 (F)')):tr('戻る（F）','Back (F)','返回 (F)')
     return true

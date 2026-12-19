@@ -1,0 +1,22 @@
+/* Numeric labels stay on the controls; F2 lists the current screen without 
+   forcing its set of dynamic station, fare, route or train choices onto fixed keys. */
+button[data-key-label]::after, a[data-key-label]::after,.control-field-key{
+ content:attr(data-key-label);display:inline-block;font:600 9px/1.2 system-ui;letter-spacing:0;
+ color:inherit;opacity:.85;border:1px solid currentColor;border-radius:.25em;padding:0 .2em;
+ margin-inline-start:.25em;vertical-align:middle;pointer-events:none;white-space:nowrap
+}
+button.ib[data-key-label],#map-zoom button[data-key-label]{position:relative}
+button.ib[data-key-label]::after,#map-zoom button[data-key-label]::after{position:absolute;bottom:0;right:0;font-size:8px;background:#18222c;color:#fff}
+.ticket-machine-dialog button[data-ticket-key]::after{display:none}
+canvas+.control-field-key{display:none}
+.control-keyboard{color:#e8f0f8;background:#14222f;border:1px solid #527184;border-radius:12px;padding:16px 18px;width:min(90vw,40rem);max-height:85dvh;overflow:auto;margin:auto}
+.control-keyboard::backdrop{background:#101922aa}
+.control-keyboard header,.control-keyboard form,.control-keyboard section>div{display:flex;align-items:center;gap:.6rem}
+.control-keyboard h2{flex:1}.control-keyboard header,.control-keyboard form{margin-bottom:8px}
+.control-keyboard input,.control-keyboard button{font:inherit;border:1px solid #65808c;border-radius:5px;color:inherit;background:#203847;padding:.45em}
+.control-keyboard input{width:8em}.control-keyboard button:not(:disabled){cursor:pointer}
+.control-keyboard ol{list-style:none;padding:0}.control-keyboard li button{width:100%;text-align:start;margin-bottom:3px}
+.control-keyboard small{color:#a9b9c5;font-size:.74em}
+.control-keyboard kbd{font-family:monospace;background:#263e4e;padding:.2em;border-radius:4px;min-width:4em}
+.control-keyboard section>div{padding:.25rem 0;border-bottom:1px solid #304553}
+

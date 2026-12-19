@@ -16,10 +16,10 @@ export function showTora(el:HTMLElement,w:RailWorld){
  el.dataset.zone='toranomon-transfer';el.querySelector('#foot-zone')!.textContent=zone+' · '+(t.paid?tr('改札内','Inside gates','付費區'):tr('改札外','Outside gates','非付費區'))
  let hint=tr('W/S 歩行 · A/D 見回す','W/S walk · A/D look','W/S 行走 · A/D 環顧')
  if(t.branch)hint+=tr(' · Sで通路に戻る',' · S to return to passage',' · 按 S 原路返回通道')
- else if(t.reader!==undefined)hint=tr('IC タッチ後に通過 (E)','Tap IC (E), then walk through','按 E 刷卡後步行過閘')
+ else if(t.reader!==undefined)hint=tr('IC タッチ後に通過 (X)','Tap IC (X), then walk through','按 X 刷卡後步行過閘')
  else if(t.platform&&t.platform!==orig)hint=tr('方面を選んでホームへ','Choose a direction, then enter the platform','選擇方向，步行至月台')
  el.querySelector('#foot-directions')!.textContent=hint+' · '+station(other(orig))+' · '+Math.round(t.branch?t.offset:Math.abs(t.d-(orig==='G07'?gateH:gateG)))+' m'
- tap.hidden=t.reader===undefined||!!t.branch;tap.textContent=tr('IC タッチ (E)','Tap IC (E)','刷卡 (E)')
+ tap.hidden=t.reader===undefined||!!t.branch;tap.textContent=tr('IC タッチ (X)','Tap IC (X)','刷卡 (X)')
  link.disabled=false;link.hidden=false
  if(t.branch){link.hidden=t.offset>.02;link.textContent=tr('連絡通路へ戻る (F)','Return to passage (F)','回到連通道 (F)')}
  else if(t.nearby)link.textContent=side(t.nearby)+' (F)'

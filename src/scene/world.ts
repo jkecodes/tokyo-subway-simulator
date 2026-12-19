@@ -426,6 +426,13 @@ export class RailWorld {
   private pov?:ReturnType<typeof bindPovPointer>
   allowPov=()=>false
   releasePov(){this.pov?.release()}
+  suspendPov(){return this.pov?.suspend()??(()=>{})}
+  ticketMachineAt(x:number,y:number){
+    const rect=this.canvas.getBoundingClientRect()
+    if(!rect.width||!rect.height)return false
+    const hit=this.pov?.owns()?new T.Vector2():new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height)
+    return this.ticketBank?.hit(this.camera,hit)??false
+  }
   onDrag:()=>void=()=>{}
   constructor(canvas:HTMLCanvasElement,sim:Simulation,net:Network,mode:CameraType,feed?:{vehicles:Vehicle[],now:number}){
     this.canvas=canvas;this.snapshot=feed
@@ -571,6 +578,7 @@ export class RailWorld {
   }
   /** Keep a visible pointer until mouse capture succeeds. */
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
+  zoomBy(degrees:number){this.fov=clamp(this.fov+degrees,-29,22);this.onDrag()}
   look(dx:number,dy:number){
     if(this.azabudai){this.azabudai.look+=dx*.00435;this.azabudai.pitch=clamp(this.azabudai.pitch+dy*.0038,-1.18,1.18);return}
     if(this.toranomon){this.toranomon.look+=dx*.00435;this.toranomon.pitch=clamp(this.toranomon.pitch+dy*.0038,-1.18,1.18);return}

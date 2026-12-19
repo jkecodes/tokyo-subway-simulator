@@ -56,7 +56,7 @@ try{
  const stair=w.stair,apron=w.apron
  const lanes=[[apron.minX,stair.x-stair.width/2-.23],[stair.x+stair.width/2+.23,apron.maxX]].filter(([a,b])=>b-a>.18).filter(([a,b])=>w.d<stair.d||w.d>w.top+.12||(w.x-stair.x)*((a+b)/2-stair.x)>0).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))
  assert(lanes.length);await go(null,(lanes[0][0]+lanes[0][1])/2);await go(stair.d-.9);near((await state()).d,stair.d-.9);await go(null,stair.x);await go(w.top+5.1)
- assert((await state()).paid);await page.keyboard.press('KeyE');await go(w.top+8.2);assert.equal((await state()).paid,false)
+ assert((await state()).paid);await page.keyboard.press('KeyX');await go(w.top+8.2);assert.equal((await state()).paid,false)
  console.log('walked from origin platform through gate')
  await page.keyboard.press('KeyF');assert((await state()).section);await move('KeyW',23)
  await move('KeyS',1);const m=(await state()).at;assert(m>51&&m<53)
@@ -72,7 +72,7 @@ try{
  await page.waitForFunction(c=>window.__ride?.sim.current.stop.code===c&&window.__ride?.world.onPlatform,to,{timeout:240000})
  w=await state();assert.equal(w.st,to);assert.equal(w.paid,false);assert.equal(w.zone,'unpaid-concourse')
  await go(w.top+3);assert.equal((await state()).paid,false);near((await state()).d,w.top+4.625)
- await page.keyboard.press('KeyE');await go(w.stair.d-1);w=await state();assert(w.paid&&w.zone==='platform')
+ await page.keyboard.press('KeyX');await go(w.stair.d-1);w=await state();assert(w.paid&&w.zone==='platform')
  // Select a nearby door bay on the safe side of the stairs (never cross stair enclosure).
  const door=await page.evaluate(()=>{const k=window.__ride.world,st=k.footStation,t=k.train,w=k.walker;
   const candidates=t.cars.flatMap((_,i)=>t.doorPositions(i).map(z=>st.d+k.course.halfTrain-t.length*(i+.5)-z))

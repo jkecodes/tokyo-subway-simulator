@@ -57,7 +57,7 @@ export function renderChrome(onMap=false){
         <button lang="zh-Hant" data-lang="zh-Hant" aria-label="繁體中文" title="繁體中文" aria-pressed="${isTraditionalChinese()}">繁中</button>
       </div>
       <div class="toolset">
-        ${action('sound','Volume2',tr('サウンド切り替え（U）','Toggle sound (U)'),19,'sound')}
+        ${action('sound','Volume2',tr('サウンド切り替え','Toggle sound'),19,'sound')}
         ${action('settings','Settings',tr('設定','Settings'),19)}
         ${action('help','CircleHelp',tr('遊び方と操作','How to play'),20)}
         ${action('full','Fullscreen',tr('全画面（F）','Full screen (F)'),19,'full')}

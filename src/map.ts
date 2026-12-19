@@ -1,3 +1,4 @@
+import {mapCommand} from './map-keys.ts'
 import {KAMATA_STREET as kamataStreet} from './surface/kamata-street.ts'
 import {project as projectKamata} from './rail-atlas/geometry.ts'
 import {stationBadges,markOf} from './station-picker/badges.ts'
@@ -147,7 +148,7 @@ export class RailMap {
     }
     this.invalidate()
   }
-  refreshLanguage(){this.hideTip();this.invalidate()}
+  refreshLanguage(){this.overlay.title=mapKeysLabel();this.overlay.setAttribute('aria-description',mapKeysLabel());this.hideTip();this.invalidate()}
   invalidate(){this.unclean=true}
   showPlayer(line:Line,d:number,dir:Dir){
     const p=pointAt(line.path,d)
@@ -202,6 +203,40 @@ export class RailMap {
   }
   private input(){
     const canvas=this.overlay
+    canvas.tabIndex=0
+    this.refreshLanguage()
+    const cursor=document.createElement('span')
+    cursor.className='map-keyboard-cursor'
+    cursor.setAttribute('aria-hidden','true')
+    canvas.after(cursor)
+    let target:Hit|undefined
+    canvas.onblur=()=>{target=undefined;cursor.style.removeProperty('left');cursor.style.removeProperty('top');this.hideTip()}
+    canvas.onkeydown=ev=>{
+      const command=mapCommand(ev)
+      if(!command||document.querySelector('dialog[open]'))return
+      ev.preventDefault();ev.stopPropagation()
+      const v=this.v
+      switch(command.type){
+        case 'pan':this.animation=undefined;this.fitted=undefined;v.x+=command.x*70/v.z;v.y+=command.y*70/v.z;this.bound();this.invalidate();break
+        case 'zoom':this.zoom(command.inward?1.55:1/1.55);break
+        case 'fit':this.fit();break
+        case 'pick':{
+          const hit=target??this.hit(v.cx,v.cy,0)
+          if(hit){this.hideTip();if(hit.train)this.onPick(hit);else this.onStation(hit)}
+          else this.onBlank()
+          break
+        }
+        case 'clear':this.onBlank();break
+        case 'cycle':{
+          const matches=[...this.hits,...this.trainHits].filter(p=>p.x>=0&&p.y>=0&&p.x<=v.w&&p.y<=v.h)
+          const i=target?matches.findIndex(p=>p.marker===target?.marker&&p.train?.id===target?.train?.id&&p.line===target?.line&&p.index===target?.index):-1
+          target=matches.length?matches[((i<0?(command.step>0?-1:0):i)+command.step+matches.length)%matches.length]:undefined
+          if(target){cursor.style.left=target.x+'px';cursor.style.top=target.y+'px';this.hover(target.x,target.y,target)}
+          return
+        }
+      }
+      target=undefined;cursor.style.removeProperty('left');cursor.style.removeProperty('top')
+    }
     const at=(ev:PointerEvent|MouseEvent|WheelEvent)=>{const r=canvas.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top}}
     canvas.onwheel=ev=>{
       ev.preventDefault()
@@ -270,8 +305,8 @@ export class RailMap {
     return this.texts.find(t=>t.hit&&inBox(t,x,y))?.hit
   }
   private hideTip(){this.lastHover='';this.tooltip.hidden=true}
-  private hover(x:number,y:number){
-    const hit=this.hit(x,y,2)
+  private hover(x:number,y:number,selected?:Hit){
+    const hit=selected??this.hit(x,y,2)
     this.overlay.style.cursor=hit?'pointer':'grab'
     if(!hit){this.hideTip();return}
     const {line,index,train}=hit
@@ -561,3 +596,5 @@ export class RailMap {
     if(dirty||time-this.clock>65){this.animate(time);this.clock=time}
   }
 }
+
+const mapKeysLabel=()=>tr('矢印：移動、＋／−：拡大縮小、Home：全体、[／]：表示中の駅・列車、Enter：選択、Delete：地図のメニューを閉じる', 'Arrows: pan · +/−: zoom · Home: fit · [ / ]: cycle visible stations/trains · Enter: select · Delete: close map layers', '方向鍵：平移 · ＋／－：縮放 · Home：全圖 · [／]：切換畫面中的車站或列車 · Enter：選取 · Delete：關閉地圖圖層選單')

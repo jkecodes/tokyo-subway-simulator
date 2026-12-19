@@ -257,7 +257,6 @@ export function settings(){
     <button class="link-row" data-do="credits">${icon('Info',17)}${tr('データ出典・ライセンス','Data sources and licenses')}</button>`,'settings')
 }
 export function help(){
-  const {power,brake}=driveKeys[prefs.powerKey]
   modal(tr('遊び方と操作','How to play'),`<div class="guide">
     <h3>${tr('出発する','Plan a trip')}</h3><p>${tr(
       '路線や地図上の駅を選び、出発駅と行き先を設定します。動いている列車は地図の矢印か「列車一覧」から選べます。乗り込んだ後の走行はシミュレーションです。',
@@ -266,8 +265,8 @@ export function help(){
       '地図の「種別・停車駅」で出発駅と方面に合う列車を選べます。東陽町発の快速など、通過運転を試せる例もあります。通過駅ではドアを開けず、次の停車駅で止めてください。走行中は左上の駅名か L で停車駅を確認できます。',
       'Open Service & stops on the map to see the choices for your starting station and direction, or try a sample trip such as the Rapid from Toyocho. Keep the doors closed through skipped stations. Tap the station name at the top left or press L to check where to stop.')}</p>
     <h3>${tr('乗車する','Ride')}</h3><p>${tr(
-      '自動運転で各停車駅に止まります。一人称の3D画面をクリックするとマウスで見回せます。Esc でマウスを解放します。タッチ画面はドラッグで見回し、視点ボタンで客室・窓際・運転台・車外・前面を切り替えられます。客室では右上の矢印で号車を移り、「座る」で着席。立っているときは W・A・S・D で車内を歩けます。',
-      'The train stops automatically at each scheduled stop. Click a first-person 3D view to capture the mouse; Esc releases it. Drag to look around on touch screens. Switch between Cab, Interior, Window, Exterior and Front views. In Interior view, use the arrows at the top right to change cars. Select Sit to take a seat, or walk with W, A, S and D while standing.')}</p>
+      '自動運転で各停車駅に止まります。一人称の3D画面をクリックするとマウスで見回せます。パネルを開くと自動でカーソルが戻ります。タッチ画面はドラッグで見回し、視点ボタンで客室・窓際・運転台・車外・前面を切り替えられます。客室では右上の矢印で号車を移り、「座る」で着席。立っているときは W・A・S・D で車内を歩けます。',
+      'The train stops automatically at each scheduled stop. Click a first-person 3D view to capture the mouse. Opening a panel automatically releases the cursor. Drag to look around on touch screens. Switch between Cab, Interior, Window, Exterior and Front views. In Interior view, use the arrows at the top right to change cars. Select Sit to take a seat, or walk with W, A, S and D while standing.')}</p>
     <h3>${tr('実位置を参照する','Follow a live train')}</h3><p>${tr(
       '実データの列車から乗車した場合、等速の自動運転では駅・駅間の情報を参照し、巡航速度や停車時間を調整します。実際の位置と差が開いた場合や配信が途切れた場合は、シミュレーションを続けます。',
       'When you ride a live train at 1× speed, position reports help the simulator adjust cruising speed and time at stations. If the feed drops out or the two positions drift too far apart, the ride continues independently.')}</p>
@@ -283,15 +282,7 @@ export function help(){
     <p>${tr(
       '閉扉中にもう一度ドアボタンか Space を押すと、途中から開き直します。「警笛」か K を長押しすると、離すまで鳴ります。',
       'During closing, press the door button or Space again to reopen the doors. Hold the Horn button or K to sound the horn, then release it to stop.')}</p>
-    <div class="keys">${[
-      ['ドア開閉・再開扉','Open, close or reopen doors','Space'],['警笛','Horn','K'],['力行側へ','More power',power.label],['ブレーキ側へ','More braking',brake.label],
-      ['惰行に戻す','Coast','N'],['非常ブレーキ','Emergency brake','B'],['視点を切り替え','Change view','V / 1–5'],
-      ['見回し・ズーム','Look around or zoom',tr('ドラッグ・ホイール','Drag / scroll')],['視点を戻す','Reset view','R'],
-      ['乗車と運転を交代','Switch between Ride and Drive','C'],['速度倍率を変更','Change simulation speed','T'],
-      ['停車駅・路線の高低差','Stops and elevation profile','L'],['運行マップと走行を切り替え','Toggle network map','G'],
-      ['一時停止・再開','Pause or resume','P'],['HUD を隠す','Toggle HUD','M / H'],['音のオン・オフ','Mute or unmute','U'],
-      ['全画面','Toggle fullscreen','F'],['メニュー','Menu','Esc']
-    ].map(([ja,en,key])=>`<div><span>${tr(ja,en)}</span><kbd>${key}</kbd></div>`).join('')}</div>
+    <p><kbd>F1 / ?</kbd> ${tr('現在の操作と全キーの一覧','Open the complete keyboard reference','查看目前情境與完整快捷鍵')} · <kbd>F2</kbd> ${tr('画面のボタンを番号で操作','Activate a visible control by number','用編號操作畫面上的控制項')}</p>
     <p>${tr('運転に慣れるまでは、設定の「ブレーキ補助」を使えます。乗り過ごした場合は停止位置の修正を選択してください。','While you learn to drive, try Brake assist in Settings. If you overshoot the marker, choose Adjust stop.')}</p>
     <button class="link-row" data-do="credits">${icon('Info',17)}${tr('データについて','About the data')}</button></div>`,'help')
 }

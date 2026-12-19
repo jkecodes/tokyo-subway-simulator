@@ -11,7 +11,7 @@ export const words={
   seats:t('座席を指定','Choose your assigned seat','選擇指定座位'),amounts:t('チャージ額を選択','Choose an amount','選擇加值金額'),
   owned:t('お持ちのきっぷ','Your tickets','選擇持有的車票'),check:t('内容の確認','Review your selection','確認內容'),
   confirm:t('確定する','Confirm','確認辦理'),done:t('お取扱い結果','Transaction result','辦理結果'),
-  back:t('戻る','Back','返回'),first:t('はじめに戻る','Start over','回首頁'),
+  back:t('戻る','Back','返回'),cancel:t('取引を取り消す','Cancel transaction','取消交易'),first:t('はじめに戻る','Start over','回首頁'),
   prev:t('前のページ','Previous','上一頁'),next:t('次のページ','Next','下一頁'),
   loading:t('処理中…','Processing…','處理中…'),failed:t('処理できませんでした。残高ときっぷをご確認ください。','Unable to complete. Check your balance and tickets.','無法完成，請確認餘額與持有的車票。'),
   empty:t('現在、お取り扱いできる項目はありません。','Nothing is available here right now.','目前沒有可辦理的項目。'),

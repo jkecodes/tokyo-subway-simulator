@@ -31,3 +31,11 @@
 #foot .foot-sign-ref{padding:0 .35em;border-radius:.2em;background:var(--sign-fg);color:var(--sign-bg);font-weight:800;font-family:var(--sign-font)}
 #foot .foot-sign .wayfinding-mark{width:1.75em;height:1.75em;flex:none}
 #foot .foot-sign small{flex-basis:100%;margin:0;color:var(--sign-sub)}
+
+.access-options-dialog{padding:1rem;max-width:min(32rem,90vw);color:#ecf8ff;background:#172a39;border:1px solid #7e9fb4;border-radius:.75rem}
+.access-options-dialog h2{font-size:1.1rem;margin-top:0}
+.access-options-dialog label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:.6rem 0}
+.access-options-dialog select,.access-options-dialog button{font:inherit;color:inherit;background:#304457;border:1px solid #7e9fb4;border-radius:.35rem;padding:.5rem .75rem}
+.access-options-dialog button+button{margin-inline-start:.5rem}
+
+.access-options-dialog label[hidden]{display:none}

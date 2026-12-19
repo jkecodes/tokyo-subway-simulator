@@ -1,3 +1,5 @@
+import {enablePanelKeys} from './controls/panel-keys.ts'
+import {resolveBinding} from './controls/bindings.ts'
 import {formationLine,formationOptions,needsProxy,stockById} from './station-picker/formation.ts'
 import {boardingType,throughChain,titleLine} from './station-picker/presentation.ts'
 import {graphFor} from './station-picker/stations.ts'
@@ -48,13 +50,22 @@ async function init(){
       list.scrollLeft=x-(list.clientWidth-current.offsetWidth)/2
     }
   }).observe($('#railbar'))
-  const close=()=>{if(dlg.open)dlg.close();$('#layers').hidden=true}
+  let gameDialogRestore:(()=>void)|undefined
+  const close=()=>{if(dlg.open)dlg.close();$('#layers').hidden=true
+    const restore=gameDialogRestore;gameDialogRestore=undefined;restore?.()
+  }
+  dlg.addEventListener('cancel',e=>{if(gameDialogRestore){e.preventDefault();close()}})
+  const openGameDialog=(open:()=>void)=>{
+    if(!dlg.open)gameDialogRestore=active?.pausePointerForPanel()
+    open()
+    if(!dlg.open){const restore=gameDialogRestore;gameDialogRestore=undefined;restore?.()}
+  }
   const status=()=>serviceDialog(net,feed,loading)
   function tools(){
     all('.sound').forEach(el=>{
       el.innerHTML=volumeIcon(prefs.muted||!prefs.volume)
       el.setAttribute('aria-pressed',String(!prefs.muted&&!!prefs.volume))
-      el.title=prefs.muted?tr('音をオン（U）','Unmute (U)'):tr('音をオフ（U）','Mute (U)')
+      el.title=prefs.muted?tr('音をオン','Unmute'):tr('音をオフ','Mute')
       el.setAttribute('aria-label',el.title)
     })
     all('.full').forEach(el=>el.innerHTML=icon(document.fullscreenElement?'Minimize':'Fullscreen',19))
@@ -321,7 +332,7 @@ async function init(){
       if(token!==request){void audio?.close();return}
       const game=new Game(net,plan,mode,audio,{
         back,chart,restart:(m,p,l)=>void play(m,p,l),
-        settings:()=>{settings();tools()},help,
+        settings:()=>openGameDialog(()=>{settings();tools()}),help:()=>openGameDialog(help),
         message:text=>$('#loading-message').textContent=displayText(text),
         full,sound,vehicles:()=>({vehicles,now:feed?.now??0})
       })
@@ -444,21 +455,25 @@ async function init(){
   })
   window.addEventListener('keydown',ev=>{
     if(ev.metaKey||ev.ctrlKey||ev.altKey||ev.isComposing||document.querySelector('dialog[open]')||ev.composedPath().some(el=>el instanceof HTMLElement&&(el.isContentEditable||el.matches('input,textarea,select,[role=textbox]'))))return
-    if(!$('#loading').hidden){if(ev.key==='Escape')back();return}
-    if(ev.code==='KeyU'){if(!ev.repeat)sound()}
-    else if(ev.code==='KeyF'&&!active?.walking)full()
-    else if(active?.onMap&&(ev.key==='Escape'||ev.code==='KeyG'))continueGame()
-    else if(active&&!active.onMap)active.key(ev)
-    else if(ev.key==='/'){ev.preventDefault();search(net,journey)}
-    else if(ev.key==='Escape')close()
-    else if(ev.key==='+')map.zoom(1.55)
-    else if(ev.key==='-')map.zoom(1/1.55)
+    if(ev.shiftKey&&ev.code==='Slash')return // shortcut help owns ?
+    const context=!$('#loading').hidden?'loading':active?.onMap?'chart':active?.walking?'platform':active?'ride':'map'
+    const key=resolveBinding(context,ev.code,prefs.powerKey)
+    if(context==='loading'){if(key==='back'&&!ev.repeat)back();return}
+    if(key==='sound'){if(!ev.repeat)sound();return}
+    if(key==='full'){if(!ev.repeat)full();return}
+    if(key==='map-return'){if(!ev.repeat)continueGame();return}
+    if(active&&!active.onMap){active.key(ev);return}
+    if(key==='search'){ev.preventDefault();if(!ev.repeat)search(net,journey)}
+    else if(key==='back'&&!ev.repeat)close()
+    else if(key==='map-zoom-in'&&(ev.key==='+'||ev.code==='NumpadAdd'))map.zoom(1.55)
+    else if(key==='map-zoom-out')map.zoom(1/1.55)
   })
   document.addEventListener('fullscreenchange',tools)
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)active?.autoPause()
     else if(Date.now()-lastRequest>15000)void poll()
   })
+  enablePanelKeys(()=>!$('#loading').hidden?'loading':active?.onMap?'chart':active?.bindingContext()??'map',()=>active?.pausePointerForPanel()??(()=>{}))
   clock();setInterval(clock,500)
   renderCard();tools();void poll()
 }

@@ -69,7 +69,7 @@ try{
     for(let step=0;step<4;step++){
       const t=(await snap()).trip;await move('KeyW',Math.max(.08,(target-t.distance)/2.35));const after=(await snap()).trip
       if(!after.need)return
-      await capture('lift-call');await page.keyboard.press('KeyE');await tick(3);assert((await snap()).trip.cabin);await capture('lift-moving');await tick(3.5)
+      await capture('lift-call');await page.keyboard.press('KeyX');await tick(3);assert((await snap()).trip.cabin);await capture('lift-moving');await tick(3.5)
     }
     throw Error('Unexpected sequence of lift legs')
   }
@@ -81,7 +81,7 @@ try{
     await walkTo(t.readers[i]+2);w=await snap()
     assert(Math.abs(w.trip.distance-t.readers[i])<.07,'cannot cross untapped reader');assert.equal(w.trip.paid,i===0)
     await page.keyboard.press('KeyG');assert.equal((await snap()).mode,'platform')
-    await capture('reader-'+i);await page.keyboard.press('KeyE');await move('KeyW',.9)
+    await capture('reader-'+i);await page.keyboard.press('KeyX');await move('KeyW',.9)
     assert.equal((await snap()).trip.paid,i!==0)
   }
   if(['AP', 'JK'].includes(code)&&['AP','JK'].includes(target)){const walk=await page.evaluate(()=>window.__ride.world.kamata.walk);assert(walk.pts.filter(p=>p.out).length>=59);assert(!walk.trip)}

@@ -26,6 +26,7 @@ export class TicketPresenter {
   }
   private go(stage:Stage){this.stage=stage;this.offset=0}
   private home(){this.go('home');this.offerId=this.productId=this.seatId=this.ownedId='';this.amount=0;this.result=undefined}
+  discardDraft(){if(!this.pending){this.home();this.changed()}}
   private choices(s:TicketSnapshot){return s.offers.filter(x=>offeredAt(this.kind,x))}
   private selected(s:TicketSnapshot){const o=this.choices(s).find(x=>x.id===this.offerId);const p=o?.products.find(x=>x.id===this.productId&&productOK(x));return {o,p}}
   private previous(){
@@ -82,6 +83,7 @@ export class TicketPresenter {
     const nav:KioskButton[]=[]
     if(this.stage!=='home'&&this.stage!=='result')nav.push(tc('back','back',this.pending))
     if(all.length>PAGE)nav.push(tc('prev','prev',!start),tc('next','next',start+PAGE>=all.length))
+    if(this.stage!=='home'&&this.stage!=='result')nav.push(tc('cancel','cancel',this.pending))
     return {title:tr(title),subtitle,kind:tr(w[this.kind]),station:tr(s.station),sim:tr(w.sim),balance:tr(w.balance)+' '+yen(s.balance),cash:s.cash===undefined?'':tr(w.cash)+' '+yen(s.cash),page:all.length>PAGE?(start/PAGE+1)+' / '+Math.ceil(all.length/PAGE):'',buttons:all.slice(start,start+PAGE),nav,busy:this.pending}
   }
   async activate(id:string):Promise<void>{
@@ -89,7 +91,7 @@ export class TicketPresenter {
     const page=this.view()
     if(![...page.buttons,...page.nav].some(b=>b.id===id&&!b.disabled))return
     if(id==='back')this.previous()
-    else if(id==='home')this.home()
+    else if(id==='home'||id==='cancel')this.home()
     else if(id==='next')this.offset+=PAGE
     else if(id==='prev')this.offset=Math.max(0,this.offset-PAGE)
     else if(id==='purchase'||id==='top-up'||id==='change'||id==='refund'){
