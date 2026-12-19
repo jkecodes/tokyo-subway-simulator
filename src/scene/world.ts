@@ -18,7 +18,9 @@ import {lineName} from '../i18n.ts'
 import {shibuyaFaceTowards} from '../shibuya/names.ts'
 import type {StreetTile} from '../streets/geometry.ts'
 import {DoorwayView} from './doorway-view.ts'
-import {Dispatch,rearmSeconds,runPose,approachSeconds,type Run} from '../platform-service/dispatch.ts'
+import {rearmSeconds} from '../platform-service/dispatch.ts'
+import {ServiceStage,approachFor} from '../platform-service/stage.ts'
+import {COURSE_REACH,platformSight} from '../platform-service/sight.ts'
 import {endOfExit} from '../station-access/walker.ts'
 import * as T from 'three'
 import {type Course,type Platform} from '../course.ts'
@@ -65,7 +67,7 @@ const len=60
 const skyBlue=new T.Color(0x91b2ca),night=new T.Color(0x17283c),dusk=new T.Color(0xb38f88)
 const dark=new T.Color(0x060910),inside=new T.Color(0x101a23)
 const sunlit=new T.Color(0xfff4e5),sunset=new T.Color(0xffc8a0),moonlit=new T.Color(0x94b6ef)
-export class RailWorld {
+export class RailWorld extends ServiceStage {
   readonly fares=new FareWallet()
   renderer:T.WebGLRenderer
   film:Film
@@ -74,13 +76,14 @@ export class RailWorld {
   train!:Train
   net:Network
   mode:CameraType
-  sim:Simulation
+  declare sim:Simulation
   kit=new Surfaces()
-  course:Course
+  declare course:Course
   private stations=new Map<number,Station>()
   private track=new Map<number,Batch>()
   private trackside=new Trackside()
   private core=-999
+  private trackSpan=''
   private nextPreparation=0
   private corridorStreet:StreetCorridor
   private city:Skyline
@@ -112,107 +115,28 @@ export class RailWorld {
     if(e)this.preview={node:v.node,x:e.x-v.back*Math.sin(v.yaw)+2*Math.cos(v.yaw),z:e.z-v.back*Math.cos(v.yaw)-2*Math.sin(v.yaw),
       eye:(this.rivers.landscape.surface(e.x,e.z)??st.ground)+1.65,yaw:v.yaw+Math.PI-Math.atan2(2,v.back),startYaw:this.rot.x,startPitch:this.rot.y}
   }
-  footStation?:Platform
-  dispatch!:Dispatch
-  clockStart=Date.now()/1000
-  clockNow=this.clockStart
-  /** Only the visible consist occupies this same-direction track. Independently scheduled
-   * departure rows have stable ids and get a real approaching, berthing and departing train. */
-  timedRun?:Run
-  activeNumber?:string
-  absent=false
-  private floorTime=0
-  private terminalSince?:number
-  private lastVisit=-1
-  private schedulePoll=-1
-  private future:Run[]=[]
+  /** Draw the platform's own consist; leaving consists (still in sight) keep their models. */
+  private ghosts=new Map<Simulation,{train:Train;contacts:T.Mesh[]}>()
   private boardPoll=new Map<number,number>()
-  onService:(s:Simulation)=>void=()=>{}
-  private rowsFor(st:Platform,from:number,n=3){return this.dispatch?.next(this.course.line,st.i,this.course.dir,from,n)??[]}
-  private refreshFuture(){
-    const st=this.footStation
-    if(!st)return
-    const tick=Math.floor(this.clockNow)
-    if(tick===this.schedulePoll&&this.lastVisit===st.index)return
-    this.lastVisit=st.index;this.schedulePoll=tick
-    this.future=this.rowsFor(st,Math.max(this.floorTime,this.clockNow),3)
+  protected handoff(old:Simulation,kept:boolean){
+    if(kept)this.ghosts.set(old,{train:this.train,contacts:this.contacts})
+    else{this.train.dispose();for(const m of this.contacts)m.removeFromParent()}
+    this.buildTrain();this.contacts=this.makeContacts()
   }
-  get upcoming(){this.refreshFuture();return this.future[0]}
-  boardAt(st:Platform):Run[]{
-    const s=this.sim,now=this.clockNow,r=this.timedRun
-    let occupied:Run|undefined
-    if(r&&r.index===st.i&&now>=r.arr-approachSeconds&&now<r.dep)occupied=r
-    else if(!this.absent&&s.current.index===st.index&&s.current!==s.final&&['open','closing','closed'].includes(s.phase)){
-      const remain=s.phase==='open'?Math.max(0,s.dwell)+4.5:s.phase==='closing'?Math.max(0,3.6-s.stage)+.9:Math.max(0,.9-s.stage)
-      occupied={id:'current-'+s.current.index+'-'+s.service,code:s.course.line.code,index:st.i,dir:s.course.dir,number:this.activeNumber??'',type:s.service,calls:s.calls.map(v=>v.i),
-        dest:s.final.i,arr:now-1,dep:now+remain,basis:'current'}
-    }
-    if(this.footStation?.index===st.index){
-      this.refreshFuture();return occupied?[occupied,...this.future.filter(v=>v.id!==occupied.id)]:this.future
-    }
-    const next=this.rowsFor(st,occupied?Math.max(now,occupied.dep+rearmSeconds):now)
-    return occupied?[occupied,...next]:next
-  }
-  private startService(r:Run){
-    const st=this.footStation!
-    const old=this.sim,plan={line:this.course.line,start:st.i,dir:this.course.dir,service:{id:r.id,type:r.type,stopIndices:r.calls}}
-    const next=new Simulation(this.course,plan,'ride')
-    next.elapsed=this.clockNow-this.clockStart;next.driverAssist=old.driverAssist
-    this.sim=next;this.timedRun=r;this.activeNumber=r.number;this.absent=false
-    this.floorTime=r.dep+rearmSeconds;this.schedulePoll=-1
-    this.train.dispose();this.buildTrain();this.onService(next)
+  protected dropLeaving(g:Simulation){
+    const model=this.ghosts.get(g);if(!model)return
+    this.ghosts.delete(g);model.train.dispose();for(const m of model.contacts)m.removeFromParent()
   }
   stepService(dt:number){
     if(this.sitting&&this.sitAt&&!this.seatPermitted(this.sitAt))this.stand()
-    this.clockNow+=dt
-    const st=this.footStation
-    if(this.timedRun&&this.sim.mode!=='ride')this.timedRun=undefined
-    if(st&&!this.absent&&!this.timedRun&&this.sim.phase==='end'&&this.sim.current.index===st.index){
-      // A short-working train terminating at this platform must vacate it before a
-      // later through service. Do not delete an occupied train or move its passenger.
-      this.terminalSince??=this.clockNow
-      const t=this.clockNow-this.terminalSince
-      if(t>=12){
-        this.sim.doors=Math.max(0,1-(t-12)/2.5)
-        if(t>=15){this.sim.speed=.72*(t-15);this.sim.position=st.d+.36*(t-15)**2}
-        if(this.sim.position-st.d>st.half+this.course.halfTrain+80)this.absent=true
-      }
-    }else this.terminalSince=undefined
-    if(st&&!this.timedRun){
-      const r=this.upcoming
-      // Don't swap a consist out under a walker. Its last car must clear the platform and
-      // a sightline buffer, or it must be the hidden placeholder at a remote entrance.
-      const clear=this.absent||this.sim.position-st.d>st.half+this.course.halfTrain+80
-      if(r&&clear&&this.clockNow>=r.arr-approachSeconds&&this.clockNow<r.dep-4.5)this.startService(r)
-    }
-    const s=this.sim,r=this.timedRun
-    if(r){
-      if(this.clockNow>=r.dep){
-        this.timedRun=undefined;s.position=s.current.d;s.speed=0;s.doors=0;s.phase='closed';s.stage=.91
-        s.step(Math.min(dt,Math.max(.001,this.clockNow-r.dep)));return
-      }
-      const pose=runPose(this.clockNow,r)
-      if(pose){s.elapsed=this.clockNow-this.clockStart;s.position=s.current.d+pose.offset;s.speed=pose.speed;s.doors=pose.doors;s.notch=0
-        s.phase=pose.phase==='approach'?'driving':pose.phase==='opening'?'opening':pose.phase==='open'?'open':'closing'
-        s.stage=0;s.dwell=Math.max(0,r.dep-4.5-this.clockNow)}
-    }else if(!this.absent)s.step(dt)
+    super.stepService(dt)
   }
   /** Player-controlled wait is only offered to a stationary walker on the paid platform.
    * Advance the service clock (never the walker, their gate state or their platform). */
   skipToApproach(){
-    const w=this.walker,r=this.upcoming
-    if(this.azabudai||this.toranomon||this.kamata||this.kanda||!w||w.upper||!w.paid||this.timedRun||!r)return false
-    const delta=r.arr-approachSeconds-this.clockNow
-    if(delta<=1)return false
-    // Only integrate the departing consist while it can still be seen from the
-    // platform. The walker, gate and clocks are not coupled to its journey.
-    let t=delta
-    const st=this.footStation!
-    while(t>.0001&&!this.absent&&this.sim.position-st.d<=st.half+this.course.halfTrain+80){
-      const step=Math.min(1,t);this.stepService(step);t-=step
-      if(this.timedRun)return true
-    }
-    this.clockNow+=t;this.schedulePoll=-1;this.stepService(.001);return true
+    const w=this.walker
+    if(this.azabudai||this.toranomon||this.kamata||this.kanda||!w||w.upper||!w.paid)return false
+    return this.skipAhead()
   }
   ticketBank?:TicketBank
   private atFareGate(code=this.course.line.code,name=this.footStation?.stop.name){const line=this.net[code],st=name&&line?.stops.find(s=>s.name===name);return line&&st?fareStop(line,st):undefined}
@@ -430,6 +354,7 @@ export class RailWorld {
   releasePov(){this.pov?.release()}
   onDrag:()=>void=()=>{}
   constructor(canvas:HTMLCanvasElement,sim:Simulation,net:Network,mode:CameraType,feed?:{vehicles:Vehicle[],now:number}){
+    super()
     this.canvas=canvas;this.snapshot=feed
     this.renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',antialias:false,alpha:false,stencil:false})
     this.renderer.info.autoReset=false
@@ -476,13 +401,7 @@ export class RailWorld {
     this.scene.environment=this.env.texture
     this.buildTrain()
     if(this.snapshot)this.traffic=new Traffic(this.scene,this.course,sim.position,this.snapshot.vehicles,this.snapshot.now)
-    this.contacts=this.train.cars.map(()=>{
-      const mesh=new T.Mesh(this.shadowPlane,this.kit.material('shadow'))
-      mesh.scale.set(this.train.width*1.83,this.train.length*1.57,1)
-      mesh.renderOrder=1
-      this.scene.add(mesh)
-      return mesh
-    })
+    this.contacts=this.makeContacts()
     this.switchTo(this.mode)
     this.updateSettings()
     if(this.film.colorSpace==='HDR'&&prefs.quality!=='low')this.film.blendProbe(this.env,this.env,.5)
@@ -497,6 +416,16 @@ export class RailWorld {
     if(this.closed)return
     this.loaded=true
     this.render()
+  }
+  /** Contact shadows under each car of the current train. */
+  private makeContacts(){
+    return this.train.cars.map(()=>{
+      const mesh=new T.Mesh(this.shadowPlane,this.kit.material('shadow'))
+      mesh.scale.set(this.train.width*1.83,this.train.length*1.57,1)
+      mesh.renderOrder=1
+      this.scene.add(mesh)
+      return mesh
+    })
   }
   private buildTrain(){
     const sim=this.sim
@@ -647,6 +576,9 @@ export class RailWorld {
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
     if(!this.onPlatform||!w||!st)return false
+    // Benches, columns, vending machines and sign stands as the station drew them (the list
+    // fills as the station finishes building; a rebuilt station brings a new list).
+    w.solids=this.stations.get(st.index)?.placement.solids??w.solids
     const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
     if(this.facilities.active){this.facilities.active.move(along,lat);return false}
     const nextX=w.x+lat
@@ -805,17 +737,23 @@ export class RailWorld {
     this.resize()
   }
   private advance(){
-    const c=this.course,d=this.footStation?.d??this.sim.position,key=Math.floor(d/len)
-    if(key!==this.core){
-      this.core=key
-      const back=Math.ceil((c.halfTrain+105)/len),front=Math.ceil((c.halfTrain+330)/len)
-      for(const [i,b] of this.track)if(i<key-back||i>key+front){b.dispose();this.track.delete(i)}
-      for(let i=key-back;i<=key+front;i++){
-        if(!this.track.has(i)){
-          const b=trackSection(c,this.kit,i*len,(i+1)*len)
-          this.track.set(i,b);this.scene.add(b.group)
-        }
-      }
+    const c=this.course,st=this.footStation,d=st?.d??this.sim.position,key=Math.floor(d/len)
+    const back=Math.ceil((c.halfTrain+105)/len),front=Math.ceil((c.halfTrain+330)/len)
+    let lo=key-back,hi=key+front
+    if(st?.outside){
+      // From an open-air platform the line is in sight far beyond the riding window, and its trains
+      // are staged and leave out there (platform-service/stage.ts): lay the track that far.
+      const a=approachFor(c,st),far=a.distance+c.halfTrain,ahead=st.half+platformSight(c,st)+2*c.halfTrain
+      lo=Math.min(lo,Math.floor((st.d-(a.from<0?far:st.half+c.halfTrain))/len))
+      hi=Math.max(hi,Math.floor((st.d+(a.from>0?Math.max(far,ahead):ahead))/len))
+      lo=Math.max(lo,Math.floor(-COURSE_REACH/len));hi=Math.min(hi,Math.floor((c.length+COURSE_REACH)/len))
+    }
+    const section=(i:number)=>{const b=trackSection(c,this.kit,i*len,(i+1)*len);this.track.set(i,b);this.scene.add(b.group)}
+    const span=lo+':'+hi
+    if(key!==this.core||span!==this.trackSpan){
+      this.core=key;this.trackSpan=span
+      for(const [i,b] of this.track)if(i<lo||i>hi){b.dispose();this.track.delete(i)}
+      for(let i=key-back;i<=key+front;i++)if(!this.track.has(i))section(i)
       this.trackside.update(c,this.kit,this.scene,d,prefs.quality)
       for(const [i,b] of this.stations)if(b.st.d<d-340||b.st.d>d+740){b.dispose();this.stations.delete(i);this.boardPoll.delete(i)}
       for(const s of c.stations)if(s.d>=d-290&&s.d<d+680&&!this.stations.has(s.index)){
@@ -825,6 +763,8 @@ export class RailWorld {
         this.stations.set(s.index,station)
       }
     }
+    // The far sections a few per frame, nearest first.
+    for(let k=0,left=3;left>0&&(key-k>=lo||key+k<=hi);k++)for(const i of [key-k,key+k])if(left>0&&i>=lo&&i<=hi&&!this.track.has(i)){section(i);left--}
     let budget=this.sim.elapsed>=this.nextPreparation
     for(const s of this.stations.values()){
       if(s.pending){
@@ -852,25 +792,31 @@ export class RailWorld {
     this.rivers.update(d,this.sim.elapsed,this.day,this.preview)
     this.corridorStreet.update(d,prefs.quality,this.day,this.preview)
   }
-  private locate(now=performance.now()){
-    this.poseTime=now
-    const sim=this.sim,c=this.course,d=sim.position,t=this.train
-    const front=d+c.halfTrain
+  /** Place one consist's cars and contact shadows on the track from its simulation. */
+  private poseConsist(t:Train,contacts:T.Mesh[],sim:Simulation,visible:boolean){
+    const c=this.course,front=sim.position+c.halfTrain
     const moving=Math.min(1,sim.speed*.12),time=sim.elapsed
     const strength=prefs.shake?moving:0
     for(let i=0;i<t.cars.length;i++){
       const car=t.cars[i],pos=front-t.length*(i+.5),p=c.coach(pos)
-      car.visible=!this.absent;this.contacts[i].visible=!this.absent
+      car.visible=visible;contacts[i].visible=visible
       const yaw=p.yaw
       const sway=strength*(Math.sin((time+i*.3)*4.7)*.003+Math.sin(pos*.59)*.0019+Math.sin(pos*.32)*.0015)
       const cant=clamp(c.curvature(pos)*sim.speed**2*.014,-.036,.036)
       car.position.set(p.x,p.y+Math.cos(pos*3.87)*strength*.0017,p.z)
       car.rotation.set(p.pitch+strength*Math.sin(time*3.8)*.0008,yaw,sway-cant,'YXZ')
-      const contact=this.contacts[i]
+      const contact=contacts[i]
       contact.position.copy(car.position);contact.position.y+=.034
       contact.rotation.set(p.pitch-PI/2,yaw,0,'YXZ')
     }
     t.update(sim.velocity,sim.notch,sim.left,sim.right,time,sim.stopped?sim.current.stop.name:sim.target.stop.name,sim.stopped,sim.lineSpeed)
+  }
+  private locate(now=performance.now()){
+    this.poseTime=now
+    const sim=this.sim,c=this.course,d=sim.position,t=this.train
+    const front=d+c.halfTrain
+    this.poseConsist(t,this.contacts,sim,!this.absent)
+    for(const [g,model] of this.ghosts)this.poseConsist(model.train,model.contacts,g,true)
     updateTrainVisionLcd(t,sim,this.riding?t.carNumber(this.car):undefined,this.net)
     const a=t.cars[this.listenerCar]
     const camera=this.camera,mode=this.mode
@@ -927,6 +873,7 @@ export class RailWorld {
       camera.rotateX(clamp(pitch+tilt-.0015*sim.accel,-1.46,1.46))
     }
     this.doorwayView.apply(camera,now)
+    this.view=this.eyeDistance
   }
   // Bake the already-loaded outdoor sky once per light preset, during setup.
   // Match the 256px station-probe face size and mip/roughness scale. The
@@ -1021,7 +968,7 @@ export class RailWorld {
     const target=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType})
     const camera=new T.CubeCamera(.2,94,target)
     camera.position.set(at.x,at.y+2.22,at.z)
-    const objects=[...this.train.cars,...this.contacts,...(this.traffic?.cars??[])]
+    const objects=[...this.train.cars,...this.contacts,...[...this.ghosts.values()].flatMap(g=>[...g.train.cars,...g.contacts]),...(this.traffic?.cars??[])]
     const flags=objects.map(o=>o.visible)
     objects.forEach(o=>o.visible=false)
     // Zero power, not visibility. Removing a lamp changes the compiled
@@ -1057,7 +1004,10 @@ export class RailWorld {
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
     this.advance();this.locate(now);this.lights()
-    this.traffic?.update(this.sim.position,this.sim.elapsed)
+    // Opposite traffic is judged from the camera, not from the own train (which may be far away
+    // while the player walks a platform), and runs on the service clock: a simulation's own
+    // clock stops at a terminus and restarts from the service clock at every new run.
+    this.traffic?.update(this.eyeDistance,this.clockNow-this.clockStart)
     this.crossings.update(this.sim.position,this.sim.elapsed,this.traffic?.consistCentres())
     const ray=this.camera.getWorldDirection(this.viewRay),pos=this.camera.position
     const blur=this.motion.update(now,this.mode,{x:pos.x,y:pos.y,z:pos.z,dx:ray.x,dy:ray.y,dz:ray.z},prefs.povBlur&&!this.reducedMotion.matches)
@@ -1072,7 +1022,7 @@ export class RailWorld {
     this.trackside.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
-    this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.skyEnv?.dispose();this.pmrem?.dispose()
+    this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();for(const g of this.ghosts.values())g.train.dispose();this.ghosts.clear();this.env?.dispose();this.skyEnv?.dispose();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
     this.kit.dispose();this.film.dispose();this.renderer.dispose()
