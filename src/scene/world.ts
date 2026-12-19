@@ -1,3 +1,5 @@
+import {CommerceView} from '../commerce/view.ts'
+import {atEntrance,entrance,entranceOffset,isSiteOpen} from '../commerce/registry.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -191,6 +193,18 @@ export class RailWorld {
       if(this.timedRun)return true
     }
     this.clockNow+=t;this.schedulePoll=-1;this.stepService(.001);return true
+  }
+  commerce?:CommerceView
+  get commerceEntrance(){return this.onPlatform&&atEntrance(this.walker)?entrance(this.footStation?.stop.code):undefined}
+  beginCommerce(){const p=this.commerceEntrance;if(!p||this.commerce||!isSiteOpen(p.site,this.clockNow))return false;this.commerce=new CommerceView(p.site,p.end);return true}
+  leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined;return true}
+  enterCommerce(code:string){
+    const st=this.sim.current
+    if(code!==st.stop.code||!entrance(code))return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    const w=this.makeFootWalker(st,st.d,near,near,far)
+    w.upper=true;w.paid=false;w.d=w.top+entranceOffset;w.x=w.stair.x;this.rot.x=Math.PI;return true
   }
   private accessScene?:AccessScene
   kanda?:KandaView
@@ -426,6 +440,7 @@ export class RailWorld {
   /** Keep a visible pointer until mouse capture succeeds. */
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
+    if(this.commerce){const w=this.commerce.walk;w.look+=dx*.00435;w.pitch=clamp(w.pitch+dy*.0038,-1.18,1.18);return}
     if(this.kanda){this.kanda.look+=dx*.00435;this.kanda.pitch=clamp(this.kanda.pitch+dy*.0038,-1.18,1.18);return}
     if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     // All first-person views turn fully; exterior collision-aware orbit has its own limits.
@@ -464,7 +479,7 @@ export class RailWorld {
     const site=streetViewpoint(st.stop.name),mapped=site&&entranceSurvey(st.stop)?.exits.find(e=>e.node===site.node)
     this.entrance=site&&mapped?{site,x:mapped.xy[0],z:mapped.xy[1]}:undefined
     const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
-    const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),passageStart(st.stop.name,baseCode(c.line.code)))
+    const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),entrance(st.stop.code)?undefined:passageStart(st.stop.name,baseCode(c.line.code)))
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop);this.accessScene.update(w)
     void this.prepareStreet();return w
   }
@@ -482,6 +497,7 @@ export class RailWorld {
   get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
   /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
+    if(this.commerce){this.commerce.walk.clock=this.clockNow;this.commerce.walk.move(forward,across);return false}
     if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
@@ -489,6 +505,7 @@ export class RailWorld {
     const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
     if(this.facilities.active){this.facilities.active.move(along,lat);return false}
     const nextX=w.x+lat
+    if(this.commerceEntrance&&lat>0&&nextX>=w.stair.x+.96&&this.beginCommerce())return false
     w.move(along,lat);this.accessScene?.update(w)
     if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)return this.getOn()
     return false
@@ -877,6 +894,7 @@ export class RailWorld {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.commerce&&this.onPlatform){this.commerce.render(this.renderer,this.camera.aspect);return}
     if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
@@ -890,7 +908,7 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.commerce?.dispose();this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
