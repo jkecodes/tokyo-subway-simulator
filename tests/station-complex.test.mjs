@@ -237,6 +237,10 @@ test('Musashi-Kosugi east JR access descends to 1F and preserves the JR/Tokyu pa
   const c=complexAt('武蔵小杉')
   const e=c.plan.exits.find(e=>e.osm===9903823696)
   assert.ok(e?.label.startsWith('New South Gate')&&e.connects==='street')
+  for(const f of c.plan.faces){
+    if(f.line==='JN')assert.deepEqual([f.floor,f.concourse],[0,1])
+    if(['TQ','MG'].includes(f.line))assert.deepEqual([f.floor,f.concourse],[1,0])
+  }
   for(const code of ['JS','JO'])for(const dir of [1,-1]){
     const course=byKey.get(code+dir),st=course.stations.find(p=>p.stop.name==='武蔵小杉')
     const stair=stationStairSpec(course,st)

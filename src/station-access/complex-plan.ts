@@ -26,7 +26,12 @@ export function headingAt(course:Course,st:Platform):1|-1{
 export function faceAt(course:Course,st:Platform,ground:(x:number,z:number)=>number|null):Face{
   const f=course.frame(st.d),line=lineOf(st.stop.code),heading=headingAt(course,st)
   const g=ground(f.x,f.z)??st.ground??f.y
-  const {floor,concourse}=isMusashiKosugiEastJR(st.stop)?{floor:1,concourse:0}:floorsFor(f.y+course.line.train.floor-g)
+  // Official JR / Tokyu diagrams are authoritative here: source elevations place the
+  // Nambu platform too high over the DEM and must not generate a fictitious 3F label.
+  const surveyed=st.stop.name!=='武蔵小杉'?undefined
+    :st.stop.code==='JN07'?{floor:0,concourse:1}
+    :isMusashiKosugiEastJR(st.stop)||['TQ11','MG11'].includes(st.stop.code)?{floor:1,concourse:0}:undefined
+  const {floor,concourse}=surveyed??floorsFor(f.y+course.line.train.floor-g)
   // Platform centre: beside the track on the platform side, at the stop's centre.
   const lateral=st.side*(st.edge+1.6)
   return {id:line+(heading>0?'+':'-'),line,code:course.line.code,dir:course.dir,heading,

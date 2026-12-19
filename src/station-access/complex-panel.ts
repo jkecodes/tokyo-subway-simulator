@@ -13,11 +13,11 @@ const faceTitle=(c:Complex,id:string)=>{
   const f=c.face(id)!
   return lineName(f.code)+' · '+tr(f.towards+'方面','for '+f.towards,f.towards+'方向')
 }
-const linkNote=(c:Complex,from:string,to:string)=>{
+const linkNote=(c:Complex,from:string,to:string,detail=true)=>{
   const l=c.linkFor(from,to)
   if(!l)return tr('乗換経路は模式（改札外経由）','schematic transfer, via the unpaid concourse','轉乘路線為示意（經非付費區）')
   const unsure=unverified(l)
-  return (l.paid?tr('改札内乗換','inside the gates','付費區內轉乘'):tr('改札外乗換','via the unpaid concourse','經非付費區轉乘'))+(l.schematic?tr('・模式','· schematic','・示意'):'')+(unsure?tr('・要確認','· unverified','・待確認'):'')+(l.summary?' · '+l.summary:'')
+  return (l.paid?tr('改札内乗換','inside the gates','付費區內轉乘'):tr('改札外乗換','via the unpaid concourse','經非付費區轉乘'))+(l.schematic?tr('・模式','· schematic','・示意'):'')+(unsure?tr('・要確認','· unverified','・待確認'):'')+(detail&&l.summary?' · '+l.summary:'')
 }
 /** HUD for generic exits and transfers. Returns true while a walk has the screen. */
 export function showComplex(el:HTMLElement,w:RailWorld){
@@ -68,7 +68,7 @@ export function showComplex(el:HTMLElement,w:RailWorld){
   if(list.dataset.source!==key){
     sel.querySelector('span')!.textContent=exits?tr('出口 ','Exit ','出口 '):tr('乗換 ','Transfer ','轉乘 ')
     const targets:ComplexTarget[]=exits?ctl.exits().map(e=>({kind:'exit',exit:e.key})):ctl.transfers().map(f=>({kind:'face',face:f.id}))
-    list.replaceChildren(...targets.map(t=>new Option(t.kind==='exit'?exitTitle(c,t.exit):faceTitle(c,t.face)+' · '+linkNote(c,ctl.face!,t.face),targetValue(t))));list.dataset.source=key
+    list.replaceChildren(...targets.map(t=>new Option(t.kind==='exit'?exitTitle(c,t.exit):faceTitle(c,t.face)+' · '+linkNote(c,ctl.face!,t.face,station!=='武蔵小杉'),targetValue(t))));list.dataset.source=key
   }
   if(exits){start.disabled=false;start.textContent=tr('出口へ歩く（F）','Walk to exit (F)','走向出口 (F)')}
   else{
