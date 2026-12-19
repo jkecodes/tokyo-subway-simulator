@@ -80,7 +80,8 @@ Rail at the platform (m above the model datum), old → new. "+"/"−" are the c
 | 洗足 | MG+ / MG− (NM, IM same) | 26.72 / 25.90 → 24.84 (NM/IM 24.78 → 24.84) | box cover (the box starts at a portal) |
 | 大岡山 | MG+ / MG− (NM, IM same) | 26.41 / 28.86 → 24.47 | island shared with 大井町線 OM08 (24.47, unchanged) |
 | 奥沢, 元住吉 | NM±, IM± | 24.01 → 30.81, 23.54 → 13.02 | = 目黒線 (window stations) |
-| 日吉 | TQ± / MG± / NM, IM / FT | 15.97 → 15.10 / 15.10 / 23.61 → 15.10 / 23.61 → 15.10 | covered cutting, islands shared by 東横線 and 目黒線 |
+| 日吉 | TQ± / MG± / NM, IM / FT / SH± | 15.97 → 13.07 / 15.10 → 13.07 / 23.61 → 13.07 / 23.61 → 13.07 / 20.95, 20.54 → 13.07 | covered cutting, islands shared by 東横線, 目黒線 and 新横浜線; the 新横浜線 box at the south end (under the deck) sets the level |
+| 新綱島 | SH± | −3.60 → −18.60 | 地下 B5 (platform about 35 m down under the 鶴見川 lowland; the B5 depth of the table is 24 m) |
 | 元住吉, 綱島 | FT± | 23.53 → 12.89, 23.71 → 11.35 | = 東横線 (window stations) |
 | 東白楽 | FT+ / FT− | 23.84 → 13.53 / 13.89 | = 東横線 |
 | 反町 | TQ+ / TQ− (FT same) | 8.05 / 6.07 → −11.43 (FT 23.86 → −11.43) | 地下 B4 (NATM): DEM 11.57 − 23 m |
@@ -115,12 +116,9 @@ Cover (tunnel/open) changes, metres along the course:
 | smallest earth over a listed underground box | −23.34 m | listed boxes ≥ 1.10 m (大宮 JP07, not listed and not changed: 0.53 m) |
 | exit-headhouse test, stations with a tunnel box within 25 m of an exit above the DEM | 四ツ谷, 赤坂見附, 目黒 | none |
 | tunnel samples in the runs holding a listed station, roof + 0.3 m above the DEM, outside portal mouths | — | 0 |
-| whole network, game data: tunnel track with roof + 0.3 m above the DEM (2 m samples) | 60.6 km | 33.9 km |
+| whole network, game data: tunnel track with roof + 0.3 m above the DEM (2 m samples) | 60.6 km | 33.9 km (35.0 km on the p17 data); 0.15 km after the network pass below |
 
-The whole-network figure is informational: most of what is left is outside the listed stations
-(mountain lines JV/JZ/JO with tunnel zones through valleys, other 丸ノ内線 stretches near 中野坂上,
-御茶ノ水 and 後楽園, 東西線, JR lines with short at-grade "tunnels" that are road bridges or station
-decks). Those are not changed here. Tests: `tests/tunnel-cover.test.mjs` (table current, speeds
+The whole-network figure is now held by a test (see "Network pass"). Tests: `tests/tunnel-cover.test.mjs` (table current, speeds
 kept, through-course and shared-platform levels, 赤坂見附 stacking, opened/covered stations, 四ツ谷
 portals, loader vs raw data inside the windows), `tests/station-clearance-audit.test.mjs` (no
 terrain finding), `tests/exit-headhouse.test.mjs` (no tunnel box by an exit above the DEM),
@@ -135,6 +133,97 @@ terrain finding), `tests/exit-headhouse.test.mjs` (no tunnel box by an exit abov
   so the same station can still differ between a through course and its base line there. ZD's
   鷺沼 keeps its own rail (21.74, the base line has 61.29): pulling it up would make the stretch to
   ZD's 宮前平 80 ‰.
-- 日吉 新横浜線 (SH03, open, 20.95) shares the islands but is not in the table; it stays.
 - The routes.json profiles have grades up to about 50 ‰ in places (their eased 180 m points); the
   repair does not touch those outside its windows.
+
+## Network pass
+
+After the station windows above, the generator runs a second stage on every course (base, through
+and private lines) as the game builds it, with the station repair in place, and appends its windows
+to the same table. It measures, with `scripts/infrastructure/over-ground.mjs` (also
+`node scripts/infrastructure/tunnel-over-ground.mjs`), the tunnel track whose roof
+(`proportions(course).roof`) + 0.3 m stands above the DEM at the centreline, 2 m samples, both
+directions counted, and fixes it by category. Stations keep their rail (and so the through-service,
+shared and stacked levels above) except in the two re-profiled mountain sections.
+
+- **N1 re-profile** (`REPROFILE`): 青梅線 御嶽–奥多摩 (沢井 … 奥多摩, 軍畑 kept) and 内房線 浜金谷–保田
+  (君津 kept). The DEM is a 64 m lattice (GSI zoom 12; `Ground.step`), coarse in a narrow valley,
+  but that was not the fault here: the routes.json profile (`scripts/infrastructure/profiles.py`, a
+  centred 43 ‰ envelope over DEM samples along the path, where the path crosses the hillside
+  tunnels) floated the stations 26–128 m over the DEM (奥多摩 rail 486 m; the station stands at
+  343 m) and some 7 km of JV and 4 km of JZ open track 15–150 m in the air. Every station there is
+  地上 (layout table): it gets the DEM + 0.45 m (the 'surface' height of profiles.py), one level for
+  both directions; the rail between two stations is one even grade (at most 11 ‰), then lowered at
+  ≤ 29 ‰ to keep 1 m over every tunnel roof outside the 60 m portal mouths. Open track there that the
+  structure data leave 'unknown' and that is more than 15 m under the DEM for 60 m or more is a tunnel
+  (closed: JV 1.0 km by 奥多摩/白丸 each way, JZ 0.13 km by 浜金谷). 奥沢橋梁 (軍畑–二俣尾) is not touched.
+  A local terrain raise (a ridge over the tunnels) was not needed: after the re-profile the coarse
+  DEM shows only at a few valley-side portals, which N2 moves (JV/JZ 1.0 km in 26 stretches).
+- **N2 portals**: over-ground tunnel samples that run into a portal (gaps up to 8 m joined) are open
+  track: a cutting, a road overbridge or a station deck. The portal moves into the tunnel until the
+  roof is under the DEM (the existing portal code draws the cut and the covered mouth there). A
+  course end is no portal. It does not open a platform that is underground (layout 地下, or no
+  layout row), a covered cutting of the station repair (`lower`/`close`), or a station whose centre
+  is in the tunnel (built as an underground box); it does open the platform ends of 地上/高架/掘割
+  stations (新宿 中央線, 信濃町, 目白, 原宿, 大船, 藤沢, 市が尾, 武蔵野線 新小平/新秋津/東浦和, 古淵). The code has
+  no drawn road bridge over the track, so a short cover under a road becomes open track.
+- **N3 interior**: what is left inside a tunnel is lowered to 1 m of cover at ≤ 29 ‰ from the
+  over-ground samples, every station fixed (a cap that would pull a station below its level is
+  raised to what the station allows). Where the original knots stay, a changed stretch follows the
+  original chord cut by that cover cone, so no knot is added on an old steep slope (the eased
+  profile is level at each knot: a knot on a 43 ‰ chord makes it 50 ‰ beside it). Two rounds pick up
+  the centimetres the eased emission leaves over.
+- Station additions for the same goal (in `PLAN`): 新綱島 (SH02) `lower` to B5, and 日吉 新横浜線 (SH03)
+  joins the 日吉 group (one level for the islands it shares with 東横線/目黒線).
+- A network window whose rail differs between the game's course and courses.json (the Shibuya
+  levels on the FT course by 代官山) carries `game: true` and is skipped for a course built straight
+  from courses.json.
+
+Before/after, km of tunnel track with roof + 0.3 m above the DEM (game data, both directions):
+
+| category | before | after | what was done |
+|---|---:|---:|---|
+| (a) real tunnels, rail too high | 6.44 | 0 | lowered (N3), about 40 stretches by 0.1–8.8 m: 丸ノ内線 中野坂上–西新宿 (5.8 m), 茗荷谷–新大塚 (3.4 m); 東西線 落合 and 神楽坂 sides (2.2 m); 三田線 板橋区役所前–板橋本町 (2.1 m); 千代田線 乃木坂 (2.2 m); 目黒線 田園調布 (4.2 m); 横浜線 相原–八王子みなみ野 (8.8 m); 新横浜線 新綱島 side (3.9 m) |
+| (b) mis-flagged: short covers and station decks | 3.77 | 0 | opened (N2): whole tunnels ≤ 120 m (road overbridges) and the platform ends above |
+| (b) mis-flagged: portal approaches | 15.34 | 0 | portal moved into the tunnel (N2), about 290 stretches, most under 120 m; the long ones: 東西線 中野 (640 m each way), 新宿線 船堀 (470 m) and 東大島 (240 m), 丸ノ内線 後楽園 and 御茶ノ水 (below), 銀座線 渋谷 (200 m), 中央線 四ツ谷/新宿 (180–230 m), 武蔵野線 南浦和 (180–190 m) |
+| (c) mountain lines (JV, JZ) | 9.33 | 0 | re-profiled (N1), then N2/N3 there |
+| remaining | 0.15 | 0.15 | listed below |
+| total | 35.04 | 0.15 | |
+
+(d) 丸ノ内線 and 東西線, against ja.wikipedia (東京メトロ丸ノ内線: above ground 茗荷谷–後楽園 1,797 m with the
+安藤坂 road tunnel between, 御茶ノ水 122 m over the 神田川 and the JR lines, 四ツ谷 258 m):
+
+- 茗荷谷 → 後楽園 → 本郷三丁目 (M+) is now open 1,320 m from 茗荷谷, covered 58 m (安藤坂), open 782 m on to
+  the tunnel before 本郷三丁目: close to the 1,133 m + tunnel + 664 m of the article. M− the same.
+- 御茶ノ水: the open stretch over the 神田川 now runs 426 m toward 淡路町 (was 152 m): longer than the real
+  122 m, because the model's rail comes down from the bridge over some 400 m into the 神田 lowland
+  (淡路町 is shallow), where the coarse DEM of the valley edge leaves no room for a covered roof.
+  Lowering it would need a grade over 35 ‰ next to a fixed station; listed as a known limit.
+- 茗荷谷 → 新大塚 is a real tunnel: lowered (3.4 m), not opened.
+- 東西線: 中野 (on the JR viaduct, the model's rail stays up for about 640 m before going down: the
+  portal moved there); 落合 and 神楽坂: lowered. 南砂町–西葛西 and 東陽町 had nothing over the ground
+  after the station repair.
+
+Remaining (the test allows these and nothing else, `ALLOWED` in `scripts/infrastructure/over-ground.mjs`):
+
+| run | length | why |
+|---|---:|---|
+| AP+ / AP− by 大鳥居 | 78 / 76 m (3.7 m over) | 京急空港線 carries a flat placeholder profile (every rail at 0 m; the private-rail import has no heights, `profiled()` false); 大鳥居 is underground, but there is no profile to lower without inventing one |
+
+Tests (`tests/tunnel-cover.test.mjs`): the network-wide figure on the game's courses is under 1 km
+and every run left is in `ALLOWED`; the re-profiled stations are at the surface, one level for both
+directions, with grades under 35 ‰ inside the sections and 奥沢橋梁 unchanged; 日吉 新横浜線 = 東横線.
+
+Known limits of the network pass:
+
+- New course data (missing stations added to rail.json/courses.json, for instance JZ13–17) change
+  the windows: rerun the generator (the `--check` test fails until then).
+- Moving a portal opens the track to the sky where the 64 m DEM is lower than the real ground (narrow
+  valleys, moats, cliff feet). A drawn road bridge or a local terrain overlay would show those
+  better; neither exists in the code.
+- JZ along the 房総 coast now shows open track up to 37 m under the DEM at the foot of the coastal
+  hills (2.5 km each way, structure 'surface' in the data, so not closed): the DEM cells there take
+  in the cliff above the track. The landscape code keeps the ground under open track below the rail.
+- Out of scope, seen while measuring (not tunnel cover, unchanged): 総武快速線 JF 東京–馬喰町 and the
+  横須賀線 JO 東京 platforms (地下 B5) are open at ground level in the course data; several private
+  lines (IN, SW and the ZD placeholder) run 10–60 m under the DEM on open track.

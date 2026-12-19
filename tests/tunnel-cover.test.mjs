@@ -108,9 +108,45 @@ test('the game\'s loader and the raw course data agree inside the repair windows
   for(const [code,list] of Object.entries(coverRepair.table.routes))for(const [i,r] of list.entries()){
     if(!r||r.source==='routes')continue // fitted to the routes.json profile, which raw courses do not carry
     const dir=i?-1:1,a=course(code,dir),b=rawOf(code,dir)
-    for(const w of r.windows)for(let d=Math.max(0,w.from)+2;d<Math.min(a.length,w.to)-2;d+=10){ // cover is stored every 2 m
+    for(const w of r.windows)if(!w.game)for(let d=Math.max(0,w.from)+2;d<Math.min(a.length,w.to)-2;d+=10){ // cover is stored every 2 m
       if(w.profile)assert.ok(Math.abs(a.frame(d).y-b.frame(d).y)<.01,`${code}${dir} rail at ${d}`)
       assert.equal(a.tunnel(d),b.tunnel(d),`${code}${dir} cover at ${d}`)
     }
   }
+})
+
+test('network-wide, on the game\'s courses: no tunnel roof above the DEM beyond the listed runs (under 1 km in all)',async()=>{
+  const {overGround,allowed,ALLOWED}=await import('../scripts/infrastructure/over-ground.mjs')
+  const all=Object.keys(tracks).flatMap(code=>[1,-1].map(dir=>course(code,dir)))
+  const runs=overGround(all,dem,c=>proportions(c).roof)
+  const total=runs.reduce((a,r)=>a+r.length,0),loose=runs.filter(r=>!allowed(r))
+  // Before the network pass: 35.0 km (docs/infrastructure/tunnel-cover.md). Every remaining run is
+  // listed with its reason; an unlisted one is a regression (or new data: rerun the generator).
+  assert.ok(total<1000,`${total} m over the ground`)
+  assert.deepEqual(loose.map(r=>`${r.course} ${r.from}-${r.to} ${r.length} m (${r.max.toFixed(2)} m) ${r.near}`),[])
+  assert.ok(ALLOWED.every(a=>a.why))
+})
+
+test('re-profiled mountain sections: stations at the surface, both directions on one level, grades as the tests allow',()=>{
+  for(const [code,stops,keep] of [['JV',['JV68','JV69','JV70','JV71','JV72','JV73','JV74'],'JV67'],['JZ',['JZ18','JZ19'],'JZ12']]){
+    for(const stop of stops){
+      const ys=[1,-1].map(dir=>{const c=course(code,dir),st=c.stations.find(s=>s.stop.code===stop),f=c.frame(st.d);return {y:f.y,g:dem.at(f.x,f.z)}})
+      assert.ok(Math.abs(ys[0].y-ys[1].y)<.02,`${stop}: ${ys[0].y.toFixed(2)} / ${ys[1].y.toFixed(2)}`)
+      for(const {y,g} of ys)assert.ok(y-g>-1&&y-g<2,`${stop}: rail ${y.toFixed(1)} over the DEM ${g.toFixed(1)}`)
+    }
+    // Inside the section (from the kept station to the course end): at most the 35 ‰ of the subway test.
+    for(const dir of [1,-1]){
+      const c=course(code,dir),k=c.stations.find(s=>s.stop.code===keep).d,[a,b]=dir>0?[k,c.length]:[0,k]
+      for(let d=a;d<b;d+=5)assert.ok(Math.abs(c.grade(d))<.035,`${code}${dir} ${d}: ${(c.grade(d)*1000).toFixed(1)} ‰`)
+    }
+  }
+  // 奥沢橋梁 (軍畑–二俣尾) is outside the re-profiled section: its rail is the source's.
+  for(const dir of [1,-1]){
+    const a=course('JV',dir),b=unrepaired('JV',dir),[u,v]=a.track.infra.bridge
+    for(let d=u;d<=v;d+=5)assert.ok(Math.abs(a.frame(d).y-b.frame(d).y)<.01,`JV${dir} bridge at ${d}`)
+  }
+})
+
+test('日吉: 新横浜線 takes the islands\' level with 東横線 and 目黒線',()=>{
+  for(const dir of [1,-1])assert.ok(Math.abs(rail(course('SH',dir),'SH03')-rail(course('TQ',1),'TQ13'))<.02)
 })

@@ -22,6 +22,9 @@ export type CoverWindow={
   profile?:[number,number,number][]
   /** Cover from each distance on, until the next entry or `to`: 1 tunnel, 0 open. */
   cover:[number,0|1][]
+  /** Fitted to the course as loadTracks() builds it, whose rail here differs from courses.json:
+   * a course built straight from courses.json skips the window. */
+  game?:true
 }
 export type CoverRepair={
   /** 'routes': computed on the profile from infrastructure/routes.json, which loadTracks puts in
@@ -59,6 +62,7 @@ export function repairCover(line:Line,dir:1|-1,track:Track):Track{
   if(!r||r.source==='routes'&&!track.infra?.profile)return track
   let profile=track.profile,zones=track.zones
   for(const w of r.windows){
+    if(w.game&&!track.infra)continue
     if(w.profile)profile=[...profile.filter(p=>p[0]<w.from-.01||p[0]>w.to+.01),...w.profile].sort((a,b)=>a[0]-b[0])
     zones=replaceCover(zones,w)
   }
