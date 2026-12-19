@@ -43,6 +43,11 @@ through-service route codes included.
    Wikipedia and OSM agree). A row that still has no position says why in `notes`, starting with `no coordinates:`
    (signed JR/private ground-level exits are not `subway_entrance` nodes; or OSM numbers that station's exits differently).
 
+   Second pass, for signed JR/private ground-level exits (北口, 中央口 …): an OSM `railway=train_station_entrance` node
+   (OSM has no `railway=station_entrance` tag) is used only when its `name` equals the exit name exactly, it lies within
+   400 m of the complex, the complex is the nearest one to the node, and exactly one such node exists. These rows are
+   `medium` (a name match, not an exit number) and the note says so.
+
 For JR and private ground stations the exit is named as signed (北口, 南口, 中央改札, 公園口 …), with the gate
 in `exit_name`. For subway lines the numbered exit is used (A1, 3, B5 …); where a subway line has no numbered
 exits at that station (銀座線 渋谷), its gates are listed instead.
