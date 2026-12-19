@@ -339,3 +339,10 @@ Report format (one row per reproducible result):
 - 重跑 `node scripts/infrastructure/tunnel-cover.mjs`；`tunnel-over-ground.mjs` 仍是 0.15 km、同樣 2 段（京急空港線大鳥居），JJ 沒有露出地面的隧道。坡度測試通過（<5%）。npm test 全數通過、build 成功。測試常數：站數 1188→1190、clearance 2376→2380、DEM 節點 15905→15899、全網長度 +1302.2 m。
 - 瀏覽器：三河島、南千住、勝浦月台截圖 `docs/stations/p20/*.webp`（`scripts/lines/name-boards-browser.mjs`，`ONLY=` 可指定站；無號碼的站改用站名搜尋）。
 - **沒做到／沒測到：** 新路徑的高程沿用舊 DEM 剖面按長度拉伸，沒有用新路徑重取 DEM；列車實際從日暮里開到北千住的乘車流程、出口／站體周邊（兩新站 coverage 為 unresolved，沒有出口資料）未實測；截圖只看到下一站牌，站名牌本體未入鏡。
+
+### 無號碼站拿掉符號框＋JJ 上野–日暮里重畫（branch `claude/p21-marks-ueno`，基於 `claude/p20-codes-jj@d613c8edd379abdb759725075861f2719ea6698c`）
+- **符號框：** `hasStationNumber()` 為 false 的站，站名牌本體、站名牌柱、月台方向吊牌（`src/scene/signs.ts`）不再畫路線符號框；站名牌上左右相鄰站的小符號，鄰站也無號碼時同樣不畫。LED 發車牌本來就沒有符號。地圖、選單、首頁卡片、搜尋結果、車內 LCD 的路線符號沒動；有號碼的站沒動。測試：`tests/unnumbered-signs.test.mjs`（用假的 canvas 記錄實際畫出的符號框）。
+- **JJ 上野–日暮里：** 從 OSM（JR東北本線／常磐線／常磐快速線的軌道，平行軌合併）重畫，與 p20 的日暮里–北千住合成一個 `reroutes` 項目（上野→北千住，經日暮里），日暮里站移到 OSM 上的真實位置（原本離真實位置 176 m），上野端 500 m、北千住端 900 m 用平滑曲線接回月台。上野–日暮里 1.76 km → 約 1.94 km；整段（含 p20）+1604.2 m。clearance 測試沒放寬、全數通過。
+- **鶯谷：** 不是 JJ 的停靠站；遊戲裡只有 JK 有鶯谷，月台座標離 JJ 軌道 140 m（JK 自己的路徑在這一帶離真實軌道約 100 m），所以下一站牌的「通過」清單沒有變。
+- 重跑 `tunnel-cover.mjs` 與 `tunnel-over-ground.mjs`：露出地面 0.15 km、同樣 2 段（京急空港線），JJ 沒有；坡度 <5%（`tests/jj-nippori-kitasenju.test.mjs`）。測試常數：全網長度 +1604.2 m（相對 p19）。
+- **沒做到／沒測到：** 高程沿用舊剖面按長度拉伸，沒有重取 DEM；日暮里站移動後的出口／周邊、列車實際進出站流程未實測。

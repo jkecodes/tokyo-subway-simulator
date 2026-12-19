@@ -137,7 +137,7 @@ and the wrong numbers (JJ 東京 → JT01, 品川 → JT03; JE 蘇我 → JE18; 
 
 Still open:
 
-- (p20) JJ 三河島 (JJ03) and 南千住 (JJ04) were added after the JJ path between 日暮里 and 北千住 was redrawn from OSM (3.8 km chord → 5.1 km, `docs/stations/osm-jj-nippori-kitasenju.json`; elevations are the old profile stretched, not re-sampled from the DEM).
+- (p20) JJ 三河島 (JJ03) and 南千住 (JJ04) were added after the JJ path between 日暮里 and 北千住 was redrawn from OSM (3.8 km chord → 5.1 km; p21 also redrew 上野–日暮里 and moved 日暮里 onto the real track, +1604 m in all; `docs/stations/osm-jj-nippori-kitasenju.json`; elevations are the old profile stretched, not re-sampled from the DEM).
 - JU 土呂 is 157 m from the drawn JU track (the OSM station is on the real track; the game's path is that far off there).
 - Routes in the game that are shorter than the real line (JU past 古河, JP past 深谷, JW past 飯岡, JX past 勝浦, JZ past 保田, JY past 児玉) are not extended.
 - Not seen in a browser: only seven of the new platforms (see the p18 section of STATUS.md).

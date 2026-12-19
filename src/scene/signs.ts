@@ -5,7 +5,7 @@ import type {Run} from '../platform-service/dispatch.ts'
 import type {Course,Platform} from '../course.ts'
 import {type Network,isThrough,type Line,type Stop,mainCode} from '../lines.ts'
 import {canvasMap,font,latin,type Surfaces} from './materials.ts'
-import {displayLine,drawMark,drawOperator} from '../identity.ts'
+import {displayLine,drawMark,drawOperator,hasStationNumber} from '../identity.ts'
 import {acrossLabel,acrossLines,alightHeading,alightOnly,bandTagRoom,boardHeads,codeLine,directionPlan,englishList,fitText,markRow,sharedTrack,signHost,throughJunctions,throughMarks,throughTag,transferLines,type Junction} from './through-signs.ts'
 import {latinName,operatorSignStyle,type OperatorSignStyle} from './operator-sign-style.ts'
 import {reviewedLevels} from '../station-realism/levels.ts'
@@ -43,6 +43,8 @@ export type BoardService={type:string;destination:Stop;pass:boolean}
 export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>string)[],_run?:BoardService){
   const keys:string[]=[]
   const code=st.stop.code,line=c.line
+  // Stations on lines without official numbers (hasStationNumber false) carry no symbol frame on their own name and direction boards.
+  const numbered=hasStationNumber(code)
   const route=displayLine(line.code)
   // Through service: the platform's own base line (FT at 代官山 is on TQ), the marks
   // of the lines joined here and the lines a passenger rides on without changing.
@@ -116,7 +118,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
         }
       })
     }else{
-      disc(p,own,118,94,76,s.code)
+      if(numbered)disc(p,own,118,94,76,s.code)
       drawOperator(p,stopLine,283,72,40)
       face(p,sty,displayLine(stopLine).operator,283,138,22,dark,161,'center',false,sty.jaWeight-50)
     }
@@ -132,7 +134,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
       const x=dir>0?w-147:147,align=dir>0?'right':'left'
       face(p,sty,stop.name,x,240,45,sty.bandInk,485,align,false,sty.jaWeight-100)
       face(p,sty,latinName(sty,stop.en),x,288,27,sty.bandSub,484,align,true)
-      drawMark(p,stop.code,dir>0?w-72:72,260,45*.96,colorOf(stop.code))
+      if(hasStationNumber(stop.code))drawMark(p,stop.code,dir>0?w-72:72,260,45*.96,colorOf(stop.code))
       if(major)arrow(p,w/2+dir*125,261,dir>0?0:Math.PI,44,line.color)
     }
     sideLabel(next,side,true);sideLabel(prev,-side,false)
@@ -144,7 +146,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
       // Stacked through-service numbers, top one is this platform's own line.
       const r=marks.length>2?46:62,step=2*r+14,top=172-(marks.length-1)*step/2
       marks.forEach((m,i)=>drawMark(p,m.stop,w/2,top+i*step,r*.96,colorOf(m.stop)))
-    }else disc(p,own,w/2,151,89,code)
+    }else if(numbered)disc(p,own,w/2,151,89,code)
     const size=Math.min(102,595/st.stop.name.length)
     ;[...st.stop.name].forEach((char,i)=>face(p,sty,char,w/2,548+(i-(st.stop.name.length-1)/2)*size,size*.94,sty.bandInk,183))
     const en=latinName(sty,st.stop.en)
@@ -159,7 +161,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
     p.fillStyle=dark;p.fillRect(0,0,w,h)
     p.fillStyle=own.color;p.fillRect(0,211,w,45);p.fillRect(0,0,174,h)
     text(p,number,87,120,184,'#121c26',150,'center',780,true)
-    disc(p,line,279,107,75,line.code)
+    if(numbered)disc(p,line,279,107,75,line.code)
     const ja=alight?fitText([alightHeading.ja],'','',measurer(p,sty,false),842,62,44,1):fitText(heads.map(s=>s.name),'・',' 方面',measurer(p,sty,false),842,62,44)
     ja.lines.forEach((t,i)=>face(p,sty,t,386,ja.lines.length>1?44+i*50:69,ja.size,sty.bandInk,842,'left'))
     const enText=alight?alightHeading.en:'For '+englishList(heads.map(s=>latinName(sty,s.en)))
