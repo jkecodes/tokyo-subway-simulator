@@ -1,5 +1,12 @@
 # Tokyo simulator: integration and independent player QA
 
+## Codex · 車站光影（codex/station-lighting）
+
+- 基底 `claude/p17-integrated@42885821f502ace8a2e439bde222aafe512e8dbf`。Blender 5.3 為 44 個 GLB 烘焙頂點 AO，另有地下側式、島式月台光照和出口牆腳遮蔽。共 9,855 bytes，失敗時保留原色。
+- 花崗岩地板及車身使用現有環境貼圖，沿用 PCF。Low 關閉增強且不下載光照檔，Auto 日光／頭燈 1024／512，High 2048／1024。固定鏡位各檔無新增繪製呼叫。
+- npm test 739 通過、0 失敗，npm run build 成功。Chrome 離線上車、加速、切換鏡位、駕駛、離開均通過。[四組改前改後截圖與各檔數據](qa/station-lighting/README.md)。
+- RTX 5070 模擬 844×390 觸控視窗，銀座停車 Low／Auto／High 均 60.0 FPS，P95 16.8 ms。未測實機手機及長途熱降頻。地下月台採共用斷面，出口及車外用固定測試場景。
+
 ## Codex · 車站模型包（codex/station-models）
 
 從 claude/p15-shinjuku 的 01775dfbf5d45aaf0f1c5380897754c370ebf390 開出。Blender MCP 自製 22 款、一般及低細節合計 44 個 GLB，合計 864,536 bytes。含 8 件設施、5 類出口各 2 款、4 件路旁設備。[尺寸、預算、重建及檢查方法](stations/model-pack.md) · [自製授權](../public/models/LICENSE.md)。保留原碰撞、閘門、車票及動態標牌，個別載入失敗時使用原建構方式。

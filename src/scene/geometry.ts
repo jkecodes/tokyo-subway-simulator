@@ -1,3 +1,4 @@
+import {bindApron,floorIndex,type Apron} from './station-lighting.ts'
 import {stationMesh,type Fixture} from './station-models.ts'
 import * as T from 'three'
 import type {Course,Frame} from '../course.ts'
@@ -5,7 +6,7 @@ import type {Surfaces} from './materials.ts'
 export const PI=Math.PI, HALF=PI/2
 export type Shade=string|number|T.Color
 export type ProfilePoint=[x:number,y:number,brightness?:number]
-type Buffer={p:number[],uv:number[],c:number[],i:number[]}
+type Buffer={bake?:number[];p:number[],uv:number[],c:number[],i:number[]}
 type Collection={shape:T.BufferGeometry;material:T.Material;matrices:number[];colors:number[]}
 const white=new T.Color(0xffffff)
 const instanceColor=new T.Color(),rodMatrix=new T.Matrix4()
@@ -100,7 +101,7 @@ export class Batch{
     this.rod(key,this.coord(start,x,y),this.coord(end,x,y),r,color)
   }
   /** Sweep a profile through a curve. UVs in metres keep texture detail constant. */
-  sweep(key:string,a:number,b:number,points:ProfilePoint[],color:Shade=white,tile=1,step=3.2,shift?:((d:number)=>number),lum?:((d:number,x:number,y:number)=>number)){
+  sweep(key:string,a:number,b:number,points:ProfilePoint[],color:Shade=white,tile=1,step=3.2,shift?:((d:number)=>number),lum?:((d:number,x:number,y:number)=>number),apron?:Apron){
     if(b<=a+.0001)return
     let buf=this.meshes.get(key)
     if(!buf){buf={p:[],uv:[],c:[],i:[]};this.meshes.set(key,buf)}
@@ -124,6 +125,7 @@ export class Batch{
         buf.p.push(p.x-p.dz*x,p.y+y,p.z+p.dx*x)
         buf.c.push(rgb.r*brightness,rgb.g*brightness,rgb.b*brightness)
         buf.uv.push(diffs[j]/tile,d/tile-origin)
+        if(apron)(buf.bake??=[]).push(floorIndex(apron,d,x))
         // Vertical winding also works for the inside of arches with DoubleSide.
         if(i&&j)buf.i.push(index-span-1,index-span,index,index-span-1,index,index-1)
       }
@@ -176,6 +178,7 @@ export class Batch{
       geom.setAttribute('position',new T.Float32BufferAttribute(b.p,3))
       geom.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2))
       geom.setAttribute('color',new T.Float32BufferAttribute(b.c,3))
+      if(b.bake?.length===b.p.length/3)bindApron(geom,b.bake)
       geom.setIndex(b.i)
       geom.computeVertexNormals();geom.computeBoundingSphere()
       const mesh=new T.Mesh(geom,this.kit.material(key,true))

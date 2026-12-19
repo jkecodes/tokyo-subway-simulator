@@ -1,3 +1,4 @@
+import {prepareLighting} from './scene/station-lighting.ts'
 import {prepareStationModels} from './scene/station-models.ts'
 import {resolveBinding,type BindingContext} from './controls/bindings.ts'
 import {ends,type AzabudaiLanding} from './azabudai/walk.ts'
@@ -86,6 +87,7 @@ export class Game {
   }
   async open(landing?:Landing){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
+    void prepareLighting(prefs.quality)
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load(),prepareStationModels(prefs.quality==='low'||matchMedia('(pointer:coarse)').matches)])
     if(this.abort.signal.aborted)return
