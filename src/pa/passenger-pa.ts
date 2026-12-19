@@ -1,4 +1,6 @@
-import {announcementText} from '../announce.ts'
+import {announcementText,type Line} from '../announce.ts'
+/** The announcement as voiced: Japanese then English. The UI language never changes it. */
+export const spokenLines=(lines:Line[])=>[lines[0],lines[1]]
 import type {announcementFor} from './journey.ts'
 type Notice=NonNullable<ReturnType<typeof announcementFor>>
 
@@ -35,8 +37,9 @@ export class PassengerPA {
     if(typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return
     const lines=announcementText(notice.kind,notice.info)
     const voices=speechSynthesis.getVoices()
-    for(const line of [lines[0],lines[document.documentElement.lang.toLowerCase().startsWith('zh')?2:1]]){
-      const u=new SpeechSynthesisUtterance(line.text)
+    // Like the real trains: always Japanese, then English, whatever language the UI is set to.
+    for(const line of spokenLines(lines)){
+      const u=new SpeechSynthesisUtterance(line.say??line.text)
       u.lang=line.lang;u.volume=Math.min(volume,1);u.rate=line.lang==='ja-JP'?.95:.92
       const preferred=voices.find(v=>v.lang===u.lang)??voices.find(v=>v.lang.startsWith(u.lang.slice(0,2)))
       if(preferred)u.voice=preferred

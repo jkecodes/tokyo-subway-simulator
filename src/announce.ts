@@ -5,7 +5,9 @@ export interface AnnounceInfo {
   lineJa:string;lineEn:string;nextJa:string;nextEn:string;destJa:string;destEn:string
   side:-1|1|undefined;last:boolean;skipped?:number;service?:Names;transfers?:Names[];through?:Names
 }
-export interface Line {lang:'ja-JP'|'en-US'|'zh-TW';text:string}
+import {spokenJa} from './pa/readings.ts'
+/** text: what is shown. say: what the voice reads, when it differs (Japanese names in kana). */
+export interface Line {lang:'ja-JP'|'en-US'|'zh-TW';text:string;say?:string}
 const zhType:Record<string,string>={'各駅停車':'各站停車','普通':'普通','急行':'急行','特急':'特急','快速':'快速','準急':'準急','通勤快速':'通勤快速','通勤特急':'通勤特急','通勤急行':'通勤急行','座席指定急行':'對號座急行','座席指定特急':'對號座特急'}
 export function announcementText(kind:AnnounceKind,i:AnnounceInfo):Line[]{
   let ja:string,en:string,tw:string
@@ -33,5 +35,6 @@ export function announcementText(kind:AnnounceKind,i:AnnounceInfo):Line[]{
       ja+=`${jp}は、お乗り換えです。`;en+=` Change here for: ${i.transfers.map(r=>r.en).join(', ')}.`;tw+=`可在本站轉乘：${jp}。`
     }
   }
-  return [{lang:'ja-JP',text:ja},{lang:'en-US',text:en},{lang:'zh-TW',text:tw}]
+  const names=[i.lineJa,i.nextJa,i.destJa,i.service?.ja??'',i.through?.ja??'',...(i.transfers??[]).map(r=>r.ja)]
+  return [{lang:'ja-JP',text:ja,say:spokenJa(ja,names)},{lang:'en-US',text:en},{lang:'zh-TW',text:tw}]
 }
