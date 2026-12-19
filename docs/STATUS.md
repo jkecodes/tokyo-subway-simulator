@@ -375,6 +375,7 @@ Report format (one row per reproducible result):
 
 ### prepare-feed.mjs 改成讀 rail.json 自動產生 stops.json（branch `claude/p25-feed`，基於 `claude/p24-gate-title@ba41980b4390195f5359aa850dbb684bcb464067`）
 - **確認 stops.json 的用途：** `server/rail.mjs` 匯入它，`server/live.mjs` 對 `Object.keys(stops)` 的每一條線逐一算狀態與預測（用 Metro／都營的運行資訊與時刻表）。所以 stops.json **不能**放 rail.json 的全部 62 條線：JR、東急、私鐵、直通路線沒有即時資料，放進去會讓 `/api/live` 多出一堆無資料的線；全部放進去也會讓 stops.json 從 27,500 bytes 變 126,359 bytes。因此「讀所有路線」解成：讀 rail.json 全部路線，再排除 JR／東急／私鐵／直通（和 `tests/live-worker.test.mjs` 原本的篩選相同），之後 rail.json 新增符合條件的路線會自動進來。
+- 實作 commit `6667ff0c5cf6ed3f02c32f19c88d914e8a110260`。
 - 14 條線的總數檢查拿掉；改成針對 A I S E、E 環狀（第 0 與第 28 站相同）、Mb 終點 M06、都營時刻表與站序相容，錯誤訊息指名路線。
 - 產出和 p23 手改的 stops.json byte 相同（27,500 bytes）；toei.json 不變。Worker 前後都是 1,694,769 bytes。
 - 新增 `tests/feed-stops.test.mjs`（stops.json 與 rail.json 站序一致，過期時訊息寫 `node scripts/prepare-feed.mjs`；只有 14 條有 feed 的線；各項檢查會點名路線）。重跑流程寫在 `docs/stations/missing-stations.md`。
