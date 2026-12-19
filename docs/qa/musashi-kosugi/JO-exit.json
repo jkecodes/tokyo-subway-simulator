@@ -1,0 +1,110 @@
+{
+  "sha": "6cee8b943a312dcafc2c275193e134f1115164ee",
+  "port": "5317",
+  "steps": [
+    {
+      "label": "ride",
+      "stage": "on",
+      "mode": "passenger",
+      "side": -1,
+      "rot": 0,
+      "hud": ""
+    },
+    {
+      "label": "JO-descending",
+      "stage": "on",
+      "mode": "platform",
+      "station": "JO15",
+      "face": "JO-",
+      "side": -1,
+      "zone": "platform-stairs",
+      "d": 16536.18733333328,
+      "x": -4.42387859046442,
+      "u": -2.8666666667195386,
+      "stair": {
+        "d": 16532.63,
+        "x": -4.3788785904647956,
+        "width": 2.08,
+        "floor": 1.1039999999999999,
+        "count": 22,
+        "stepRise": -0.15,
+        "stepRun": 0.292,
+        "rise": -3.3,
+        "run": 6.4239999999999995
+      },
+      "top": 16539.054,
+      "atReader": false,
+      "paid": true,
+      "y": -0.7233972602463343,
+      "rot": 0,
+      "hud": "Musashi-kosugi · Platform stairs"
+    },
+    {
+      "label": "JO-paid-gate",
+      "stage": "on",
+      "mode": "platform",
+      "station": "JO15",
+      "face": "JO-",
+      "side": -1,
+      "zone": "paid-concourse",
+      "d": 16543.629,
+      "x": -4.42387859046442,
+      "u": 4.575000000000728,
+      "stair": {
+        "d": 16532.63,
+        "x": -4.3788785904647956,
+        "width": 2.08,
+        "floor": 1.1039999999999999,
+        "count": 22,
+        "stepRise": -0.15,
+        "stepRun": 0.292,
+        "rise": -3.3,
+        "run": 6.4239999999999995
+      },
+      "top": 16539.054,
+      "atReader": true,
+      "paid": true,
+      "y": -2.1959999999999997,
+      "rot": 0,
+      "hud": "Musashi-kosugi · Inside gates"
+    },
+    {
+      "label": "JO-new-south-street",
+      "stage": "on",
+      "mode": "platform",
+      "station": "JO15",
+      "face": "JO-",
+      "side": -1,
+      "zone": "unpaid-concourse",
+      "d": 16548.329000000085,
+      "x": -4.42387859046442,
+      "u": 9.275000000085129,
+      "stair": {
+        "d": 16532.63,
+        "x": -4.3788785904647956,
+        "width": 2.08,
+        "floor": 1.1039999999999999,
+        "count": 22,
+        "stepRise": -0.15,
+        "stepRun": 0.292,
+        "rise": -3.3,
+        "run": 6.4239999999999995
+      },
+      "top": 16539.054,
+      "atReader": false,
+      "paid": false,
+      "y": -2.1959999999999997,
+      "rot": 0,
+      "phase": "street",
+      "target": {
+        "kind": "exit",
+        "exit": "s:New South Gate (Yokosuka Line Exit):9903823696"
+      },
+      "distance": 7.0500000000020595,
+      "length": 248.0838717904789,
+      "streetReady": true,
+      "hud": "武蔵小杉 New South Gate (Yokosuka Line Exit) · Street level · outside gates"
+    }
+  ],
+  "failed": null
+}
