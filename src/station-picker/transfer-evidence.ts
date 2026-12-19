@@ -59,6 +59,7 @@ export interface TransferEdge {a:LineStop;b:LineStop;kind:LinkKind;source:string
 const links=(a:string,nameA:string,b:string,nameB=nameA,kind:LinkKind='exit-gates',source=time):TransferEdge[]=>
   a.split(' ').flatMap(l=>b.split(' ').map(r=>({a:at(l,nameA),b:at(r,nameB),kind,source})))
 export const transferEdges:TransferEdge[]=[
+  ...links('G Z','三越前','JF','新日本橋','public-passage','https://mitsui-shopping-park.com/urban/muromachi/'),
   ...links('G','神田','J JK JC','神田','exit-gates',metro+'kanda/yardmap/index_print.html'),
   ...links('TM','蒲田','JK','蒲田','exit-gates','https://www.tokyu.co.jp/railway/station_map/pdf/ik15-kamata_0.pdf'),
   ...links('TQ','武蔵小杉','JN','武蔵小杉','exit-gates','https://www.tokyu.co.jp/railway/station_map/pdf/ty11-musashi-kosugi_0.pdf'),
