@@ -173,8 +173,7 @@ async function init(){
         <span>${tr('種別・停車駅','Service & stops')}</span>${icon('ChevronDown',15)}</button>`
     $('#card').innerHTML=`<div class="card-heading">
         <button data-do="lines" id="choose-line">${badge(host,host.code)}
-          <span class="line-name"><span class="operator-name">${operatorLabel(host.code)}</span><strong>${title}</strong><small lang="${tr('en','ja')}"> ${['BX','NX'].includes(line.code)?'<small class="rail-practice">'+tr('区間体験・2026/12/19 ダイヤの一例（きっぷではありません）','Practice segment · 19 Dec 2026 timetable sample, not a ticket','區間體驗・2026/12/19 時刻範例，不是車票')+'</small>':''}
-        ${throughRoutes[line.code]?tr('直通運転','Through service')+' · '+escape(short):tr(label.en,label.name)}</small></span>${icon('ChevronDown',16)}</button>
+          <span class="line-name"><span class="operator-name">${operatorLabel(host.code)}</span><strong>${title}</strong><small lang="${tr('en','ja')}">${throughRoutes[line.code]?tr('直通運転','Through service')+' · '+escape(short):tr(label.en,label.name)}</small></span>${icon('ChevronDown',16)}</button>
         <button data-do="status" id="line-status">${jstatus(feed?.lines[line.code])}</button>
         ${action('collapse','X',tr('車両パネルを閉じる','Collapse train panel'),17,'hide-card')}
       </div>
@@ -185,6 +184,7 @@ async function init(){
       </div>
       <div class="choices">
         ${vehicleText}
+        ${['BX','NX'].includes(line.code)?'<p class="rail-practice" style="margin:.25rem .1rem;color:var(--muted);font-size:.76rem">'+tr('区間体験・2026/12/19 ダイヤの一例（きっぷではありません）','Practice segment · 19 Dec 2026 timetable sample, not a ticket','區間體驗・2026/12/19 時刻範例，不是車票')+'</p>':''}
         ${needsProxy(journey)?'<small class="formation-note">'+tr('専用車両未収録：代替モデルで再現します。','Dedicated train not modeled; a stand-in is used.')+'</small>':''}
         ${throughRoutes[line.code]?'<div class="journey-chain">'+escape(throughChain(line.code,journey.dir))+'</div>':''}
         <div class="journey">

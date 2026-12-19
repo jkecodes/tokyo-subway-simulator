@@ -4,8 +4,8 @@ import type {Track,TrackStop} from '../course.ts'
 import type {Dir,Line,Point} from '../lines.ts'
 import type {StructureRun} from '../trackStructures.ts'
 import {isHighSpeed,sampleFor,configs} from './catalog.ts'
-/** Profile elevations are simulation values, not railway survey levels. Only
- * portal brackets around Ueno are approximate until an independently tagged cover pack is loaded. */
+/** Profile elevations are simulation values, not railway survey levels. GSI structure evidence is partial; the
+ * Ueno twilight transition and height offsets are explicitly approximated. */
 export function highSpeedTrack(line:Line,dir:Dir):Track|undefined{
  const c=line.code;if(!isHighSpeed(c))return
  const L=line.length,forward=dir===1
