@@ -1,0 +1,414 @@
+{
+ "上野": {
+  "rank": 11,
+  "lines": 7,
+  "exits": 21,
+  "trips": 147,
+  "problems": 65,
+  "kinds": {
+   "empty-lot": 20,
+   "far-exit": 45
+  },
+  "streetData": {
+   "basemap": 20
+  }
+ },
+ "中野": {
+  "rank": 16,
+  "lines": 3,
+  "exits": 2,
+  "trips": 6,
+  "problems": 2,
+  "kinds": {
+   "empty-lot": 2
+  },
+  "streetData": {
+   "basemap": 2
+  }
+ },
+ "九段下": {
+  "rank": 27,
+  "lines": 3,
+  "exits": 8,
+  "trips": 24,
+  "problems": 8,
+  "kinds": {
+   "empty-lot": 8
+  },
+  "streetData": {
+   "basemap": 8
+  }
+ },
+ "五反田": {
+  "rank": 28,
+  "lines": 3,
+  "exits": 12,
+  "trips": 36,
+  "problems": 2,
+  "kinds": {
+   "no-headhouse": 2
+  },
+  "streetData": {
+   "urban": 12
+  }
+ },
+ "北千住": {
+  "rank": 7,
+  "lines": 3,
+  "exits": 9,
+  "trips": 27,
+  "problems": 10,
+  "kinds": {
+   "empty-lot": 9,
+   "steep": 1
+  },
+  "streetData": {
+   "basemap": 9
+  }
+ },
+ "品川": {
+  "rank": 8,
+  "lines": 4,
+  "exits": 2,
+  "trips": 8,
+  "problems": 2,
+  "kinds": {
+   "no-headhouse": 2
+  },
+  "streetData": {
+   "urban": 2
+  }
+ },
+ "四ツ谷": {
+  "rank": 26,
+  "lines": 4,
+  "exits": 7,
+  "trips": 28,
+  "problems": 5,
+  "kinds": {
+   "empty-lot": 5
+  },
+  "streetData": {
+   "basemap": 5
+  }
+ },
+ "大宮": {
+  "rank": 12,
+  "lines": 6,
+  "exits": 1,
+  "trips": 6,
+  "problems": 2,
+  "kinds": {
+   "empty-lot": 1,
+   "far-exit": 1
+  },
+  "streetData": {
+   "none": 1
+  }
+ },
+ "大手町": {
+  "rank": 13,
+  "lines": 5,
+  "exits": 41,
+  "trips": 205,
+  "problems": 137,
+  "kinds": {
+   "empty-lot": 41,
+   "steep": 2,
+   "far-exit": 94
+  },
+  "streetData": {
+   "basemap": 41
+  }
+ },
+ "川崎": {
+  "rank": 18,
+  "lines": 3,
+  "exits": 2,
+  "trips": 6,
+  "problems": 4,
+  "kinds": {
+   "empty-lot": 2,
+   "steep": 2
+  },
+  "streetData": {
+   "basemap": 2
+  }
+ },
+ "市ケ谷": {
+  "rank": 22,
+  "lines": 4,
+  "exits": 14,
+  "trips": 56,
+  "problems": 18,
+  "kinds": {
+   "empty-lot": 14,
+   "no-headhouse": 1,
+   "far-exit": 3
+  },
+  "streetData": {
+   "basemap": 14
+  }
+ },
+ "恵比寿": {
+  "rank": 20,
+  "lines": 4,
+  "exits": 11,
+  "trips": 44,
+  "problems": 12,
+  "kinds": {
+   "empty-lot": 11,
+   "steep": 1
+  },
+  "streetData": {
+   "basemap": 11
+  }
+ },
+ "押上": {
+  "rank": 15,
+  "lines": 2,
+  "exits": 7,
+  "trips": 14,
+  "problems": 1,
+  "kinds": {
+   "steep": 1
+  },
+  "streetData": {
+   "urban": 7
+  }
+ },
+ "新宿": {
+  "rank": 1,
+  "lines": 8,
+  "exits": 82,
+  "trips": 656,
+  "problems": 436,
+  "kinds": {
+   "empty-lot": 80,
+   "steep": 4,
+   "far-exit": 352
+  },
+  "streetData": {
+   "basemap": 80
+  }
+ },
+ "新橋": {
+  "rank": 5,
+  "lines": 6,
+  "exits": 27,
+  "trips": 162,
+  "problems": 27,
+  "kinds": {
+   "empty-lot": 26,
+   "no-headhouse": 1
+  },
+  "streetData": {
+   "basemap": 26
+  }
+ },
+ "日暮里": {
+  "rank": 30,
+  "lines": 3,
+  "exits": 5,
+  "trips": 15,
+  "problems": 5,
+  "kinds": {
+   "empty-lot": 5
+  },
+  "streetData": {
+   "basemap": 5
+  }
+ },
+ "日本橋": {
+  "rank": 29,
+  "lines": 3,
+  "exits": 19,
+  "trips": 57,
+  "problems": 21,
+  "kinds": {
+   "empty-lot": 18,
+   "steep": 1,
+   "far-exit": 2
+  },
+  "streetData": {
+   "basemap": 18
+  }
+ },
+ "有楽町": {
+  "rank": 14,
+  "lines": 3,
+  "exits": 14,
+  "trips": 42,
+  "problems": 13,
+  "kinds": {
+   "empty-lot": 13
+  },
+  "streetData": {
+   "basemap": 13
+  }
+ },
+ "東京": {
+  "rank": 4,
+  "lines": 10,
+  "exits": 32,
+  "trips": 320,
+  "problems": 237,
+  "kinds": {
+   "empty-lot": 32,
+   "steep": 12,
+   "no-headhouse": 2,
+   "far-exit": 191
+  },
+  "streetData": {
+   "basemap": 32
+  }
+ },
+ "横浜": {
+  "rank": 6,
+  "lines": 6,
+  "exits": 40,
+  "trips": 240,
+  "problems": 53,
+  "kinds": {
+   "empty-lot": 40,
+   "far-exit": 13
+  },
+  "streetData": {
+   "none": 40
+  }
+ },
+ "池袋": {
+  "rank": 3,
+  "lines": 6,
+  "exits": 46,
+  "trips": 276,
+  "problems": 85,
+  "kinds": {
+   "empty-lot": 46,
+   "steep": 11,
+   "far-exit": 28
+  },
+  "streetData": {
+   "basemap": 46
+  }
+ },
+ "渋谷": {
+  "rank": 2,
+  "lines": 0,
+  "exits": 0,
+  "trips": 0,
+  "problems": 1,
+  "kinds": {
+   "no-complex": 1
+  },
+  "streetData": {}
+ },
+ "目黒": {
+  "rank": 17,
+  "lines": 4,
+  "exits": 3,
+  "trips": 12,
+  "problems": 3,
+  "kinds": {
+   "no-headhouse": 3
+  },
+  "streetData": {
+   "urban": 3
+  }
+ },
+ "神保町": {
+  "rank": 21,
+  "lines": 3,
+  "exits": 9,
+  "trips": 27,
+  "problems": 9,
+  "kinds": {
+   "empty-lot": 9
+  },
+  "streetData": {
+   "basemap": 9
+  }
+ },
+ "秋葉原": {
+  "rank": 9,
+  "lines": 4,
+  "exits": 13,
+  "trips": 52,
+  "problems": 14,
+  "kinds": {
+   "empty-lot": 12,
+   "far-exit": 2
+  },
+  "streetData": {
+   "basemap": 12
+  }
+ },
+ "立川": {
+  "rank": 24,
+  "lines": 3,
+  "exits": 2,
+  "trips": 6,
+  "problems": 2,
+  "kinds": {
+   "empty-lot": 2
+  },
+  "streetData": {
+   "none": 2
+  }
+ },
+ "西日暮里": {
+  "rank": 19,
+  "lines": 3,
+  "exits": 6,
+  "trips": 18,
+  "problems": 6,
+  "kinds": {
+   "empty-lot": 6
+  },
+  "streetData": {
+   "basemap": 6
+  }
+ },
+ "錦糸町": {
+  "rank": 25,
+  "lines": 3,
+  "exits": 7,
+  "trips": 21,
+  "problems": 5,
+  "kinds": {
+   "no-headhouse": 5
+  },
+  "streetData": {
+   "urban": 5
+  }
+ },
+ "飯田橋": {
+  "rank": 23,
+  "lines": 5,
+  "exits": 19,
+  "trips": 95,
+  "problems": 39,
+  "kinds": {
+   "empty-lot": 19,
+   "no-headhouse": 2,
+   "steep": 1,
+   "far-exit": 17
+  },
+  "streetData": {
+   "basemap": 19
+  }
+ },
+ "高田馬場": {
+  "rank": 10,
+  "lines": 2,
+  "exits": 10,
+  "trips": 20,
+  "problems": 10,
+  "kinds": {
+   "empty-lot": 10
+  },
+  "streetData": {
+   "basemap": 10
+  }
+ }
+}

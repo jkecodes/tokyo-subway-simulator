@@ -391,3 +391,11 @@ Report format (one row per reproducible result):
 ### p26 補：車內 LCD 在終點前一站上車只剩一站
 - JKE 回報：在終點站前一站上車，LCD 只顯示終點站一站。原因：`simulationToLcd` 的路線從玩家上車站開始。修正：`Simulation.earlier` 記下這班車在上車前已停的站，LCD 路線從該班車起點開始，已過的站照常變灰；8 格視窗邏輯沒改。測試加在 `tests/train-vision-lcd-simulation.test.mjs`。
 - npm test 767/767、build 成功；未實玩。
+
+### 車站大廳巡檢＋平面資料（branch `claude/p27-concourse-data`，基於 `claude/p26-shinjuku-return@5dcd9b8fc6352fc155a29c372ba14f64c2a3747a`）
+- 本輪只做巡檢與資料，沒有改 `src/`、碰撞／閘門、票價。
+- **選站：** ja.wikipedia 沒有乘降人員排行條目，所以從遊戲裡有的 70 個大站，用各站條目「利用状況」（2024–2025 年度）算 2×JR東日本乘車＋Metro乘降＋都營乘降，取前 30（`docs/stations/concourse-audit/stations.json`，附各站條目 URL；私鐵不計；70 站以外沒比較）。
+- **巡檢：** `scripts/stations/concourse-audit-browser.mjs`（實機 Vite＋headless Chrome）每站乘車一次讓遊戲建立大廳，再對每條線×每個出口跑遊戲自己的 `ComplexTrip`（0.5 m 一步），載入街道模型、出到地面走街道路徑；共 2,626 趟（渋谷是手作步行，不在通用大廳內，標一筆 no-complex）。結果 `docs/stations/concourse-audit.md`／`.csv`、`concourse-audit/raw/*.json`、webp 截圖 98 張（每站保留 ≤4）。重跑：見 md 開頭與腳本檔頭。
+- **結果：** 走不出去／被瞬移／卡住／浮空埋地（無地形）= 0；地面是空地 431（除五反田、品川、押上、目黒、錦糸町外，所有站的街道只有底圖或完全沒資料：横浜、大宮、立川連道路都沒有，是 `public/data/urban` 覆蓋缺口）；出口無建物 18；過陡樓梯 36；出口離大廳 >400 m（疑似位置不符）748。
+- **平面資料：** `scripts/stations/concourse-sources.py`（OSM Overpass＋國土交通省歩行空間ネットワークデータ＋TMG 新宿；快取不入庫）。30 站裡 29 站有可存的資料（OSM 室內／站體輪廓或 MLIT 步行網路衍生多邊形），目黒只有 OSM 少量室內路，沒有多邊形；存成 `docs/stations/concourse/<站名>.json`（`west-footprint.ts` 格式＋`floorMeta`／`origin`／`attribution`），**沒接進遊戲**。總表與授權見 `docs/stations/concourse-data.md`。營運商站內圖有著作權，沒存。
+- **沒做到／沒測到：** 逐鍵爬月台樓梯、刷閘門（直接建立大廳旅程）；穿牆（通用大廳資料裡沒有牆，偵測不到）；出口編號與真實站的逐一對照；渋谷的手作步行；MLIT 多邊形是中心線依寬度級距加寬的估計，不是真實輪廓；OSM `indoor=room` 多半是店鋪，不是大廳。

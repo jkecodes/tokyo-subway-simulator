@@ -1,0 +1,9228 @@
+[
+ {
+  "station": "新宿",
+  "rank": 1,
+  "centre": [
+   35.690245,
+   139.700128
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (新宿駅周辺(2020))",
+   "MLIT 歩行空間ネットワークデータ (新宿駅周辺(2018))",
+   "東京都 新宿駅周辺の施設情報等 (CC BY 4.0; in repo: docs/stations/shinjuku-commerce)"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1-6",
+   "-1.0",
+   "-1;-2",
+   "-1;-4",
+   "-1;0",
+   "-2",
+   "-2-9",
+   "-2:-3",
+   "-2;-1",
+   "-2;-3",
+   "-3",
+   "-3;-1",
+   "-3;-4",
+   "-4",
+   "-4;-3",
+   "-4;-5",
+   "-5",
+   "-5;-4",
+   "-7",
+   "-7;-4",
+   "0",
+   "0.25",
+   "0.5",
+   "0.5;1",
+   "0;-0.25",
+   "0;-1",
+   "0;0.25",
+   "0;0.5",
+   "0;1",
+   "1",
+   "1.0",
+   "1;2",
+   "1;3",
+   "2",
+   "2;3",
+   "3"
+  ],
+  "gates": [],
+  "exits": 86,
+  "polygon": "yes (OSM outlines: 281) + derived (MLIT underground links buffered by the width class: 2 links, approximate)",
+  "polygon_source": "OSM + MLIT (新宿駅周辺(2020))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution); TMG: CC BY 4.0",
+  "notes": [
+   "west plaza polygon already in src/shinjuku-commerce/west-footprint.ts"
+  ],
+  "osm": {
+   "indoor_ways": 1975,
+   "indoor_corridor_area_room": 593,
+   "platform_ways": 24,
+   "platform_with_level": 24,
+   "station_building_ways": 4,
+   "underground_or_level_footways": 334,
+   "levels": [
+    "-0.5",
+    "-1",
+    "-1-6",
+    "-1;-2",
+    "-1;-4",
+    "-1;0",
+    "-2",
+    "-2-9",
+    "-2:-3",
+    "-2;-1",
+    "-2;-3",
+    "-3",
+    "-3;-1",
+    "-3;-4",
+    "-4",
+    "-4;-3",
+    "-4;-5",
+    "-5",
+    "-5;-4",
+    "-7",
+    "-7;-4",
+    "0",
+    "0.25",
+    "0.5",
+    "0.5;1",
+    "0;-0.25",
+    "0;-1",
+    "0;0.25",
+    "0;0.5",
+    "0;1",
+    "1",
+    "1;2",
+    "1;3",
+    "2",
+    "2;3",
+    "3"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 56
+  },
+  "osm_polygons": 281,
+  "mlit": [
+   {
+    "dataset": "新宿駅周辺(2020)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/4bd832d4-f915-4bbf-a338-ae11ab8a32d3",
+    "format": "GeoJSON",
+    "links_in_350m": 577,
+    "links_with_underground_node": 2,
+    "node_floors": [
+     -1.0,
+     0,
+     0.5,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 37
+   },
+   {
+    "dataset": "新宿駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/2c8311ed-d54d-44bf-8c2e-a74d02bbb65d",
+    "format": "GeoJSON",
+    "links_in_350m": 50,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 0
+   }
+  ],
+  "file": "docs/stations/concourse/新宿.json"
+ },
+ {
+  "station": "渋谷",
+  "rank": 2,
+  "centre": [
+   35.658764,
+   139.701825
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (千駄ヶ谷駅周辺(2018))",
+   "MLIT 歩行空間ネットワークデータ (渋谷南部)",
+   "MLIT 歩行空間ネットワークデータ (渋谷地区(2017))"
+  ],
+  "floors": [
+   "-1",
+   "-1;1",
+   "-2",
+   "-2;0;6;10",
+   "-3",
+   "-4",
+   "-4;-5",
+   "-5",
+   "0",
+   "0.5",
+   "0;1",
+   "1",
+   "1.0",
+   "1.5",
+   "1.5;2",
+   "1;-1",
+   "1;0",
+   "1;1.5",
+   "1;2",
+   "1;3",
+   "2",
+   "2;3",
+   "3",
+   "3.5",
+   "3.5;4",
+   "3;3.5",
+   "4",
+   "5"
+  ],
+  "gates": [],
+  "exits": 34,
+  "polygon": "yes (OSM outlines: 141)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 293,
+   "indoor_corridor_area_room": 222,
+   "platform_ways": 9,
+   "platform_with_level": 9,
+   "station_building_ways": 5,
+   "underground_or_level_footways": 69,
+   "levels": [
+    "-1",
+    "-1;1",
+    "-2",
+    "-2;0;6;10",
+    "-3",
+    "-4",
+    "-4;-5",
+    "-5",
+    "0",
+    "0;1",
+    "1",
+    "1.5",
+    "1.5;2",
+    "1;-1",
+    "1;0",
+    "1;1.5",
+    "1;2",
+    "1;3",
+    "2",
+    "2;3",
+    "3",
+    "3.5",
+    "3.5;4",
+    "3;3.5",
+    "4",
+    "5"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 27
+  },
+  "osm_polygons": 141,
+  "mlit": [
+   {
+    "dataset": "千駄ヶ谷駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5555b452-8b07-4601-9354-f7aa63ad64f7",
+    "format": "GeoJSON",
+    "links_in_350m": 52,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     0.5,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 3
+   },
+   {
+    "dataset": "渋谷南部",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/1ca71883-fc76-4256-b6f9-dc7d5983ae18",
+    "format": "GeoJSON",
+    "links_in_350m": 615,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     0.5,
+     1.0
+    ],
+    "stairs": 6,
+    "escalator_or_elevator": 65
+   },
+   {
+    "dataset": "渋谷地区(2017)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/41304740-8581-4048-8351-1846d15a1446",
+    "format": "GeoJSON",
+    "links_in_350m": 210,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     0.5,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 15
+   }
+  ],
+  "file": "docs/stations/concourse/渋谷.json"
+ },
+ {
+  "station": "池袋",
+  "rank": 3,
+  "centre": [
+   35.730208,
+   139.710255
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (池袋駅周辺(2018))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-2",
+   "-3",
+   "-4",
+   "0",
+   "0.5",
+   "1",
+   "1.0",
+   "2",
+   "8"
+  ],
+  "gates": [],
+  "exits": 46,
+  "polygon": "yes (OSM outlines: 4) + derived (MLIT underground links buffered by the width class: 15 links, approximate)",
+  "polygon_source": "OSM + MLIT (池袋駅周辺(2018))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 18,
+   "indoor_corridor_area_room": 18,
+   "platform_ways": 20,
+   "platform_with_level": 6,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 109,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "-4",
+    "0",
+    "1",
+    "2",
+    "8"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 37
+  },
+  "osm_polygons": 4,
+  "mlit": [
+   {
+    "dataset": "池袋駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/f0f43822-5d29-415b-bc13-97728c02646b",
+    "format": "GeoJSON",
+    "links_in_350m": 750,
+    "links_with_underground_node": 15,
+    "node_floors": [
+     -1.0,
+     -0.5,
+     0,
+     0.5,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 10
+   }
+  ],
+  "file": "docs/stations/concourse/池袋.json"
+ },
+ {
+  "station": "東京",
+  "rank": 4,
+  "centre": [
+   35.680997,
+   139.766746
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (東京駅周辺(2018))",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1;-2",
+   "-1;0",
+   "-2",
+   "-3",
+   "-4",
+   "-5",
+   "0",
+   "0;-1",
+   "1",
+   "1.0",
+   "2"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "八重洲北口改札",
+    "x": 110.2,
+    "z": -96.5
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲中央改札口",
+    "x": 92.1,
+    "z": 3.9
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲南口改札",
+    "x": 79.6,
+    "z": 101.8
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内地下中央口改札",
+    "x": -104.8,
+    "z": -89.8
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内地下南口改札",
+    "x": -132.8,
+    "z": -45.2
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内地下北口改札",
+    "x": -57.2,
+    "z": -125.5
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲地下中央口改札",
+    "x": 98.8,
+    "z": -14.0
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋口改札",
+    "x": 144.6,
+    "z": -229.5
+   },
+   {
+    "source": "MLIT",
+    "name": "新幹線・八重洲中央口改札",
+    "x": 108.3,
+    "z": -23.8
+   },
+   {
+    "source": "MLIT",
+    "name": "新幹線・八重洲北口改札",
+    "x": 124.8,
+    "z": -74.4
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲中央南口改札",
+    "x": 116.8,
+    "z": 39.8
+   },
+   {
+    "source": "MLIT",
+    "name": "新幹線・日本橋口改札",
+    "x": 177.3,
+    "z": -200.4
+   },
+   {
+    "source": "MLIT",
+    "name": "改札口",
+    "x": -164.8,
+    "z": -109.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -137.6,
+    "z": -226.0
+   },
+   {
+    "source": "MLIT",
+    "name": "２番出口",
+    "x": -133.9,
+    "z": -182.7
+   },
+   {
+    "source": "MLIT",
+    "name": "４ａ出口",
+    "x": -206.4,
+    "z": -114.2
+   },
+   {
+    "source": "MLIT",
+    "name": "４ｂ出口",
+    "x": -225.3,
+    "z": -53.2
+   },
+   {
+    "source": "MLIT",
+    "name": "名称無し",
+    "x": -213.3,
+    "z": -29.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ４出口",
+    "x": 48.4,
+    "z": -330.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５出口",
+    "x": 75.7,
+    "z": -317.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 29.5,
+    "z": -285.3
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋口",
+    "x": 163.8,
+    "z": -278.2
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋口",
+    "x": 200.5,
+    "z": -256.1
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋口",
+    "x": 163.8,
+    "z": -278.2
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋口",
+    "x": 200.5,
+    "z": -256.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -120.3,
+    "z": -224.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -123.6,
+    "z": -232.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -22.2,
+    "z": -245.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -11.7,
+    "z": -229.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -62.2,
+    "z": -152.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -110.4,
+    "z": -177.6
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内南口改札",
+    "x": -69.7,
+    "z": 58.1
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内南口",
+    "x": -116.8,
+    "z": 44.5
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内南口",
+    "x": -115.5,
+    "z": 64.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -126.2,
+    "z": 41.6
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内中央改札",
+    "x": -55.8,
+    "z": -63.3
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内中央口",
+    "x": -65.8,
+    "z": -65.8
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内北口",
+    "x": -44.3,
+    "z": -156.3
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内北口",
+    "x": -56.1,
+    "z": -144.2
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内北口改札",
+    "x": -10.0,
+    "z": -144.2
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内北口改札",
+    "x": -14.4,
+    "z": -133.3
+   },
+   {
+    "source": "MLIT",
+    "name": "京葉地下八重洲口",
+    "x": -28.4,
+    "z": 346.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 52.2,
+    "z": 322.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 57.5,
+    "z": 310.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 87.1,
+    "z": 256.9
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲南口",
+    "x": 136.1,
+    "z": 126.6
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲中央口",
+    "x": 156.3,
+    "z": 66.7
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲北口",
+    "x": 236.8,
+    "z": -41.5
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲北口",
+    "x": 236.8,
+    "z": -41.5
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲中央口",
+    "x": 156.3,
+    "z": 66.7
+   },
+   {
+    "source": "MLIT",
+    "name": "八重洲南口",
+    "x": 136.1,
+    "z": 126.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -62.2,
+    "z": -152.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 29.5,
+    "z": -285.3
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内北口",
+    "x": -44.3,
+    "z": -156.3
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内北口",
+    "x": -56.1,
+    "z": -144.2
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内中央口",
+    "x": -65.8,
+    "z": -65.8
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内南口",
+    "x": -116.8,
+    "z": 44.5
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内南口",
+    "x": -115.5,
+    "z": 64.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ４出口",
+    "x": 48.4,
+    "z": -330.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５出口",
+    "x": 75.7,
+    "z": -317.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -22.2,
+    "z": -245.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -11.7,
+    "z": -229.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -11.7,
+    "z": -229.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -120.3,
+    "z": -224.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -123.6,
+    "z": -232.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -62.2,
+    "z": -152.4
+   },
+   {
+    "source": "MLIT",
+    "name": "出口9",
+    "x": -268.8,
+    "z": 158.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -22.2,
+    "z": -245.9
+   }
+  ],
+  "exits": 32,
+  "polygon": "yes (OSM outlines: 10) + derived (MLIT underground links buffered by the width class: 948 links, approximate)",
+  "polygon_source": "OSM + MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 519,
+   "indoor_corridor_area_room": 519,
+   "platform_ways": 3,
+   "platform_with_level": 2,
+   "station_building_ways": 1,
+   "underground_or_level_footways": 230,
+   "levels": [
+    "-1",
+    "-1;-2",
+    "-1;0",
+    "-2",
+    "-3",
+    "-4",
+    "-5",
+    "0",
+    "0;-1",
+    "1",
+    "2"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 19
+  },
+  "osm_polygons": 10,
+  "mlit": [
+   {
+    "dataset": "東京駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/1e1e2208-0b2b-4038-ac04-9c0ac011eacf",
+    "format": "GeoJSON",
+    "links_in_350m": 436,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     1.0
+    ],
+    "stairs": 3,
+    "escalator_or_elevator": 1
+   },
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 1532,
+    "links_with_underground_node": 948,
+    "node_floors": [
+     -1.0,
+     -0.5,
+     0,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 191,
+    "named_entrances_in_350m": [
+     "八重洲北口改札",
+     "八重洲中央改札口",
+     "八重洲南口改札",
+     "丸の内地下中央口改札",
+     "丸の内地下南口改札",
+     "丸の内地下北口改札",
+     "八重洲地下中央口改札",
+     "日本橋口改札",
+     "新幹線・八重洲中央口改札",
+     "新幹線・八重洲北口改札",
+     "八重洲中央南口改札",
+     "新幹線・日本橋口改札",
+     "改札口",
+     "",
+     "２番出口",
+     "４ａ出口",
+     "４ｂ出口",
+     "名称無し",
+     "Ｂ４出口",
+     "Ｂ５出口",
+     "",
+     "日本橋口",
+     "日本橋口",
+     "日本橋口",
+     "日本橋口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "丸の内南口改札",
+     "丸の内南口",
+     "丸の内南口",
+     "",
+     "丸の内中央改札",
+     "丸の内中央口",
+     "丸の内北口",
+     "丸の内北口",
+     "丸の内北口改札",
+     "丸の内北口改札",
+     "京葉地下八重洲口",
+     "",
+     "",
+     "",
+     "八重洲南口",
+     "八重洲中央口",
+     "八重洲北口",
+     "八重洲北口",
+     "八重洲中央口",
+     "八重洲南口",
+     "",
+     "",
+     "丸の内北口",
+     "丸の内北口",
+     "丸の内中央口",
+     "丸の内南口",
+     "丸の内南口",
+     "Ｂ４出口",
+     "Ｂ５出口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "出口9",
+     ""
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/東京.json"
+ },
+ {
+  "station": "新橋",
+  "rank": 5,
+  "centre": [
+   35.666326,
+   139.758641
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))",
+   "MLIT 歩行空間ネットワークデータ (港区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1.5",
+   "-2",
+   "-2.0",
+   "-5",
+   "0",
+   "1",
+   "1.0",
+   "1.5",
+   "2",
+   "2.0",
+   "2.5",
+   "3",
+   "3.0"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -67.1,
+    "z": -288.3
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座口改札",
+    "x": -35.6,
+    "z": -78.5
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷口改札",
+    "x": -65.9,
+    "z": -77.7
+   },
+   {
+    "source": "MLIT",
+    "name": "ＳＬ口出口",
+    "x": -72.4,
+    "z": -83.3
+   },
+   {
+    "source": "MLIT",
+    "name": "８出入口",
+    "x": -94.7,
+    "z": -133.9
+   },
+   {
+    "source": "MLIT",
+    "name": "７出入口",
+    "x": -82.4,
+    "z": -160.7
+   },
+   {
+    "source": "MLIT",
+    "name": "５出入口",
+    "x": -4.4,
+    "z": -138.8
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ１Ａ出口",
+    "x": 29.5,
+    "z": 14.7
+   },
+   {
+    "source": "MLIT",
+    "name": "汐留口改札",
+    "x": 7.1,
+    "z": 11.1
+   },
+   {
+    "source": "MLIT",
+    "name": "烏森口改札",
+    "x": -26.0,
+    "z": 48.7
+   },
+   {
+    "source": "MLIT",
+    "name": "烏森口出口",
+    "x": -56.9,
+    "z": 51.3
+   },
+   {
+    "source": "MLIT",
+    "name": "A2地下鉄歩道出入口１",
+    "x": 90.8,
+    "z": 110.5
+   },
+   {
+    "source": "MLIT",
+    "name": "A2地下鉄歩道出入口4",
+    "x": 105.8,
+    "z": 88.9
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": 3.2,
+    "z": -110.8
+   },
+   {
+    "source": "MLIT",
+    "name": "新橋交差点方面改札",
+    "x": 45.2,
+    "z": -91.2
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": 11.3,
+    "z": -99.4
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -54.9,
+    "z": -128.3
+   },
+   {
+    "source": "MLIT",
+    "name": "７出入口",
+    "x": -82.4,
+    "z": -160.7
+   },
+   {
+    "source": "MLIT",
+    "name": "８出入口",
+    "x": -94.7,
+    "z": -133.9
+   },
+   {
+    "source": "MLIT",
+    "name": "５出入口",
+    "x": -4.4,
+    "z": -138.8
+   },
+   {
+    "source": "MLIT",
+    "name": "１出入口",
+    "x": 96.0,
+    "z": -89.6
+   },
+   {
+    "source": "MLIT",
+    "name": "２出入口",
+    "x": 84.6,
+    "z": -63.4
+   },
+   {
+    "source": "MLIT",
+    "name": "２出入口",
+    "x": 84.6,
+    "z": -63.4
+   },
+   {
+    "source": "MLIT",
+    "name": "１出入口",
+    "x": 96.0,
+    "z": -89.6
+   },
+   {
+    "source": "MLIT",
+    "name": "都営浅草線新橋駅改札",
+    "x": 60.3,
+    "z": 108.3
+   },
+   {
+    "source": "MLIT",
+    "name": "都営浅草線新橋駅新橋４丁目方面改札",
+    "x": 42.4,
+    "z": 125.5
+   },
+   {
+    "source": "MLIT",
+    "name": "都営浅草線Ａ１出口",
+    "x": 3.7,
+    "z": 157.8
+   },
+   {
+    "source": "MLIT",
+    "name": "A2-1出口",
+    "x": 90.8,
+    "z": 110.5
+   },
+   {
+    "source": "MLIT",
+    "name": "A2-4出口",
+    "x": 105.8,
+    "z": 88.9
+   },
+   {
+    "source": "MLIT",
+    "name": "烏森口出口",
+    "x": -56.9,
+    "z": 51.3
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ新橋駅西口改札",
+    "x": 42.3,
+    "z": 61.4
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ新橋駅東口改札",
+    "x": 120.3,
+    "z": 114.1
+   },
+   {
+    "source": "MLIT",
+    "name": "烏森口出口",
+    "x": -56.9,
+    "z": 51.3
+   },
+   {
+    "source": "MLIT",
+    "name": "エレベーターＡ出口",
+    "x": 163.1,
+    "z": 129.1
+   },
+   {
+    "source": "MLIT",
+    "name": "エレベーターＢ出口",
+    "x": 148.6,
+    "z": 150.0
+   },
+   {
+    "source": "MLIT",
+    "name": "エレベーターＡ出口",
+    "x": 163.1,
+    "z": 129.1
+   },
+   {
+    "source": "MLIT",
+    "name": "エレベーターＢ出口",
+    "x": 148.6,
+    "z": 150.0
+   },
+   {
+    "source": "MLIT",
+    "name": "地上出入口エレベータ",
+    "x": 16.5,
+    "z": -89.5
+   },
+   {
+    "source": "MLIT",
+    "name": "地上出入口エレベータ",
+    "x": 16.5,
+    "z": -89.5
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ２Ｂ出口",
+    "x": 45.1,
+    "z": 74.3
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ１Ｂ出口",
+    "x": 55.4,
+    "z": 59.4
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ１Ｃ出口",
+    "x": 115.3,
+    "z": 92.8
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ２Ｃ出口",
+    "x": 97.3,
+    "z": 118.7
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ１Ｄ出口",
+    "x": 160.6,
+    "z": 125.6
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ2D出口",
+    "x": 144.3,
+    "z": 149.1
+   },
+   {
+    "source": "MLIT",
+    "name": "ゆりかもめ１Ａ出口",
+    "x": 29.5,
+    "z": 14.7
+   },
+   {
+    "source": "MLIT",
+    "name": "都営浅草線Ａ２－４出口",
+    "x": 59.4,
+    "z": 62.2
+   },
+   {
+    "source": "MLIT",
+    "name": "都営浅草線Ａ２－３出口",
+    "x": 55.4,
+    "z": 59.4
+   },
+   {
+    "source": "MLIT",
+    "name": "都営浅草線Ａ２－１出口",
+    "x": 49.1,
+    "z": 77.1
+   },
+   {
+    "source": "MLIT",
+    "name": "都営浅草線Ａ２－２出口",
+    "x": 45.1,
+    "z": 74.3
+   },
+   {
+    "source": "MLIT",
+    "name": "６出入口",
+    "x": -35.7,
+    "z": -100.6
+   },
+   {
+    "source": "MLIT",
+    "name": "６出入口",
+    "x": -35.7,
+    "z": -100.6
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座口出口",
+    "x": -24.0,
+    "z": -84.1
+   },
+   {
+    "source": "MLIT",
+    "name": "４出入口",
+    "x": 3.2,
+    "z": -32.8
+   },
+   {
+    "source": "MLIT",
+    "name": "汐留口出口",
+    "x": 10.9,
+    "z": -18.9
+   },
+   {
+    "source": "MLIT",
+    "name": "新橋駅方面改札",
+    "x": 220.8,
+    "z": 236.7
+   },
+   {
+    "source": "MLIT",
+    "name": "９出入口",
+    "x": 247.8,
+    "z": 234.3
+   },
+   {
+    "source": "MLIT",
+    "name": "３出入口",
+    "x": 65.2,
+    "z": -115.1
+   },
+   {
+    "source": "MLIT",
+    "name": "３出入口",
+    "x": 65.2,
+    "z": -115.1
+   }
+  ],
+  "exits": 27,
+  "polygon": "yes (OSM outlines: 3) + derived (MLIT underground links buffered by the width class: 271 links, approximate)",
+  "polygon_source": "OSM + MLIT (港区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 75,
+   "indoor_corridor_area_room": 73,
+   "platform_ways": 8,
+   "platform_with_level": 7,
+   "station_building_ways": 3,
+   "underground_or_level_footways": 44,
+   "levels": [
+    "-1",
+    "-2",
+    "-5",
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 24
+  },
+  "osm_polygons": 3,
+  "mlit": [
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 133,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     1.5,
+     2.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 74,
+    "named_entrances_in_350m": [
+     ""
+    ]
+   },
+   {
+    "dataset": "港区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/3a162f67-f1bc-4f86-83a8-24b81761613b",
+    "format": "CSV",
+    "links_in_350m": 720,
+    "links_with_underground_node": 271,
+    "node_floors": [
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0,
+     1.0,
+     1.5,
+     2.0,
+     2.5,
+     3.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 118,
+    "named_entrances_in_350m": [
+     "銀座口改札",
+     "日比谷口改札",
+     "ＳＬ口出口",
+     "８出入口",
+     "７出入口",
+     "５出入口",
+     "ゆりかもめ１Ａ出口",
+     "汐留口改札",
+     "烏森口改札",
+     "烏森口出口",
+     "A2地下鉄歩道出入口１",
+     "A2地下鉄歩道出入口4",
+     "改札",
+     "新橋交差点方面改札",
+     "改札",
+     "改札",
+     "７出入口",
+     "８出入口",
+     "５出入口",
+     "１出入口",
+     "２出入口",
+     "２出入口",
+     "１出入口",
+     "都営浅草線新橋駅改札",
+     "都営浅草線新橋駅新橋４丁目方面改札",
+     "都営浅草線Ａ１出口",
+     "A2-1出口",
+     "A2-4出口",
+     "烏森口出口",
+     "ゆりかもめ新橋駅西口改札",
+     "ゆりかもめ新橋駅東口改札",
+     "烏森口出口",
+     "エレベーターＡ出口",
+     "エレベーターＢ出口",
+     "エレベーターＡ出口",
+     "エレベーターＢ出口",
+     "地上出入口エレベータ",
+     "地上出入口エレベータ",
+     "ゆりかもめ２Ｂ出口",
+     "ゆりかもめ１Ｂ出口",
+     "ゆりかもめ１Ｃ出口",
+     "ゆりかもめ２Ｃ出口",
+     "ゆりかもめ１Ｄ出口",
+     "ゆりかもめ2D出口",
+     "ゆりかもめ１Ａ出口",
+     "都営浅草線Ａ２－４出口",
+     "都営浅草線Ａ２－３出口",
+     "都営浅草線Ａ２－１出口",
+     "都営浅草線Ａ２－２出口",
+     "６出入口",
+     "６出入口",
+     "銀座口出口",
+     "４出入口",
+     "汐留口出口",
+     "新橋駅方面改札",
+     "９出入口",
+     "３出入口",
+     "３出入口"
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/新橋.json"
+ },
+ {
+  "station": "横浜",
+  "rank": 6,
+  "centre": [
+   35.46577,
+   139.622225
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "-2",
+   "-3",
+   "0",
+   "1",
+   "3",
+   "8"
+  ],
+  "gates": [],
+  "exits": 40,
+  "polygon": "yes (OSM outlines: 3)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 13,
+   "indoor_corridor_area_room": 12,
+   "platform_ways": 12,
+   "platform_with_level": 0,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 64,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "0",
+    "1",
+    "3",
+    "8"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 31
+  },
+  "osm_polygons": 3,
+  "mlit": [],
+  "file": "docs/stations/concourse/横浜.json"
+ },
+ {
+  "station": "北千住",
+  "rank": 7,
+  "centre": [
+   35.749703,
+   139.804689
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "-2",
+   "0",
+   "1",
+   "2",
+   "3"
+  ],
+  "gates": [],
+  "exits": 9,
+  "polygon": "yes (OSM outlines: 7)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 57,
+   "indoor_corridor_area_room": 55,
+   "platform_ways": 8,
+   "platform_with_level": 8,
+   "station_building_ways": 3,
+   "underground_or_level_footways": 53,
+   "levels": [
+    "-1",
+    "-2",
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 9
+  },
+  "osm_polygons": 7,
+  "mlit": [],
+  "file": "docs/stations/concourse/北千住.json"
+ },
+ {
+  "station": "品川",
+  "rank": 8,
+  "centre": [
+   35.628392,
+   139.739249
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (港区 (区データ CSV))"
+  ],
+  "floors": [
+   "-1",
+   "1",
+   "1.0",
+   "1.5",
+   "2",
+   "2.0"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "北改札口ＪＲ",
+    "x": -44.9,
+    "z": -62.6
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札口ＪＲ",
+    "x": -66.4,
+    "z": -48.1
+   },
+   {
+    "source": "MLIT",
+    "name": "高輪口",
+    "x": -115.4,
+    "z": -56.8
+   },
+   {
+    "source": "MLIT",
+    "name": "港南口",
+    "x": 202.3,
+    "z": -61.6
+   },
+   {
+    "source": "MLIT",
+    "name": "高輪口改札京浜急行",
+    "x": -107.0,
+    "z": -25.4
+   },
+   {
+    "source": "MLIT",
+    "name": "京浜急行のりば",
+    "x": -114.1,
+    "z": -35.3
+   },
+   {
+    "source": "MLIT",
+    "name": "北口新幹線改札口",
+    "x": 119.6,
+    "z": -71.3
+   },
+   {
+    "source": "MLIT",
+    "name": "港南口",
+    "x": 202.3,
+    "z": -61.6
+   },
+   {
+    "source": "MLIT",
+    "name": "高輪口",
+    "x": -115.4,
+    "z": -56.8
+   },
+   {
+    "source": "MLIT",
+    "name": "南口新幹線改札口",
+    "x": 119.2,
+    "z": -58.3
+   },
+   {
+    "source": "MLIT",
+    "name": "港南口",
+    "x": 202.3,
+    "z": -61.6
+   },
+   {
+    "source": "MLIT",
+    "name": "階段下南側",
+    "x": 181.8,
+    "z": -45.0
+   },
+   {
+    "source": "MLIT",
+    "name": "階段下北側",
+    "x": 184.5,
+    "z": -80.9
+   },
+   {
+    "source": "MLIT",
+    "name": "階段下北側",
+    "x": 184.5,
+    "z": -80.9
+   },
+   {
+    "source": "MLIT",
+    "name": "階段下南側",
+    "x": 181.8,
+    "z": -45.0
+   },
+   {
+    "source": "MLIT",
+    "name": "階段下南側",
+    "x": 181.8,
+    "z": -45.0
+   },
+   {
+    "source": "MLIT",
+    "name": "階段下北側",
+    "x": 184.5,
+    "z": -80.9
+   }
+  ],
+  "exits": 2,
+  "polygon": "yes (OSM outlines: 1)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 0,
+   "indoor_corridor_area_room": 0,
+   "platform_ways": 12,
+   "platform_with_level": 4,
+   "station_building_ways": 1,
+   "underground_or_level_footways": 1,
+   "levels": [
+    "-1",
+    "1",
+    "2"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 0
+  },
+  "osm_polygons": 1,
+  "mlit": [
+   {
+    "dataset": "港区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/3a162f67-f1bc-4f86-83a8-24b81761613b",
+    "format": "CSV",
+    "links_in_350m": 165,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     1.0,
+     1.5,
+     2.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 25,
+    "named_entrances_in_350m": [
+     "北改札口ＪＲ",
+     "中央改札口ＪＲ",
+     "高輪口",
+     "港南口",
+     "高輪口改札京浜急行",
+     "京浜急行のりば",
+     "北口新幹線改札口",
+     "港南口",
+     "高輪口",
+     "南口新幹線改札口",
+     "港南口",
+     "階段下南側",
+     "階段下北側",
+     "階段下北側",
+     "階段下南側",
+     "階段下南側",
+     "階段下北側"
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/品川.json"
+ },
+ {
+  "station": "秋葉原",
+  "rank": 9,
+  "centre": [
+   35.698312,
+   139.773805
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-2",
+   "-3",
+   "-4",
+   "0",
+   "0;1",
+   "1",
+   "1.0",
+   "1.5",
+   "1;0",
+   "1;2",
+   "2",
+   "2.0",
+   "2;1",
+   "3",
+   "4"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "電気街口改札JR",
+    "x": -96.9,
+    "z": -9.0
+   },
+   {
+    "source": "MLIT",
+    "name": "電気街口JR",
+    "x": -118.2,
+    "z": -22.5
+   },
+   {
+    "source": "MLIT",
+    "name": "電気街口JR",
+    "x": -111.8,
+    "z": 2.8
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 5.2,
+    "z": 0.2
+   },
+   {
+    "source": "MLIT",
+    "name": "昭和通り口改札JR",
+    "x": 91.6,
+    "z": 9.6
+   },
+   {
+    "source": "MLIT",
+    "name": "エクスプレス秋葉原改札口",
+    "x": 36.6,
+    "z": -45.7
+   },
+   {
+    "source": "MLIT",
+    "name": "エクスプレス秋葉原改札口",
+    "x": 40.1,
+    "z": -59.0
+   },
+   {
+    "source": "MLIT",
+    "name": "JRのりかえ方面A1出口",
+    "x": 3.7,
+    "z": 41.0
+   },
+   {
+    "source": "MLIT",
+    "name": "交通広場方面A2出口",
+    "x": 19.9,
+    "z": -18.8
+   },
+   {
+    "source": "MLIT",
+    "name": "交通広場方面A2出口",
+    "x": 20.6,
+    "z": -21.9
+   },
+   {
+    "source": "MLIT",
+    "name": "神田明神通り方面A3出口",
+    "x": 54.5,
+    "z": -95.3
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線秋葉原改札",
+    "x": 154.1,
+    "z": 2.6
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線岩本方面改札",
+    "x": 152.1,
+    "z": 110.3
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線出口１",
+    "x": 171.2,
+    "z": -11.0
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線出口２",
+    "x": 137.0,
+    "z": -25.8
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線出口４",
+    "x": 175.5,
+    "z": 130.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線出口５",
+    "x": 129.2,
+    "z": 127.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -290.3,
+    "z": 58.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -291.0,
+    "z": 59.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -290.3,
+    "z": 58.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -291.0,
+    "z": 59.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -340.9,
+    "z": 27.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -341.3,
+    "z": 27.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 103.2,
+    "z": 98.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 103.2,
+    "z": 100.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 103.2,
+    "z": 98.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 103.2,
+    "z": 100.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -179.2,
+    "z": 94.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -179.3,
+    "z": 99.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 126.9,
+    "z": 118.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 121.8,
+    "z": 122.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 124.3,
+    "z": 123.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 102.7,
+    "z": 31.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -21.2,
+    "z": -37.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -22.3,
+    "z": -24.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -22.1,
+    "z": -31.0
+   },
+   {
+    "source": "MLIT",
+    "name": "岩本町駅改札口",
+    "x": 113.2,
+    "z": 293.7
+   },
+   {
+    "source": "MLIT",
+    "name": "岩本町北方面出口A4",
+    "x": 194.5,
+    "z": 259.2
+   },
+   {
+    "source": "MLIT",
+    "name": "須田町南方面出口A1",
+    "x": 33.8,
+    "z": 317.8
+   },
+   {
+    "source": "MLIT",
+    "name": "須田町北口出口A2",
+    "x": 29.0,
+    "z": 281.1
+   },
+   {
+    "source": "MLIT",
+    "name": "秋葉原駅方面出口A3",
+    "x": 119.3,
+    "z": 259.3
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 15.8,
+    "z": 1.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線出口３",
+    "x": 116.3,
+    "z": 22.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -59.5,
+    "z": 196.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -63.9,
+    "z": 200.7
+   }
+  ],
+  "exits": 13,
+  "polygon": "yes (OSM outlines: 12) + derived (MLIT underground links buffered by the width class: 264 links, approximate)",
+  "polygon_source": "OSM + MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 136,
+   "indoor_corridor_area_room": 130,
+   "platform_ways": 12,
+   "platform_with_level": 12,
+   "station_building_ways": 5,
+   "underground_or_level_footways": 79,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "-4",
+    "0",
+    "0;1",
+    "1",
+    "1;0",
+    "1;2",
+    "2",
+    "2;1",
+    "3",
+    "4"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 13
+  },
+  "osm_polygons": 12,
+  "mlit": [
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 890,
+    "links_with_underground_node": 264,
+    "node_floors": [
+     -1.0,
+     -0.5,
+     0,
+     1.0,
+     1.5,
+     2.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 203,
+    "named_entrances_in_350m": [
+     "電気街口改札JR",
+     "電気街口JR",
+     "電気街口JR",
+     "中央改札",
+     "昭和通り口改札JR",
+     "エクスプレス秋葉原改札口",
+     "エクスプレス秋葉原改札口",
+     "JRのりかえ方面A1出口",
+     "交通広場方面A2出口",
+     "交通広場方面A2出口",
+     "神田明神通り方面A3出口",
+     "日比谷線秋葉原改札",
+     "日比谷線岩本方面改札",
+     "日比谷線出口１",
+     "日比谷線出口２",
+     "日比谷線出口４",
+     "日比谷線出口５",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "岩本町駅改札口",
+     "岩本町北方面出口A4",
+     "須田町南方面出口A1",
+     "須田町北口出口A2",
+     "秋葉原駅方面出口A3",
+     "中央改札",
+     "日比谷線出口３",
+     "",
+     ""
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/秋葉原.json"
+ },
+ {
+  "station": "高田馬場",
+  "rank": 10,
+  "centre": [
+   35.713329,
+   139.704677
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "1",
+   "1;2",
+   "2"
+  ],
+  "gates": [],
+  "exits": 10,
+  "polygon": "yes (OSM outlines: 3)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 5,
+   "indoor_corridor_area_room": 5,
+   "platform_ways": 5,
+   "platform_with_level": 3,
+   "station_building_ways": 1,
+   "underground_or_level_footways": 1,
+   "levels": [
+    "-1",
+    "1",
+    "1;2",
+    "2"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 7
+  },
+  "osm_polygons": 3,
+  "mlit": [],
+  "file": "docs/stations/concourse/高田馬場.json"
+ },
+ {
+  "station": "上野",
+  "rank": 11,
+  "centre": [
+   35.713428,
+   139.77653
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (上野駅周辺(2018))",
+   "MLIT 歩行空間ネットワークデータ (台東区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-2",
+   "0",
+   "0.5",
+   "0;1",
+   "0;1.2",
+   "1",
+   "1.0",
+   "1.2",
+   "1.5",
+   "2",
+   "2.0",
+   "2.5",
+   "3",
+   "3.0"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 228.4,
+    "z": 231.1
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅1",
+    "x": 119.9,
+    "z": 190.0
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅1",
+    "x": 119.9,
+    "z": 190.0
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅7",
+    "x": -109.7,
+    "z": 189.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅7",
+    "x": -109.7,
+    "z": 189.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -71.0,
+    "z": -200.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -26.1,
+    "z": -280.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -26.1,
+    "z": -330.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -67.3,
+    "z": -50.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -208.9,
+    "z": -190.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -72.5,
+    "z": -113.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -69.8,
+    "z": -96.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -146.6,
+    "z": -162.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -144.1,
+    "z": -167.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -145.4,
+    "z": -165.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -88.4,
+    "z": -122.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -208.4,
+    "z": -188.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -207.9,
+    "z": -184.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -60.2,
+    "z": 234.5
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅6",
+    "x": -87.4,
+    "z": 209.5
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅6",
+    "x": -87.4,
+    "z": 209.5
+   },
+   {
+    "source": "MLIT",
+    "name": "京成本線京成上野駅入口",
+    "x": -230.8,
+    "z": 255.6
+   },
+   {
+    "source": "MLIT",
+    "name": "京成上野駅正面口",
+    "x": -230.8,
+    "z": 255.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -223.2,
+    "z": 222.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -223.5,
+    "z": 229.6
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅5b",
+    "x": -64.0,
+    "z": 226.8
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅5b",
+    "x": -64.0,
+    "z": 226.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 332.6,
+    "z": 71.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -172.5,
+    "z": 224.6
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅4",
+    "x": -14.3,
+    "z": 260.8
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅4",
+    "x": -14.3,
+    "z": 260.8
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅9",
+    "x": 13.9,
+    "z": 127.5
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅9",
+    "x": 13.9,
+    "z": 127.5
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅9",
+    "x": 10.1,
+    "z": 107.7
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅9",
+    "x": 10.1,
+    "z": 107.7
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅8",
+    "x": -27.8,
+    "z": 168.0
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅8",
+    "x": -27.8,
+    "z": 168.0
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅2",
+    "x": 106.8,
+    "z": 203.0
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅2",
+    "x": 106.8,
+    "z": 203.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -46.9,
+    "z": 236.7
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅5a",
+    "x": -46.9,
+    "z": 236.7
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅5a",
+    "x": -46.9,
+    "z": 236.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -49.4,
+    "z": 236.4
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅5a",
+    "x": -49.4,
+    "z": 236.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅5a",
+    "x": -49.4,
+    "z": 236.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -168.5,
+    "z": 78.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 227.9,
+    "z": 231.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 104.3,
+    "z": 171.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 15.4,
+    "z": 273.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -53.9,
+    "z": -308.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -61.0,
+    "z": -298.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -89.6,
+    "z": -161.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -107.9,
+    "z": -205.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -182.3,
+    "z": 71.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -93.6,
+    "z": -7.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -80.1,
+    "z": -29.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -106.2,
+    "z": -3.7
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅3",
+    "x": 24.2,
+    "z": 298.3
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅3",
+    "x": 24.2,
+    "z": 298.3
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅エレベーター",
+    "x": 6.3,
+    "z": 184.7
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅エレベーター",
+    "x": 6.3,
+    "z": 184.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -46.7,
+    "z": 236.7
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座線上野駅エレベーター",
+    "x": 6.3,
+    "z": 185.0
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷線上野駅エレベーター",
+    "x": 6.3,
+    "z": 185.0
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅不忍口",
+    "x": -132.3,
+    "z": 178.5
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅不忍口",
+    "x": -136.3,
+    "z": 177.3
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅入谷口",
+    "x": 167.8,
+    "z": -112.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -67.3,
+    "z": -50.1
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅広小路口",
+    "x": -71.0,
+    "z": 170.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -223.2,
+    "z": 222.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -223.5,
+    "z": 229.6
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅公園口",
+    "x": -46.7,
+    "z": -50.7
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅正面口",
+    "x": -16.5,
+    "z": 157.5
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅不忍改札",
+    "x": -104.7,
+    "z": 117.0
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅中央改札",
+    "x": -16.8,
+    "z": 84.8
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅公園改札",
+    "x": -45.2,
+    "z": -27.2
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅入谷改札",
+    "x": 61.3,
+    "z": 27.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 6.1,
+    "z": 181.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -65.3,
+    "z": 202.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -74.5,
+    "z": 215.4
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅山下口",
+    "x": -132.8,
+    "z": 117.6
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅東上野口",
+    "x": 52.8,
+    "z": 87.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -93.6,
+    "z": -7.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -80.1,
+    "z": -29.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -106.2,
+    "z": -3.7
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅パンダ橋口",
+    "x": 42.0,
+    "z": 40.6
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅浅草口",
+    "x": 17.9,
+    "z": 112.3
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅浅草口",
+    "x": 20.4,
+    "z": 106.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 296.2,
+    "z": 102.8
+   },
+   {
+    "source": "MLIT",
+    "name": "JR上野駅公園口",
+    "x": -56.5,
+    "z": -34.6
+   }
+  ],
+  "exits": 21,
+  "polygon": "yes (OSM outlines: 34) + derived (MLIT underground links buffered by the width class: 142 links, approximate)",
+  "polygon_source": "OSM + MLIT (台東区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 94,
+   "indoor_corridor_area_room": 87,
+   "platform_ways": 11,
+   "platform_with_level": 11,
+   "station_building_ways": 3,
+   "underground_or_level_footways": 48,
+   "levels": [
+    "-1",
+    "-2",
+    "0",
+    "0.5",
+    "0;1",
+    "0;1.2",
+    "1",
+    "1.2",
+    "1.5",
+    "2",
+    "2.5",
+    "3"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 12
+  },
+  "osm_polygons": 34,
+  "mlit": [
+   {
+    "dataset": "上野駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/7a75ecea-59f3-42e4-a2d0-0125726a8e16",
+    "format": "GeoJSON",
+    "links_in_350m": 192,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     0.5,
+     1.0
+    ],
+    "stairs": 6,
+    "escalator_or_elevator": 25
+   },
+   {
+    "dataset": "台東区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/d093dae9-a80c-4874-b216-07bddbf41556",
+    "format": "CSV",
+    "links_in_350m": 956,
+    "links_with_underground_node": 142,
+    "node_floors": [
+     -1.0,
+     -0.5,
+     0,
+     1.0,
+     1.5,
+     2.0,
+     2.5,
+     3.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 98,
+    "named_entrances_in_350m": [
+     "",
+     "銀座線上野駅1",
+     "日比谷線上野駅1",
+     "銀座線上野駅7",
+     "日比谷線上野駅7",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "銀座線上野駅6",
+     "日比谷線上野駅6",
+     "京成本線京成上野駅入口",
+     "京成上野駅正面口",
+     "",
+     "",
+     "銀座線上野駅5b",
+     "日比谷線上野駅5b",
+     "",
+     "",
+     "日比谷線上野駅4",
+     "銀座線上野駅4",
+     "銀座線上野駅9",
+     "日比谷線上野駅9",
+     "銀座線上野駅9",
+     "日比谷線上野駅9",
+     "銀座線上野駅8",
+     "日比谷線上野駅8",
+     "銀座線上野駅2",
+     "日比谷線上野駅2",
+     "",
+     "銀座線上野駅5a",
+     "日比谷線上野駅5a",
+     "",
+     "銀座線上野駅5a",
+     "日比谷線上野駅5a",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "日比谷線上野駅3",
+     "銀座線上野駅3",
+     "銀座線上野駅エレベーター",
+     "日比谷線上野駅エレベーター",
+     "",
+     "銀座線上野駅エレベーター",
+     "日比谷線上野駅エレベーター",
+     "JR上野駅不忍口",
+     "JR上野駅不忍口",
+     "JR上野駅入谷口",
+     "",
+     "JR上野駅広小路口",
+     "",
+     "",
+     "JR上野駅公園口",
+     "JR上野駅正面口",
+     "JR上野駅不忍改札",
+     "JR上野駅中央改札",
+     "JR上野駅公園改札",
+     "JR上野駅入谷改札",
+     "",
+     "",
+     "",
+     "JR上野駅山下口",
+     "JR上野駅東上野口",
+     "",
+     "",
+     "",
+     "JR上野駅パンダ橋口",
+     "JR上野駅浅草口",
+     "JR上野駅浅草口",
+     "",
+     "JR上野駅公園口"
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/上野.json"
+ },
+ {
+  "station": "大宮",
+  "rank": 12,
+  "centre": [
+   35.906239,
+   139.624203
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "1",
+   "3"
+  ],
+  "gates": [],
+  "exits": 1,
+  "polygon": "yes (OSM outlines: 2)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 0,
+   "indoor_corridor_area_room": 0,
+   "platform_ways": 12,
+   "platform_with_level": 5,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 1,
+   "levels": [
+    "-1",
+    "1",
+    "3"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 0
+  },
+  "osm_polygons": 2,
+  "mlit": [],
+  "file": "docs/stations/concourse/大宮.json"
+ },
+ {
+  "station": "大手町",
+  "rank": 13,
+  "centre": [
+   35.685536,
+   139.764521
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (東京駅周辺(2018))",
+   "MLIT 歩行空間ネットワークデータ (千代田区・中央区周辺)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1.5",
+   "-1;-2",
+   "-2",
+   "-2.0",
+   "-3",
+   "-3.0",
+   "-4",
+   "-5",
+   "0",
+   "1.0"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 63.6,
+    "z": 279.3
+   },
+   {
+    "source": "MLIT",
+    "name": "２番出口",
+    "x": 67.3,
+    "z": 322.6
+   },
+   {
+    "source": "MLIT",
+    "name": "鎌倉橋方面改札",
+    "x": 170.6,
+    "z": -209.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２",
+    "x": 184.1,
+    "z": -232.5
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": 150.0,
+    "z": -79.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": 159.3,
+    "z": -79.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": 160.4,
+    "z": -72.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４",
+    "x": 117.5,
+    "z": -133.5
+   },
+   {
+    "source": "MLIT",
+    "name": "サンケイ前交差点方面改札",
+    "x": 89.9,
+    "z": -124.1
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 64.1,
+    "z": 73.6
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 84.6,
+    "z": 80.4
+   },
+   {
+    "source": "MLIT",
+    "name": "中央東改札",
+    "x": 169.0,
+    "z": 100.1
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 279.6,
+    "z": 137.0
+   },
+   {
+    "source": "MLIT",
+    "name": "神田橋方面改札",
+    "x": -61.4,
+    "z": -227.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C2b出口",
+    "x": -66.8,
+    "z": -335.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C2a出口",
+    "x": -70.2,
+    "z": -266.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C1出口",
+    "x": -34.0,
+    "z": -239.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C3出口",
+    "x": -50.6,
+    "z": -204.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C4出口",
+    "x": -92.2,
+    "z": -200.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C6a出口",
+    "x": -113.8,
+    "z": -149.1
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -93.5,
+    "z": -96.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C7出口",
+    "x": -71.0,
+    "z": -109.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C8出口",
+    "x": -78.1,
+    "z": -61.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C10出口",
+    "x": -188.8,
+    "z": -12.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C12出口",
+    "x": -73.1,
+    "z": 18.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C14出口",
+    "x": -85.1,
+    "z": 53.9
+   },
+   {
+    "source": "MLIT",
+    "name": "C13出口",
+    "x": -191.6,
+    "z": 30.6
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -122.8,
+    "z": 28.5
+   },
+   {
+    "source": "MLIT",
+    "name": "皇居方面改札",
+    "x": -41.2,
+    "z": -148.5
+   },
+   {
+    "source": "MLIT",
+    "name": "サンケイ前交差点方面改札",
+    "x": 89.9,
+    "z": -124.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４",
+    "x": 117.5,
+    "z": -133.5
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": 150.0,
+    "z": -79.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": 159.3,
+    "z": -79.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": 160.4,
+    "z": -72.7
+   },
+   {
+    "source": "MLIT",
+    "name": "行幸通り方面改札",
+    "x": -174.6,
+    "z": 255.1
+   },
+   {
+    "source": "MLIT",
+    "name": "D3出口",
+    "x": -158.2,
+    "z": 248.9
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -155.0,
+    "z": 157.7
+   },
+   {
+    "source": "MLIT",
+    "name": "D4出口",
+    "x": -148.1,
+    "z": 191.1
+   },
+   {
+    "source": "MLIT",
+    "name": "D5出口",
+    "x": -130.5,
+    "z": 117.4
+   },
+   {
+    "source": "MLIT",
+    "name": "大手町方面改札",
+    "x": -132.3,
+    "z": 56.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C15出口",
+    "x": -118.5,
+    "z": 77.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C14出口",
+    "x": -85.1,
+    "z": 53.9
+   },
+   {
+    "source": "MLIT",
+    "name": "C13出口",
+    "x": -191.6,
+    "z": 30.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C10出口",
+    "x": -188.8,
+    "z": -12.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C12出口",
+    "x": -73.1,
+    "z": 18.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C15出口",
+    "x": -118.5,
+    "z": 77.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 190.9,
+    "z": -114.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 192.3,
+    "z": -125.7
+   },
+   {
+    "source": "MLIT",
+    "name": "大手門",
+    "x": -322.6,
+    "z": -27.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ４出口",
+    "x": 249.6,
+    "z": 174.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５出口",
+    "x": 276.9,
+    "z": 188.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 202.5,
+    "z": 136.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２ｂーＣ出口",
+    "x": 219.8,
+    "z": 139.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ３",
+    "x": 228.1,
+    "z": 94.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ０",
+    "x": 15.8,
+    "z": 37.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": 75.9,
+    "z": 91.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｅ２",
+    "x": 29.3,
+    "z": -121.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｅ１",
+    "x": 69.3,
+    "z": -141.9
+   },
+   {
+    "source": "MLIT",
+    "name": "C9出口",
+    "x": -144.5,
+    "z": -14.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C9出口",
+    "x": -144.5,
+    "z": -14.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C6b出口",
+    "x": -170.4,
+    "z": -159.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C5出口",
+    "x": -196.9,
+    "z": -191.3
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -85.4,
+    "z": -92.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 230.7,
+    "z": 220.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 80.9,
+    "z": 280.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 77.7,
+    "z": 273.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 179.0,
+    "z": 259.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 189.5,
+    "z": 276.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 90.8,
+    "z": 327.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 230.7,
+    "z": 220.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ４出口",
+    "x": 249.6,
+    "z": 174.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５出口",
+    "x": 276.9,
+    "z": 188.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 179.0,
+    "z": 259.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 189.5,
+    "z": 276.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 189.5,
+    "z": 276.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 80.9,
+    "z": 280.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 77.7,
+    "z": 273.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２",
+    "x": 184.1,
+    "z": -232.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２",
+    "x": 184.1,
+    "z": -232.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４",
+    "x": 117.5,
+    "z": -133.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４",
+    "x": 117.5,
+    "z": -133.5
+   },
+   {
+    "source": "MLIT",
+    "name": "サンケイ前交差点方面改札",
+    "x": 89.9,
+    "z": -124.1
+   },
+   {
+    "source": "MLIT",
+    "name": "サンケイ前交差点方面改札",
+    "x": 89.9,
+    "z": -124.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｅ１",
+    "x": 69.3,
+    "z": -141.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｅ１",
+    "x": 69.3,
+    "z": -141.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｅ２",
+    "x": 29.3,
+    "z": -121.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｅ２",
+    "x": 29.3,
+    "z": -121.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｅ２",
+    "x": 29.3,
+    "z": -121.5
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": 150.0,
+    "z": -79.6
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": 150.0,
+    "z": -79.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": 159.3,
+    "z": -79.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": 160.4,
+    "z": -72.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": 159.3,
+    "z": -79.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": 160.4,
+    "z": -72.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ０",
+    "x": 15.8,
+    "z": 37.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ０",
+    "x": 15.8,
+    "z": 37.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ０",
+    "x": 15.8,
+    "z": 37.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": 75.9,
+    "z": 91.7
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 64.1,
+    "z": 73.6
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 84.6,
+    "z": 80.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": 75.9,
+    "z": 91.7
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 64.1,
+    "z": 73.6
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 84.6,
+    "z": 80.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": 75.9,
+    "z": 91.7
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 64.1,
+    "z": 73.6
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": 84.6,
+    "z": 80.4
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 285.8,
+    "z": 130.0
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 288.6,
+    "z": 134.7
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 285.8,
+    "z": 130.0
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 288.6,
+    "z": 134.7
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 285.8,
+    "z": 130.0
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 288.6,
+    "z": 134.7
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 285.8,
+    "z": 130.0
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 288.6,
+    "z": 134.7
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 279.6,
+    "z": 137.0
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 279.6,
+    "z": 137.0
+   },
+   {
+    "source": "MLIT",
+    "name": "東改札",
+    "x": 279.6,
+    "z": 137.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２b",
+    "x": 191.8,
+    "z": 132.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２a",
+    "x": 162.7,
+    "z": 79.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２a",
+    "x": 162.7,
+    "z": 79.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２a",
+    "x": 162.7,
+    "z": 79.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２a",
+    "x": 162.7,
+    "z": 79.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ３",
+    "x": 228.1,
+    "z": 94.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ３",
+    "x": 228.1,
+    "z": 94.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ３",
+    "x": 228.1,
+    "z": 94.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２b－Ｃ",
+    "x": 219.8,
+    "z": 139.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２b－Ｃ",
+    "x": 219.8,
+    "z": 139.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２b－Ｃ",
+    "x": 219.8,
+    "z": 139.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 202.5,
+    "z": 136.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 202.5,
+    "z": 136.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 202.5,
+    "z": 136.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C2b出口",
+    "x": -66.8,
+    "z": -335.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C2b出口",
+    "x": -66.8,
+    "z": -335.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C2a出口",
+    "x": -70.2,
+    "z": -266.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C2a出口",
+    "x": -70.2,
+    "z": -266.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C6b出口",
+    "x": -170.4,
+    "z": -159.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C6b出口",
+    "x": -170.4,
+    "z": -159.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C5出口",
+    "x": -196.9,
+    "z": -191.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C5出口",
+    "x": -196.9,
+    "z": -191.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C6a出口",
+    "x": -113.8,
+    "z": -149.1
+   },
+   {
+    "source": "MLIT",
+    "name": "C6a出口",
+    "x": -113.8,
+    "z": -149.1
+   },
+   {
+    "source": "MLIT",
+    "name": "皇居方面改札",
+    "x": -41.2,
+    "z": -148.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C4出口",
+    "x": -92.2,
+    "z": -200.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C4出口",
+    "x": -92.2,
+    "z": -200.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C3出口",
+    "x": -50.6,
+    "z": -204.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C3出口",
+    "x": -50.6,
+    "z": -204.5
+   },
+   {
+    "source": "MLIT",
+    "name": "神田橋方面改札",
+    "x": -61.4,
+    "z": -227.7
+   },
+   {
+    "source": "MLIT",
+    "name": "神田橋方面改札",
+    "x": -61.4,
+    "z": -227.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C1出口",
+    "x": -34.0,
+    "z": -239.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C1出口",
+    "x": -34.0,
+    "z": -239.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C7出口",
+    "x": -71.0,
+    "z": -109.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C7出口",
+    "x": -71.0,
+    "z": -109.5
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -83.4,
+    "z": -102.0
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -83.4,
+    "z": -102.0
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -85.4,
+    "z": -92.8
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -93.5,
+    "z": -96.3
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -83.4,
+    "z": -102.0
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -85.4,
+    "z": -92.8
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -93.5,
+    "z": -96.3
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -83.4,
+    "z": -102.0
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -85.4,
+    "z": -92.8
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札",
+    "x": -93.5,
+    "z": -96.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C8出口",
+    "x": -78.1,
+    "z": -61.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C8出口",
+    "x": -78.1,
+    "z": -61.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C8出口",
+    "x": -78.1,
+    "z": -61.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C10出口",
+    "x": -188.8,
+    "z": -12.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C10出口",
+    "x": -188.8,
+    "z": -12.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C9出口",
+    "x": -144.5,
+    "z": -14.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C9出口",
+    "x": -144.5,
+    "z": -14.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C13出口",
+    "x": -191.6,
+    "z": 30.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C13出口",
+    "x": -191.6,
+    "z": 30.6
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -122.8,
+    "z": 28.5
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -123.7,
+    "z": 32.2
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -123.7,
+    "z": 32.2
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -122.8,
+    "z": 28.5
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -122.8,
+    "z": 28.5
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -123.7,
+    "z": 32.2
+   },
+   {
+    "source": "MLIT",
+    "name": "丸の内方面改札",
+    "x": -123.7,
+    "z": 32.2
+   },
+   {
+    "source": "MLIT",
+    "name": "C12出口",
+    "x": -73.1,
+    "z": 18.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C12出口",
+    "x": -73.1,
+    "z": 18.4
+   },
+   {
+    "source": "MLIT",
+    "name": "西改札",
+    "x": -0.0,
+    "z": 58.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C14出口",
+    "x": -85.1,
+    "z": 53.9
+   },
+   {
+    "source": "MLIT",
+    "name": "C14出口",
+    "x": -85.1,
+    "z": 53.9
+   },
+   {
+    "source": "MLIT",
+    "name": "C15出口",
+    "x": -118.5,
+    "z": 77.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C15出口",
+    "x": -118.5,
+    "z": 77.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２b",
+    "x": 191.8,
+    "z": 132.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２b",
+    "x": 191.8,
+    "z": 132.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 179.0,
+    "z": 259.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｅ１",
+    "x": 184.1,
+    "z": -232.5
+   },
+   {
+    "source": "MLIT",
+    "name": "皇居方面改札",
+    "x": -41.2,
+    "z": -148.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２b",
+    "x": 191.8,
+    "z": 132.7
+   },
+   {
+    "source": "MLIT",
+    "name": "神田橋方面改札",
+    "x": -61.4,
+    "z": -227.7
+   },
+   {
+    "source": "MLIT",
+    "name": "和田倉門",
+    "x": -191.4,
+    "z": 232.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２",
+    "x": 69.3,
+    "z": -141.9
+   }
+  ],
+  "exits": 41,
+  "polygon": "yes (OSM outlines: 2) + derived (MLIT underground links buffered by the width class: 656 links, approximate)",
+  "polygon_source": "OSM + MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 106,
+   "indoor_corridor_area_room": 106,
+   "platform_ways": 11,
+   "platform_with_level": 11,
+   "station_building_ways": 0,
+   "underground_or_level_footways": 200,
+   "levels": [
+    "-1",
+    "-1;-2",
+    "-2",
+    "-3",
+    "-4",
+    "-5",
+    "0"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 38
+  },
+  "osm_polygons": 2,
+  "mlit": [
+   {
+    "dataset": "東京駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/1e1e2208-0b2b-4038-ac04-9c0ac011eacf",
+    "format": "GeoJSON",
+    "links_in_350m": 447,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 2
+   },
+   {
+    "dataset": "千代田区・中央区周辺",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/8182f873-a400-43e2-86a3-27b16538fa6f",
+    "format": "GeoJSON",
+    "links_in_350m": 6,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 0
+   },
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 1108,
+    "links_with_underground_node": 656,
+    "node_floors": [
+     -3.0,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 193,
+    "named_entrances_in_350m": [
+     "",
+     "２番出口",
+     "鎌倉橋方面改札",
+     "Ａ２",
+     "丸の内方面改札",
+     "Ａ５",
+     "Ａ５",
+     "Ａ４",
+     "サンケイ前交差点方面改札",
+     "中央改札",
+     "中央改札",
+     "中央東改札",
+     "東改札",
+     "神田橋方面改札",
+     "C2b出口",
+     "C2a出口",
+     "C1出口",
+     "C3出口",
+     "C4出口",
+     "C6a出口",
+     "中央改札",
+     "C7出口",
+     "C8出口",
+     "C10出口",
+     "C12出口",
+     "C14出口",
+     "C13出口",
+     "丸の内方面改札",
+     "皇居方面改札",
+     "サンケイ前交差点方面改札",
+     "Ａ４",
+     "丸の内方面改札",
+     "Ａ５",
+     "Ａ５",
+     "行幸通り方面改札",
+     "D3出口",
+     "丸の内方面改札",
+     "D4出口",
+     "D5出口",
+     "大手町方面改札",
+     "C15出口",
+     "C14出口",
+     "C13出口",
+     "C10出口",
+     "C12出口",
+     "C15出口",
+     "",
+     "",
+     "大手門",
+     "Ｂ４出口",
+     "Ｂ５出口",
+     "",
+     "Ｂ２ｂーＣ出口",
+     "Ｂ３",
+     "Ｂ０",
+     "Ｂ１",
+     "Ｅ２",
+     "Ｅ１",
+     "C9出口",
+     "C9出口",
+     "C6b出口",
+     "C5出口",
+     "中央改札",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Ｂ４出口",
+     "Ｂ５出口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Ａ２",
+     "Ａ２",
+     "Ａ４",
+     "Ａ４",
+     "サンケイ前交差点方面改札",
+     "サンケイ前交差点方面改札",
+     "Ｅ１",
+     "Ｅ１",
+     "Ｅ２",
+     "Ｅ２",
+     "Ｅ２",
+     "丸の内方面改札",
+     "丸の内方面改札",
+     "Ａ５",
+     "Ａ５",
+     "Ａ５",
+     "Ａ５",
+     "Ｂ０",
+     "Ｂ０",
+     "Ｂ０",
+     "Ｂ１",
+     "中央改札",
+     "中央改札",
+     "Ｂ１",
+     "中央改札",
+     "中央改札",
+     "Ｂ１",
+     "中央改札",
+     "中央改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "東改札",
+     "Ｂ２b",
+     "Ｂ２a",
+     "Ｂ２a",
+     "Ｂ２a",
+     "Ｂ２a",
+     "Ｂ３",
+     "Ｂ３",
+     "Ｂ３",
+     "Ｂ２b－Ｃ",
+     "Ｂ２b－Ｃ",
+     "Ｂ２b－Ｃ",
+     "",
+     "",
+     "",
+     "C2b出口",
+     "C2b出口",
+     "C2a出口",
+     "C2a出口",
+     "C6b出口",
+     "C6b出口",
+     "C5出口",
+     "C5出口",
+     "C6a出口",
+     "C6a出口",
+     "皇居方面改札",
+     "C4出口",
+     "C4出口",
+     "C3出口",
+     "C3出口",
+     "神田橋方面改札",
+     "神田橋方面改札",
+     "C1出口",
+     "C1出口",
+     "C7出口",
+     "C7出口",
+     "中央改札",
+     "中央改札",
+     "中央改札",
+     "中央改札",
+     "中央改札",
+     "中央改札",
+     "中央改札",
+     "中央改札",
+     "中央改札",
+     "中央改札",
+     "C8出口",
+     "C8出口",
+     "C8出口",
+     "C10出口",
+     "C10出口",
+     "C9出口",
+     "C9出口",
+     "C13出口",
+     "C13出口",
+     "丸の内方面改札",
+     "丸の内方面改札",
+     "丸の内方面改札",
+     "丸の内方面改札",
+     "丸の内方面改札",
+     "丸の内方面改札",
+     "丸の内方面改札",
+     "C12出口",
+     "C12出口",
+     "西改札",
+     "C14出口",
+     "C14出口",
+     "C15出口",
+     "C15出口",
+     "Ｂ２b",
+     "Ｂ２b",
+     "",
+     "Ｅ１",
+     "皇居方面改札",
+     "Ｂ２b",
+     "神田橋方面改札",
+     "和田倉門",
+     "Ａ２"
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/大手町.json"
+ },
+ {
+  "station": "有楽町",
+  "rank": 14,
+  "centre": [
+   35.675374,
+   139.762944
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (東京駅周辺(2018))",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1.5",
+   "-1;-2",
+   "-1;-3",
+   "-2",
+   "-2.0",
+   "-2;-3",
+   "-3",
+   "-3;-4",
+   "-4",
+   "0",
+   "1",
+   "1.0"
+  ],
+  "gates": [
+   {
+    "source": "OSM",
+    "x": 67.5,
+    "z": 2.8
+   },
+   {
+    "source": "OSM",
+    "x": 50.2,
+    "z": -8.2
+   },
+   {
+    "source": "OSM",
+    "x": -7.7,
+    "z": 51.8
+   },
+   {
+    "source": "MLIT",
+    "name": "京葉八重洲口改札",
+    "x": 256.5,
+    "z": -231.4
+   },
+   {
+    "source": "MLIT",
+    "name": "２番",
+    "x": 238.4,
+    "z": -217.8
+   },
+   {
+    "source": "MLIT",
+    "name": "出口７（丸の内２丁目方面）",
+    "x": 77.1,
+    "z": -306.6
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅",
+    "x": 60.1,
+    "z": -12.8
+   },
+   {
+    "source": "MLIT",
+    "name": "自動改札」（入口専用）",
+    "x": 62.1,
+    "z": -11.5
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅（京橋口）",
+    "x": 71.4,
+    "z": -3.8
+   },
+   {
+    "source": "MLIT",
+    "name": "京橋口",
+    "x": 89.3,
+    "z": 6.2
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅（中央西口）",
+    "x": -8.6,
+    "z": 51.7
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅（中央口）",
+    "x": 3.0,
+    "z": 62.7
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅（中央西口）",
+    "x": -23.1,
+    "z": 52.0
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅（中央口）",
+    "x": 6.9,
+    "z": 83.4
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅（日比谷口）",
+    "x": -36.4,
+    "z": 74.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ１",
+    "x": -152.4,
+    "z": -98.7
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町線ﾎｰﾑゆきｴﾚﾍﾞｰﾀｰ",
+    "x": -101.7,
+    "z": -74.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ３",
+    "x": -67.0,
+    "z": -75.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ２",
+    "x": -83.0,
+    "z": -59.9
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札（有楽町線）",
+    "x": 12.7,
+    "z": -44.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ５",
+    "x": 31.9,
+    "z": -47.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ４",
+    "x": 9.8,
+    "z": -33.9
+   },
+   {
+    "source": "MLIT",
+    "name": "ＪＲ有楽町線方面改札",
+    "x": 43.6,
+    "z": -35.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ６",
+    "x": 37.5,
+    "z": -26.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ９",
+    "x": 161.8,
+    "z": -9.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ８",
+    "x": 143.8,
+    "z": 3.9
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町方面改札（目黒方面）",
+    "x": -176.0,
+    "z": 163.0
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町方面改札（北千住方面）",
+    "x": -170.9,
+    "z": 156.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": -152.7,
+    "z": 158.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ６出口",
+    "x": -217.8,
+    "z": 94.5
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町方面改札",
+    "x": 327.9,
+    "z": 76.1
+   },
+   {
+    "source": "MLIT",
+    "name": "3",
+    "x": 273.6,
+    "z": 7.6
+   },
+   {
+    "source": "MLIT",
+    "name": "4",
+    "x": 242.7,
+    "z": 56.6
+   },
+   {
+    "source": "MLIT",
+    "name": "B10",
+    "x": 65.2,
+    "z": 331.1
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町方面改札",
+    "x": 87.5,
+    "z": 259.2
+   },
+   {
+    "source": "MLIT",
+    "name": "C6",
+    "x": 82.7,
+    "z": 289.3
+   },
+   {
+    "source": "MLIT",
+    "name": "数寄屋橋交差点改札",
+    "x": 25.3,
+    "z": 289.4
+   },
+   {
+    "source": "MLIT",
+    "name": "数寄屋橋交差点改札",
+    "x": 8.5,
+    "z": 295.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C2",
+    "x": -3.2,
+    "z": 308.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C4",
+    "x": 20.8,
+    "z": 282.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -257.6,
+    "z": 0.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -254.0,
+    "z": 1.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷公園方面改札",
+    "x": -269.1,
+    "z": -36.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": -232.1,
+    "z": -23.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２",
+    "x": -235.6,
+    "z": -90.2
+   },
+   {
+    "source": "MLIT",
+    "name": "東京国際ﾌｫｰﾗﾑ方面改札",
+    "x": -240.0,
+    "z": -114.9
+   },
+   {
+    "source": "MLIT",
+    "name": "都営三田線改札口",
+    "x": -207.8,
+    "z": -228.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 180.4,
+    "z": -237.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 174.4,
+    "z": -223.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 61.2,
+    "z": -60.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 48.0,
+    "z": -42.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 26.9,
+    "z": -61.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -1.8,
+    "z": -79.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 6.2,
+    "z": -77.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 38.1,
+    "z": -97.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 46.3,
+    "z": -127.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 8.6,
+    "z": -117.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 16.1,
+    "z": -115.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 24.2,
+    "z": -177.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 31.2,
+    "z": -175.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 62.9,
+    "z": -195.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 38.5,
+    "z": -229.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 44.8,
+    "z": -227.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 76.7,
+    "z": -248.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -211.9,
+    "z": -114.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -211.8,
+    "z": -115.1
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽門",
+    "x": -344.4,
+    "z": 38.2
+   },
+   {
+    "source": "MLIT",
+    "name": "1",
+    "x": 244.4,
+    "z": -8.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５",
+    "x": -178.1,
+    "z": -279.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ９",
+    "x": -291.5,
+    "z": 82.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ９",
+    "x": -312.7,
+    "z": 85.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ９",
+    "x": -291.5,
+    "z": 82.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ９",
+    "x": -312.7,
+    "z": 85.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -210.3,
+    "z": 98.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３出口",
+    "x": -165.6,
+    "z": 130.1
+   },
+   {
+    "source": "MLIT",
+    "name": "A1",
+    "x": -111.1,
+    "z": 230.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C1",
+    "x": -81.2,
+    "z": 257.6
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札",
+    "x": -49.4,
+    "z": 299.6
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": -33.8,
+    "z": 230.6
+   },
+   {
+    "source": "MLIT",
+    "name": "A0(阪急出口)",
+    "x": -30.0,
+    "z": 225.7
+   },
+   {
+    "source": "MLIT",
+    "name": "A0(西武出口)",
+    "x": -21.8,
+    "z": 227.3
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": -19.8,
+    "z": 233.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５出口",
+    "x": -251.2,
+    "z": 155.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４出口",
+    "x": -196.9,
+    "z": 158.9
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座口改札",
+    "x": -23.9,
+    "z": 91.4
+   },
+   {
+    "source": "MLIT",
+    "name": "銀座口",
+    "x": -15.9,
+    "z": 102.5
+   },
+   {
+    "source": "MLIT",
+    "name": "D9",
+    "x": 161.8,
+    "z": -9.9
+   },
+   {
+    "source": "MLIT",
+    "name": "D9",
+    "x": 161.8,
+    "z": -9.9
+   },
+   {
+    "source": "MLIT",
+    "name": "A0(阪急出口)",
+    "x": -30.0,
+    "z": 225.7
+   },
+   {
+    "source": "MLIT",
+    "name": "A0(西武出口)",
+    "x": -21.8,
+    "z": 227.3
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": -33.8,
+    "z": 230.6
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": -19.8,
+    "z": 233.5
+   },
+   {
+    "source": "MLIT",
+    "name": "A0(阪急出口)",
+    "x": -30.0,
+    "z": 225.7
+   },
+   {
+    "source": "MLIT",
+    "name": "A0(西武出口)",
+    "x": -21.8,
+    "z": 227.3
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": -33.8,
+    "z": 230.6
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": -19.8,
+    "z": 233.5
+   },
+   {
+    "source": "MLIT",
+    "name": "A0(阪急出口)",
+    "x": -30.0,
+    "z": 225.7
+   },
+   {
+    "source": "MLIT",
+    "name": "A0(西武出口)",
+    "x": -21.8,
+    "z": 227.3
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": -33.8,
+    "z": 230.6
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": -19.8,
+    "z": 233.5
+   },
+   {
+    "source": "MLIT",
+    "name": "A1",
+    "x": -111.1,
+    "z": 230.8
+   },
+   {
+    "source": "MLIT",
+    "name": "A1",
+    "x": -111.1,
+    "z": 230.8
+   },
+   {
+    "source": "MLIT",
+    "name": "A1",
+    "x": -111.1,
+    "z": 230.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C1",
+    "x": -81.2,
+    "z": 257.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C1",
+    "x": -81.2,
+    "z": 257.6
+   },
+   {
+    "source": "MLIT",
+    "name": "A",
+    "x": 34.1,
+    "z": 73.2
+   },
+   {
+    "source": "MLIT",
+    "name": "A",
+    "x": 34.1,
+    "z": 73.2
+   },
+   {
+    "source": "MLIT",
+    "name": "A",
+    "x": 34.1,
+    "z": 73.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ６出口",
+    "x": -217.8,
+    "z": 94.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３出口",
+    "x": -165.6,
+    "z": 130.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": -152.7,
+    "z": 158.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４出口",
+    "x": -196.9,
+    "z": 158.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５出口",
+    "x": -251.2,
+    "z": 155.8
+   },
+   {
+    "source": "MLIT",
+    "name": "2",
+    "x": 222.7,
+    "z": 26.0
+   },
+   {
+    "source": "MLIT",
+    "name": "B",
+    "x": 15.1,
+    "z": 106.0
+   },
+   {
+    "source": "MLIT",
+    "name": "B",
+    "x": 15.1,
+    "z": 106.0
+   },
+   {
+    "source": "MLIT",
+    "name": "B",
+    "x": 15.1,
+    "z": 106.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C",
+    "x": 75.0,
+    "z": 172.9
+   },
+   {
+    "source": "MLIT",
+    "name": "D",
+    "x": 46.9,
+    "z": 177.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C9",
+    "x": 115.7,
+    "z": 188.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C",
+    "x": 75.0,
+    "z": 172.9
+   },
+   {
+    "source": "MLIT",
+    "name": "D",
+    "x": 46.9,
+    "z": 177.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C9",
+    "x": 115.7,
+    "z": 188.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C",
+    "x": 75.0,
+    "z": 172.9
+   },
+   {
+    "source": "MLIT",
+    "name": "D",
+    "x": 46.9,
+    "z": 177.7
+   },
+   {
+    "source": "MLIT",
+    "name": "C9",
+    "x": 115.7,
+    "z": 188.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C",
+    "x": 75.0,
+    "z": 172.9
+   },
+   {
+    "source": "MLIT",
+    "name": "D",
+    "x": 46.9,
+    "z": 177.7
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": 72.7,
+    "z": 256.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C5",
+    "x": 44.1,
+    "z": 260.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C7",
+    "x": 89.6,
+    "z": 241.5
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": 72.7,
+    "z": 256.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C5",
+    "x": 44.1,
+    "z": 260.6
+   },
+   {
+    "source": "MLIT",
+    "name": "無し",
+    "x": 72.7,
+    "z": 256.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C5",
+    "x": 44.1,
+    "z": 260.6
+   },
+   {
+    "source": "MLIT",
+    "name": "C7",
+    "x": 89.6,
+    "z": 241.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C4",
+    "x": 20.8,
+    "z": 282.0
+   },
+   {
+    "source": "MLIT",
+    "name": "C4",
+    "x": 20.8,
+    "z": 282.0
+   },
+   {
+    "source": "MLIT",
+    "name": "数寄屋橋交差点改札",
+    "x": 25.3,
+    "z": 289.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C6",
+    "x": 82.7,
+    "z": 289.3
+   },
+   {
+    "source": "MLIT",
+    "name": "C6",
+    "x": 82.7,
+    "z": 289.3
+   },
+   {
+    "source": "MLIT",
+    "name": "B10",
+    "x": 65.2,
+    "z": 331.1
+   },
+   {
+    "source": "MLIT",
+    "name": "数寄屋橋交差点改札",
+    "x": 8.5,
+    "z": 295.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C2",
+    "x": -3.2,
+    "z": 308.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札（有楽町線）",
+    "x": -211.8,
+    "z": -108.6
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札（有楽町線）",
+    "x": -217.5,
+    "z": -106.2
+   },
+   {
+    "source": "MLIT",
+    "name": "東京国際ﾌｫｰﾗﾑ方面改札",
+    "x": -240.0,
+    "z": -114.9
+   },
+   {
+    "source": "MLIT",
+    "name": "東京国際ﾌｫｰﾗﾑ方面改札",
+    "x": -240.0,
+    "z": -114.9
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札（有楽町線）",
+    "x": -211.8,
+    "z": -108.6
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札（有楽町線）",
+    "x": -217.5,
+    "z": -106.2
+   },
+   {
+    "source": "MLIT",
+    "name": "東京国際ﾌｫｰﾗﾑ方面改札",
+    "x": -240.0,
+    "z": -114.9
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札（有楽町線）",
+    "x": -211.8,
+    "z": -108.6
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札（有楽町線）",
+    "x": -217.5,
+    "z": -106.2
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札（有楽町線）",
+    "x": -211.8,
+    "z": -108.6
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷方面改札（有楽町線）",
+    "x": -217.5,
+    "z": -106.2
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷公園方面改札",
+    "x": -269.1,
+    "z": -36.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷公園方面改札",
+    "x": -269.1,
+    "z": -36.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷公園方面改札",
+    "x": -269.1,
+    "z": -36.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ１",
+    "x": -152.4,
+    "z": -98.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ１",
+    "x": -152.4,
+    "z": -98.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２",
+    "x": -235.6,
+    "z": -90.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２",
+    "x": -235.6,
+    "z": -90.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ２",
+    "x": -235.6,
+    "z": -90.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": -232.1,
+    "z": -23.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": -232.1,
+    "z": -23.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": -232.1,
+    "z": -23.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ３",
+    "x": -67.0,
+    "z": -75.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ３",
+    "x": -67.0,
+    "z": -75.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ２",
+    "x": -83.0,
+    "z": -59.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ２",
+    "x": -83.0,
+    "z": -59.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ４",
+    "x": 9.8,
+    "z": -33.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ４",
+    "x": 9.8,
+    "z": -33.9
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札（有楽町線）",
+    "x": 12.7,
+    "z": -44.2
+   },
+   {
+    "source": "MLIT",
+    "name": "中央改札（有楽町線）",
+    "x": 12.7,
+    "z": -44.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ５",
+    "x": 31.9,
+    "z": -47.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ５",
+    "x": 31.9,
+    "z": -47.2
+   },
+   {
+    "source": "MLIT",
+    "name": "ＪＲ有楽町線方面改札",
+    "x": 43.6,
+    "z": -35.2
+   },
+   {
+    "source": "MLIT",
+    "name": "ＪＲ有楽町線方面改札",
+    "x": 43.6,
+    "z": -35.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ６",
+    "x": 37.5,
+    "z": -26.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ６",
+    "x": 37.5,
+    "z": -26.4
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅（国際ﾌｫｰﾗﾑ口）",
+    "x": 56.5,
+    "z": -16.7
+   },
+   {
+    "source": "MLIT",
+    "name": "有楽町駅（国際ﾌｫｰﾗﾑ口）",
+    "x": 62.2,
+    "z": -19.3
+   },
+   {
+    "source": "MLIT",
+    "name": "京葉丸の内改札",
+    "x": 138.3,
+    "z": -264.4
+   },
+   {
+    "source": "MLIT",
+    "name": "出口１１（丸の内一丁目、東京ビル）",
+    "x": 170.7,
+    "z": -283.2
+   },
+   {
+    "source": "MLIT",
+    "name": "出口４（東京国際ﾌｫｰﾗﾑ）",
+    "x": 110.0,
+    "z": -219.1
+   },
+   {
+    "source": "MLIT",
+    "name": "出口５（丸の内三丁目）",
+    "x": 71.4,
+    "z": -269.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５",
+    "x": -178.1,
+    "z": -279.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５",
+    "x": -178.1,
+    "z": -279.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５",
+    "x": -178.1,
+    "z": -279.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５",
+    "x": -178.1,
+    "z": -279.3
+   },
+   {
+    "source": "MLIT",
+    "name": "都営三田線改札口",
+    "x": -207.8,
+    "z": -228.6
+   },
+   {
+    "source": "MLIT",
+    "name": "都営三田線改札口",
+    "x": -207.8,
+    "z": -228.6
+   },
+   {
+    "source": "MLIT",
+    "name": "都営三田線改札口",
+    "x": -207.8,
+    "z": -228.6
+   },
+   {
+    "source": "MLIT",
+    "name": "出口６（皇居方面、新東京ビル内）",
+    "x": -17.9,
+    "z": -290.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ８",
+    "x": -258.6,
+    "z": 13.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ８",
+    "x": -258.6,
+    "z": 13.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ８",
+    "x": -258.6,
+    "z": 13.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７",
+    "x": -268.4,
+    "z": 41.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７",
+    "x": -268.4,
+    "z": 41.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７",
+    "x": -268.4,
+    "z": 41.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ８",
+    "x": -258.6,
+    "z": 13.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７",
+    "x": -268.4,
+    "z": 41.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ１４出口",
+    "x": -312.7,
+    "z": 85.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ９",
+    "x": -291.5,
+    "z": 82.8
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷公園方面改札（日比谷線）",
+    "x": -288.3,
+    "z": 61.4
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷公園方面改札（日比谷線）",
+    "x": -288.3,
+    "z": 61.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ８",
+    "x": 143.8,
+    "z": 3.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ８",
+    "x": 143.8,
+    "z": 3.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ６出口",
+    "x": -217.8,
+    "z": 94.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -210.3,
+    "z": 98.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４出口",
+    "x": -196.9,
+    "z": 158.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５出口",
+    "x": -251.2,
+    "z": 155.8
+   },
+   {
+    "source": "MLIT",
+    "name": "C2",
+    "x": -3.2,
+    "z": 308.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C7",
+    "x": 89.6,
+    "z": 241.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -210.3,
+    "z": 98.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３出口",
+    "x": -165.6,
+    "z": 130.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": -152.7,
+    "z": 158.6
+   },
+   {
+    "source": "MLIT",
+    "name": "日比谷公園方面改札（日比谷線）",
+    "x": -288.3,
+    "z": 61.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 58.7,
+    "z": -178.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 20.3,
+    "z": -155.7
+   }
+  ],
+  "exits": 14,
+  "polygon": "yes (OSM outlines: 7) + derived (MLIT underground links buffered by the width class: 894 links, approximate)",
+  "polygon_source": "OSM + MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 148,
+   "indoor_corridor_area_room": 148,
+   "platform_ways": 17,
+   "platform_with_level": 17,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 152,
+   "levels": [
+    "-0.5",
+    "-1",
+    "-1;-2",
+    "-1;-3",
+    "-2",
+    "-2;-3",
+    "-3",
+    "-3;-4",
+    "-4",
+    "0",
+    "1"
+   ],
+   "ticket_barrier_nodes": 3,
+   "subway_entrance_nodes": 38
+  },
+  "osm_polygons": 7,
+  "mlit": [
+   {
+    "dataset": "東京駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/1e1e2208-0b2b-4038-ac04-9c0ac011eacf",
+    "format": "GeoJSON",
+    "links_in_350m": 768,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     1.0
+    ],
+    "stairs": 1,
+    "escalator_or_elevator": 23
+   },
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 1644,
+    "links_with_underground_node": 894,
+    "node_floors": [
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 348,
+    "named_entrances_in_350m": [
+     "京葉八重洲口改札",
+     "２番",
+     "出口７（丸の内２丁目方面）",
+     "有楽町駅",
+     "自動改札」（入口専用）",
+     "有楽町駅（京橋口）",
+     "京橋口",
+     "有楽町駅（中央西口）",
+     "有楽町駅（中央口）",
+     "有楽町駅（中央西口）",
+     "有楽町駅（中央口）",
+     "有楽町駅（日比谷口）",
+     "Ｄ１",
+     "有楽町線ﾎｰﾑゆきｴﾚﾍﾞｰﾀｰ",
+     "Ｄ３",
+     "Ｄ２",
+     "中央改札（有楽町線）",
+     "Ｄ５",
+     "Ｄ４",
+     "ＪＲ有楽町線方面改札",
+     "Ｄ６",
+     "Ｄ９",
+     "Ｄ８",
+     "有楽町方面改札（目黒方面）",
+     "有楽町方面改札（北千住方面）",
+     "Ａ２出口",
+     "Ａ６出口",
+     "有楽町方面改札",
+     "3",
+     "4",
+     "B10",
+     "有楽町方面改札",
+     "C6",
+     "数寄屋橋交差点改札",
+     "数寄屋橋交差点改札",
+     "C2",
+     "C4",
+     "",
+     "",
+     "日比谷公園方面改札",
+     "Ｂ１",
+     "Ｂ２",
+     "東京国際ﾌｫｰﾗﾑ方面改札",
+     "都営三田線改札口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "有楽門",
+     "1",
+     "Ｂ５",
+     "Ａ９",
+     "Ａ９",
+     "Ａ９",
+     "Ａ９",
+     "",
+     "Ａ３出口",
+     "A1",
+     "C1",
+     "日比谷方面改札",
+     "無し",
+     "A0(阪急出口)",
+     "A0(西武出口)",
+     "無し",
+     "Ａ５出口",
+     "Ａ４出口",
+     "銀座口改札",
+     "銀座口",
+     "D9",
+     "D9",
+     "A0(阪急出口)",
+     "A0(西武出口)",
+     "無し",
+     "無し",
+     "A0(阪急出口)",
+     "A0(西武出口)",
+     "無し",
+     "無し",
+     "A0(阪急出口)",
+     "A0(西武出口)",
+     "無し",
+     "無し",
+     "A1",
+     "A1",
+     "A1",
+     "C1",
+     "C1",
+     "A",
+     "A",
+     "A",
+     "Ａ６出口",
+     "Ａ３出口",
+     "Ａ２出口",
+     "Ａ４出口",
+     "Ａ５出口",
+     "2",
+     "B",
+     "B",
+     "B",
+     "C",
+     "D",
+     "C9",
+     "C",
+     "D",
+     "C9",
+     "C",
+     "D",
+     "C9",
+     "C",
+     "D",
+     "無し",
+     "C5",
+     "C7",
+     "無し",
+     "C5",
+     "無し",
+     "C5",
+     "C7",
+     "C4",
+     "C4",
+     "数寄屋橋交差点改札",
+     "C6",
+     "C6",
+     "B10",
+     "数寄屋橋交差点改札",
+     "C2",
+     "日比谷方面改札（有楽町線）",
+     "日比谷方面改札（有楽町線）",
+     "東京国際ﾌｫｰﾗﾑ方面改札",
+     "東京国際ﾌｫｰﾗﾑ方面改札",
+     "日比谷方面改札（有楽町線）",
+     "日比谷方面改札（有楽町線）",
+     "東京国際ﾌｫｰﾗﾑ方面改札",
+     "日比谷方面改札（有楽町線）",
+     "日比谷方面改札（有楽町線）",
+     "日比谷方面改札（有楽町線）",
+     "日比谷方面改札（有楽町線）",
+     "日比谷公園方面改札",
+     "日比谷公園方面改札",
+     "日比谷公園方面改札",
+     "Ｄ１",
+     "Ｄ１",
+     "Ｂ２",
+     "Ｂ２",
+     "Ｂ２",
+     "Ｂ１",
+     "Ｂ１",
+     "Ｂ１",
+     "Ｄ３",
+     "Ｄ３",
+     "Ｄ２",
+     "Ｄ２",
+     "Ｄ４",
+     "Ｄ４",
+     "中央改札（有楽町線）",
+     "中央改札（有楽町線）",
+     "Ｄ５",
+     "Ｄ５",
+     "ＪＲ有楽町線方面改札",
+     "ＪＲ有楽町線方面改札",
+     "Ｄ６",
+     "Ｄ６",
+     "有楽町駅（国際ﾌｫｰﾗﾑ口）",
+     "有楽町駅（国際ﾌｫｰﾗﾑ口）",
+     "京葉丸の内改札",
+     "出口１１（丸の内一丁目、東京ビル）",
+     "出口４（東京国際ﾌｫｰﾗﾑ）",
+     "出口５（丸の内三丁目）",
+     "Ｂ５",
+     "Ｂ５",
+     "Ｂ５",
+     "Ｂ５",
+     "都営三田線改札口",
+     "都営三田線改札口",
+     "都営三田線改札口",
+     "出口６（皇居方面、新東京ビル内）",
+     "Ａ８",
+     "Ａ８",
+     "Ａ８",
+     "Ａ７",
+     "Ａ７",
+     "Ａ７",
+     "Ａ８",
+     "Ａ７",
+     "Ａ１４出口",
+     "Ａ９",
+     "日比谷公園方面改札（日比谷線）",
+     "日比谷公園方面改札（日比谷線）",
+     "Ｄ８",
+     "Ｄ８",
+     "Ａ６出口",
+     "",
+     "Ａ４出口",
+     "Ａ５出口",
+     "C2",
+     "C7",
+     "",
+     "Ａ３出口",
+     "Ａ２出口",
+     "日比谷公園方面改札（日比谷線）",
+     "",
+     ""
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/有楽町.json"
+ },
+ {
+  "station": "押上",
+  "rank": 15,
+  "centre": [
+   35.709543,
+   139.813156
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "-2",
+   "-3",
+   "-3;-2",
+   "-4",
+   "0",
+   "1",
+   "2",
+   "4",
+   "5",
+   "7"
+  ],
+  "gates": [],
+  "exits": 7,
+  "polygon": "yes (OSM outlines: 4)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 50,
+   "indoor_corridor_area_room": 50,
+   "platform_ways": 6,
+   "platform_with_level": 6,
+   "station_building_ways": 0,
+   "underground_or_level_footways": 47,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "-3;-2",
+    "-4",
+    "0",
+    "1",
+    "2",
+    "4",
+    "5",
+    "7"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 8
+  },
+  "osm_polygons": 4,
+  "mlit": [],
+  "file": "docs/stations/concourse/押上.json"
+ },
+ {
+  "station": "中野",
+  "rank": 16,
+  "centre": [
+   35.705595,
+   139.665708
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "0",
+   "0;1",
+   "1",
+   "1;2",
+   "2"
+  ],
+  "gates": [],
+  "exits": 2,
+  "polygon": "yes (OSM outlines: 2)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 52,
+   "indoor_corridor_area_room": 52,
+   "platform_ways": 0,
+   "platform_with_level": 0,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 12,
+   "levels": [
+    "-1",
+    "0",
+    "0;1",
+    "1",
+    "1;2",
+    "2"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 0
+  },
+  "osm_polygons": 2,
+  "mlit": [],
+  "file": "docs/stations/concourse/中野.json"
+ },
+ {
+  "station": "目黒",
+  "rank": 17,
+  "centre": [
+   35.632999,
+   139.715606
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "-3",
+   "-4",
+   "1"
+  ],
+  "gates": [],
+  "exits": 3,
+  "polygon": "no",
+  "polygon_source": "",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 1,
+   "indoor_corridor_area_room": 1,
+   "platform_ways": 3,
+   "platform_with_level": 3,
+   "station_building_ways": 0,
+   "underground_or_level_footways": 7,
+   "levels": [
+    "-1",
+    "-3",
+    "-4",
+    "1"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 1
+  },
+  "osm_polygons": 0,
+  "mlit": []
+ },
+ {
+  "station": "川崎",
+  "rank": 18,
+  "centre": [
+   35.531187,
+   139.696601
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "gates": [],
+  "exits": 2,
+  "polygon": "yes (OSM outlines: 16)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 28,
+   "indoor_corridor_area_room": 27,
+   "platform_ways": 5,
+   "platform_with_level": 3,
+   "station_building_ways": 13,
+   "underground_or_level_footways": 3,
+   "levels": [
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 4
+  },
+  "osm_polygons": 16,
+  "mlit": [],
+  "file": "docs/stations/concourse/川崎.json"
+ },
+ {
+  "station": "西日暮里",
+  "rank": 19,
+  "centre": [
+   35.732412,
+   139.766987
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "-2",
+   "3",
+   "5"
+  ],
+  "gates": [],
+  "exits": 6,
+  "polygon": "yes (OSM outlines: 4)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 3,
+   "indoor_corridor_area_room": 3,
+   "platform_ways": 4,
+   "platform_with_level": 2,
+   "station_building_ways": 1,
+   "underground_or_level_footways": 7,
+   "levels": [
+    "-1",
+    "-2",
+    "3",
+    "5"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 6
+  },
+  "osm_polygons": 4,
+  "mlit": [],
+  "file": "docs/stations/concourse/西日暮里.json"
+ },
+ {
+  "station": "恵比寿",
+  "rank": 20,
+  "centre": [
+   35.646779,
+   139.70977
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "-2",
+   "2",
+   "5"
+  ],
+  "gates": [],
+  "exits": 11,
+  "polygon": "yes (OSM outlines: 1)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 3,
+   "indoor_corridor_area_room": 3,
+   "platform_ways": 4,
+   "platform_with_level": 2,
+   "station_building_ways": 1,
+   "underground_or_level_footways": 8,
+   "levels": [
+    "-1",
+    "-2",
+    "2",
+    "5"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 5
+  },
+  "osm_polygons": 1,
+  "mlit": [],
+  "file": "docs/stations/concourse/恵比寿.json"
+ },
+ {
+  "station": "神保町",
+  "rank": 21,
+  "centre": [
+   35.695592,
+   139.757843
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (東京駅周辺(2018))",
+   "MLIT 歩行空間ネットワークデータ (千代田区・中央区周辺)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1.5",
+   "-2",
+   "-2.0",
+   "-3",
+   "1",
+   "1.0",
+   "1.5"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "神保町交差点改札",
+    "x": -2.9,
+    "z": -38.6
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -140.4,
+    "z": -43.1
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -141.5,
+    "z": -27.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 211.4,
+    "z": -216.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 214.3,
+    "z": -214.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 211.4,
+    "z": -216.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 214.3,
+    "z": -214.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 222.6,
+    "z": -250.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 262.4,
+    "z": -218.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 258.3,
+    "z": -217.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 256.2,
+    "z": -212.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 255.7,
+    "z": -210.1
+   },
+   {
+    "source": "MLIT",
+    "name": "一ツ橋方面改札",
+    "x": 60.9,
+    "z": 159.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ８出口",
+    "x": 39.9,
+    "z": 194.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ９出口",
+    "x": 81.8,
+    "z": 166.9
+   },
+   {
+    "source": "MLIT",
+    "name": "都営神保町交差点改札",
+    "x": 34.5,
+    "z": 13.6
+   },
+   {
+    "source": "MLIT",
+    "name": "都営神保町交差点改札",
+    "x": 35.4,
+    "z": 8.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７出口",
+    "x": 48.9,
+    "z": -6.1
+   },
+   {
+    "source": "MLIT",
+    "name": "都営神保町交差点（北側）方面改札",
+    "x": 13.0,
+    "z": -75.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４出口",
+    "x": -13.6,
+    "z": -79.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５出口",
+    "x": 49.0,
+    "z": -58.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３出口",
+    "x": -12.9,
+    "z": -58.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３出口",
+    "x": -12.9,
+    "z": -58.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４出口",
+    "x": -13.6,
+    "z": -79.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５出口",
+    "x": 49.0,
+    "z": -58.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７出口",
+    "x": 48.9,
+    "z": -6.1
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -140.4,
+    "z": -43.1
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -141.5,
+    "z": -27.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": -183.8,
+    "z": -53.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ１出口",
+    "x": -178.9,
+    "z": -17.3
+   },
+   {
+    "source": "MLIT",
+    "name": "都営神保町交差点（北側）方面改札",
+    "x": 13.0,
+    "z": -75.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４出口",
+    "x": -13.6,
+    "z": -79.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３出口",
+    "x": -12.9,
+    "z": -58.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５出口",
+    "x": 49.0,
+    "z": -58.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７出口",
+    "x": 48.9,
+    "z": -6.1
+   },
+   {
+    "source": "MLIT",
+    "name": "都営神保町交差点改札",
+    "x": 35.4,
+    "z": 8.6
+   },
+   {
+    "source": "MLIT",
+    "name": "都営神保町交差点改札",
+    "x": 34.5,
+    "z": 13.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": -183.8,
+    "z": -53.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ１出口",
+    "x": -178.9,
+    "z": -17.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -141.1,
+    "z": -166.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -128.0,
+    "z": -172.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -134.2,
+    "z": -150.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -124.7,
+    "z": -150.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -128.1,
+    "z": -148.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -303.9,
+    "z": -93.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -318.5,
+    "z": -128.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 55.0,
+    "z": 225.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 46.7,
+    "z": 226.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -63.2,
+    "z": 117.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -65.1,
+    "z": 117.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ６出口",
+    "x": 8.3,
+    "z": 4.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ６出口",
+    "x": 8.3,
+    "z": 4.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ６出口",
+    "x": 8.3,
+    "z": 4.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": -178.9,
+    "z": -17.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ１出口",
+    "x": -183.8,
+    "z": -53.5
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -140.4,
+    "z": -43.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ８出口",
+    "x": 39.9,
+    "z": 194.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ８出口",
+    "x": 39.9,
+    "z": 194.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ９出口",
+    "x": 81.8,
+    "z": 166.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ９出口",
+    "x": 81.8,
+    "z": 166.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 220.8,
+    "z": -248.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 231.6,
+    "z": -235.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -233.9,
+    "z": -229.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -233.9,
+    "z": -229.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -236.1,
+    "z": -228.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -236.1,
+    "z": -228.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -99.9,
+    "z": 212.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -92.7,
+    "z": 211.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -128.0,
+    "z": -172.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -141.1,
+    "z": -166.7
+   }
+  ],
+  "exits": 9,
+  "polygon": "yes (OSM outlines: 1) + derived (MLIT underground links buffered by the width class: 192 links, approximate)",
+  "polygon_source": "OSM + MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 6,
+   "indoor_corridor_area_room": 6,
+   "platform_ways": 6,
+   "platform_with_level": 6,
+   "station_building_ways": 1,
+   "underground_or_level_footways": 31,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "1"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 9
+  },
+  "osm_polygons": 1,
+  "mlit": [
+   {
+    "dataset": "東京駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/1e1e2208-0b2b-4038-ac04-9c0ac011eacf",
+    "format": "GeoJSON",
+    "links_in_350m": 139,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 0
+   },
+   {
+    "dataset": "千代田区・中央区周辺",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/8182f873-a400-43e2-86a3-27b16538fa6f",
+    "format": "GeoJSON",
+    "links_in_350m": 139,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 0
+   },
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 833,
+    "links_with_underground_node": 192,
+    "node_floors": [
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0,
+     1.0,
+     1.5
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 236,
+    "named_entrances_in_350m": [
+     "神保町交差点改札",
+     "改札",
+     "改札",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "一ツ橋方面改札",
+     "Ａ８出口",
+     "Ａ９出口",
+     "都営神保町交差点改札",
+     "都営神保町交差点改札",
+     "Ａ７出口",
+     "都営神保町交差点（北側）方面改札",
+     "Ａ４出口",
+     "Ａ５出口",
+     "Ａ３出口",
+     "Ａ３出口",
+     "Ａ４出口",
+     "Ａ５出口",
+     "Ａ７出口",
+     "改札",
+     "改札",
+     "Ａ２出口",
+     "Ａ１出口",
+     "都営神保町交差点（北側）方面改札",
+     "Ａ４出口",
+     "Ａ３出口",
+     "Ａ５出口",
+     "Ａ７出口",
+     "都営神保町交差点改札",
+     "都営神保町交差点改札",
+     "Ａ２出口",
+     "Ａ１出口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Ａ６出口",
+     "Ａ６出口",
+     "Ａ６出口",
+     "Ａ２出口",
+     "Ａ１出口",
+     "改札",
+     "Ａ８出口",
+     "Ａ８出口",
+     "Ａ９出口",
+     "Ａ９出口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/神保町.json"
+ },
+ {
+  "station": "市ケ谷",
+  "rank": 22,
+  "centre": [
+   35.692279,
+   139.736529
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1;-3",
+   "-2",
+   "-2;-3",
+   "-2;-4",
+   "-3",
+   "-3;-1",
+   "-3;-4",
+   "-4",
+   "1",
+   "1.0"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "九段方面改札",
+    "x": -12.1,
+    "z": 87.8
+   },
+   {
+    "source": "MLIT",
+    "name": "１番出口",
+    "x": -26.3,
+    "z": 111.9
+   },
+   {
+    "source": "MLIT",
+    "name": "２番出口",
+    "x": -16.1,
+    "z": 135.9
+   },
+   {
+    "source": "MLIT",
+    "name": "３番出口",
+    "x": -45.1,
+    "z": 145.5
+   },
+   {
+    "source": "MLIT",
+    "name": "４番出口",
+    "x": -69.5,
+    "z": 120.3
+   },
+   {
+    "source": "MLIT",
+    "name": "市谷田町方面改札",
+    "x": 72.0,
+    "z": -131.3
+   },
+   {
+    "source": "MLIT",
+    "name": "５番出口",
+    "x": 59.2,
+    "z": -170.8
+   },
+   {
+    "source": "MLIT",
+    "name": "６番出口",
+    "x": 37.0,
+    "z": -144.8
+   },
+   {
+    "source": "MLIT",
+    "name": "市谷八幡方面改札",
+    "x": -75.3,
+    "z": -11.8
+   },
+   {
+    "source": "MLIT",
+    "name": "７番出口",
+    "x": -177.3,
+    "z": 63.8
+   },
+   {
+    "source": "MLIT",
+    "name": "市谷八幡方面改札",
+    "x": -75.3,
+    "z": -11.8
+   },
+   {
+    "source": "MLIT",
+    "name": "市谷田町方面改札",
+    "x": 72.0,
+    "z": -131.3
+   },
+   {
+    "source": "MLIT",
+    "name": "５番出口",
+    "x": 59.2,
+    "z": -170.8
+   },
+   {
+    "source": "MLIT",
+    "name": "６番出口",
+    "x": 37.0,
+    "z": -144.8
+   },
+   {
+    "source": "MLIT",
+    "name": "７番出口",
+    "x": -177.3,
+    "z": 63.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 331.3,
+    "z": 26.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 331.5,
+    "z": 26.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -22.2,
+    "z": 88.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -23.8,
+    "z": 90.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -25.2,
+    "z": 91.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 1.0,
+    "z": 119.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 195.2,
+    "z": 44.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４出口",
+    "x": 179.1,
+    "z": 40.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３出口",
+    "x": 175.5,
+    "z": 67.1
+   },
+   {
+    "source": "MLIT",
+    "name": "３番出口",
+    "x": -45.1,
+    "z": 145.5
+   },
+   {
+    "source": "MLIT",
+    "name": "４番出口",
+    "x": -69.5,
+    "z": 120.3
+   },
+   {
+    "source": "MLIT",
+    "name": "１番出口",
+    "x": -26.3,
+    "z": 111.9
+   },
+   {
+    "source": "MLIT",
+    "name": "２番出口",
+    "x": -16.1,
+    "z": 135.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 276.2,
+    "z": 158.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 258.3,
+    "z": -213.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 189.0,
+    "z": -107.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 61.3,
+    "z": 28.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 19.0,
+    "z": 65.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 4.1,
+    "z": 80.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -231.6,
+    "z": 258.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": 49.8,
+    "z": 116.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ１出口",
+    "x": 2.4,
+    "z": 99.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ１出口",
+    "x": 2.4,
+    "z": 99.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -87.1,
+    "z": 122.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -69.1,
+    "z": 151.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -74.3,
+    "z": 121.9
+   }
+  ],
+  "exits": 14,
+  "polygon": "yes (OSM outlines: 5) + derived (MLIT underground links buffered by the width class: 143 links, approximate)",
+  "polygon_source": "OSM + MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 58,
+   "indoor_corridor_area_room": 54,
+   "platform_ways": 5,
+   "platform_with_level": 4,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 38,
+   "levels": [
+    "-1",
+    "-1;-3",
+    "-2",
+    "-2;-3",
+    "-2;-4",
+    "-3",
+    "-3;-1",
+    "-3;-4",
+    "-4",
+    "1"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 13
+  },
+  "osm_polygons": 5,
+  "mlit": [
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 374,
+    "links_with_underground_node": 143,
+    "node_floors": [
+     -1.0,
+     -0.5,
+     0,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 81,
+    "named_entrances_in_350m": [
+     "九段方面改札",
+     "１番出口",
+     "２番出口",
+     "３番出口",
+     "４番出口",
+     "市谷田町方面改札",
+     "５番出口",
+     "６番出口",
+     "市谷八幡方面改札",
+     "７番出口",
+     "市谷八幡方面改札",
+     "市谷田町方面改札",
+     "５番出口",
+     "６番出口",
+     "７番出口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Ａ４出口",
+     "Ａ３出口",
+     "３番出口",
+     "４番出口",
+     "１番出口",
+     "２番出口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "Ａ２出口",
+     "Ａ１出口",
+     "Ａ１出口",
+     "",
+     "",
+     ""
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/市ケ谷.json"
+ },
+ {
+  "station": "飯田橋",
+  "rank": 23,
+  "centre": [
+   35.701724,
+   139.744865
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1.5",
+   "-2",
+   "-2.0",
+   "-2.5",
+   "-3",
+   "-3.0",
+   "-4",
+   "-6",
+   "1",
+   "1.0",
+   "1.5",
+   "2",
+   "2.0"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "西口改札",
+    "x": -111.6,
+    "z": 168.4
+   },
+   {
+    "source": "MLIT",
+    "name": "東口改札",
+    "x": 19.3,
+    "z": -28.1
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": 242.4,
+    "z": 97.6
+   },
+   {
+    "source": "MLIT",
+    "name": "A5出口",
+    "x": 237.1,
+    "z": 80.6
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": 83.5,
+    "z": -11.5
+   },
+   {
+    "source": "MLIT",
+    "name": "A2出口",
+    "x": 94.1,
+    "z": -20.9
+   },
+   {
+    "source": "MLIT",
+    "name": "A4出口",
+    "x": 81.2,
+    "z": -0.5
+   },
+   {
+    "source": "MLIT",
+    "name": "A1出口",
+    "x": 59.1,
+    "z": -66.3
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -95.6,
+    "z": -19.8
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -55.2,
+    "z": -52.0
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -168.5,
+    "z": 89.9
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -164.1,
+    "z": 99.5
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -95.6,
+    "z": -19.8
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -55.2,
+    "z": -52.0
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -168.5,
+    "z": 89.9
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -164.1,
+    "z": 99.5
+   },
+   {
+    "source": "MLIT",
+    "name": "B1出口",
+    "x": -80.6,
+    "z": -72.6
+   },
+   {
+    "source": "MLIT",
+    "name": "地上出入口エレベータ",
+    "x": -23.4,
+    "z": -71.0
+   },
+   {
+    "source": "MLIT",
+    "name": "B2a出口",
+    "x": -171.4,
+    "z": 142.2
+   },
+   {
+    "source": "MLIT",
+    "name": "B1出口",
+    "x": -80.6,
+    "z": -72.6
+   },
+   {
+    "source": "MLIT",
+    "name": "地上出入口エレベータ",
+    "x": -23.4,
+    "z": -71.0
+   },
+   {
+    "source": "MLIT",
+    "name": "B2a出口",
+    "x": -171.4,
+    "z": 142.2
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -96.7,
+    "z": -113.9
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": 188.2,
+    "z": -211.5
+   },
+   {
+    "source": "MLIT",
+    "name": "C2出口",
+    "x": 160.6,
+    "z": -191.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 123.3,
+    "z": 286.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 127.7,
+    "z": 287.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -104.4,
+    "z": 240.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -107.8,
+    "z": 244.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -104.8,
+    "z": 244.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -127.4,
+    "z": 270.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -124.0,
+    "z": 272.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -135.0,
+    "z": 271.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -45.5,
+    "z": 163.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -15.4,
+    "z": 167.8
+   },
+   {
+    "source": "MLIT",
+    "name": "東口出口",
+    "x": 34.2,
+    "z": -39.1
+   },
+   {
+    "source": "MLIT",
+    "name": "東口出口",
+    "x": 37.1,
+    "z": -36.4
+   },
+   {
+    "source": "MLIT",
+    "name": "B5出口",
+    "x": -9.7,
+    "z": -24.5
+   },
+   {
+    "source": "MLIT",
+    "name": "B5出口",
+    "x": -9.7,
+    "z": -24.5
+   },
+   {
+    "source": "MLIT",
+    "name": "B2b出口",
+    "x": -121.5,
+    "z": 136.6
+   },
+   {
+    "source": "MLIT",
+    "name": "B2b出口",
+    "x": -121.5,
+    "z": 136.6
+   },
+   {
+    "source": "MLIT",
+    "name": "西口出口",
+    "x": -119.8,
+    "z": 172.9
+   },
+   {
+    "source": "MLIT",
+    "name": "西口出口",
+    "x": -115.4,
+    "z": 175.2
+   },
+   {
+    "source": "MLIT",
+    "name": "西口出口",
+    "x": -111.3,
+    "z": 178.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -107.8,
+    "z": 227.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -108.9,
+    "z": 231.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -111.2,
+    "z": 232.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -103.6,
+    "z": 243.2
+   }
+  ],
+  "exits": 19,
+  "polygon": "yes (OSM outlines: 2) + derived (MLIT underground links buffered by the width class: 221 links, approximate)",
+  "polygon_source": "OSM + MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 2,
+   "indoor_corridor_area_room": 2,
+   "platform_ways": 11,
+   "platform_with_level": 11,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 73,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "-4",
+    "-6",
+    "1",
+    "2"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 16
+  },
+  "osm_polygons": 2,
+  "mlit": [
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 613,
+    "links_with_underground_node": 221,
+    "node_floors": [
+     -3.0,
+     -2.5,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0,
+     1.0,
+     1.5,
+     2.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 122,
+    "named_entrances_in_350m": [
+     "西口改札",
+     "東口改札",
+     "改札",
+     "A5出口",
+     "改札",
+     "A2出口",
+     "A4出口",
+     "A1出口",
+     "改札",
+     "改札",
+     "改札",
+     "改札",
+     "改札",
+     "改札",
+     "改札",
+     "改札",
+     "B1出口",
+     "地上出入口エレベータ",
+     "B2a出口",
+     "B1出口",
+     "地上出入口エレベータ",
+     "B2a出口",
+     "改札",
+     "改札",
+     "C2出口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "東口出口",
+     "東口出口",
+     "B5出口",
+     "B5出口",
+     "B2b出口",
+     "B2b出口",
+     "西口出口",
+     "西口出口",
+     "西口出口",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/飯田橋.json"
+ },
+ {
+  "station": "立川",
+  "rank": 24,
+  "centre": [
+   35.697773,
+   139.413356
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "0",
+   "0;1",
+   "1",
+   "1;2",
+   "2",
+   "3"
+  ],
+  "gates": [],
+  "exits": 2,
+  "polygon": "yes (OSM outlines: 4)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 18,
+   "indoor_corridor_area_room": 17,
+   "platform_ways": 6,
+   "platform_with_level": 2,
+   "station_building_ways": 3,
+   "underground_or_level_footways": 0,
+   "levels": [
+    "0",
+    "0;1",
+    "1",
+    "1;2",
+    "2",
+    "3"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 0
+  },
+  "osm_polygons": 4,
+  "mlit": [],
+  "file": "docs/stations/concourse/立川.json"
+ },
+ {
+  "station": "錦糸町",
+  "rank": 25,
+  "centre": [
+   35.6968,
+   139.814528
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "1",
+   "2"
+  ],
+  "gates": [],
+  "exits": 7,
+  "polygon": "yes (OSM outlines: 4)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 3,
+   "indoor_corridor_area_room": 1,
+   "platform_ways": 3,
+   "platform_with_level": 3,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 4,
+   "levels": [
+    "-1",
+    "1",
+    "2"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 5
+  },
+  "osm_polygons": 4,
+  "mlit": [],
+  "file": "docs/stations/concourse/錦糸町.json"
+ },
+ {
+  "station": "四ツ谷",
+  "rank": 26,
+  "centre": [
+   35.6855,
+   139.730066
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1.5",
+   "-2",
+   "-2.0",
+   "-3",
+   "1",
+   "1.0",
+   "2"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "四ッ谷・麹町口",
+    "x": 50.7,
+    "z": -58.1
+   },
+   {
+    "source": "MLIT",
+    "name": "麹町口",
+    "x": 81.5,
+    "z": -55.9
+   },
+   {
+    "source": "MLIT",
+    "name": "ＪＲ赤坂口",
+    "x": 12.6,
+    "z": 80.5
+   },
+   {
+    "source": "MLIT",
+    "name": "ＪＲ四ッ谷駅方面改札",
+    "x": -2.0,
+    "z": 68.8
+   },
+   {
+    "source": "MLIT",
+    "name": "赤坂方面改札",
+    "x": -12.0,
+    "z": 42.7
+   },
+   {
+    "source": "MLIT",
+    "name": "麹町方面改札",
+    "x": -45.3,
+    "z": -40.5
+   },
+   {
+    "source": "MLIT",
+    "name": "２番出口",
+    "x": -65.6,
+    "z": -72.9
+   },
+   {
+    "source": "MLIT",
+    "name": "赤坂方面改札",
+    "x": -12.0,
+    "z": 42.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 157.0,
+    "z": -218.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 202.9,
+    "z": -120.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 205.9,
+    "z": -124.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 120.1,
+    "z": -36.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 115.7,
+    "z": -39.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 117.8,
+    "z": -39.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 300.8,
+    "z": 56.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 312.6,
+    "z": 64.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 265.8,
+    "z": 122.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 174.4,
+    "z": -291.5
+   },
+   {
+    "source": "MLIT",
+    "name": "ＪＲ赤坂口",
+    "x": -4.5,
+    "z": 31.7
+   },
+   {
+    "source": "MLIT",
+    "name": "ＪＲ赤坂口",
+    "x": -17.5,
+    "z": 31.5
+   },
+   {
+    "source": "MLIT",
+    "name": "赤坂方面口",
+    "x": -17.5,
+    "z": 31.5
+   },
+   {
+    "source": "MLIT",
+    "name": "赤坂方面口",
+    "x": -17.5,
+    "z": 31.5
+   },
+   {
+    "source": "MLIT",
+    "name": "赤坂方面口",
+    "x": -4.5,
+    "z": 31.7
+   },
+   {
+    "source": "MLIT",
+    "name": "赤坂方面口",
+    "x": -4.5,
+    "z": 31.7
+   }
+  ],
+  "exits": 7,
+  "polygon": "yes (OSM outlines: 3) + derived (MLIT underground links buffered by the width class: 36 links, approximate)",
+  "polygon_source": "OSM + MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 13,
+   "indoor_corridor_area_room": 13,
+   "platform_ways": 6,
+   "platform_with_level": 4,
+   "station_building_ways": 2,
+   "underground_or_level_footways": 35,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "1",
+    "2"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 3
+  },
+  "osm_polygons": 3,
+  "mlit": [
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 189,
+    "links_with_underground_node": 36,
+    "node_floors": [
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 74,
+    "named_entrances_in_350m": [
+     "四ッ谷・麹町口",
+     "麹町口",
+     "ＪＲ赤坂口",
+     "ＪＲ四ッ谷駅方面改札",
+     "赤坂方面改札",
+     "麹町方面改札",
+     "２番出口",
+     "赤坂方面改札",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "ＪＲ赤坂口",
+     "ＪＲ赤坂口",
+     "赤坂方面口",
+     "赤坂方面口",
+     "赤坂方面口",
+     "赤坂方面口"
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/四ツ谷.json"
+ },
+ {
+  "station": "九段下",
+  "rank": 27,
+  "centre": [
+   35.695661,
+   139.751067
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (東京駅周辺(2018))",
+   "MLIT 歩行空間ネットワークデータ (千代田区・中央区周辺)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1.5",
+   "-2",
+   "-2.0",
+   "-2.5",
+   "-3",
+   "-3.0",
+   "-4",
+   "0.5",
+   "1",
+   "1.0",
+   "1.5",
+   "2.0"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "富士見方面改札",
+    "x": -17.0,
+    "z": -104.3
+   },
+   {
+    "source": "MLIT",
+    "name": "7出口",
+    "x": -15.2,
+    "z": -84.7
+   },
+   {
+    "source": "MLIT",
+    "name": "神田神保町方面改札",
+    "x": 42.0,
+    "z": 8.0
+   },
+   {
+    "source": "MLIT",
+    "name": "九段坂方面改札",
+    "x": 10.6,
+    "z": 13.8
+   },
+   {
+    "source": "MLIT",
+    "name": "5出口",
+    "x": 100.2,
+    "z": -5.9
+   },
+   {
+    "source": "MLIT",
+    "name": "6出口",
+    "x": 85.8,
+    "z": 27.8
+   },
+   {
+    "source": "MLIT",
+    "name": "4出口",
+    "x": -6.6,
+    "z": 41.8
+   },
+   {
+    "source": "MLIT",
+    "name": "3a出口",
+    "x": -13.6,
+    "z": 14.5
+   },
+   {
+    "source": "MLIT",
+    "name": "2出口",
+    "x": -86.3,
+    "z": 55.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 82.4,
+    "z": 34.2
+   },
+   {
+    "source": "MLIT",
+    "name": "神田神保町方面改札",
+    "x": 84.6,
+    "z": 16.2
+   },
+   {
+    "source": "MLIT",
+    "name": "1出口",
+    "x": -91.2,
+    "z": 30.5
+   },
+   {
+    "source": "MLIT",
+    "name": "九段下方面改札",
+    "x": -10.2,
+    "z": 35.7
+   },
+   {
+    "source": "MLIT",
+    "name": "2出口",
+    "x": -86.3,
+    "z": 55.4
+   },
+   {
+    "source": "MLIT",
+    "name": "3a出口",
+    "x": -13.6,
+    "z": 14.5
+   },
+   {
+    "source": "MLIT",
+    "name": "4出口",
+    "x": -6.6,
+    "z": 41.8
+   },
+   {
+    "source": "MLIT",
+    "name": "5出口",
+    "x": 100.2,
+    "z": -5.9
+   },
+   {
+    "source": "MLIT",
+    "name": "6出口",
+    "x": 85.8,
+    "z": 27.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 82.4,
+    "z": 34.2
+   },
+   {
+    "source": "MLIT",
+    "name": "1出口",
+    "x": -91.2,
+    "z": 30.5
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": -25.5,
+    "z": 22.2
+   },
+   {
+    "source": "MLIT",
+    "name": "1出口",
+    "x": -91.2,
+    "z": 30.5
+   },
+   {
+    "source": "MLIT",
+    "name": "2出口",
+    "x": -86.3,
+    "z": 55.4
+   },
+   {
+    "source": "MLIT",
+    "name": "4出口",
+    "x": -6.6,
+    "z": 41.8
+   },
+   {
+    "source": "MLIT",
+    "name": "3a出口",
+    "x": -13.6,
+    "z": 14.5
+   },
+   {
+    "source": "MLIT",
+    "name": "改札",
+    "x": 100.7,
+    "z": 0.6
+   },
+   {
+    "source": "MLIT",
+    "name": "5出口",
+    "x": 100.2,
+    "z": -5.9
+   },
+   {
+    "source": "MLIT",
+    "name": "6出口",
+    "x": 85.8,
+    "z": 27.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 82.4,
+    "z": 34.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -237.9,
+    "z": 99.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -263.7,
+    "z": 113.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -264.7,
+    "z": 116.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -265.4,
+    "z": 119.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -178.3,
+    "z": 244.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -132.4,
+    "z": 319.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 200.4,
+    "z": 215.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 223.1,
+    "z": 227.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 206.8,
+    "z": 205.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 229.4,
+    "z": 216.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 200.4,
+    "z": 215.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 223.1,
+    "z": 227.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 206.8,
+    "z": 205.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 229.4,
+    "z": 216.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 200.4,
+    "z": 215.4
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 223.1,
+    "z": 227.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 206.8,
+    "z": 205.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 229.4,
+    "z": 216.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 308.8,
+    "z": -86.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 294.2,
+    "z": -120.8
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 268.4,
+    "z": -111.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -164.5,
+    "z": 34.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 76.9,
+    "z": 34.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 77.5,
+    "z": 37.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 76.9,
+    "z": 34.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 77.5,
+    "z": 37.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -316.5,
+    "z": 128.0
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 106.0,
+    "z": -44.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 105.3,
+    "z": -44.5
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 96.6,
+    "z": -236.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": 100.0,
+    "z": -235.5
+   },
+   {
+    "source": "MLIT",
+    "name": "田安門",
+    "x": -195.0,
+    "z": 85.9
+   },
+   {
+    "source": "MLIT",
+    "name": "田安門",
+    "x": -164.0,
+    "z": 76.0
+   },
+   {
+    "source": "MLIT",
+    "name": "清水門",
+    "x": 207.4,
+    "z": 242.9
+   },
+   {
+    "source": "MLIT",
+    "name": "3b出口",
+    "x": -29.4,
+    "z": 9.1
+   },
+   {
+    "source": "MLIT",
+    "name": "3b出口",
+    "x": -29.4,
+    "z": 9.1
+   },
+   {
+    "source": "MLIT",
+    "name": "3b出口",
+    "x": -29.4,
+    "z": 9.1
+   },
+   {
+    "source": "MLIT",
+    "name": "第一鳥居",
+    "x": -225.7,
+    "z": 40.3
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -158.7,
+    "z": 246.9
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -157.3,
+    "z": 241.1
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -125.1,
+    "z": 301.7
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -119.3,
+    "z": 303.2
+   }
+  ],
+  "exits": 8,
+  "polygon": "derived (MLIT underground links buffered by the width class: 248 links, approximate)",
+  "polygon_source": "MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 1,
+   "indoor_corridor_area_room": 1,
+   "platform_ways": 6,
+   "platform_with_level": 6,
+   "station_building_ways": 0,
+   "underground_or_level_footways": 59,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "-4",
+    "1"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 8
+  },
+  "osm_polygons": 0,
+  "mlit": [
+   {
+    "dataset": "東京駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/1e1e2208-0b2b-4038-ac04-9c0ac011eacf",
+    "format": "GeoJSON",
+    "links_in_350m": 131,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0,
+     0.5,
+     1.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 10
+   },
+   {
+    "dataset": "千代田区・中央区周辺",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/8182f873-a400-43e2-86a3-27b16538fa6f",
+    "format": "GeoJSON",
+    "links_in_350m": 131,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 10
+   },
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 752,
+    "links_with_underground_node": 248,
+    "node_floors": [
+     -3.0,
+     -2.5,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0,
+     1.5,
+     2.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 185,
+    "named_entrances_in_350m": [
+     "富士見方面改札",
+     "7出口",
+     "神田神保町方面改札",
+     "九段坂方面改札",
+     "5出口",
+     "6出口",
+     "4出口",
+     "3a出口",
+     "2出口",
+     "",
+     "神田神保町方面改札",
+     "1出口",
+     "九段下方面改札",
+     "2出口",
+     "3a出口",
+     "4出口",
+     "5出口",
+     "6出口",
+     "",
+     "1出口",
+     "改札",
+     "1出口",
+     "2出口",
+     "4出口",
+     "3a出口",
+     "改札",
+     "5出口",
+     "6出口",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "田安門",
+     "田安門",
+     "清水門",
+     "3b出口",
+     "3b出口",
+     "3b出口",
+     "第一鳥居",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/九段下.json"
+ },
+ {
+  "station": "五反田",
+  "rank": 28,
+  "centre": [
+   35.626097,
+   139.723993
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "-1",
+   "-1;0",
+   "-2",
+   "-2;-1",
+   "1",
+   "3"
+  ],
+  "gates": [],
+  "exits": 12,
+  "polygon": "yes (OSM outlines: 3)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 24,
+   "indoor_corridor_area_room": 24,
+   "platform_ways": 3,
+   "platform_with_level": 3,
+   "station_building_ways": 3,
+   "underground_or_level_footways": 1,
+   "levels": [
+    "-1",
+    "-1;0",
+    "-2",
+    "-2;-1",
+    "1",
+    "3"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 7
+  },
+  "osm_polygons": 3,
+  "mlit": [],
+  "file": "docs/stations/concourse/五反田.json"
+ },
+ {
+  "station": "日本橋",
+  "rank": 29,
+  "centre": [
+   35.682029,
+   139.774431
+  ],
+  "sources": [
+   "OSM (ODbL)",
+   "MLIT 歩行空間ネットワークデータ (東京駅周辺(2018))",
+   "MLIT 歩行空間ネットワークデータ (千代田区・中央区周辺)",
+   "MLIT 歩行空間ネットワークデータ (千代田区 (区データ CSV))"
+  ],
+  "floors": [
+   "-0.5",
+   "-1",
+   "-1.0",
+   "-1.5",
+   "-2",
+   "-2.0",
+   "-2.5",
+   "-3",
+   "-3.0",
+   "-4",
+   "-4;-5",
+   "-5",
+   "1.0",
+   "1.5",
+   "2.0"
+  ],
+  "gates": [
+   {
+    "source": "MLIT",
+    "name": "日本橋方面改札",
+    "x": 19.3,
+    "z": -284.0
+   },
+   {
+    "source": "MLIT",
+    "name": "高島屋改札（銀座線）",
+    "x": -120.7,
+    "z": 50.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ３",
+    "x": -153.5,
+    "z": 85.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１",
+    "x": -134.2,
+    "z": 97.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ４",
+    "x": -105.5,
+    "z": 50.5
+   },
+   {
+    "source": "MLIT",
+    "name": "江戸橋一丁目交差点改札（東西線）",
+    "x": 57.6,
+    "z": 8.3
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋交差点改札（銀座線･東西線）",
+    "x": -66.2,
+    "z": -62.7
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋交差点改札（銀座線･東西線）",
+    "x": -78.3,
+    "z": -53.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１２",
+    "x": -36.1,
+    "z": -78.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ９",
+    "x": -90.9,
+    "z": -83.1
+   },
+   {
+    "source": "MLIT",
+    "name": "呉服橋交差点改札（東西線）",
+    "x": -187.8,
+    "z": -116.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ１",
+    "x": -227.1,
+    "z": -153.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１０",
+    "x": -31.6,
+    "z": -53.8
+   },
+   {
+    "source": "MLIT",
+    "name": "茅場町方面改札",
+    "x": 131.5,
+    "z": 32.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ３",
+    "x": 89.3,
+    "z": 46.0
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ４",
+    "x": 121.4,
+    "z": -4.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３",
+    "x": -235.7,
+    "z": -124.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ９",
+    "x": -90.9,
+    "z": -83.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ７",
+    "x": -100.0,
+    "z": -59.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ７",
+    "x": -100.0,
+    "z": -59.5
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋交差点改札（銀座線･東西線）",
+    "x": -78.3,
+    "z": -53.5
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋交差点改札（銀座線･東西線）",
+    "x": -69.9,
+    "z": -34.8
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋交差点改札（銀座線･東西線）",
+    "x": -69.9,
+    "z": -34.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ８",
+    "x": -50.1,
+    "z": -35.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ８",
+    "x": -50.1,
+    "z": -35.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１０",
+    "x": -31.6,
+    "z": -53.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１２",
+    "x": -36.1,
+    "z": -78.0
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋交差点改札（銀座線･東西線）",
+    "x": -66.2,
+    "z": -62.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｃ４",
+    "x": 42.1,
+    "z": 10.3
+   },
+   {
+    "source": "MLIT",
+    "name": "日本橋方面改札",
+    "x": 112.6,
+    "z": 21.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ1",
+    "x": 119.8,
+    "z": 76.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｄ２",
+    "x": 149.3,
+    "z": 16.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４",
+    "x": -145.5,
+    "z": -114.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ４",
+    "x": -145.5,
+    "z": -114.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７",
+    "x": -205.3,
+    "z": -106.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ７",
+    "x": -205.3,
+    "z": -106.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ３",
+    "x": -235.7,
+    "z": -124.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ１",
+    "x": -227.1,
+    "z": -153.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１１",
+    "x": -62.3,
+    "z": -96.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ１１",
+    "x": -62.3,
+    "z": -96.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": -116.1,
+    "z": -100.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ５",
+    "x": -116.1,
+    "z": -100.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ４",
+    "x": -105.5,
+    "z": 50.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ３",
+    "x": -153.5,
+    "z": 85.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ０",
+    "x": -125.6,
+    "z": 28.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ０",
+    "x": -125.6,
+    "z": 28.7
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５",
+    "x": -97.5,
+    "z": -26.4
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ５",
+    "x": -97.5,
+    "z": -26.4
+   },
+   {
+    "source": "MLIT",
+    "name": "C１",
+    "x": -9.9,
+    "z": -47.9
+   },
+   {
+    "source": "MLIT",
+    "name": "C１",
+    "x": -9.9,
+    "z": -47.9
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｃ２",
+    "x": 59.8,
+    "z": -18.1
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｃ２",
+    "x": 59.8,
+    "z": -18.1
+   },
+   {
+    "source": "MLIT",
+    "name": "東西線改札-3",
+    "x": 59.0,
+    "z": 4.8
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｃ４",
+    "x": 42.1,
+    "z": 10.3
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｃ６",
+    "x": 74.0,
+    "z": 31.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｃ６",
+    "x": 74.0,
+    "z": 31.6
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｃ５",
+    "x": 84.2,
+    "z": -1.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｃ５",
+    "x": 84.2,
+    "z": -1.5
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": -14.5,
+    "z": -347.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ａ２出口",
+    "x": -14.5,
+    "z": -347.2
+   },
+   {
+    "source": "MLIT",
+    "name": "Ｂ６出口",
+    "x": 30.4,
+    "z": -260.6
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -337.4,
+    "z": -30.2
+   },
+   {
+    "source": "MLIT",
+    "name": "",
+    "x": -337.7,
+    "z": -29.6
+   }
+  ],
+  "exits": 19,
+  "polygon": "derived (MLIT underground links buffered by the width class: 399 links, approximate)",
+  "polygon_source": "MLIT (千代田区 (区データ CSV))",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 148,
+   "indoor_corridor_area_room": 142,
+   "platform_ways": 8,
+   "platform_with_level": 8,
+   "station_building_ways": 0,
+   "underground_or_level_footways": 81,
+   "levels": [
+    "-1",
+    "-2",
+    "-3",
+    "-4",
+    "-4;-5",
+    "-5"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 31
+  },
+  "osm_polygons": 0,
+  "mlit": [
+   {
+    "dataset": "東京駅周辺(2018)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/1e1e2208-0b2b-4038-ac04-9c0ac011eacf",
+    "format": "GeoJSON",
+    "links_in_350m": 219,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 1
+   },
+   {
+    "dataset": "千代田区・中央区周辺",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/8182f873-a400-43e2-86a3-27b16538fa6f",
+    "format": "GeoJSON",
+    "links_in_350m": 162,
+    "links_with_underground_node": 0,
+    "node_floors": [
+     0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 0
+   },
+   {
+    "dataset": "千代田区 (区データ CSV)",
+    "source": "https://www.geospatial.jp/ckan/dataset/12fed482-7b89-4441-90ab-dcef0b753b7b/resource/5378fa90-b354-43e7-ae7a-6c955467582e",
+    "format": "CSV",
+    "links_in_350m": 848,
+    "links_with_underground_node": 399,
+    "node_floors": [
+     -3.0,
+     -2.5,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0,
+     1.0,
+     1.5,
+     2.0
+    ],
+    "stairs": 0,
+    "escalator_or_elevator": 226,
+    "named_entrances_in_350m": [
+     "日本橋方面改札",
+     "高島屋改札（銀座線）",
+     "Ｂ３",
+     "Ｂ１",
+     "Ｂ４",
+     "江戸橋一丁目交差点改札（東西線）",
+     "日本橋交差点改札（銀座線･東西線）",
+     "日本橋交差点改札（銀座線･東西線）",
+     "Ｂ１２",
+     "Ｂ９",
+     "呉服橋交差点改札（東西線）",
+     "Ａ１",
+     "Ｂ１０",
+     "茅場町方面改札",
+     "Ｄ３",
+     "Ｄ４",
+     "Ａ３",
+     "Ｂ９",
+     "Ｂ７",
+     "Ｂ７",
+     "日本橋交差点改札（銀座線･東西線）",
+     "日本橋交差点改札（銀座線･東西線）",
+     "日本橋交差点改札（銀座線･東西線）",
+     "Ｂ８",
+     "Ｂ８",
+     "Ｂ１０",
+     "Ｂ１２",
+     "日本橋交差点改札（銀座線･東西線）",
+     "Ｃ４",
+     "日本橋方面改札",
+     "Ｄ1",
+     "Ｄ２",
+     "Ａ４",
+     "Ａ４",
+     "Ａ７",
+     "Ａ７",
+     "Ａ３",
+     "Ａ１",
+     "Ｂ１１",
+     "Ｂ１１",
+     "Ａ５",
+     "Ａ５",
+     "Ｂ４",
+     "Ｂ３",
+     "Ｂ０",
+     "Ｂ０",
+     "Ｂ５",
+     "Ｂ５",
+     "C１",
+     "C１",
+     "Ｃ２",
+     "Ｃ２",
+     "東西線改札-3",
+     "Ｃ４",
+     "Ｃ６",
+     "Ｃ６",
+     "Ｃ５",
+     "Ｃ５",
+     "Ａ２出口",
+     "Ａ２出口",
+     "Ｂ６出口",
+     "",
+     ""
+    ]
+   }
+  ],
+  "file": "docs/stations/concourse/日本橋.json"
+ },
+ {
+  "station": "日暮里",
+  "rank": 30,
+  "centre": [
+   35.728117,
+   139.770609
+  ],
+  "sources": [
+   "OSM (ODbL)"
+  ],
+  "floors": [
+   "0",
+   "0;1",
+   "1",
+   "2",
+   "3",
+   "5"
+  ],
+  "gates": [],
+  "exits": 5,
+  "polygon": "yes (OSM outlines: 6)",
+  "polygon_source": "OSM",
+  "license_note": "OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)",
+  "notes": [],
+  "osm": {
+   "indoor_ways": 16,
+   "indoor_corridor_area_room": 16,
+   "platform_ways": 7,
+   "platform_with_level": 5,
+   "station_building_ways": 3,
+   "underground_or_level_footways": 2,
+   "levels": [
+    "0",
+    "0;1",
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "ticket_barrier_nodes": 0,
+   "subway_entrance_nodes": 0
+  },
+  "osm_polygons": 6,
+  "mlit": [],
+  "file": "docs/stations/concourse/日暮里.json"
+ }
+]
