@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Complex} from '../src/station-access/complex.ts'
-import {endpoint,floorLabel,fromComplex,mergeShibuya,positionOf} from '../src/station-map/model.ts'
+import {endpoint,floorLabel,fromComplex,mergeShibuya,positionOf,routeToExit} from '../src/station-map/model.ts'
 
 const exit=(id,x,z,connects='street')=>({key:'s:'+id,id,label:id,x,z,lat:35.66,lon:139.7,connects,source:'survey',confidence:'medium'})
 const face=(id,line,floor,concourse,x,z)=>({id,line,code:line,dir:1,heading:1,towards:'X',x,z,side:1,ax:1,az:0,floor,concourse})
@@ -52,6 +52,51 @@ test('the entry point stays out of the files that are being merged elsewhere',()
   const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8')
   assert.match(read('index.html'),/stationmap/)
   // The map reads game data; it must not import the game, main or the world scene.
-  for(const f of ['build','entry','model','render','ui'].map(n=>`src/station-map/${n}.ts`))
+  for(const f of ['build','entry','model','render','render2d','surround','ui'].map(n=>`src/station-map/${n}.ts`))
     assert.doesNotMatch(read(f),/from ['"]\.\.\/(game|main|scene\/world)\.ts['"]|station-access\/(panel|walker)\.ts/,f)
+})
+
+test('the route to an exit runs from the nearest fare gate, floor by floor, and ends at the exit',()=>{
+  const m=fromComplex(new Complex(plan))
+  const r=routeToExit(m,'s:A1')
+  assert.ok(r&&r.gate?.kind==='gate','starts at a fare gate')
+  assert.equal(r.path.at(-1).replace(/^E:/,''),'s:A1');assert.equal(r.path[0],r.gate.id)
+  assert.ok(r.steps.some(s=>s.kind==='stairs'),'the platform floors are below the street, so there are stairs')
+  assert.ok(r.metres>0)
+  assert.equal(r.steps[0].from,r.gate.floor,'steps are in walking order: the first leaves the gate floor');assert.equal(r.steps.at(-1).to,m.exits.find(e=>e.key==='s:A1').floor,'the last arrives at the exit floor')
+  for(const id of r.path)assert.ok(endpoint(m,id),id)
+  assert.equal(routeToExit(m,'nobody'),null)
+  const lone=routeToExit({...m,edges:m.edges.filter(e=>!e.a.includes('A1')&&!e.b.includes('A1'))},'s:A1')
+  assert.equal(lone,null,'a surveyed exit without a mapped walk has no route')
+})
+test("Shibuya's hand-built exits are reached through the Hachiko or Dogenzaka gate",()=>{
+  const m=mergeShibuya(fromComplex(new Complex({station:'渋谷',faces:[face('G+','G',3,0,0,0)],exits:[exit('Q1',100,100)],links:[]})))
+  for(const id of ['A8','A6b']){
+    const r=routeToExit(m,'HE:'+id)
+    assert.ok(r,id);assert.ok(['Hachiko','Dogenzaka'].includes(r.gate?.label),id+' gate '+r.gate?.label)
+  }
+})
+// The surroundings, read from the real data files with fetch pointed at public/.
+const root=new URL('../public',import.meta.url)
+globalThis.fetch=async url=>{
+  try{const body=readFileSync(new URL('.'+String(url).split('?')[0],root+'/'));return new Response(body,{status:200})}catch{return new Response('',{status:404})}
+}
+test('the surroundings of 渋谷 come from the urban packs; of 大手町 from the basemap, with the street transfer to 東京',async()=>{
+  const {loadSurround,SURROUND_RADIUS}=await import('../src/station-map/surround.ts')
+  const {loadNetwork}=await import('../src/lines.ts')
+  const net=await loadNetwork(),stop=n=>Object.values(net).flatMap(l=>l.stops).find(s=>s.name===n)
+  const at=n=>({station:n,centre:{x:stop(n).x,z:stop(n).y}})
+  const shibuya=await loadSurround(at('渋谷'))
+  assert.equal(shibuya.data,'urban');assert.ok(shibuya.buildings.length>200&&shibuya.ways.length>50)
+  assert.ok(shibuya.landmarks.some(l=>/Scramble/.test(l.name)),'Shibuya Scramble Square is a catalogued landmark 78 m away')
+  assert.ok(shibuya.landmarks.every(l=>l.distance<=shibuya.loaded))
+  const otemachi=await loadSurround(at('大手町'))
+  assert.ok(otemachi.ways.length>50);assert.ok(['basemap','urban'].includes(otemachi.data))
+  if(otemachi.data==='basemap')assert.equal(otemachi.buildings.length,0,'the basemap never supplies buildings')
+  const t=otemachi.transfers.find(t=>[t.from,t.to].includes('東京'))
+  assert.ok(t,'東京↔大手町 is one of the nine different-name street transfers');assert.equal(t.paid,false)
+  assert.ok(otemachi.loaded>=SURROUND_RADIUS)
+  assert.ok(otemachi.stations.some(s=>s.name==='東京'))
+  const nowhere=await loadSurround({station:'x',centre:{x:90000,z:90000}})
+  assert.equal(nowhere.data,'none');assert.equal(nowhere.ways.length+nowhere.buildings.length,0,'no data is reported as none, never invented')
 })

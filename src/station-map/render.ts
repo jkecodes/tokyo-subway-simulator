@@ -31,7 +31,8 @@ const hit=(a:Box,b:Box)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y
 
 export class StationMapView{
   readonly view:View={angle:Math.PI/4+.35,floor:null,zoom:1,panX:0,panY:0}
-  player?:Player;highlight?:string
+  player?:Player;highlight?:string;/** Ids (gate first, exit last) of the walk to draw as the chosen route. */route?:string[]
+  private hits:{key:string;x:number;y:number;r:number}[]=[]
   private ctx:CanvasRenderingContext2D;private W=1;private H=1;private dpr=1
   /** Labels stay left of this x (the side panel covers the rest). */ safeRight=Infinity;private focus=0;private levels:number[];private radius=1;private limit=Infinity;private disposed=false;private raf=0;private dirty=true
   constructor(readonly canvas:HTMLCanvasElement,readonly model:StationMapModel){
@@ -52,7 +53,7 @@ export class StationMapView{
       // Choosing a floor eases the layers together and zooms in a little; "all" eases them apart again.
       const want=this.view.floor===null?0:1
       if(Math.abs(want-this.focus)>.002){this.focus+=(want-this.focus)*.2;this.dirty=true}else if(this.focus!==want){this.focus=want;this.dirty=true}
-      if(this.dirty||this.player)this.paint(t);this.dirty=false
+      if(this.dirty||this.player||this.route)this.paint(t);this.dirty=false
     }
     this.raf=requestAnimationFrame(tick)
   }
@@ -87,7 +88,7 @@ export class StationMapView{
   paint(time=0){
     const g=this.ctx,{W,H}=this
     g.setTransform(this.dpr,0,0,this.dpr,0,0);g.clearRect(0,0,W,H)
-    this.backdrop(g)
+    this.backdrop(g);this.hits=[]
     const placed:Box[]=[]
     const k=this.scale()
     const youBox=this.player?this.youBox(g,this.player):undefined
@@ -104,7 +105,7 @@ export class StationMapView{
       for(const it of items)it.f()
       g.restore()
     }
-    this.connectors(g,k)
+    this.connectors(g,k);this.routeLayer(g,k)
     // Labels last, platforms before exits so the more useful text wins the free space.
     for(const floor of this.levels){
       if(this.alphaFor(floor)<1)continue
@@ -224,6 +225,24 @@ export class StationMapView{
       g.restore()
     }
   }
+  /** Exit marker under a picture point (CSS px), if any. */
+  pick(sx:number,sy:number){
+    let best:{key:string;d:number}|undefined
+    for(const h of this.hits){const d=Math.hypot(h.x-sx,h.y-sy);if(d<=h.r+6&&(!best||d<best.d))best={key:h.key,d}}
+    return best?.key
+  }
+  /** The chosen walk from a fare gate to an exit, drawn over the corridors. */
+  private routeLayer(g:CanvasRenderingContext2D,k:number){
+    const r=this.route;if(!r||r.length<2)return
+    const pts=r.map(id=>this.nodeAt(id)).filter((p):p is NonNullable<typeof p>=>!!p).map(p=>this.at(p.x,p.z,p.floor))
+    if(pts.length<2)return
+    g.save();g.lineCap='round';g.lineJoin='round'
+    const w=Math.max(4,6*k),line=()=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+    g.strokeStyle=PALETTE.ink;g.lineWidth=w+6;line()
+    g.strokeStyle='#ffffff';g.lineWidth=w+1;line()
+    g.strokeStyle=PALETTE.red;g.lineWidth=Math.max(2.5,w*.55);g.setLineDash([10,8]);g.lineDashOffset=-(performance.now()/40)%18;line();g.setLineDash([])
+    g.restore();this.dirty=true
+  }
   private place(box:Box,placed:Box[]){return !placed.some(b=>hit(b,box))}
   private tag(g:CanvasRenderingContext2D,text:string,x:number,y:number,opts:{fill?:string;ink?:string;edge?:string;size?:number;mark?:{code:string;color:string}}={}):Box{
     const size=opts.size??12
@@ -274,6 +293,7 @@ export class StationMapView{
     const a=this.alphaFor(e.floor)
     const [x,y]=this.at(e.x,e.z,e.floor)
     const hi=this.highlight===e.key
+    if(a===1)this.hits.push({key:e.key,x,y,r:hi?10:8})
     g.save();g.globalAlpha=a*(e.linked?1:.8)
     // Marker: a ring on the floor with a short mast, so exits stand clear of the slab.
     g.strokeStyle=PALETTE.ink;g.lineWidth=5;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-9);g.stroke()

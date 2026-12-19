@@ -170,3 +170,46 @@ export function endpoint(m:StationMapModel,id:string):{x:number;z:number;floor:n
   const e=m.exits.find(e=>e.key===id||'E:'+e.key===id)
   if(e)return {x:e.x,z:e.z,floor:e.floor,side:'unpaid'}
 }
+
+/** The way from the nearest fare gate out to one exit, found on the map's own walk graph (no new geometry). */
+export interface ExitRoute{
+  /** Node / exit ids, gate first, exit last. */path:string[]
+  /** The fare gate it starts at; undefined when the exit is reached from the unpaid side without passing a gate. */gate?:MapNode
+  steps:{kind:EdgeKind;from:number;to:number;metres:number}[];metres:number
+}
+/** Breadth-first from the exit over the map's edges, never walking through a gate, to the nearest gate (by hops, ties by length).
+ * Null when the exit has no mapped walk (a surveyed exit the plan does not link). */
+export function routeToExit(m:StationMapModel,key:string):ExitRoute|null{
+  const exit=m.exits.find(e=>e.key===key||e.id===key)
+  if(!exit)return null
+  const ids=[exit.key,'E:'+exit.key],start=ids.find(id=>m.edges.some(e=>e.a===id||e.b===id))
+  if(!start)return null
+  const adj=new Map<string,string[]>()
+  for(const e of m.edges){(adj.get(e.a)??adj.set(e.a,[]).get(e.a)!).push(e.b);(adj.get(e.b)??adj.set(e.b,[]).get(e.b)!).push(e.a)}
+  const gates=new Map(m.nodes.filter(n=>n.kind==='gate').map(n=>[n.id,n]))
+  const prev=new Map<string,string>([[start,'']]),queue=[start]
+  let found:string|undefined
+  for(let i=0;i<queue.length&&!found;i++){
+    const at=queue[i]
+    for(const next of adj.get(at)??[]){
+      if(prev.has(next))continue
+      prev.set(next,at)
+      if(gates.has(next)){found=next;break}
+      queue.push(next)
+    }
+  }
+  if(!found)return null
+  const path:string[]=[]
+  for(let at:string|undefined=found;at;at=prev.get(at)||undefined)path.push(at)
+  const steps:ExitRoute['steps']=[]
+  let metres=0
+  for(let i=0;i+1<path.length;i++){
+    const a=endpoint(m,path[i]),b=endpoint(m,path[i+1]),edge=m.edges.find(e=>(e.a===path[i]&&e.b===path[i+1])||(e.b===path[i]&&e.a===path[i+1]))
+    if(!a||!b||!edge)continue
+    const len=Math.hypot(a.x-b.x,a.z-b.z);metres+=len
+    const last=steps.at(-1)
+    if(last&&last.kind===edge.kind&&last.to===a.floor&&a.floor===b.floor){last.metres+=len}
+    else steps.push({kind:edge.kind,from:a.floor,to:b.floor,metres:len})
+  }
+  return {path,gate:gates.get(found),steps,metres}
+}
