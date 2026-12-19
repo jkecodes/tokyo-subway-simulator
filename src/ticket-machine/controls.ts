@@ -50,4 +50,3 @@ export function createTicketMachineView(kind:MachineKind,adapter:TicketAdapter,l
     mount(host:HTMLElement){if(disposed)return;unmount();root=document.createElement('section');root.className='ticket-machine-dialog';root.setAttribute('role','region');root.style.setProperty('--tm-ink',schemes[kind].accent);host.append(root);refresh()},
     setLocale(l:TicketLocale){presenter.locale=l;refresh()},dispose(){if(!disposed){disposed=true;unmount();model.dispose()}}}
 }
-
