@@ -1,36 +1,22 @@
 import {arcade} from './ginza-arcade.ts'
 import {Batch} from '../scene/geometry.ts'
-import {canvasMap,font} from '../scene/materials.ts'
-import {passageNodes,passages} from './passages.ts'
+import {canvasMap} from '../scene/materials.ts'
+import {passages} from './passages.ts'
 import {flight,passageLength,type Walker} from './walker.ts'
+import {paintSign,type Arrow} from '../wayfinding/paint.ts'
+import {signSizes} from '../wayfinding/sign-system.ts'
+import {passageSignSpec} from '../wayfinding/station-signs.ts'
 
 // Names identify public nodes in the game, NOT exact real sign wording, exit numbers or distances.
-const en:Record<string,string>={
- 'tokyo-marunouchi-central':'Tokyo / Marunouchi', 'tokyo-marunouchi-metro':'Tokyo / Metro','tokyo-keiyo':'Tokyo / Keiyo',
- 'tokyo-yaesu':'Tokyo / Yaesu','otemachi-tozai':'Otemachi','nijubashi-7':'Nijubashimae',
- 'yurakucho-d5':'Yurakucho / D5','yurakucho-unpaid':'Yurakucho','hibiya-unpaid':'Hibiya','ginza-unpaid':'Ginza',
- 'higashi-ginza-unpaid':'Higashi-ginza','toranomon-unpaid':'Toranomon','toranomon-hills-unpaid':'Toranomon Hills',
- gyoko:'Gyoko Passage',oazo:'Marunouchi Oazo','forum-b1':'Tokyo International Forum','hibiya-arcade':'Tokyo Midtown Hibiya',
- 'ginza6-b2':'GINZA SIX B2',yaechika:'Yaechika','midtown-yaesu':'Tokyo Midtown Yaesu',
-}
-function legend(b:Batch,id:string,arrow:'←'|'→'|'↑'|'↶'|'●',ja:string,label:string){
- const key='passage-way:'+id+':'+arrow
- if(!b.kit.has(key))b.kit.sign(key,canvasMap(640,168,(c,w,h)=>{
-   c.fillStyle='#133940';c.fillRect(0,0,w,h);c.fillStyle='#8ee1d1';c.fillRect(0,0,102,h)
-   c.fillStyle='#082b32';c.textAlign='center';c.textBaseline='middle';c.font='bold 76px sans-serif';c.fillText(arrow,50,84)
-   c.textAlign='left';c.fillStyle='#fff'
-   // Fit by changing font size, never by distorting glyphs. Two short rows stay readable in POV.
-   for(const [str,y,preferred] of [[ja,55,53],[label,121,36]] as const){
-     let px=preferred as number
-     do {c.font='bold '+px+'px '+font;if(c.measureText(str).width<w-135)break;px-=1}while(px>16)
-     c.fillText(str,118,y)
-   }
- },true),1)
+// Trilingual text and the owner of each node (station side or public walkway) live in
+// src/wayfinding/labels.ts; each plaque takes the owner's sign style.
+function named(b:Batch,node:string,arrow:Arrow){
+ const key='passage-way:'+node+':'+arrow
+ if(!b.kit.has(key)){
+   const spec=passageSignSpec(node,arrow),{w,h}=signSizes.passage
+   b.kit.sign(key,canvasMap(w,h,(c,cw,ch)=>{paintSign(c,cw,ch,spec)},true),1)
+ }
  b.ownSign(key);return key
-}
-function named(b:Batch,node:string,arrow:'←'|'→'|'↑'|'↶'|'●'){
- const p=passageNodes[node]
- return legend(b,node,arrow,p.station??p.label,en[node]??'Public passage')
 }
 /** Only the topology is verified. This modular cross-passage is an original schematic interior. */
 export function drawPassage(b:Batch,w:Walker,trail:readonly string[]){

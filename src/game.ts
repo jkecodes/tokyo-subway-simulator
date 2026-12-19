@@ -3,6 +3,14 @@ import {endpoints,type ToranomonLanding} from './toranomon/walk.ts'
 import {services as kamataServices,type Face as KamataFace,type Landing as KamataLanding} from './kamata/walk.ts'
 import {virtualWallet} from './fares/adapter.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
+import type {ShibuyaFace} from './shibuya/plan.ts'
+import {parseTarget} from './shibuya/panel.ts'
+export type ShibuyaLanding={shibuya:ShibuyaFace;at:number}
+/** Arrival on another line's platform after a generic complex transfer (station-access/complex.ts). */
+export type ComplexLanding={complex:string;at:number}
+export type Landing={portal:StreetEnd;at:number}|KandaLanding|ShibuyaLanding|ComplexLanding|AzabudaiLanding|ToranomonLanding|KamataLanding
+import {parseComplexTarget} from './station-access/complex-trip.ts'
+import {COMPLEX_RADIUS} from './station-access/complex-plan.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
 import {showAccess} from './station-access/panel.ts'
@@ -12,7 +20,7 @@ import type {Mode} from './simulation.ts'
 export interface Host {
   back:()=>void
   chart:(line:Journey['line'],d:number,dir:Journey['dir'])=>void
-  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding|AzabudaiLanding|ToranomonLanding|KamataLanding)=>void
+  restart:(mode:Mode,plan:Journey,landing?:Landing)=>void
   help:()=>void
   settings:()=>void
   message:(text:string)=>void
@@ -73,7 +81,7 @@ export class Game {
     this.audioContext=audio;this.audio=new RailAudio(audio,this.plan.line)
     this.game=$('#game')
   }
-  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding|AzabudaiLanding|ToranomonLanding|KamataLanding){
+  async open(landing?:Landing){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
@@ -98,9 +106,16 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):'complex' in landing?this.world.enterComplex(landing.complex):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
+  }
+  /** F starts a generic exit or transfer walk only where nothing else at this spot claims F. */
+  private complexOffer(){
+    const w=this.world.walker,c=this.world.complexes
+    if(!w||this.world.surface||this.world.shibuyaFace||this.world.kandaFace||this.world.facilities.active)return false
+    if(w.upper&&w.positionName==='exit-top'&&this.world.streetPortal)return false
+    return c.canExit(w)||(c.canTransfer(w)&&c.nearTransfer(w))
   }
   begin(){
     if(this.abort.signal.aborted)return
@@ -132,6 +147,8 @@ export class Game {
     }
     this.world.kamata?.walk.tick(dt)
     this.world.kanda?.walk.tick(dt)
+    this.world.shibuya?.tick(dt)
+    this.world.complexTrip?.tick(dt)
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
     this.world.stepService(dt*this.rate)
@@ -304,6 +321,15 @@ export class Game {
       const dir=this.game.querySelector<HTMLSelectElement>('[name=kamata-direction]')?.value==='-1'?-1:1
       world.beginKamata(target,lift,target==='JK'?dir:kamataServices[target]?.dir);return
     }
+    if(k.startsWith('fare-')){
+      const w=world.walker,code=world.footStation?.stop.code
+      if(!code||!w?.atReader||w.paid||w.permit||world.surface||world.facilities.active||kanda||world.shibuya||world.complexTrip)return
+      const wallet=world.fares
+      if(k==='fare-machine')wallet.open=!wallet.open
+      else if(wallet.open&&k==='fare-paper')wallet.buy(code,world.course.dir)
+      else if(wallet.open&&k==='fare-charge')wallet.topUp()
+      return
+    }
     if(kanda&&k.startsWith('access-')){
       if(k==='access-tap')kanda.walk.tap()
       if(k==='access-link'){
@@ -312,6 +338,47 @@ export class Game {
           if(i>=0){this.keys.clear();this.host.restart('ride',stationRun(line,i,dest.dir),{kanda:dest.id,at:world.clockNow})}
         }else if(kanda.walk.distance<=.05){kanda.dispose();world.kanda=undefined}
       }
+      return
+    }
+    const trip=world.shibuya
+    if(trip&&k.startsWith('access-')){
+      if(k==='access-tap')trip.tap()
+      if(k==='access-link'){
+        if(trip.phase==='inside'&&trip.target.kind==='face'&&trip.inside.walk.end&&trip.inside.walk.paid){
+          const t=trip.target,line=this.net[t.code],i=line?.stops.findIndex(s=>s.name==='渋谷')
+          if(line&&i!==undefined&&i>=0){this.keys.clear();this.host.restart('ride',stationRun(line,i,t.dir),{shibuya:t.face,at:world.clockNow})}
+        }else if(trip.phase==='inside'&&trip.target.kind==='exit'&&trip.inside.walk.end)trip.toStreet()
+        else if(trip.phase==='street'&&trip.street!.walk.atEnd)trip.reenter()
+        else if(trip.home)world.endShibuya()
+        else if(trip.phase!=='inside')trip.stepBack()
+        else if(trip.inside.walk.distance<=.05)world.endShibuya()
+      }
+      return
+    }
+    const ct=world.complexTrip
+    if(ct&&k.startsWith('access-')){
+      if(k==='access-tap')ct.tap()
+      if(k==='access-link'){
+        if(ct.transferred&&ct.target.kind==='face'){
+          const f=ct.complex.face(ct.target.face)!,line=this.net[f.code],here=world.footStation?.stop
+          const i=here?line?.stops.findIndex(s=>s.name===ct.complex.plan.station&&Math.hypot(s.x-here.x,s.y-here.y)<=COMPLEX_RADIUS):-1
+          if(line&&i!==undefined&&i>=0){this.keys.clear();this.host.restart('ride',stationRun(line,i,f.dir),{complex:f.id,at:world.clockNow})}
+        }else if(ct.phase==='inside'&&ct.target.kind==='exit'&&ct.inside.walk.end)ct.toStreet()
+        else if(ct.phase==='street'&&ct.street!.walk.atEnd&&ct.model?.target)ct.reenter()
+        else if(ct.home)world.endComplex()
+        else if(ct.phase!=='inside')ct.stepBack()
+        else if(ct.inside.walk.distance<=.05)world.endComplex()
+      }
+      return
+    }
+    if(k==='complex-start'||(k==='access-link'&&this.complexOffer())){
+      const target=parseComplexTarget(this.game.querySelector<HTMLSelectElement>('[name=complex-target]')?.value??'')
+      if(target)world.beginComplex(target)
+      return
+    }
+    if(k==='shibuya-start'||(k==='access-link'&&world.shibuyaFace&&!world.walker?.upper&&Math.abs(world.shibuyaOffset)<=2.1)){
+      const target=parseTarget(this.game.querySelector<HTMLSelectElement>('[name=shibuya-target]')?.value??'')
+      if(target)world.beginShibuya(target)
       return
     }
     if(k==='kanda-start'||(k==='access-link'&&world.kandaFace&&!world.walker?.upper)){
@@ -327,7 +394,7 @@ export class Game {
         else toast(tr('停車中、開いたドアの前に立ってください','Stand at an open doorway while the train is stopped'),1800)
         return
       }
-      case 'access-tap':if(!this.world.surface)this.world.walker?.tap();return
+      case 'access-tap':if(!this.world.surface&&!this.world.fares.open)this.world.walker?.tap();return
       case 'access-exterior':world.toggleExteriorView();return
       case 'access-wait':this.world.skipToApproach();return
       case 'access-link':{

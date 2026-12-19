@@ -3,6 +3,7 @@ import {type Course} from '../course.ts'
 import {clamp,position,segment,mix,type Vehicle} from '../lines.ts'
 import {makeTrain,type Train} from '../train/index.ts'
 import {gapAt,isTube} from './way.ts'
+import {opposingBodyClear} from './clearance.ts'
 
 // Snapshot the opposite-direction service spacing once at boarding. Traffic
 // proceeds on the same local simulation clock as the player, including pause
@@ -102,7 +103,8 @@ export class Traffic {
     for(let i=0;i<cars.length;i++){
       const car=cars[i],center=run.at-c.halfTrain+this.other.length*(i+.5)
       const station=c.nearest(center)
-      const separate=c.tunnel(center)&&isTube(c,center)&&(station.layout==='stacked'||Math.abs(station.d-center)>station.half+3)
+      const separate=!opposingBodyClear(c,station,center,this.other.length)||
+        c.tunnel(center)&&isTube(c,center)&&(station.layout==='stacked'||Math.abs(station.d-center)>station.half+3)
       car.visible=!separate&&center<d+355+c.halfTrain&&center>d-180
       if(!car.visible)continue
       seen=true

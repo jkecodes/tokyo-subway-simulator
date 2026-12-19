@@ -26,6 +26,11 @@ export function lightingMode(choice:Preferences['light']):LightMode{
   return hour<dawn-.55||hour>dusk+.58?'night':hour<dawn+.52||hour>dusk-.64?'dusk':'day'
 }
 type Mat=T.MeshStandardMaterial|T.MeshBasicMaterial
+/** Tactile paving and edge lines lie 3–14 mm above the floor; keep them in front of it in depth. */
+export function floorDecal<M extends T.Material>(m:M):M{
+  m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-4
+  return m
+}
 export class Surfaces{
   readonly tile=dim
   private textures=new Set<T.Texture>()
@@ -51,6 +56,9 @@ export class Surfaces{
     this.set('red',new T.MeshBasicMaterial({color:new T.Color(2.8,.065,.02)}))
     this.set('lamp',new T.MeshBasicMaterial({color:new T.Color(3.6,3.56,3.39)}))
     this.set('strip',new T.MeshBasicMaterial({color:new T.Color(1.44,1.5,1.54)}))
+    // Platform edge stone and painted floor lines: millimetres above the floor slab, so
+    // pulled toward the camera in depth to stay drawn down a 200 m platform.
+    this.set('floor-line',floorDecal(new T.MeshStandardMaterial({roughness:.58,metalness:.02})))
     this.set('shadow',new T.MeshBasicMaterial({transparent:true,opacity:.72,depthWrite:false,color:0x050708,map:this.keep(canvasMap(128,128,(ctx,w,h)=>{
       const gr=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2)
       gr.addColorStop(0,'#fff');gr.addColorStop(.44,'#ffffffdc');gr.addColorStop(.8,'#ffffff27');gr.addColorStop(1,'#ffffff00')
@@ -129,7 +137,7 @@ export class Surfaces{
       })
       texture.wrapS=texture.wrapT=T.RepeatWrapping
       this.keep(texture)
-      this.set(bump?'bumps':'ribs',new T.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.04,roughness:.49}))
+      this.set(bump?'bumps':'ribs',floorDecal(new T.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.04,roughness:.49})))
     }
   }
   async load(progress:(value:number)=>void,ginza=false){

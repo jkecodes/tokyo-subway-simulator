@@ -10,6 +10,13 @@ import {publicEnd,atEntrance,entranceOffset,type End as AzabudaiEnd} from '../az
 import {KamataView} from '../kamata/view.ts'
 import {services as kamataServices,faceAt as kamataAt,targets as kamataTargets,type Face as KamataFace} from '../kamata/walk.ts'
 import {KandaView} from '../kanda/view.ts'
+import {shibuyaFaceAt,shibuyaLanding,shibuyaTargets,shibuyaExits,type ShibuyaFace,type ShibuyaTarget,type ShibuyaExit} from '../shibuya/plan.ts'
+import {ShibuyaTrip} from '../shibuya/trip.ts'
+import {terrain} from '../infrastructure/ground.ts'
+import {unzip} from '../city.ts'
+import {lineName} from '../i18n.ts'
+import {shibuyaFaceTowards} from '../shibuya/names.ts'
+import type {StreetTile} from '../streets/geometry.ts'
 import {DoorwayView} from './doorway-view.ts'
 import {Dispatch,rearmSeconds,runPose,approachSeconds,type Run} from '../platform-service/dispatch.ts'
 import {endOfExit} from '../station-access/walker.ts'
@@ -32,7 +39,7 @@ import {Station} from './station.ts'
 import {exterior} from './exterior.ts'
 import {MotionSample} from '../pov/motion.ts'
 import {Film} from './post.ts'
-import {ResolutionPolicy} from './adaptive.ts'
+import {ResolutionPolicy,viewSettings,cameraFov} from './adaptive.ts'
 import {Skyline} from './cityscape.ts'
 import {StreetCorridor} from '../streets/corridor.ts'
 import {Traffic} from './traffic.ts'
@@ -46,15 +53,19 @@ import {portalAt,streetPortals,type StreetData,type StreetEnd} from '../surface-
 import {StreetScene} from '../surface-transfer/streetscape.ts'
 import {AccessScene} from '../station-access/scene.ts'
 import {FacilityControl} from '../station-facilities/controller.ts'
+import {FareWallet,destination,icFare} from '../station-access/fares.ts'
 import {baseCode} from '../through.ts'
+import {ComplexControl} from '../station-access/complex-control.ts'
+import type {ComplexTarget} from '../station-access/complex-trip.ts'
+import {groundOf} from '../station-access/exit-street.ts'
 
 const worldUp=new T.Vector3(0,1,0)
 const len=60
-const viewSettings={passenger:65,cab:68,window:61,exterior:53,front:67,platform:68}
 const skyBlue=new T.Color(0x91b2ca),night=new T.Color(0x17283c),dusk=new T.Color(0xb38f88)
 const dark=new T.Color(0x060910),inside=new T.Color(0x101a23)
 const sunlit=new T.Color(0xfff4e5),sunset=new T.Color(0xffc8a0),moonlit=new T.Color(0x94b6ef)
 export class RailWorld {
+  readonly fares=new FareWallet()
   renderer:T.WebGLRenderer
   film:Film
   scene=new T.Scene()
@@ -211,7 +222,14 @@ export class RailWorld {
     if(this.azabudai)return
     if(this.kanda){const w=this.kanda.walk,r=w.atReader;if(r===undefined)return;const f=w.readers[0]===r?w.from:w.to;return this.atFareGate(faces.find(x=>x.id===f)!.code)}return this.walker?.atReader?this.atFareGate():undefined}
   get fareOptions(){const at=this.readerLocation();return at&&!this.insideFareGate?virtualWallet.usableFrom(at):[]}
-  private crossGate(enter:boolean,code=this.course.line.code,name=this.footStation?.stop.name){const st=this.atFareGate(code,name);if(!st)return false;const r=virtualWallet.cross(enter,st,this.fareMedium);if(r.ok)this.fareMedium='auto';if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400);return r.ok}
+  private crossGate(enter:boolean,code=this.course.line.code,name=this.footStation?.stop.name){const st=this.atFareGate(code,name);if(!st)return false;
+    // The explicitly funded p8 two-stop practice ticket is a separate payment medium.
+    // Use exactly one wallet per crossing. Outside its two-station product, fail closed.
+    const publicCode=this.net[code]?.stops.find(s=>s.name===name)?.code
+    if(this.fares.riding){if(enter||!publicCode||![this.fares.riding.from,this.fares.riding.to].includes(publicCode))return false;this.fares.cross(publicCode,this.course.dir,false);return true}
+    if(enter&&publicCode&&this.fareMedium==='auto'&&!virtualWallet.usableFrom(st).length&&
+      destination(publicCode,this.course.dir)&&(this.fares.ticket?.from===publicCode||this.fares.ic>=icFare)){this.fares.cross(publicCode,this.course.dir,true);return !!this.fares.riding}
+    const r=virtualWallet.cross(enter,st,this.fareMedium);if(r.ok)this.fareMedium='auto';if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400);return r.ok}
   get extraFare(){const at=this.readerLocation();return at&&this.insideFareGate?virtualWallet.adjustmentDue(at):0}
   payExtraFare(){const at=this.readerLocation();if(!at||!this.extraFare)return;const r=virtualWallet.adjust(at);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400)}
   private accessScene?:AccessScene
@@ -268,7 +286,7 @@ export class RailWorld {
   beginKanda(to:string,mode:Access='stairs'){
     const from=this.kandaFace,w=this.walker
     if(!this.onPlatform||!from||!w||w.upper||!w.paid||this.kanda||Math.abs(this.kandaOffset)>2.1||!faces.some(f=>f.id===to)||to===from)return false
-    this.kanda=new KandaView(from,to as Face,mode);this.kanda.walk.onCross=(enter,face)=>this.crossGate(enter,faces.find(f=>f.id===face)!.code);return true
+    this.kanda=new KandaView(from,to as Face,mode);this.kanda.walk.onCross=(enter,i)=>this.crossGate(enter,faces.find(f=>f.id===(i===0?from:to))!.code);return true
   }
   enterKanda(face:Face){
     const st=this.sim.current
@@ -276,6 +294,66 @@ export class RailWorld {
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
     this.makeFootWalker(st,landingD(this.course,st,face),near+(far-near)*.55,near,far)
+    return true
+  }
+  shibuya?:ShibuyaTrip
+  private shibuyaD=0
+  private shibuyaCells?:Record<string,StreetTile>
+  get shibuyaFace(){return this.footStation&&shibuyaFaceAt(this.footStation.stop.name,this.course.line.code,this.course.dir)}
+  get shibuyaOffset(){return this.shibuyaD-(this.walker?.d??0)}
+  /** Leave the platform for a mapped Shibuya route: same gate rules as the platform walker. */
+  beginShibuya(target:ShibuyaTarget){
+    const from=this.shibuyaFace,w=this.walker,st=this.footStation
+    if(!this.onPlatform||!from||!w||!st||w.upper||!w.paid||this.shibuya||this.kanda||Math.abs(this.shibuyaOffset)>2.1)return false
+    if(!shibuyaTargets(from).some(t=>JSON.stringify(t)===JSON.stringify(target)))return false
+    const exitLabel=(e:ShibuyaExit)=>{const x=shibuyaExits.find(q=>q.id===e)!;return {ja:x.place,en:x.placeEn}}
+    this.shibuya=new ShibuyaTrip(from,target,{
+      platforms:entranceSurvey(st.stop)?.platforms??[],cells:this.shibuyaCells,ground:(x,z)=>terrain?.at(x,z)??null,
+      onCross:entering=>this.crossGate(entering),
+      label:t=>t.kind==='face'
+        ?{ja:lineName(t.code)+'　'+shibuyaFaceTowards(t.face)+'方面',en:lineName(t.code)+' · for '+shibuyaFaceTowards(t.face,true),accent:this.net[t.code]?.color??'#888888'}
+        :{ja:tr('出口 ','Exit ','出口 ')+t.exit+'　'+exitLabel(t.exit).ja,en:'Exit '+t.exit+' · '+exitLabel(t.exit).en,accent:'#d8a23a'},
+      exitLabel,light:this.day,
+    })
+    if(target.kind==='exit')void this.prepareShibuyaStreet()
+    return true
+  }
+  private async prepareShibuyaStreet(){
+    if(this.shibuyaCells){if(this.shibuya)this.shibuya.cells=this.shibuyaCells;return}
+    try{
+      const cells=JSON.parse(new TextDecoder().decode(await unzip('/data/urban/-3_1.bin'))) as Record<string,StreetTile>
+      if(this.closed)return
+      this.shibuyaCells=cells;if(this.shibuya)this.shibuya.cells=cells
+    }catch{/* the panel keeps reporting that the street is loading */}
+  }
+  /** Back on the original platform after a street excursion: same train, same walker. */
+  endShibuya(){const t=this.shibuya;if(!t)return;t.dispose();this.shibuya=undefined;this.accessScene?.update(this.walker!)}
+  enterShibuya(face:ShibuyaFace){
+    const st=this.sim.current
+    if(shibuyaFaceAt(st.stop.name,this.course.line.code,this.course.dir)!==face)return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    this.makeFootWalker(st,shibuyaLanding(this.course,st,face),near+(far-near)*.55,near,far)
+    return true
+  }
+  /** Generic station complex: real exits from the unpaid concourse, transfers from the platform. */
+  readonly complexes=new ComplexControl()
+  get complexTrip(){return this.complexes.trip}
+  beginComplex(target:ComplexTarget){
+    const w=this.walker,st=this.footStation,c=this.complexes.complex
+    if(!this.onPlatform||!w||!st||!c||this.shibuya||this.kanda||this.surface||this.facilities.active)return false
+    return this.complexes.begin(target,w,{...ComplexControl.signs(this.net,c),onCross:(entering,line)=>this.crossGate(entering,c.plan.faces.find(f=>f.line===line)?.code??this.course.line.code),
+      ground:groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0),light:this.day})
+  }
+  /** Back where the trip started (concourse or platform): same train, same walker. */
+  endComplex(){this.complexes.end();if(this.walker)this.accessScene?.update(this.walker)}
+  /** Arrive on another line's platform after a generic transfer walk. */
+  enterComplex(face:string){
+    const st=this.sim.current
+    if(this.complexes.faceIdAt(this.course,st)!==face)return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    this.makeFootWalker(st,this.complexes.landing(this.course,st),near+(far-near)*.55,near,far)
     return true
   }
   surface?:StreetScene
@@ -497,6 +575,8 @@ export class RailWorld {
     if(this.azabudai){this.azabudai.look+=dx*.00435;this.azabudai.pitch=clamp(this.azabudai.pitch+dy*.0038,-1.18,1.18);return}
     if(this.toranomon){this.toranomon.look+=dx*.00435;this.toranomon.pitch=clamp(this.toranomon.pitch+dy*.0038,-1.18,1.18);return}
     if(this.kamata){this.kamata.look+=dx*.00435;this.kamata.pitch=clamp(this.kamata.pitch+dy*.0038,-1.18,1.18);return}
+    if(this.shibuya){const v=this.shibuya.current;v.look+=dx*.00435;v.pitch=clamp(v.pitch+dy*.0038,-1.18,1.18);return}
+    if(this.complexTrip){const v=this.complexTrip.current;v.look+=dx*.00435;v.pitch=clamp(v.pitch+dy*.0038,-1.18,1.18);return}
     if(this.kanda){this.kanda.look+=dx*.00435;this.kanda.pitch=clamp(this.kanda.pitch+dy*.0038,-1.18,1.18);return}
     if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     // All first-person views turn fully; exterior collision-aware orbit has its own limits.
@@ -535,10 +615,12 @@ export class RailWorld {
     const site=streetViewpoint(st.stop.name),mapped=site&&entranceSurvey(st.stop)?.exits.find(e=>e.node===site.node)
     this.entrance=site&&mapped?{site,x:mapped.xy[0],z:mapped.xy[1]}:undefined
     const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
+    const sface=this.shibuyaFace;if(sface)this.shibuyaD=shibuyaLanding(c,st,sface)
+    this.fares.open=false
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),this.toraEnd?undefined:passageStart(st.stop.name,baseCode(c.line.code)))
-    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop);this.accessScene.update(w)
+    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop,this.day,st);this.accessScene.update(w)
     w.onCross=enter=>this.crossGate(enter);this.ticketBank?.dispose();this.ticketBank=new TicketBank(this.scene,c,st,w)
-    void this.prepareStreet();return w
+    void this.prepareStreet();void this.complexes.prepare(this.net,c,st);return w
   }
   /** Enter only the destination's public stair landing after walking its full street approach.
    * Never spawn the player on a train or past a gate. */
@@ -557,6 +639,8 @@ export class RailWorld {
     if(this.azabudai){this.azabudai.move(forward,across);return false}
     if(this.toranomon){this.toranomon.walk.move(forward);this.toranomon.look-=across*.48;return false}
     if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=across*.48;return false}
+    if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=across*.48;return false}
+    if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=across*.48;return false}
     if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
@@ -788,7 +872,7 @@ export class RailWorld {
     const a=t.cars[this.listenerCar]
     const camera=this.camera,mode=this.mode
     const small=Math.max(0,1.28-camera.aspect)
-    camera.fov=clamp(viewSettings[mode]+this.fov+small*17,25,92)
+    camera.fov=cameraFov(viewSettings[mode]+this.fov,camera.aspect)
     camera.updateProjectionMatrix()
     const face=sim.stopped?sim.current.side:mix(sim.current.side,sim.target.side,smoothstep(.24,.76,sim.progress))
     const turn=this.rot.x
@@ -964,6 +1048,8 @@ export class RailWorld {
     if(this.azabudai&&this.onPlatform){this.azabudai.render(this.renderer,this.camera.aspect);return}
     if(this.toranomon&&this.onPlatform){this.toranomon.render(this.renderer,this.camera.aspect);return}
     if(this.kamata&&this.onPlatform){this.kamata.render(this.renderer,this.camera.aspect);return}
+    if(this.shibuya&&this.onPlatform){this.shibuya.current.render(this.renderer,this.camera.aspect);return}
+    if(this.complexTrip&&this.onPlatform){this.complexTrip.current.render(this.renderer,this.camera.aspect);return}
     if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
@@ -978,7 +1064,7 @@ export class RailWorld {
   dispose(){
     this.ticketBank?.dispose();this.ticketBank=undefined
     if(this.closed)return
-    this.kamata?.dispose();this.toranomon?.dispose();this.azabudai?.dispose();this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.kamata?.dispose();this.toranomon?.dispose();this.azabudai?.dispose();this.kanda?.dispose();this.shibuya?.dispose();this.complexes.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()

@@ -2,13 +2,17 @@ import {kandaFace} from './station-realism/kanda.ts'
 import {loadInfrastructure,terrain,alignmentAt,type RouteAdditions} from './infrastructure/ground.ts'
 import {coverZones, structureAt, type StructureRun, type StructureTable} from './trackStructures.ts'
 import {reviewedStop} from './station-access/topology.ts'
+import {layoutStops} from './station-access/platform-layouts.ts'
 import {loadStationAtlas,stationSurvey} from './station-access/atlas.ts'
 import {privateCoverZones} from './private-rail/cover.ts'
+import {shibuyaLevels} from './shibuya/levels.ts'
 import {clamp, mix, segment, type Dir, type Line, type Point, type Stop} from './lines.ts'
 
 export interface TrackStop {
   d:number;i:number;side:Dir;src:number;span?:number;width?:number;level?:string
   layout?:'side'|'island'|'stacked'|'twin';platform?:string
+  /** Platform side set by the layout survey (station-access/platform-layouts.ts), not the course data. */
+  relaid?:boolean
   ground?:number;railZ?:number;platformDepth?:number;elevationSource?:'toei'|'shared'|'published'|'model'
 }
 export type Platform = TrackStop & {stop:Stop; index:number; half:number; outside:boolean; edge:number}
@@ -84,7 +88,7 @@ export class Course {
     this.line=line;this.dir=dir
     const input=tracks[line.code][dir>0?0:1]
     const zones=privateCoverZones(line.code,line.length,dir,input.zones)
-    const data=this.track=zones===input.zones?input:{...input,zones}
+    const data=this.track=shibuyaLevels(line,tracks,zones===input.zones?input:{...input,zones})
     this.length=data.stops.at(-1)!.d
     this.halfTrain=line.train.count*line.train.length/2
     this.lengthOfCar=line.train.length
@@ -133,7 +137,7 @@ export class Course {
       guide=Math.min(Math.sqrt((guide/3.6)**2+1.18*STEP)*3.6,upper)
       signs[i]=guide
     }
-    this.stations=data.stops.map((original,index)=>{
+    this.stations=layoutStops(line,dir,tracks,data.stops).map((original,index)=>{
       const stop=line.stops[original.i]
       const base=reviewedStop(original,stop.code,stationSurvey(stop),d=>this.frame(d))
       const face=kandaFace(stop.code,dir)

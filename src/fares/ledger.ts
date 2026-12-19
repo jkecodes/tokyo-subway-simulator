@@ -1,3 +1,4 @@
+import {icFare} from '../station-access/fares.ts'
 /** Single player's in-memory game credits. No currency, payment services or PII. */
 export interface FareStop {line:string;operator:string;station:string;metres:number}
 export interface Leg {origin:FareStop;destination:FareStop}
@@ -11,6 +12,9 @@ export const topUps=[500,1000,2000,5000]
 /** Simulated fare, not published tariff or kilometrage. At unsupported cross-line destinations
  * IC falls back to the medium game fare rather than subtracting unrelated line coordinates. */
 export function gameFare(a:FareStop,b:FareStop){if(equal(a,b))return 0;if(a.line!==b.line)return 260;const km=Math.abs(a.metres-b.metres)/1000;return km<=6?180:km<=11?210:km<=19?260:km<=27?300:330}
+// The verified p8 short sector has its own IC tariff; paper tickets retain gameFare.
+export function icCost(a:FareStop,b:FareStop){return a.line==='G'&&b.line==='G'&&a.operator===b.operator&&
+  ([a.station,b.station].sort().join('/')==='新橋/銀座')?icFare:gameFare(a,b)}
 export interface SeatContext {run:string;line:string;position:number;carClass:'commuter'|'free'|'reserved';seat:string;occupied:boolean}
 export class FareLedger{
   cash:number;ic:number;private sequence=0;readonly tickets=new Map<string,Coupon>()
@@ -40,10 +44,10 @@ export class FareLedger{
       if(this.ic<180)return no('funds');this.admitted={type:'ic',origin:{...at}};return yes}
     const j=this.admitted;if(!j)return no('wrong-gate')
     if(j.type==='paper'){const t=this.tickets.get(j.ticket);if(!t||t.state!=='entered')return no('used');if(equal(t.product.origin,at)){t.state='unused'}else if(equal(t.product.destination,at)){t.state='used'}else return no('wrong-gate')}
-    if(j.type==='ic'){const cost=gameFare(j.origin,at);if(this.ic<cost)return no('funds');this.ic-=cost}
+    if(j.type==='ic'){const cost=icCost(j.origin,at);if(this.ic<cost)return no('funds');this.ic-=cost}
     this.admitted=undefined;return yes
   }
-  adjustmentDue(at:FareStop){const j=this.admitted;return j?.type==='ic'?Math.max(0,gameFare(j.origin,at)-this.ic):0}
+  adjustmentDue(at:FareStop){const j=this.admitted;return j?.type==='ic'?Math.max(0,icCost(j.origin,at)-this.ic):0}
   adjust(at:FareStop):Decision{const due=this.adjustmentDue(at);if(!due)return no('invalid');if(this.cash<due)return no('funds');this.cash-=due;this.ic+=due;return yes}
   canSit(s:SeatContext):boolean{if(s.occupied)return false;if(s.carClass==='commuter')return true
     const j=this.admitted,t=j?.type==='paper'?this.tickets.get(j.ticket):undefined;if(!t||t.state!=='entered')return false

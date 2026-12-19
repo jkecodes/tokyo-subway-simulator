@@ -5,7 +5,8 @@ import type {PerspectiveCamera} from 'three'
 import {displayCode} from '../identity.ts'
 import {stationName,tr} from '../i18n.ts'
 export type Place={x:number;z:number}
-export type Mark=Place&{name:string}
+/** `short` is what the inset may print instead when the full name has no free spot (QA #7). */
+export type Mark=Place&{name:string;short?:string}
 type Street={camera:PerspectiveCamera;walk:{start:string;pts:readonly (readonly [number,number])[];distance:number;length:number}}
 // Optional interfaces allow this independent branch to use station/transfer scenes when installed.
 type Vertical={id:'platform-lift'|'A5-lift'|'A6-escalators';floor:0|1;phase:string;aboard:boolean;car:number;s:number;level:number}
@@ -80,7 +81,7 @@ export function currentMap(s:PositionSource){
     if(at.level&&zone==='platform')caption+=' '+at.level
     if(w&&w.positionName!=='public-passage'){
       // Mark the walker's actual simulated stair foot. Not a surveyed station floor plan.
-      const p=c.place(w.stair.d,w.stair.x);marks.push({...p,name:tr('ホーム階段','Platform stairs','月台樓梯')})
+      const p=c.place(w.stair.d,w.stair.x);marks.push({...p,name:tr('ホーム階段','Platform stairs','月台樓梯'),short:tr('階段','Stairs','樓梯')})
     }else if(w?.positionName==='public-passage'&&w.passageLabel)caption+=' · '+w.passageLabel
     if(!w?.upper){
       for(let dist=at.d-at.half;dist<at.d+at.half;dist+=6)path.push(c.frame(dist))

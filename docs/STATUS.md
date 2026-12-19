@@ -10,6 +10,38 @@ Test only `codex/tokyo-commerce-ticket-integrated`. Combines the two complete Hi
 Originally on `codex/tokyo-azabudai-hills-link`: [sources, player directions, validation and screenshots](station-commerce/azabudai.md). H05 exit 5 ↔ N05 exit 4 via the public district route; distinct rail stations, no fare-transfer implication. Developer tested 367/367, production build and both actual walks/reboardings. **Muse:** independently try both directions with separate gate taps and waiting, view the destination concourse with HUD hidden, and distinguish the illustrative gallery/grade from surveyed building interiors. Not released to main; not an independent acceptance.
 
 **This is the simulator, not a release or an instruction to merge.** Historical basis for the prior independent Muse retest: `codex/tokyo-muse-retest-integrated`. The previous visual candidate was `codex/tokyo-visual-fidelity@a150cdc0814586188bfae75ad94d02d8716476fb`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
+## Claude 第三輪 · 直通站名牌／出口／站體／導引（2026-12-18，待 Muse QA）
+
+分支 `claude/station-signs-exits-p3`，從 `fix/dot-tickets-p2@8e806fd` 開出。程式提交 `d79914410da35db4b932096b9c43510aad3eca4c`（本段 STATUS 是下一個提交；QA 請以 `git rev-parse HEAD` 核對推送後的完整 SHA）。npm test 391/391（撤回出口後；基準 370 加 21 項新測試），npm run build 成功，仍有大檔警告。未改 main、未關 issue。
+
+- **#5 直通站站名牌：** 站名牌在直通站並列兩線站號（遊戲照既有規則顯示虛構線名，渋谷 Z01+DT01 顯示為 ST01+DN01、F16+TQ01 顯示為 MJ16+YM01），方向牌寫跨線終點加「直通」標，日英繁中三語。完成渋谷、目黒（MG/N/I）、中野、西船橋、綾瀬；和光市與押上只有方向牌（對方線不在資料內）；中目黒改為只轉乘、不直通（日比谷↔東橫直通 2013-03-15 已停，見 p8 段）；東橫方向牌寫「横浜方面」，因資料終點是横浜不是元町・中華街。[說明](stations/through-signs.md)
+- **#6 出口：已撤回。** JKE 實玩：出口仍是同一條模板樓梯，柵欄外加的假樓梯與懸空出口建築底下沒有地形，看起來像走進異世界，且疑似造成車站與軌道穿模。整段出口改動（樓梯井封蓋、出口通道、假樓梯、出口建築）已 revert；改為照真實結構重做渋谷（見下一段）。
+- **#6 站體：** 牆、柱、天花、照明、標示底依站／事業者區分；銀座、新橋、渋谷 18 個月台細做，其餘 890 個依 Metro／都營／JR／東急／私鐵分組，無通用材質。全部沿用既有 12 種原創程序材質。[說明](stations/station-finishes.md)
+- **導引與標示：** 新增共用標示系統 `src/wayfinding/`，出口編號、のりかえ、方向牌、站名牌同一套版面、依事業者配色；站名牌與方向牌顏色也改由此系統提供。三語排版檢查 27,793 列、311 列換行、0 列溢出（以估算字寬測，非實際瀏覽器）。[說明](wayfinding-signs.md)
+- **未變更：** 碰撞、閘門、月台邊緣、車門、樓梯步行邏輯與票價金額（walker、fares、topology、passages、geometry、furniture 皆未改）。
+
+**未完成，誠實列出：**
+- 沒有任何截圖：這個環境沒有可用的 Chromium，桌面／手機遊玩、渋谷站名牌、三站出口與站體前後對照、售票機 G08↔G09 回歸（`node scripts/passenger/walk-browser.mjs --tickets --reboard-after-walk`，加 `--left`、`--paper-trip`）都**沒有跑**，需要 Muse 用瀏覽器實測。
+- 顏色、版面、出口建築位置都沒人用眼睛看過，需要調整。出口建築放在遊戲樓梯上方，不是實際出口位置，有路網地形處可能落在車道或與建物重疊。
+- 月台下半部 platformExit 看板還沒改用新標示系統（`src/scene/signs.ts` 內舊版）；月台內出口編號只有 蔵前 A4/A6 有實測資料。
+- 低畫質設定不會減少新增的天花構件；手機效能未量測。
+- 材質與配色是原創詮釋，不是實地測量。
+
+## Dot 第二輪 · 跨站票務（2026-12-18）
+
+提交 2881348f7acf927076570b9f6d37d3dae02903d5。新橋 G08 ↔ 銀座 G09 兩方向各測 IC、普通券，Windows Chrome 600×410 英文，低畫質、硬體加速。4/4 通過。從原站下車、步行出閘、加值購票、再進站、返回月台、J 快轉等待下一班、步行登車、搭至對站、下車步行出閘。IC 案例先以普通券同站進出再刷 IC 進站。出站後顯示[扣款 ¥178、餘額 ¥822](qa-tickets/ic-exit.png)或[回收普通券](qa-tickets/paper-exit.png)，紙票案例 IC 維持 ¥1,000。控制模擬步進，使用模擬班次。npm test 370/370，npm run build 成功，仍有大檔警告。
+
+沿用第一輪環境，執行 node scripts/passenger/walk-browser.mjs --tickets --reboard-after-walk。加 --left 從新橋出發，預設銀座。加 --paper-trip 使用普通券搭車。未擴充其他區間、指定席或實體機台，日文繁中仍待實測。
+
+## Dot 接手第一輪 · 2026-12-18
+
+從 codex/tokyo-kamata-surface-geography（aa655b4e2219237eed10d834d7ae7b685d4d06d7）另開 codex/tokyo-dot-tickets。測試提交 bdb727a0cd41075991f234eebe2a98521c8fc53a。未合併其他本機分支。
+
+- 銀座線 G08 新橋往 G09 銀座及反向，乘客下車後沿樓梯刷出閘，在閘外讀卡區選「售票機」。可買成人普通券或加值，關閉面板後 E 使用 IC，已購票則優先插票。通過閘線才使用車票。依[東京 Metro 公布區間](https://www.tokyometro.jp/info/files/20260414_jp.pdf)及[普通券表](https://www.tokyometro.jp/ticket/types/regular/index.html)，普通券 ¥180，IC 到對站出閘扣 ¥178。
+- 每場練習金 ¥2,000、每次加值 ¥1,000 為遊戲設定。保留免費遊玩，其他站出閘結束練習、不推算票價。售票機為三語 HUD，未建模實際機台位置。無真實交易、跨場存檔、補票或退票。此版本未提供新幹線或特急劃位，沒有發售未實作班次的票。[指定席使用規則](https://www.jreast.co.jp/ryokaku/02_hen/04_syo/07_setsu/)留待有可核對的車次與座位資料時套用。
+- npm test 370/370，npm run build 成功（既有大檔警告）。npm run dev 後設定 PORT、CHROME、HARDWARE=1，可選 CAPTURE_DIR。執行 node scripts/passenger/walk-browser.mjs --tickets --left（[新橋](qa-tickets/shimbashi.png)）與不加 --left（[銀座](qa-tickets/ginza.png)）。Windows Chrome 600×410，英文，原材質低畫質，控制模擬步進。兩端皆驗證出閘、加值、購票、插票進站、原站出閘及 IC 再進站。跨站扣款及不重複扣款只做單元測試，尚未連續乘車跨站實測，日文及繁中畫面未驗。
+
+**This is the simulator, not a release or an instruction to merge.** Current candidate for the next independent Muse retest: `codex/tokyo-muse-retest-integrated`. The previous visual candidate was `codex/tokyo-visual-fidelity@a150cdc0814586188bfae75ad94d02d8716476fb`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
 
 ## Independent Muse findings vs. the new candidate
 
@@ -192,3 +224,42 @@ Report format (one row per reproducible result):
 - JR 蒲田 ↔ 京急蒲田：是兩座車站；東口到京急西口的公共街道約 **787.8 m**，另加站內步行。在去程走西口手扶梯路徑、回程實搭西口電梯。
 - Chromium 實走上述六個方向：從原生地圖選車、下車、走到另一條線的月台、等車，最後從開啟的車門再上車；六向通過。日／英桌面與繁中手機寬度的站點選單均通過。**371/371** 測試、正式建置通過。
 - 這是開發端驗收，不是 Muse 簽核。室內位置、材質、階數及京急使用的下層月台為示意，沒有宣稱完整無障礙；沒有新增未實作的京急本線列車。[手動驗收與來源](kamata-transfer.md) · [各方向數據](qa/kamata-transfer-results.json) · [遊戲畫面](images/kamata-transfer-verified.webp)。
+### Shibuya first milestone (branch `claude/p4-shibuya`)
+- **B3 ↔ B5 transfer.** A walk links the B3 Hanzomon/Den-en-toshi island with the B5 Fukutoshin/Toyoko platforms through the B4 passage. It stays in the paid area, with no gate.
+- **Exits.** Exits A8 (Hachiko gate) and A6b (Dogenzaka gate) each cross one IC reader. A mapped street walk A8 → A6b runs on DEM terrain, with real-footprint headhouses.
+- **Clipping fix.** Fixed at Z01, F16 and FT: the tube-end liner and opposing cars no longer cut through. A geometric envelope test fails if it comes back. DT, TQ and ZD now share the rail height of Z and F at the station.
+- **Finishes.** Only G01's white is sourced. B3/B5 finishes are neutral placeholders marked unverified.
+- **Not done.** G01 transfer, other exits, the TQ/FT course platform alignment (about 20–50 m off OSM), and browser screenshots.
+- Sources and unknowns: [stations/shibuya-real.md](stations/shibuya-real.md).
+- 程式 SHA `e73e0f2c286488cf027b092d6ec65dd2d2df39f2`（基於 `449bc3e`）；npm test 408/408、build 成功；本環境沒有瀏覽器，未實玩截圖。**待 Muse QA**：渋谷 B3↔B5 步行轉乘、A8／A6b 出口與地面街道、Z/F/FT/DT/TQ 經過渋谷不再穿模、G08↔G09 售票機回歸。
+
+### 隧道口地面穿模修正（branch `claude/p5-portals`，基於 `claude/p4-shibuya`）
+- 原因：地形是 64 m 網格，只在明挖段每 20 m 壓低地面，跨隧道口的三角形把地面拉回軌道上方，列車進出地下時穿過地面。**原本就有**（8e806fd 已有 521 個隧道口地面高過軌面，43 個高過車頂）；渋谷調高程只多了代官山 TQ02 下行一處。
+- 修正：隧道口附近地形細分成 4 m，軌道帶上不准有地面；明挖段加擋土牆、隧道口洞門、薄覆土段加頂板。新測試逐 1 m 檢查開放側 150 m。
+- 程式 SHA `a6648e05a4d62d10e1131a3802f93ae7ea810846`；npm test 412/412、build 成功；未實玩截圖。**待 Muse QA**：日比谷線中目黒→恵比寿、北千住附近、東橫代官山、田園都市 DT18 一帶的隧道口。
+- 未做：placeholder 平坦路線（IN、SW、KA、OT、KM、AP）與 ZD 田園都市段沒有洞門；圓形隧道口對向列車仍會穿過最前幾圈襯砌（M、Y、DT、ZD、JJ、JZ、JD，原本就有）。
+
+### 月台型式照 Wikipedia（branch `claude/p6-platform-layouts`，基於 `claude/p5-portals`）
+- 資料：docs/stations/layouts/*.csv，逐站引用 ja.wikipedia（2025-04 存檔版），898 站已查（第二輪補完；只有世田谷 SG05 查不到）。重產：`node scripts/stations/build-layouts.mjs`。
+- 套用：島式／相對式依資料改正（820 個方向別停車點）；順便修好 JR／私鐵反方向一律畫成島式、直通路線反方向島／相對對調的舊錯。赤坂見附、桜新町改為上下層。
+- 程式 SHA `0b06cafda5f37e995d0104eaced1a041d999336d`；npm test 446/446、build 成功；未實玩截圖。**待 Muse QA**：赤坂見附 G/M、霞ケ関 M15、小竹向原 Y/F、神谷町 H05、恵比寿／目黒 JK、二子玉川 DT。
+- 仍簡化：多島式站只畫一座島、頭端式沒有車擋、單線站仍有兩條軌、通過線沒畫；二子玉川／溝の口等軌距不均站端仍有舊穿模。完整清單見 docs/stations/platform-layouts.md。
+
+### 出口・街道・轉乘（branch `claude/p7-exits`，基於 `claude/p6-platform-layouts`）
+- 所有站（渋谷、神田除外，保留原手作）：出站後在非付費區選真實出口，走到出口實際座標，上樓到街道（GSI DEM 地形、面向外），沿 OSM／底圖人行道走到同站另一出口再下樓。出口連到建物／地下街／他站時，誠實標示「內部未實作」並停止。
+- 資料：docs/stations/exits/（exits.csv 2,656 列、transfers.csv 292 列、research.json、build.py；說明見其 README）已提交 → `node scripts/stations/build-exits.mjs` 產生 src/station-access/exits.generated.ts。
+- 出口（實際資料）：**417 站有出口步行**、**2,014 個有座標的出口**（1,290 有編號、724 為無 ref 的 OSM 節點；740 個低可信度標「要確認」）；只有 54 個有研究補的名稱／去向。另有 225 站的 592 列沒有座標，不能走、不猜位置。
+- 轉乘（實際資料）：148 個多線站、2,952 個方向別月台間轉乘；**有出處的版面路線 18**（表参道、赤坂見附、九段下），**轉乘表 2,934**，**示意 0**；付費區內 1,860、經兩道閘門 1,092；392 個（規則預設 low 或註明 verify）標「要確認」。轉乘表的 paid 覆寫示意預設；轉乘只用兩條線自己的閘門與連絡，不借第三條線。到不同名車站的 9 列（有楽町→日比谷 等）只保留參考、未做站外步行；遊戲沒有的路線 14 列（東京モノレール 等）捨棄並註記。
+- 程式 SHA `c9656a1f80114956c554d37b824abb8917fb5f02`；npm test 458/458、build 成功；**沒有瀏覽器，未實玩、未截圖**。**待 Muse QA**：表参道出口與 G↔Z／G↔C 轉乘、赤坂見附 G↔M、九段下 Z↔S／T、新橋 G↔A（經兩閘門）與地下街出口 7、任意站出口上街；渋谷／神田／蔵前／銀座回歸。
+- 仍簡化／缺口：592 個出口沒有座標；多數出口 connects_to 未知（當作上街）；站內通道為示意（只有兩端位置真實）；街道建物只有 urban pack 範圍有，其他只有街道線；Metro↔Toei 不在東京 Metro 改札外清單者預設 paid（low）。完整說明見 docs/stations/exits-system.md。
+
+### Muse P2 收尾（branch `claude/p8-qa-polish`，基於 `claude/p7-exits`）
+- 依 Muse 對 646de8e 的 QA（P0/P1 無）的 P2 與未確認項目做。沒有從 646de8e 開分支，因為那版含已撤回的出口，也缺 p4–p7。
+- **P2-1 出口頂端街道感：** 出口樓梯頂端與街道共用同一份街道、地形和出口建築資料；有天空和日光（夜間是街燈）照下樓梯。出口建築分五種型式，依站、事業者和街寬決定：玻璃雨棚 556、混凝土箱 358、開放樓梯 485、車站大門 603、建築物入口 9；每種另有 4 個變體，事業者各用自己的材質。站內步行的出口頂端牆後也看得到往地面的樓梯和天空（只是外觀，不能走）。
+- **P2-2 目黒月台地板：** 找到兩個原因。(1) 地板 UV 沿整條路線累加，到 21–26 km 處超過半精度上限，低精度 GPU 會變成一整片反光的單色，最可能就是 QA 看到的「水面」；已改成每段只留小數部分。(2) 引導步行畫面的月台原本沒有貼圖，現在加上石材地板、點字磚和邊線。手機與桌面都有測試覆蓋。
+- **中目黒：** 查證日比谷↔東橫直通已在 2013-03-15 停止，所以不加直通資料和跨線方向牌。改照實際：站名牌各線只標自己的站號（EB01／YM03），對面月台標「對面月台轉乘」，軌道編號 1–4，2 號線為降車專用，整站用東急風格。
+- **小地圖（#7 殘留）：** 標籤、方向箭頭、N 和 20 m 比例尺先算位置再畫，不再重疊；放不下時改用短稱，再放不下就不畫。測試涵蓋全部車站、三語、桌面和手機尺寸。
+- **渋谷 F 往橫濱月台：** 方向牌原本只寫「横浜 方面」，改成「代官山・横浜 方面」並加直通標。同一規則也改到目黒、中野、西船橋、綾瀬、渋谷 DT 的直通方向牌。
+- 程式 SHA `ac48a3cfab4eddbfc0ca79d08a4b1533a9841f51`；npm test 537/537、build 成功；**截圖 0 張**（本環境沒有瀏覽器），實玩交給 Muse。
+- **待 Muse QA：** 銀座 A9／A3 與渋谷 A8／A6b 出口頂端（白天和夜間）；目黒月台在 390×844 與桌面，含從 N/I 方向進站；中目黒站名牌和方向牌；小地圖三語；渋谷 F 往橫濱方向牌。另需回歸：售票機 G08↔G09、#5 站名牌、#6 五站站體。
+- **未解決：** 四ツ谷 1、赤坂見附 C/D、目黒兩個 OSM 出口附近，隧道頂高出地面（軌道高程問題）；83 個出口的道路寬度是估計值；建築物入口型只有 9 個；手機效能沒量過。

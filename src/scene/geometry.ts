@@ -98,6 +98,13 @@ export class Batch{
     let buf=this.meshes.get(key)
     if(!buf){buf={p:[],uv:[],c:[],i:[]};this.meshes.set(key,buf)}
     const rgb=new T.Color(color),parts=Math.ceil((b-a)/step),span=points.length
+    // V is metres along the line, so it reaches tens of thousands of tiles kilometres
+    // from a course's start (目黒 on the 南北/三田 through routes: d≈26 km, a 0.304 m tactile
+    // tile → v≈87 000, past the half-float limit of 65 504; the 2.12 m granite floor → v≈12 500,
+    // where a half float steps by 8 whole tiles). Reduced-precision texture coordinates then
+    // sample one texel for the whole floor. Drop whole tiles only: the fraction of d/tile, and
+    // so every seam with the neighbouring batch, is unchanged.
+    const origin=Math.floor(a/tile)
     const diffs=[0]
     for(let j=1;j<span;j++)diffs[j]=diffs[j-1]+Math.hypot(points[j][0]-points[j-1][0],points[j][1]-points[j-1][1])
     for(let i=0;i<=parts;i++){
@@ -109,10 +116,40 @@ export class Batch{
         const brightness=(k??1)*(lum?lum(d,x,y):1)
         buf.p.push(p.x-p.dz*x,p.y+y,p.z+p.dx*x)
         buf.c.push(rgb.r*brightness,rgb.g*brightness,rgb.b*brightness)
-        buf.uv.push(diffs[j]/tile,d/tile)
+        buf.uv.push(diffs[j]/tile,d/tile-origin)
         // Vertical winding also works for the inside of arches with DoubleSide.
         if(i&&j)buf.i.push(index-span-1,index-span,index,index-span-1,index,index-1)
       }
+    }
+  }
+  /** A flat slab of `thick` metres across the track at d, outlined in track-local
+   * (x right, y above the rail head) metres, with holes. Faces, rim and UVs in metres. */
+  panel(key:string,d:number,thick:number,outer:[number,number][],holes:[number,number][][],color:Shade=white,tile=2){
+    let buf=this.meshes.get(key)
+    if(!buf){buf={p:[],uv:[],c:[],i:[]};this.meshes.set(key,buf)}
+    const rgb=new T.Color(color),rings=[outer,...holes]
+    const tris=T.ShapeUtils.triangulateShape(outer.map(([x,y])=>new T.Vector2(x,y)),holes.map(h=>h.map(([x,y])=>new T.Vector2(x,y))))
+    const flat=rings.flat()
+    const near=this.frame(d-thick/2),far=this.frame(d+thick/2)
+    const vertex=(p:Frame,x:number,y:number,u:number,v:number)=>{
+      buf!.p.push(p.x-p.dz*x,p.y+y,p.z+p.dx*x);buf!.uv.push(u/tile,v/tile);buf!.c.push(rgb.r,rgb.g,rgb.b)
+      return buf!.p.length/3-1
+    }
+    for(const [side,p] of [[1,near],[-1,far]] as const){
+      const base=buf.p.length/3
+      for(const [x,y] of flat)vertex(p,x,y,x,y)
+      for(const [i,j,k] of tris){
+        // Counter-clockwise in (x, y) faces towards smaller d.
+        const [a,b2,c2]=[flat[i],flat[j],flat[k]],ccw=(b2[0]-a[0])*(c2[1]-a[1])-(b2[1]-a[1])*(c2[0]-a[0])>0
+        if(ccw===(side>0))buf.i.push(base+i,base+j,base+k)
+        else buf.i.push(base+i,base+k,base+j)
+      }
+    }
+    for(const ring of rings)for(let n=0;n<ring.length;n++){
+      const [x0,y0]=ring[n],[x1,y1]=ring[(n+1)%ring.length],len=Math.hypot(x1-x0,y1-y0)
+      if(len<1e-6)continue
+      const a=vertex(near,x0,y0,0,0),b2=vertex(near,x1,y1,len,0),c2=vertex(far,x1,y1,len,thick),e=vertex(far,x0,y0,0,thick)
+      buf.i.push(a,b2,c2,a,c2,e)
     }
   }
   finish(){

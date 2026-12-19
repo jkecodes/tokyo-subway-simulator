@@ -1,5 +1,6 @@
 import type {Course} from '../course.ts'
-import {gapAt,proportions} from './way.ts'
+import {gapAt,isTube,oppositeEnvelope,proportions} from './way.ts'
+import type {Platform} from '../course.ts'
 
 const size=60
 const cell=(a:number,b:number)=>a*4096+b
@@ -47,4 +48,22 @@ export class Clearance{
     }
     return y
   }
+}
+
+/** Beyond a stacked station's platform ends the levels still differ; the audit's opposite reach. */
+export const STACKED_REACH=13
+/** In a single-bore (tube) tunnel only the ridden tube is modelled beyond a platform. An
+ * opposite car may be drawn only where its swept envelope clears that tube's lining: inside
+ * the station box, or where an island has spread the tracks far enough apart. Anywhere else
+ * the car would visibly cut through the tunnel wall. */
+export function opposingRoom(c:Course,st:Platform,d:number){
+  // 方向別に別階 (stacked): the other direction runs on another level, so no opposite car is drawn
+  // alongside the platform or its ends; the far wall stands where an opposite car would be.
+  if(st.layout==='stacked'&&Math.abs(d-st.d)<=st.half+STACKED_REACH)return false
+  if(!(c.tunnel(d)&&isTube(c,d)))return true
+  if(Math.abs(d-st.d)<=st.half-.25)return true
+  return gapAt(c,d)-oppositeEnvelope(c)>=proportions(c).tubeR+.05
+}
+export function opposingBodyClear(c:Course,st:Platform,centre:number,length:number){
+  return opposingRoom(c,st,centre-length/2)&&opposingRoom(c,st,centre+length/2)
 }

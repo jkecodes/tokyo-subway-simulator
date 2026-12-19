@@ -13,3 +13,21 @@
 
 [data-kamata-controls]:not([hidden]){display:inline-flex;flex-wrap:wrap;gap:.35em;align-items:center;max-width:100%}
 [data-kamata-controls] select{background:#13202b;color:#fff;border:1px solid #687780;border-radius:.35em;max-width:15em;font:inherit;padding:.25em}
+#foot button[data-act=fare-paper],#foot button[data-act=fare-charge]{background:#08685e;border-color:#68d8bb;padding:.48rem .65rem;font-weight:600}
+#foot button[data-act^=fare-]:disabled{opacity:.5;cursor:default}
+#foot button[data-act^=fare-]:focus-visible{outline:2px solid #ffdc74}
+
+/* Operator-styled wayfinding chip (src/wayfinding/hud.ts). Shares the in-world sign grammar:
+   key cell, heading, optional exit number / route marks, operator stripe. Wraps, never truncates. */
+#foot .foot-sign{display:flex;flex-wrap:wrap;align-items:center;gap:.3em .45em;margin:.3rem 0 .2rem;padding:.3em .55em .3em .3em;
+  background:var(--sign-bg);color:var(--sign-fg);border-radius:var(--sign-radius,.3em);border-bottom:.24em solid var(--sign-stripe);
+  font-size:.86rem;line-height:1.2;overflow-wrap:anywhere;min-width:0;max-width:100%;box-sizing:border-box}
+#foot .foot-sign[hidden]{display:none}
+#foot .foot-sign[data-stripe=top]{border-bottom:0;border-top:.24em solid var(--sign-stripe)}
+#foot .foot-sign[data-stripe=left]{border-bottom:0;border-left:.34em solid var(--sign-stripe)}
+#foot .foot-sign[data-stripe=double-bottom]{border-bottom:.32em double var(--sign-stripe)}
+#foot .foot-sign-key{display:inline-grid;place-items:center;min-width:1.65em;height:1.65em;flex:none;background:var(--sign-key);color:var(--sign-key-fg);border-radius:.25em;font-weight:800}
+#foot .foot-sign b{font-family:var(--sign-font);font-weight:var(--sign-weight,700);min-width:0}
+#foot .foot-sign-ref{padding:0 .35em;border-radius:.2em;background:var(--sign-fg);color:var(--sign-bg);font-weight:800;font-family:var(--sign-font)}
+#foot .foot-sign .wayfinding-mark{width:1.75em;height:1.75em;flex:none}
+#foot .foot-sign small{flex-basis:100%;margin:0;color:var(--sign-sub)}

@@ -6,7 +6,8 @@ import {clamp,smoothstep} from '../lines.ts'
 import {Course} from '../course.ts'
 import {sitesFor} from '../crossings.ts'
 import {adjacentWays,subduedFormation,trestle,riverTruss,landSupports} from '../infrastructure/formation.ts'
-import {mappedFormation,measuredGap} from '../infrastructure/ground.ts'
+import {lowerBound,mappedFormation,measuredGap} from '../infrastructure/ground.ts'
+import {approachOf,mouthOf,tunnelPortals,type Portal} from '../infrastructure/portals.ts'
 import {spans,onTruss} from './bridges.ts'
 
 const offset=(x:number)=>()=>x
@@ -18,6 +19,8 @@ export function gapAt(c:Course,d:number){
   const width=clamp(s.width||8,7.4,11.4)
   return 3.86+(width-.92)*(1-smoothstep(s.half,s.half+85,Math.abs(d-s.d)))
 }
+/** Half width of the opposite train's swept body plus a small allowance (metres from its track centre). */
+export const oppositeEnvelope=(c:Course)=>c.line.train.width/2+.07
 export function isTube(c:Course,d:number){
   return ['E','Z','N','F','Y','I'].includes(c.line.code) || (c.line.code!=='G'&&Math.floor(c.before(d).d/1000)%4===2)
 }
@@ -193,6 +196,69 @@ function tunnel(b:Batch,a:number,z:number,tube:boolean){
     b.box('base',d-.077,x,1.49,.084,.084,.036,0x422d28)
   },42)
 }
+/** Lateral offsets (metres right of the ridden track) of mapped neighbouring
+ * ways that pass within 6 m of d along the track. */
+function neighbours(c:Course,d:number){
+  const rows=c.track.infra?.neighbors,out:number[]=[]
+  if(!rows?.length)return out
+  const p=c.frame(d)
+  for(let i=lowerBound(rows,d-40);i<rows.length&&rows[i][0]<d+40;i++){
+    const [,x0,z0,,x1,z1]=rows[i]
+    const u0=(x0-p.x)*p.dx+(z0-p.z)*p.dz,u1=(x1-p.x)*p.dx+(z1-p.z)*p.dz
+    if(Math.min(u0,u1)>6||Math.max(u0,u1)<-6)continue
+    const t=u1===u0?.5:clamp(-u0/(u1-u0),0,1),x=x0+(x1-x0)*t,z=z0+(z1-z0)*t
+    out.push(-(x-p.x)*p.dz+(z-p.z)*p.dx)
+  }
+  return out
+}
+/** Room beside the two running tracks at d, as [left, right] lateral limits
+ * that keep 2.2 m from any other mapped way (wanted reach otherwise). */
+function room(c:Course,d:number,reach:number):[number,number]{
+  const gap=gapAt(c,d)
+  let l=-reach,r=gap+reach
+  for(const x of neighbours(c,d)){
+    if(x<-1.6)l=Math.max(l,x+2.2)
+    else if(x>gap+1.6)r=Math.min(r,x-2.2)
+  }
+  return [l,r]
+}
+/** Approach cut walls stand 2.83 m outside each running track (outer face
+ * 3.02 m); the apron of level fill behind them covers the cut's rough edge. */
+const CUT_WALL=2.83,CUT_APRON=7
+/** Retaining walls of an open cut, every 4 m, with coping at the modelled
+ * ground and level fill behind each wall. Near a tunnel portal the fill is a
+ * narrow strip: the hillside there is drawn as surveyed terrain, not a pit. */
+function cutWalls(b:Batch,a:number,z:number,mapped=false){
+  const c=b.course,banks=Math.max(1,Math.ceil((z-a)/4))
+  for(let n=0;n<banks;n++){
+    const start=a+n*(z-a)/banks,end=a+(n+1)*(z-a)/banks
+    const d=(start+end)*.5,span=end-start+.09,p=c.frame(d)
+    const upper=c.surfaceLevel(d)-p.y
+    const river=c.track.water?.some(([q,r])=>d>q-10&&d<r+10)
+    const portal=!!approachOf(c,d)
+    if(portal&&upper<=-.8)continue
+    const [l,r]=mapped?room(c,d,CUT_WALL+.19+CUT_APRON):[-Infinity,Infinity]
+    for(const s of [-1,1]){
+      const x=s<0?-CUT_WALL:gapAt(c,d)+CUT_WALL
+      const free=s<0?x-.19-l:r-x-.19
+      if(free<.2)continue
+      if(upper>-.8){
+        b.box('cement',d,x,(upper-.8)*.5,.38,upper+1.6,span,0x958d82)
+        b.box('column',d,x,upper+.45,.46,.78,span,0x777675)
+        b.box('steel',d,x,upper+.89,.44,.09,span,0x52565a)
+        b.box('column',d,x-s*.22,(upper+.78)*.5,.084,upper+.91,.087,0x514e48)
+      }
+      if(river)continue
+      if(portal){
+        const w=Math.min(CUT_APRON,free)
+        b.box('base',d,x+s*(.19+w/2),upper-.24,w,.56,span+.25,0x696c67)
+      }else{
+        b.box('base',d,x+s*12.54,upper-.32,25,.53,span+1.31,0x696c67)
+        b.box('base',d,x+s*2.4,upper-.08,4,.12,span+.25,0x777976)
+      }
+    }
+  }
+}
 function viaduct(b:Batch,a:number,z:number){
   const c=b.course
   if(c.line.code==='T'&&onTruss(c,(a+z)/2)){
@@ -212,26 +278,7 @@ function viaduct(b:Batch,a:number,z:number){
   }
   // From an open portal the rails climb through a concrete cutting before
   // reaching viaduct level. Follow the modelled ground instead of the camera.
-  const banks=Math.max(1,Math.ceil((z-a)/4))
-  for(let n=0;n<banks;n++){
-    const start=a+n*(z-a)/banks,end=a+(n+1)*(z-a)/banks
-    const d=(start+end)*.5,span=end-start+.09,p=c.frame(d)
-    const upper=c.surfaceLevel(d)-p.y
-    const river=c.track.water?.some(([q,r])=>d>q-10&&d<r+10)
-    for(const s of [-1,1]){
-      const x=s<0?-2.83:gapAt(c,d)+2.83
-      if(upper>-.8){
-        b.box('cement',d,x,(upper-.8)*.5,.38,upper+1.6,span,0x958d82)
-        b.box('column',d,x,upper+.45,.46,.78,span,0x777675)
-        b.box('steel',d,x,upper+.89,.44,.09,span,0x52565a)
-        b.box('column',d,x-s*.22,(upper+.78)*.5,.084,upper+.91,.087,0x514e48)
-      }
-      if(!river){
-        b.box('base',d,x+s*12.54,upper-.32,25,.53,span+1.31,0x696c67)
-        b.box('base',d,x+s*2.4,upper-.08,4,.12,span+.25,0x777976)
-      }
-    }
-  }
+  cutWalls(b,a,z)
   b.sweep('cement',a,z,[[-2.72,-1.33],[-2.72,-.35],[-2.6,-.35],[2.52,-.35],[2.52,-1.33]],0xacaaa2,2)
   b.sweep('cement',a,z,[[-2.52,-1.33],[-2.52,-.35],[2.72,-.35],[2.72,-1.33]],0xacaaa2,2,3.2,d=>gapAt(c,d))
   for(const side of [-1,1]){
@@ -264,12 +311,80 @@ function portal(b:Batch,d:number,narrow:boolean){
     b.box('cement',d,x,h/2,.96,h+1,.55,0x88827d)
     b.box('rubber',d,x,h*.5,1.04,h-1.3,.57,0x333847)
   }
-  if(narrow)b.box('liner',d,other,h/2,Math.max(.1,other),h+1,.45,0x7a736e)
+  if(narrow){
+    // Close the face beside the other tube but leave its own mouth open: the opposite track
+    // keeps running through this plane, so nothing may stand inside its train envelope.
+    const env=oppositeEnvelope(c)
+    for(const [l,r] of [[tubeR,other-env],[other+env,other+wall]] as const)
+      if(r-l>.08)b.box('liner',d,(l+r)/2,h/2,r-l,h+1,.45,0x7a736e)
+  }
   b.box('cement',d,other/2,h+.85,other+2*wall+4.5,1.78,.7,0x7a7c78)
   b.box('steel',d,other/2,h-.11,other+2*wall,.15,.18,0x403732)
   for(const side of [-1,1]){
     const x=side<0?-1.82:1.81
     b.box('dim',d-.4,x,.54,.13,.22,.04,0xffbd42)
+  }
+}
+/** Height of the tunnel mouth's opening above the rail head (as portal() draws it). */
+function mouthHeight(c:Course,narrow:boolean){
+  const {roof,tubeR,cy}=proportions(c)
+  return narrow?tubeR+cy-.16:roof-.19
+}
+/** Plan outline of the portal face in track-local (x right, y up) metres:
+ * the opening matches the tunnel cross-section (a rectangle for a box tunnel,
+ * the ridden bore for a tube, plus the slot the opposite track runs through). */
+export function faceOutline(c:Course,d:number,narrow:boolean,span:[number,number],top:number){
+  const {side,tubeR,cy}=proportions(c),gap=gapAt(c,d),h=mouthHeight(c,narrow),foot=-1.2
+  const [l,r]=span
+  if(!narrow){
+    return {outer:[[l,foot],[-side,foot],[-side,h],[gap+side,h],[gap+side,foot],[r,foot],[r,top],[l,top]] as [number,number][],holes:[] as [number,number][][]}
+  }
+  const R=tubeR+.03,env=oppositeEnvelope(c)+.03,sl=gap-env,sr=gap+env,arc:[number,number][]=[]
+  if(sl<R){
+    // The bore and the opposite slot overlap: one notch, round on the left.
+    const a=Math.acos(sl/R)
+    for(let k=0;k<=40;k++){
+      const t=-a-k/40*(2*PI-2*a)
+      arc.push([R*Math.cos(t),cy+R*Math.sin(t)])
+    }
+    return {outer:[[l,foot],[sl,foot],...arc,[sl,h],[sr,h],[sr,foot],[r,foot],[r,top],[l,top]] as [number,number][],holes:[]}
+  }
+  for(let k=0;k<40;k++){const t=k/40*2*PI;arc.push([R*Math.cos(t),cy+R*Math.sin(t)])}
+  return {outer:[[l,foot],[sl,foot],[sl,h],[sr,h],[sr,foot],[r,foot],[r,top],[l,top]] as [number,number][],holes:[arc]}
+}
+/** Headwall of an approach cut: a face from below the rails up to the ground
+ * (or at least over the lintel) with the tunnel's own cross-section left open,
+ * and a slab of fill over the first metres of the tunnel behind it. */
+function headwall(b:Batch,p:Portal,narrow:boolean){
+  const c=b.course,d=p.d,inward=-p.open,rail=c.frame(d).y
+  const upper=c.surfaceLevel(d)-rail,h=mouthHeight(c,narrow)
+  const top=Math.max(upper+.4,h+1.74)
+  const span=room(c,d,CUT_WALL+.19+CUT_APRON)
+  if(span[0]>-proportions(c).side-.9||span[1]<gapAt(c,d)+proportions(c).side+.9)return
+  const {outer,holes}=faceOutline(c,d,narrow,span,top)
+  b.panel('cement',d+inward*.65,.6,outer,holes,0x8b857f)
+  b.box('column',d+inward*.65,(span[0]+span[1])/2,top+.1,span[1]-span[0]+.1,.2,.75,0x777675)
+  // Ground held up behind the face: cover the cut's rough edge over the tunnel.
+  if(upper>h+.6)b.box('base',d+inward*4.95,(span[0]+span[1])/2,upper-.24,span[1]-span[0],.56,8,0x696c67)
+}
+/** Where the surveyed ground over a tunnel mouth is lower than the tunnel's
+ * roof, the structure stands out of it: give it a roof slab, outer walls and
+ * level fill so the train is never seen inside a roofless box. */
+function mouthCover(b:Batch,a:number,z:number,tube:boolean){
+  const c=b.course,dim=proportions(c),h=tube?dim.tubeR+dim.cy:dim.roof,wall=tube?dim.tubeR:dim.side
+  const parts=Math.max(1,Math.ceil((z-a)/4))
+  for(let n=0;n<parts;n++){
+    const start=a+n*(z-a)/parts,end=a+(n+1)*(z-a)/parts,d=(start+end)/2,span=end-start+.05
+    const upper=c.surfaceLevel(d)-c.frame(d).y
+    if(upper>=h+1.1)continue
+    const gap=gapAt(c,d),top=Math.max(upper+.05,h+1.1)
+    const [l,r]=room(c,d,wall+.6)
+    b.box('cement',d,(l+r)/2,(h+.6+top)/2,r-l,top-h-.6,span,0x8f8984)
+    for(const [x,s] of [[-wall-.35,-1],[gap+wall+.35,1]] as const){
+      if(s<0?x-.25<l:x+.25>r)continue
+      b.box('cement',d,x,(h+.6-1.2)/2,.5,h+.6+1.2,span,0x8f8984)
+      if(upper>-.8)b.box('base',d,x+s*(.25+CUT_APRON/2),upper-.24,CUT_APRON,.56,span+.2,0x696c67)
+    }
   }
 }
 export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
@@ -289,7 +404,7 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
       split.push(d);transitions.push(d)
     }
   }
-  const extra=c.track.infra
+  const extra=c.track.infra,portalWork=tunnelPortals(c).length>0
   const spansOfInterest=[...(extra?.truss??[]).map(s=>s.slice(0,2) as number[]),...(extra?.bridge?[extra.bridge]:[]),...(extra?.alignment??[]).map(r=>[r.range[0]+8,r.range[1]-8])]
   for(const bounds of spansOfInterest)for(const d of bounds)if(d>a&&d<z)split.push(d)
   for(const [d] of c.track.structures??[])if(d>a&&d<z)split.push(d)
@@ -311,18 +426,25 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
     if(single)trestle(b,start,end,extra!.bridge!)
     if(mapped&&!customRails)adjacentWays(b,start,end)
     if(!inPlatform){
-      if(underground)tunnel(b,start,end,tube)
+      if(underground){
+        tunnel(b,start,end,tube)
+        if(portalWork&&mouthOf(c,mid))mouthCover(b,start,end,tube)
+      }
       else if(single||river)continue
       else if(!openings.some(s=>Math.abs(mid-s.d)<s.cut)){
-        const kind=c.structure(mid)
+        const kind=c.structure(mid),approach=portalWork&&!!approachOf(c,mid)
         if(extra?.profile&&(kind==='elevated'||kind==='viaduct'))landSupports(b,start,end)
-        if(extra?.profile&&(kind==='surface'||kind==='embankment'))subduedFormation(b,start,end,kind)
+        if(extra?.profile&&(kind==='surface'||kind==='embankment')){
+          subduedFormation(b,start,end,kind)
+          if(approach)cutWalls(b,start,end,mapped)
+        }
         else if(mapped){
           // Open formations: a twin-line viaduct wrapper here would run a
           // synthetic central parapet through the adjacent mapped track.
           if(kind==='viaduct'||kind==='elevated'){
             b.sweep('cement',start,end,[[-2.3,-1.1],[-2.3,-.4],[2.3,-.4],[2.3,-1.1]],0x94948f,2)
           }
+          if(approach)cutWalls(b,start,end,true)
         }else viaduct(b,start,end)
       }
       else {
@@ -332,7 +454,11 @@ export function trackSection(c:Course,kit:Surfaces,a:number,z:number){
       }
     }
   }
-  for(const d of transitions)portal(b,d,isTube(c,d))
+  for(const d of transitions){
+    portal(b,d,isTube(c,d))
+    const p=portalWork&&tunnelPortals(c).find(p=>Math.abs(p.d-d)<.01),st=c.nearest(d)
+    if(p&&Math.abs(st.d-d)>st.half+2)headwall(b,p,isTube(c,d))
+  }
   return b.finish()
 }
 export function gateOfTunnel(b:Batch,d:number){

@@ -1,0 +1,164 @@
+import {Course,loadTracks,type Platform} from '../course.ts'
+import type {Network} from '../lines.ts'
+import {lineName} from '../i18n.ts'
+import {unzip} from '../city.ts'
+import {terrain} from '../infrastructure/ground.ts'
+import type {StreetTile} from '../streets/geometry.ts'
+import type {UrbanIndex} from '../streets/urban.ts'
+import {stationSurvey} from './atlas.ts'
+import {Complex,staysBelow} from './complex.ts'
+import {complexPlan,coursesAt,faceAt,handBuilt,landingNear,COMPLEX_RADIUS} from './complex-plan.ts'
+import {isThrough} from '../through.ts'
+import {ComplexTrip,type ComplexTarget} from './complex-trip.ts'
+import {carriageways,cityStreets,exitStreet,groundOf,placeHeadhouse,TrackIndex,urbanNear,cellsNear} from './exit-street.ts'
+import type {RealExit} from './exits.ts'
+import {flight,type Walker} from './walker.ts'
+
+/** How close (m along the platform) to the platform stair a transfer walk may start. */
+export const TRANSFER_REACH=3
+/** World-side owner of the generic complex: builds it for the station the player stands at,
+ * offers real exits from the unpaid concourse and transfers from the platform, and loads the
+ * street data an exit needs. Stations with hand-built walks (Shibuya, Kanda) are left alone. */
+export class ComplexControl{
+  complex?:Complex;face?:string;trip?:ComplexTrip
+  private key='';private courses=new Map<string,Course|null>()
+  private urban?:Promise<UrbanIndex|null>;private packs=new Map<string,Promise<Record<string,StreetTile>|null>>()
+  private city?:Promise<Int16Array|null>
+  private dead=false
+  /** Build the complex for this stop (async: other lines' courses need the track data). */
+  async prepare(net:Network,course:Course,st:Platform){
+    const key=course.line.code+course.dir+':'+st.stop.code
+    if(this.key===key||handBuilt.has(st.stop.name)){if(handBuilt.has(st.stop.name)){this.complex=undefined;this.face=undefined;this.key=key}return}
+    this.key=key;this.complex=undefined;this.face=undefined;this.net=net
+    let tracks
+    try{tracks=await loadTracks()}catch{return}
+    if(this.dead||this.key!==key)return
+    const centre={x:st.stop.x,y:st.stop.y},ground=(x:number,z:number)=>terrain?.at(x,z)??null
+    const survey=stationSurvey({name:st.stop.name,x:centre.x,y:centre.y})
+    let current:{course:Course;st:Platform}[]=[]
+    const build=(courses:{course:Course;st:Platform}[])=>{
+      current=courses
+      const plan=complexPlan({name:st.stop.name,centre,courses,origin:{course,st},survey,ground})
+      if(this.orient.size)plan.inward=Object.fromEntries(this.orient)
+      this.complex=new Complex(plan);this.face=faceAt(course,st,ground).id
+    }
+    // Exits first (they need only this course); other lines' courses follow, one per frame,
+    // so stepping off at a big interchange never freezes the game.
+    this.orient.clear()
+    build([])
+    void this.orientExits(key,()=>[{course,st},...current],build)
+    const wanted:[string,1|-1][]=[]
+    for(const [code,line] of Object.entries(net))if(!isThrough(code)&&line.stops.some(s=>s.name===st.stop.name&&Math.hypot(s.x-centre.x,s.y-centre.y)<=COMPLEX_RADIUS))for(const dir of [1,-1] as const)wanted.push([code,dir])
+    for(const [code,dir] of wanted){
+      const k=code+dir
+      if(this.courses.has(k)||(code===course.line.code&&dir===course.dir))continue
+      await new Promise(r=>setTimeout(r,0))
+      if(this.dead||this.key!==key)return
+      this.courses.set(k,tracks[code]&&net[code]?new Course(net[code],dir,tracks):null)
+    }
+    const make=(code:string,dir:1|-1)=>code===course.line.code&&dir===course.dir?course:this.courses.get(code+dir)??undefined
+    build(coursesAt(net,st.stop.name,centre,make))
+  }
+  /** Exit key → direction of its stair, chosen once from the street data (the same placement the
+   * street walk uses: the mapped shelter outline, else a surround clear of buildings, avenues and
+   * train envelopes), so the stair the player climbs is the stair the headhouse covers. */
+  private orient=new Map<string,[number,number]>()
+  private async orientExits(key:string,courses:()=>{course:Course;st:Platform}[],build:(c:{course:Course;st:Platform}[])=>void){
+    const c=this.complex;if(!c)return
+    const ground=groundOf((x,z)=>terrain?.at(x,z)??null,0)
+    for(const e of c.plan.exits){
+      if(staysBelow(e)||e.connects!=='street'&&e.connects!=='building'&&e.connects!=='pedestrian_deck'&&e.connects!=='other')continue
+      let data
+      try{data=await this.streetData(e.x,e.z)}catch{return}
+      if(this.dead||this.key!==key)return
+      const now=this.complex!,inward=now.inward.get(e.key)??[1,0],rises=(now.net.nodes['F:'+e.key]?.[2]??0)<0
+      const tracks=new TrackIndex(courses().map(q=>q.course),{x:e.x,z:e.z,r:60})
+      const h=placeHeadhouse(e,inward,rises,data.buildings,tracks,ground,carriageways(data.ways))
+      if(h.kind!=='none'||h.osm!==undefined)this.orient.set(e.key,[h.ux,h.uz])
+    }
+    if(this.orient.size&&!this.dead&&this.key===key)build(courses().slice(1))
+  }
+  get originFace(){return this.face?this.complex?.face(this.face):undefined}
+  /** Other lines' departing platforms. */
+  transfers(){const f=this.originFace;return f?this.complex!.plan.faces.filter(x=>x.line!==f.line):[]}
+  exits():RealExit[]{return this.complex?.plan.exits??[]}
+  /** Platform distance of the landing a transfer starts from: the platform stair foot. */
+  startD(w:Walker){return w.stair.d-1}
+  canTransfer(w:Walker|undefined){return !!w&&!this.trip&&!w.upper&&w.paid&&this.transfers().length>0}
+  nearTransfer(w:Walker){return Math.abs(this.startD(w)-w.d)<=TRANSFER_REACH}
+  canExit(w:Walker|undefined){
+    return !!w&&!this.trip&&w.upper&&!w.paid&&!w.inPassage&&this.exits().length>0&&w.u>flight.gate+.9&&!w.nearJunction
+  }
+  begin(target:ComplexTarget,w:Walker,ctx:ConstructorParameters<typeof ComplexTrip>[3]){
+    const c=this.complex,f=this.originFace;if(!c||!f||this.trip)return false
+    if(target.kind==='face'){
+      if(!this.canTransfer(w)||!this.nearTransfer(w)||!c.face(target.face)||c.face(target.face)!.line===f.line)return false
+      this.trip=new ComplexTrip(c,'P:'+f.id,target,ctx)
+    }else{
+      if(!this.canExit(w)||!c.exit(target.exit))return false
+      this.trip=new ComplexTrip(c,'U:'+f.line,target,ctx)
+      void this.prepareStreet(this.trip)
+    }
+    return true
+  }
+  end(){this.trip?.dispose();this.trip=undefined}
+  /** Street line work, buildings and nearby track envelopes for the trip's exit. */
+  private async prepareStreet(trip:ComplexTrip){
+    const e=trip.exit,c=trip.complex;if(!e||trip.sealed)return
+    try{
+      const [tracks,data]=await Promise.all([loadTracks(),this.streetData(e.x,e.z)])
+      if(this.dead||this.trip!==trip)return
+      // Every course with a stop within 2 km: its envelope near the exit must stay clear.
+      const near:Course[]=[]
+      for(const [code,line] of Object.entries(this.net??{}))if(line.stops.some(s=>Math.hypot(s.x-e.x,s.y-e.z)<2000))for(const dir of [1,-1] as const){
+        const k=code+dir
+        if(!this.courses.has(k)){await new Promise(r=>setTimeout(r,0));if(this.dead||this.trip!==trip)return;this.courses.set(k,tracks[code]?new Course(line,dir,tracks):null)}
+        const course=this.courses.get(k);if(course)near.push(course)
+      }
+      const index=new TrackIndex(near,{x:e.x,z:e.z,r:600})
+      const ground=groundOf((x,z)=>terrain?.at(x,z)??null,0)
+      trip.model=exitStreet({exit:e,others:c.plan.exits,ways:data.ways,buildings:data.buildings,data:data.data,tracks:index,ground,
+        inward:q=>c.inward.get(q.key)??[1,0],rises:q=>!staysBelow(q)&&(c.net.nodes['F:'+q.key]?.[2]??0)<0,
+        code:q=>c.plan.faces.find(f=>f.line===c.exitLine.get(q.key))?.code??'G'})
+    }catch{/* the panel keeps reporting that the street is loading */}
+  }
+  net?:Network
+  private async streetData(x:number,z:number,radius=260){
+    this.urban??=fetch('/data/urban/index.json').then(r=>r.ok?r.json() as Promise<UrbanIndex>:null).catch(()=>null)
+    const idx=await this.urban
+    const packs=new Set<string>()
+    if(idx)for(const k of cellsNear(x,z,radius))for(const [pack,keys] of Object.entries(idx.packs))if(keys.includes(k))packs.add(pack)
+    if(packs.size){
+      const cells:Record<string,StreetTile>={}
+      for(const p of packs){
+        let load=this.packs.get(p)
+        if(!load){load=unzip('/data/urban/'+p+'.bin').then(b=>JSON.parse(new TextDecoder().decode(b)) as Record<string,StreetTile>).catch(()=>null);this.packs.set(p,load)}
+        Object.assign(cells,await load??{})
+      }
+      const {ways,buildings}=urbanNear(cells,x,z,radius)
+      if(ways.length)return {ways,buildings,data:'urban' as const}
+    }
+    this.city??=unzip('/data/city13.bin').then(b=>new Int16Array(b)).catch(()=>null)
+    const city=await this.city
+    const ways=city?cityStreets(city,x,z,radius):[]
+    return {ways,buildings:[],data:ways.length?'basemap' as const:'none' as const}
+  }
+  faceIdAt(course:Course,st:Platform){return faceAt(course,st,(x,z)=>terrain?.at(x,z)??null).id}
+  /** Platform landing for a face after a transfer restarts the run on the other line. */
+  landing(course:Course,st:Platform){
+    const f=faceAt(course,st,(x,z)=>terrain?.at(x,z)??null)
+    return landingNear(course,st,f.x,f.z)
+  }
+  dispose(){this.dead=true;this.end()}
+  /** Signs for the guided view. */
+  static signs(net:Network,c:Complex){
+    return {
+      label:(t:ComplexTarget)=>{
+        if(t.kind==='face'){const f=c.face(t.face)!;return {ja:lineName(f.code)+'　'+f.towards+'方面',en:lineName(f.code)+' · for '+f.towards,accent:net[f.code]?.color??'#888888'}}
+        const e=c.exit(t.exit)!;return {ja:'出口 '+e.label+(e.detail?'　'+e.detail:''),en:'Exit '+e.label+(e.detail?' · '+e.detail:''),accent:'#d8a23a'}
+      },
+      gate:(line:string)=>{const f=c.plan.faces.find(x=>x.line===line);return {ja:(f?lineName(f.code):line)+'　改札',en:(f?lineName(f.code):line)+' · fare gates',accent:f?net[f.code]?.color??'#888888':'#888888'}},
+      exitLabel:(e:RealExit)=>({title:e.label,sub:c.plan.station+(e.detail?' · '+e.detail:'')}),
+    }
+  }
+}
