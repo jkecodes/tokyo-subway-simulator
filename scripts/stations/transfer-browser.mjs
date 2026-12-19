@@ -1,4 +1,4 @@
-/** p22: ride to 日暮里 on JJ, walk onto the platform and take the transfer walk to the 山手/京浜東北 platform; capture mid-walk. PORT, CHROME, CAPTURE_DIR as for the other browser scripts. */
+/** p22/p23: ride to a stop on the given line (args: line, target line, station name; default JJ JK 日暮里), walk onto the platform and take the transfer walk; capture mid-walk. PORT, CHROME, CAPTURE_DIR as for the other browser scripts. */
 import {createRequire} from 'node:module'
 import {pathToFileURL} from 'node:url'
 import {resolve,basename} from 'node:path'

@@ -34,6 +34,11 @@ export const reroutes=[
   ['JJ','上野','北千住',['docs/stations/osm-jj-ueno-nippori.json','docs/stations/osm-jj-nippori-kitasenju.json'],[['日暮里']],[500,900]],
   ['J','上野','田端',['docs/stations/osm-j-ueno-tabata.json'],[['鶯谷',139.7779166,35.7217035],['日暮里',139.7706579,35.7281495],['西日暮里',139.7666684,35.7322021]],[500,500]],
   ['JK','田端','上野',['docs/stations/osm-jk-tabata-ueno.json'],[['西日暮里',139.7666684,35.7322021],['日暮里',139.7706579,35.7281495],['鶯谷',139.7779166,35.7217035]],[500,500]],
+  // 宇都宮線・高崎線 上野–尾久 (東北本線 列車線): same OSM line for both; 尾久 stays at its game platform, which is within 5 m of the OSM station
+  ['JU','上野','尾久',['docs/stations/osm-ju-ueno-oku.json'],[],[500,300]],
+  ['JP','上野','尾久',['docs/stations/osm-ju-ueno-oku.json'],[],[500,300]],
+  // 千代田線 千駄木–町屋: the route's centre line and the nominal 西日暮里 stop move onto the OSM station (the course platform already stands there)
+  ['C','千駄木','町屋',['docs/stations/osm-c-sendagi-machiya.json'],[['西日暮里',139.7672174,35.7325849]],[500,500],{lineOnly:true}],
 ]
 
 // [route, station, donor route, code on this route, previous stop, next stop]
@@ -213,7 +218,7 @@ function easeGrades(profile){
     if(!changed)break
   }
 }
-for(const [code,from,to,files,viaList,[BLEND0,BLEND1]] of reroutes){
+for(const [code,from,to,files,viaList,[BLEND0,BLEND1],opts={}] of reroutes){
   const line=rail[code],a=line.stops.find(s=>s.name===from),b=line.stops.find(s=>s.name===to),vs=viaList.map(([n])=>line.stops.find(s=>s.name===n)),A=a.d,B=b.d
   const R=6378137*Math.cos(35.68*Math.PI/180),Y0=Math.asinh(Math.tan(35.68*Math.PI/180))
   // The OSM lines are given in order and share their end points; `via` stands at the first join.
@@ -278,13 +283,15 @@ for(const [code,from,to,files,viaList,[BLEND0,BLEND1]] of reroutes){
   // [d, ...] records (knots) and [from, to, ...] spans.
   const knots=(list,f)=>{list.forEach(r=>{r[0]=f(r[0])});return list}
   const spans=(list,f)=>{list.forEach(r=>{r[0]=f(r[0]);r[1]=f(r[1])});return list}
-  for(const [dir,track] of courses[code].entries()){
+  // lineOnly: the course tracks of this route are separate per-direction tracks that already follow the real line (千代田線); only the
+  // route's centre line and its nominal stop positions move.
+  if(!opts.lineOnly)for(const [dir,track] of courses[code].entries()){
     const f=dir?f1:f0
     track.path=dir?path.slice().reverse().map(p=>[p[0],p[1],r2(length-p[2])]):path.map(p=>[...p])
     knots(track.profile,f);spans(track.water,f);for(const z of track.zones)z[0]=f(z[0])
     for(const s of track.stops)s.d=f(s.d)
     const own=infra.routes[code]?.[dir]
-    if(own){knots(own.profile,f);spans(own.water,f);spans(own.truss??[],f);easeGrades(own.profile)}
+    if(own){if(own.profile){knots(own.profile,f);easeGrades(own.profile)};spans(own.water,f);spans(own.truss??[],f)}
     const st=structures.routes[code]?.[dir];if(st)knots(st,f)
   }
   // The via station stands on the OSM line at its real place.

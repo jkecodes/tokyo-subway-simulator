@@ -355,3 +355,12 @@ Report format (one row per reproducible result):
 - **無號碼站：** 站名牌本體左側空位放營運商標誌（站名置中不動）；站名牌柱與方向吊牌的圓盤改成營運商標誌。有號碼站不變。`tests/unnumbered-signs.test.mjs` 擴充；新增 `tests/jk-j-ueno-tabata.test.mjs`。
 - 截圖：`docs/stations/p22/*.webp`（鶯谷月台、勝浦站名牌、保田站名牌、保田站名牌柱＋方向吊牌、日暮里 JJ→JK 轉乘途中）。npm test 758/758、build 成功。
 - **沒做到／沒測到：** 高程沿用舊剖面拉伸，沒有重取 DEM；西日暮里 C↔J 轉乘沒有在瀏覽器實走（只量圖距離）；勝浦站名牌柱沒有特寫（用保田代替）；JU／JP（上野–尾久）仍是舊路徑。
+
+### JU／JP 上野–尾久從 OSM 重畫＋千代田線西日暮里對位（branch `claude/p23-ju-chiyoda`，基於 `claude/p22-jk-signs@f81b125284905d8f6e80b6ef454056d4a56a8ea0`）
+- **JU／JP 上野–尾久：** 用 OSM「JR東北本線」軌道（東北本線列車線，`docs/stations/osm-ju-ueno-oku.json`，4618 m，平行軌合併）重畫，同 p20–p22 的 `reroutes`（上野端 500 m、尾久端 300 m Hermite 曲線接回月台）。JU +22.1 m、JP +34.0 m。尾久月台本來就離 OSM 站點 5 m，沒有移動；上野月台沒有移動。新路徑通過日暮里（JJ02），`tests/next-stop-signs.test.mjs` 的 JU／JP passes 加上日暮里（鶯谷是 p22 加的）。
+- **千代田線西日暮里：** 查資料發現 `courses.json` 的 C 方向軌道（逐方向獨立的軌道，474／445 點）在西日暮里的月台本來就在 OSM 站點上（1557,-5855，離 OSM 站點 <1 m），軌道也是 OSM 路線；錯的只是 `rail.json` 的 C 路線中心線與名義站位（離 OSM 40 m）。所以只重畫 C 的路線中心線（千駄木–町屋，`docs/stations/osm-c-sendagi-machiya.json`，−41.7 m，西日暮里 C16 移到 OSM 站點，`reroutes` 新增 `lineOnly` 選項），**沒有動 C 的 courses／剖面／結構**，月台深度與隧道不變。第一次照 JR 的做法連軌道一起覆寫，會把 C 逐方向的軌道換成單一中心線，clearance 測試在新御茶ノ水等站爆掉，所以改成 `lineOnly`（clearance 沒放寬）。
+- 同步 `server/data/stops.json` 的 C（`scripts/prepare-feed.mjs` 已過時，只認 14 條線，所以手動從 rail.json 更新 C 一條）。
+- 隧道：`tunnel-cover.mjs` 重跑，千代田線沒有露出地面；`tunnel-over-ground.mjs` 仍是 0.15 km、2 段（京急空港線大鳥居）。
+- 西日暮里 C16→JK（瀏覽器實走）：閘內 B1↔1F，全長 121 m（p22 圖距離 121–127 m）。截圖 `docs/stations/p23/`：`oku-platform.webp`、`nishinippori-C-to-JK-midway.webp`。
+- 測試：新增 `tests/ju-c-oku-nishinippori.test.mjs`；網路長度釘 2100026.66。npm test 761/761。
+- **沒做到／沒測到：** 上野 JU/JP↔J/JK/JJ／銀座線／日比谷線轉乘沒有重走（月台沒移動，只靠這點推論）；JU／JP 的高程剖面沿用舊的按長度拉伸，沒重取 DEM；田端–尾久沒有另外檢查通過站（只有日暮里被新路徑掃到）。
