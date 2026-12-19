@@ -6,7 +6,7 @@ import {ends,length,PublicWalk,sample,section,type End} from './walk.ts'
 export class AzabudaiView {
   readonly walk:PublicWalk
   look=0;pitch=0
-  private scene=new T.Scene();private camera=new T.PerspectiveCamera(67,1,.055,105)
+  private scene=new T.Scene();readonly camera=new T.PerspectiveCamera(67,1,.055,105)
   private geometry:T.BufferGeometry[]=[];private mats:T.Material[]=[];private maps:T.Texture[]=[];private inst:T.InstancedMesh[]=[]
   constructor(from:End){
     this.walk=new PublicWalk(from)

@@ -1,3 +1,4 @@
+import {sample as azaSample,length as azaLength,section as azaSection,type PublicWalk} from '../azabudai/walk.ts'
 import {sample as toraSample,spine as toraSpine,spurs as toraSpurs,type TransferWalk} from '../toranomon/walk.ts'
 import type {Platform,Course} from '../course.ts'
 import type {PerspectiveCamera} from 'three'
@@ -12,6 +13,7 @@ type Walker={positionName:string;d:number;x:number;upper:boolean;paid:boolean;st
 export interface PositionSource{
   camera:PerspectiveCamera;mode:string;course:Course;viewDistance:number
   sim?:{calls:readonly Platform[]}
+  azabudai?:{camera:PerspectiveCamera;walk:PublicWalk}
   toranomon?:{camera:PerspectiveCamera;walk:TransferWalk}
   kanda?:{camera:PerspectiveCamera;walk:{sample:(d:number)=>Place;metres:number[];distance:number;length:number;from:string;to:string}}
   kamata?:PositionSource['kanda']
@@ -32,14 +34,20 @@ export function currentMap(s:PositionSource){
   const facility=s.mode==='platform'?s.facilities?.active:undefined
   const kanda=s.mode==='platform'?(s.kamata??s.kanda):undefined
   const tora=s.mode==='platform'?s.toranomon:undefined
-  const camera=tora?.camera??kanda?.camera??street?.camera??(facility?s.facilities?.view?.camera:undefined)??s.camera,{x,z}=camera.position,q=camera.quaternion
+  const az=s.mode==='platform'?s.azabudai:undefined
+  const camera=az?.camera??tora?.camera??kanda?.camera??street?.camera??(facility?s.facilities?.view?.camera:undefined)??s.camera,{x,z}=camera.position,q=camera.quaternion
   const dx=-2*(q.x*q.z+q.w*q.y),dz=-(1-2*(q.x*q.x+q.y*q.y)),angle=Math.atan2(dx,-dz)
   const c=s.course,d=s.viewDistance,walk=s.mode==='platform',at=s.footStation??c.nearest(d)
   const path:Place[]=[],marks:Mark[]=[]
   const mark=(station:Platform)=>({ ...c.frame(station.d),name:displayCode(station.stop.code)})
   let caption='',key='',span=walk?110:1900,railAngle:number|undefined
   let geographic=true
-  if(tora){geographic=false;span=125;key=tr('地下乗換模式図','Transfer schematic','地下轉乘示意圖')
+  if(az){
+    geographic=false;span=125;key=tr('公共通路模式図','Public passage schematic','公共步道示意圖')
+    for(let d=0;d<=azaLength;d+=5)path.push(azaSample(d))
+    marks.push({...path[0],name:displayCode('H05')+' · 5'},{...path.at(-1)!,name:displayCode('N05')+' · 4'})
+    caption=azaSection(az.walk.along)+' · '+Math.round(az.walk.distance)+' / '+azaLength+' m'
+  }else if(tora){geographic=false;span=125;key=tr('地下乗換模式図','Transfer schematic','地下轉乘示意圖')
     path.push(...toraSpine);const t=tora.walk
     marks.push({...toraSample(10),name:displayCode('G07')+' B1'},{...toraSample(460),name:displayCode('H06')+' B2'})
     for(const [id,v] of Object.entries(toraSpurs))marks.push({...toraSample(v.at),name:id==='business'?'B3':tr('アトリウム','Atrium','中庭')})

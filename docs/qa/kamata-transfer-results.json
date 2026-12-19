@@ -1,0 +1,80 @@
+{
+  "gameplayCommit": "bb557ce84c4bfa9f2c7e3e3b62dd1dd525dba28e",
+  "checked": "2026-12-19",
+  "unitResults": {
+    "pass": 371,
+    "fail": 0
+  },
+  "build": "pass",
+  "browser": "Chromium / SwiftShader, offline rail feed, deterministic simulation frames, reduced station JPGs",
+  "walks": [
+    {
+      "source": "IK",
+      "target": "TM",
+      "walkMetres": 87.2,
+      "fareReaders": 0,
+      "boardedThroughOpenDoor": true,
+      "terminalArrival": true,
+      "westernDeck": null
+    },
+    {
+      "source": "TM",
+      "target": "IK",
+      "walkMetres": 87.2,
+      "fareReaders": 0,
+      "boardedThroughOpenDoor": true,
+      "terminalArrival": false,
+      "westernDeck": null
+    },
+    {
+      "source": "JK",
+      "target": "IK",
+      "walkMetres": 179.9,
+      "fareReaders": 2,
+      "boardedThroughOpenDoor": true,
+      "terminalArrival": false,
+      "westernDeck": null
+    },
+    {
+      "source": "IK",
+      "target": "JK",
+      "walkMetres": 179.9,
+      "fareReaders": 2,
+      "boardedThroughOpenDoor": true,
+      "terminalArrival": false,
+      "westernDeck": null
+    },
+    {
+      "source": "JK",
+      "target": "AP",
+      "walkMetres": 932.3,
+      "fareReaders": 2,
+      "boardedThroughOpenDoor": true,
+      "terminalArrival": false,
+      "westernDeck": "escalator"
+    },
+    {
+      "source": "AP",
+      "target": "JK",
+      "walkMetres": 946.5,
+      "fareReaders": 2,
+      "boardedThroughOpenDoor": true,
+      "terminalArrival": false,
+      "westernDeck": "lift"
+    }
+  ],
+  "picker": [
+    {
+      "locale": "ja",
+      "width": 1040
+    },
+    {
+      "locale": "en",
+      "width": 1024
+    },
+    {
+      "locale": "zh-Hant",
+      "width": 393
+    }
+  ]
+}

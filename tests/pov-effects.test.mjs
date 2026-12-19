@@ -61,6 +61,12 @@ test('cutaway level uses the facility camera and never suggests a geographic hea
  assert.equal(loc.geographic,false);assert.deepEqual(loc.center,{x:.5,z:-.7});assert.match(loc.caption,/A5 · B1 ↔ 1F/)
 })
 
+test('Azabudai gallery inset follows the local camera and never puts an unsurveyed path on the geographic map',()=>{
+ const course=new Course(line,1,tracks),camera=new PerspectiveCamera(),local=new PerspectiveCamera()
+ local.position.set(127,1.62,-32)
+ const m=currentMap({mode:'platform',course,viewDistance:0,camera,azabudai:{camera:local,walk:{distance:275,along:425}}})
+ assert.equal(m.geographic,false);assert.deepEqual(m.center,{x:127,z:-32});assert.equal(m.path.length,141);assert.match(m.caption,/Market · 275 \/ 700 m/);assert.equal(m.marks.length,2)
+})
 test('caption follows the selected service rather than naming a pass-through as the next stop',()=>{
  const course=new Course(line,1,tracks), camera=new PerspectiveCamera(), st=course.stations
  const viewDistance=(st[1].d+st[2].d)/2

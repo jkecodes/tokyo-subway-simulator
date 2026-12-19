@@ -64,6 +64,8 @@ try{
  await capture('first-gallery')
  for(let i=0;i<4;i++)await move('KeyW',30)
  await capture('middle-of-walk');console.log('midpoint',Math.round((await state()).at))
+ const inset=await page.evaluate(async()=>{const api=await import('/src/pov/location.ts'),w=window.__ride.world,r=api.currentMap(w);return {seen:r.center,actual:{x:w.azabudai.camera.position.x,z:w.azabudai.camera.position.z},geographic:r.geographic,marks:r.marks.length,caption:r.caption}})
+ assert.deepEqual(inset.seen,inset.actual);assert.equal(inset.geographic,false);assert.equal(inset.marks,2);assert.match(inset.caption,/700 m/)
  for(let i=0;i<6;i++)await move('KeyW',30)
  near((await state()).at,700);await capture('destination-portal')
  await page.keyboard.press('KeyF')

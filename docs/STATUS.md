@@ -1,8 +1,8 @@
 # Tokyo simulator: integration and independent player QA
 
-## Commerce, transfer and ticket integration (in progress)
+## 商業連通道、蒲田與售票整合：開發端驗收完成，待 Muse 獨立驗收
 
-Test only `codex/tokyo-commerce-ticket-integrated`. Combines the two complete Hills walks, the Tokyo commercial-access **inventory** (not 121 playable walks), Kamata geography / gameplay and local ticket machines, based on the independent Muse retest candidate `eedb6fc`. Cross-scene real gate transactions are integrated; walking between the two Tokyu platforms keeps the same admission. Integration QA pending, not released to main or independently signed off. High-speed train/seat/gate expansion, OAZO/COREDO and later 3D batches are separate.
+Test only `codex/tokyo-commerce-ticket-integrated`. Combines the two complete Hills walks, the Tokyo commercial-access **inventory** (not 121 playable walks), Kamata geography / gameplay and local ticket machines, based on the independent Muse retest candidate `eedb6fc`. Cross-scene real gate transactions are integrated; walking between the two Tokyu platforms keeps the same admission. **403/403 tests, production build and six combined browser journeys passed**. [繁中測試表、玩家畫面與給 Muse 的驗收步驟](qa/commerce-ticket-integration.md)。Not released to main or independently signed off. High-speed train/seat/gate expansion, OAZO/COREDO and later 3D batches are separate.
 
 **Earlier independent QA:** Muse completed regressions #1–4, which were closed. [#2 final retest](https://github.com/jkecodes/tokyo-subway-simulator/issues/2#issuecomment-7839218937) · [#4 final retest](https://github.com/jkecodes/tokyo-subway-simulator/issues/4#issuecomment-7839225386). Historical first-round results below do not reopen them and do not sign off this branch.
 
@@ -183,3 +183,12 @@ Report format (one row per reproducible result):
 
 ### Station commerce evidence handoff (standalone branch)
 `codex/tokyo-mall-link-inventory` adds a [source audit and staged modeling queue](stations/station-commerce.md) against eedb6fc, not a world integration or gate change. 652 station names / 657 Tokyo geography groups reviewed in discovery; 121 evidence cases, 139 linked endpoints, 90 geographic groups represented. Remaining candidate URLs and unresolved geography are not verified links. Independent QA should distinguish real destinations from rail transfers, test both directions on each later implementation, and never mark this data-only branch as 121 playable paths.
+
+### 蒲田：三種步行轉乘（開發端驗收，2026-12-19）
+
+分支 `codex/tokyo-kamata-transfer`；[受測遊戲版本 bb557ce8](https://github.com/jkecodes/tokyo-subway-simulator/commit/bb557ce84c4bfa9f2c7e3e3b62dd1dd525dba28e)。沒有合併 main。
+- 池上線 ↔ 東急多摩川線：沿終端月台前方走，不出閘；另驗從前一站坐到終點後可直接走下車。
+- JR 京濱東北線 ↔ 東急池上線：1F JR 月台、2F 中央閘及東急月台之間換乘；不刷出站、進站兩道閘就不能通過。
+- JR 蒲田 ↔ 京急蒲田：是兩座車站；東口到京急西口的公共街道約 **787.8 m**，另加站內步行。在去程走西口手扶梯路徑、回程實搭西口電梯。
+- Chromium 實走上述六個方向：從原生地圖選車、下車、走到另一條線的月台、等車，最後從開啟的車門再上車；六向通過。日／英桌面與繁中手機寬度的站點選單均通過。**371/371** 測試、正式建置通過。
+- 這是開發端驗收，不是 Muse 簽核。室內位置、材質、階數及京急使用的下層月台為示意，沒有宣稱完整無障礙；沒有新增未實作的京急本線列車。[手動驗收與來源](kamata-transfer.md) · [各方向數據](qa/kamata-transfer-results.json) · [遊戲畫面](images/kamata-transfer-verified.webp)。
