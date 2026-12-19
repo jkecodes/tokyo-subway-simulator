@@ -127,13 +127,19 @@ Both were open items here. Same script (`realignments`, `additions`, `removals` 
 4. **Berthing**: each distinct stop-skipping pattern (free and timetable) is run to the end in ride
    mode; the train berths at exactly its calls and passes every other platform.
 
-## Open items (not fixed)
+## Open items (p18 update)
 
-- **Stations absent from all game data** (no coordinates to copy; the route's own station numbers
-  skip them, names unverified unless stated): JB 東船橋 (JB32, also TB); JL 6 stations between 松戸
-  and 取手 (also CJ); JJ 三河島, 南千住, 天王台 (rapid platforms, to confirm); JF 東千葉 (JF29),
-  酒々井 (JF34); JE 5 between 市川塩浜 and 蘇我; JM 2; JU 6 north of 大宮; JP 5 north of 大宮 (its numbers are unreliable, see below); JW 6; JX 12; JZ 8;
-  JY 7. These need surveyed coordinates (N02 or OSM) and a rebuild with `scripts/lines/build_lines.py`.
-- **Wrong station numbers on boards**: JJ 品川 JJ03, 東京 and 上野 both JJ01; JP 上野–さいたま新都心
-  numbered JP02–JP06, colliding with 上尾–鴻巣. Real numbers not confirmed here.
-- Not seen in a browser: the new platforms and boards are verified by tests only.
+Done in `claude/p18-missing-stations` (details and sources: [stations/missing-stations.md](stations/missing-stations.md)): 60 stations that no route had
+(JB 東船橋; JL 北松戸 馬橋 北小金 南柏 北柏 天王台 (also on CJ); JJ 天王台; JE 二俣新町 新習志野 幕張豊砂 検見川浜 稲毛海岸 千葉みなと; JM 南流山 東所沢;
+JF 東千葉 酒々井; JU 土呂 東大宮 白岡 新白岡 東鷲宮 栗橋; JP 宮原 北上尾 北鴻巣 吹上 行田; JW 東千葉 南酒々井 榎戸 日向 松尾 飯倉 干潟;
+JX 本千葉 永田 本納 新茂原 八積 東浪見 太東 長者町 三門 浪花; JZ 本千葉 長浦 巌根 青堀 大貫 佐貫町 上総湊 竹岡; JY 毛呂 明覚 竹沢 折原 用土 松久; TB 東船橋),
+and the wrong numbers (JJ 東京 → JT01, 品川 → JT03; JE 蘇我 → JE18; JP/JU/JW/JX/JY renumbered so no two stops of a route share a number).
+
+Still open:
+
+- **JJ 三河島 (JJ03) and 南千住 (JJ04)**: OSM has both, but the game's JJ track between 日暮里 and 北千住 is one straight chord (3.8 km; the real 常磐線 via
+  三河島・南千住 is about 5.2 km). 三河島 is 156 m and 南千住 1,083 m from the drawn track, and the rebuilt path would not meet the 日暮里 / 北千住
+  platforms (80-180 m off). Needs the JJ path rebuilt from OSM, a separate change.
+- JU 土呂 is 157 m from the drawn JU track (the OSM station is on the real track; the game's path is that far off there).
+- Routes in the game that are shorter than the real line (JU past 古河, JP past 深谷, JW past 飯岡, JX past 勝浦, JZ past 保田, JY past 児玉) are not extended.
+- Not seen in a browser: only seven of the new platforms (see the p18 section of STATUS.md).
