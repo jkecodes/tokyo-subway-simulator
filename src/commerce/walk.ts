@@ -1,4 +1,4 @@
-import type {CommerceEnd,CommerceSite} from './registry.ts'
+import {jstDaySecond,type CommerceEnd,type CommerceSite} from './registry.ts'
 // Free world-space walking, not rail-following: the camera may face across the
 // walkway, stop, backtrack, and enter a public cul-de-sac without changing trains.
 const inside=(x:number,z:number,ring:number[][])=>{
@@ -22,8 +22,8 @@ export class CommerceWalk{
   const s=Math.sin(this.look),c=Math.cos(this.look),dx=across*c-forward*s,dz=-forward*c-across*s
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.20))
   for(let i=0;i<n;i++){let x=this.x,z=this.z
-   const hours=((this.clock%86400)+86400)%86400
-   const mayUseSideWalk=this.site.id!=='coredo'||hours>=6*3600||x+dx/n<=4||dx<=0
+   const hours=jstDaySecond(this.clock)
+   const mayUseSideWalk=this.site.id!=='coredo'||Math.abs(z+137)>5||hours>=6*3600||x+dx/n<=4||dx<=0
    if(mayUseSideWalk&&canStand(this.site,x+dx/n,z))x+=dx/n
    if(canStand(this.site,x,z+dz/n))z+=dz/n
    this.travel+=Math.hypot(x-this.x,z-this.z);this.x=x;this.z=z

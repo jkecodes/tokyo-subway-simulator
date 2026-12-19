@@ -29,10 +29,13 @@ test('A6 is a side visit, not a required trip through a shop or a gate-free ride
  const p=entrance('G12'),w=new CommerceWalk(p.site,p.end)
  w.x=0;w.z=-137;w.move(0,24);assert(w.dist([24,-137])<.1);assert.equal(w.near,undefined)
  w.move(0,100);assert(w.x<29);assert(!within(p.site,30,-137))
- const n=new CommerceWalk(p.site,p.end);n.clock=1*3600;n.x=0;n.z=-137;n.move(0,24);assert(n.x<=4.05);n.move(0,-1);n.move(8,0);assert(n.z< -144)
+ const n=new CommerceWalk(p.site,p.end);n.clock=Date.parse('2026-12-19T01:00:00+09:00')/1000;n.x=0;n.z=-137;n.move(0,24);assert(n.x<=4.05);n.move(0,-1);n.move(8,0);assert(n.z< -144)
+ // Public JR north arm stays open even when the A6 gallery cannot be entered.
+ n.x=0;n.z=-312;n.look=0;n.move(0,24);assert(n.x>23.9)
 })
 
 test('individual facility hours use JST whole minutes and overnight rollover, not shop hours',()=>{
- const s={...sites[0],jstHours:[420,1410]};assert(!isSiteOpen(s,419*60));assert(isSiteOpen(s,420*60));assert(!isSiteOpen(s,1410*60))
- assert(isSiteOpen(s,(24*60+420)*60));assert(isSiteOpen({...s,jstHours:[1380,240]},2*3600));assert(isSiteOpen(sites[0],2*3600))
+ const at=h=>Date.parse('2026-12-19T'+h+':00+09:00')/1000
+ const s={...sites[0],jstHours:[420,1410]};assert(!isSiteOpen(s,at('06:59')));assert(isSiteOpen(s,at('07:00')));assert(isSiteOpen(s,at('10:17')));assert(isSiteOpen(s,at('23:29')));assert(!isSiteOpen(s,at('23:30')))
+ assert(isSiteOpen(s,at('07:00')+86400));assert(isSiteOpen({...s,jstHours:[1380,240]},at('02:00')));assert(isSiteOpen(sites[0],at('02:00')))
 })

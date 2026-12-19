@@ -35,8 +35,9 @@ export const atEntrance=(w?:{paid:boolean;positionName:string;u:number;lateral:n
 
 /** Facility-specific admission only. Never prevent departure from a space already
  * entered. Real-life exceptional closures are not live service information. */
+export const jstDaySecond=(epochSeconds:number)=>(((epochSeconds+9*3600)%86400)+86400)%86400
 export function isSiteOpen(site:CommerceSite,clock:number){
  if(!site.jstHours)return true
- const [a,b]=site.jstHours,minute=((clock%86400)+86400)%86400/60
+ const [a,b]=site.jstHours,minute=jstDaySecond(clock)/60
  return a<=b?minute>=a&&minute<b:minute>=a||minute<b
 }

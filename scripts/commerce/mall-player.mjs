@@ -22,6 +22,8 @@ try{
    }`})
  })
  await page.goto('http://127.0.0.1:'+Number(process.env.PORT||5667)+'/?photo=0',{waitUntil:'domcontentloaded'})
+ // The static shell paints before the rail network and action listeners finish mounting.
+ await page.waitForFunction(()=>document.querySelector('#jst')?.textContent?.includes(':'))
  await page.locator('[data-do=search]:visible').first().click()
  await page.locator('#query').fill(from)
  await page.locator('#matches button[data-board-stop]').first().click()
@@ -43,7 +45,7 @@ try{
    const rgba=ctx.getImageData(0,0,90,48).data,colors=new Set();for(let i=0;i<rgba.length;i+=4)colors.add((rgba[i]>>3)*1024+(rgba[i+1]>>3)*32+(rgba[i+2]>>3))
    if(colors.size<12)throw Error('Viewport lacks scene content: '+colors.size+' colours')
    return k.canvas.toDataURL('image/png').split(',')[1]})
-  assert(data.length>3000);if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await writeFile(process.env.CAPTURE_DIR+'/'+from+'-'+name+'.png',Buffer.from(data,'base64'))}}
+  assert(data.length>3000);if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await writeFile(process.env.CAPTURE_DIR+'/'+from+'-'+to+'-'+name+'.png',Buffer.from(data,'base64'))}}
  const go=async(d,x)=>{let w=await state(),rev=Math.cos(w.rot)<0
    if(x!=null)await move((x>w.x)!==rev?'KeyD':'KeyA',Math.abs(x-w.x)/2.35)
    w=await state();if(d!=null)await move((d>w.d)!==rev?'KeyW':'KeyS',Math.abs(d-w.d)/2.35)}
@@ -60,7 +62,7 @@ try{
  await page.waitForFunction(()=>document.pointerLockElement===window.__ride.world.canvas)
  const targets=await page.evaluate(({to})=>{const w=window.__ride.world.commerce.walk,g=w.site.guide,e=w.site.ends.find(p=>p.code===to);
    const nearest=p=>g.reduce((b,q,i)=>Math.hypot(q[0]-p[0],q[1]-p[1])<Math.hypot(g[b][0]-p[0],g[b][1]-p[1])?i:b,0)
-   const a=nearest(w.origin.point),b=nearest(e.point);return [...(a>b?g.slice(b,a+1).reverse():g.slice(a,b+1)),e.point]
+   const a=nearest(w.origin.point),b=nearest(e.point);const ps=a>b?g.slice(b,a+1).reverse():g.slice(a,b+1);return [...ps.flatMap(p=>w.site.id==='coredo'&&p[0]===0&&p[1]===-137?[p,[24,-137],p]:[p]),e.point]
   },{to})
  async function follow(points){await page.evaluate(ps=>{
    const game=window.__ride,w=game.world.commerce.walk
