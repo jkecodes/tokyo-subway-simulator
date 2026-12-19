@@ -78,3 +78,11 @@ test('the entrance register places only what has a source coordinate; every othe
  // Nothing is placed that the register could not place: Lumine, Lumine Est, NEWoMan, Busta are all "no".
  for(const id of ['lumine1-entrance','lumine-est','newoman','busta-station'])assert.equal(reg.find(e=>e.id===id).placed,'no',id)
 })
+test('issue #8: at the JR west / central-west gates the HUD place names that gate, not the nearby Keio or Odakyu mark',()=>{
+ for(const [code,path,ja,en] of [['JC05','plaza:jrw','JR 西改札','JR West gate'],['J17','plaza:jrcw','JR 中央西改札（京王口）','JR Central West gate (Keio side)']]){
+  const w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=W.paths[path][0];walk(w,W.paths[path].slice(1))
+  assert.equal(w.near?.code,code);assert.equal(w.place.ja,ja);assert.equal(w.place.en,en)
+ }
+ // Away from any gate the nearest marked point still names the spot.
+ const w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=[-44,0];assert.equal(w.near,undefined);assert.equal(w.place.ja,'新宿駅西口地下広場')
+})

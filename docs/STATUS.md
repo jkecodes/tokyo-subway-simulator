@@ -365,3 +365,10 @@ Report format (one row per reproducible result):
 - 西日暮里 C16→JK（瀏覽器實走）：閘內 B1↔1F，全長 121 m（p22 圖距離 121–127 m）。截圖 `docs/stations/p23/`：`oku-platform.webp`、`nishinippori-C-to-JK-midway.webp`。
 - 測試：新增 `tests/ju-c-oku-nishinippori.test.mjs`；網路長度釘 2100026.66。npm test 761/761。
 - **沒做到／沒測到：** 上野 JU/JP↔J/JK/JJ／銀座線／日比谷線轉乘沒有重走（月台沒移動，只靠這點推論）；JU／JP 的高程剖面沿用舊的按長度拉伸，沒重取 DEM；田端–尾久沒有另外檢查通過站（只有日暮里被新路徑掃到）。
+
+### p24：新宿 JR 改札 HUD 標題（issue #8）（branch `claude/p24-gate-title`，基於 `claude/p23-ju-chiyoda@cf982148211f069157cb02e6c503817bcc3441a1`）
+- p23 審查：npm test 761/761、build 成功，`tunnel-cover.mjs --check`、`build-readings.mjs --check` 無差異，露出地面隧道仍 0.15 km。
+- Muse 在 p17 回報（issue #8，P2）：西口地下廣場走到 JR 西改札／JR 中央西改札時，HUD 標題顯示鄰近的京王広場口／小田急西口地下改札。原因：`CommerceWalk.place` 只取最近的標記點，JR 兩個改札沒有自己的標記，京王、小田急的標記反而比較近。
+- 修正：`src/commerce/walk.ts` 站在改札端點（`near`，1.9 m 內）時，標題改用該改札名稱；離開改札仍取最近標記點。只影響 HUD 文字，閘門、碰撞、票價都沒動。測試加在 `tests/shinjuku-west.test.mjs`（沒修正前會失敗）。issue #8 未關，留給 Muse 驗收。
+- npm test 762/762、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **待 Muse QA：** E01 → 西口廣場 → JR 西改札、JR 中央西改札，看 HUD 標題；離開改札後標題回到廣場地點；其餘同 p19–p23 待驗項目。

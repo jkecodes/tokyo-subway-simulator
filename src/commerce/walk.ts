@@ -1,4 +1,4 @@
-import type {CommerceEnd,CommerceSite} from './registry.ts'
+import type {CommerceEnd,CommerceSite,Place} from './registry.ts'
 // Free world-space walking, not rail-following: the camera may face across the
 // walkway, stop, backtrack, and enter a public cul-de-sac without changing trains.
 const inside=(x:number,z:number,ring:number[][])=>{
@@ -15,7 +15,13 @@ export class CommerceWalk{
  x:number;z:number;look:number;pitch=0;travel=0;clock=12*3600
  constructor(site:CommerceSite,origin:CommerceEnd){this.site=site;this.origin=origin;[this.x,this.z]=origin.point;this.look=origin.facing}
  get near(){return this.site.ends.find(e=>Math.hypot(this.x-e.point[0],this.z-e.point[1])<1.9)}
- get place(){return this.site.points.reduce((a,b)=>this.dist(a.at)<this.dist(b.at)?a:b)}
+ // At a gate end the HUD names that gate, not the nearest marked point: the JR west gate sits
+ // closer to the Keio plaza mark than to any mark of its own (issue #8).
+ get place():Place{
+  const end=this.near
+  if(end)return Object.assign({at:end.point,ja:end.gate,en:(end as {gateEn?:string}).gateEn??end.gate,kind:'hall' as const},'gateZh' in end?{zh:(end as {gateZh?:string}).gateZh}:{})
+  return this.site.points.reduce((a,b)=>this.dist(a.at)<this.dist(b.at)?a:b)
+ }
  get elevation(){return this.site.elevation(this.x,this.z)}
  dist(p:number[]){return Math.hypot(this.x-p[0],this.z-p[1])}
  move(forward:number,across:number){
