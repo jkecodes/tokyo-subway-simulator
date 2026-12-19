@@ -2,6 +2,8 @@ import {PassageView} from '../toranomon/view.ts'
 import {endAt,endpoints as toraEndpoints,type End} from '../toranomon/walk.ts'
 import {TicketBank,ticketLanguage} from '../fares/station.ts'
 import {errors,virtualWallet,fareStop} from '../fares/adapter.ts'
+import {CommerceView} from '../commerce/view.ts'
+import {atEntrance as atCommerceEntrance,entrance,entranceOffset as commerceOffset,isSiteOpen} from '../commerce/registry.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -145,7 +147,7 @@ export class RailWorld extends ServiceStage {
   private readerLocation(){
     if(this.toranomon){const e=this.toranomon.walk.readerEnd;if(!e)return;const stop=toraEndpoints[e];return this.atFareGate(stop.line,stop.name)}
     if(this.kamata){const f=this.kamata.walk.readerFace;return f?this.atFareGate(f,kamataServices[f].station):undefined}
-    if(this.azabudai)return
+    if(this.azabudai||this.commerce)return
     if(this.kanda){const w=this.kanda.walk,r=w.atReader;if(r===undefined)return;const f=w.readers[0]===r?w.from:w.to;return this.atFareGate(faces.find(x=>x.id===f)!.code)}return this.walker?.atReader?this.atFareGate():undefined}
   get fareOptions(){const at=this.readerLocation();return at&&!this.insideFareGate?virtualWallet.usableFrom(at):[]}
   private crossGate(enter:boolean,code=this.course.line.code,name=this.footStation?.stop.name){const st=this.atFareGate(code,name);if(!st)return false;
@@ -158,6 +160,18 @@ export class RailWorld extends ServiceStage {
     const r=virtualWallet.cross(enter,st,this.fareMedium);if(r.ok)this.fareMedium='auto';if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400);return r.ok}
   get extraFare(){const at=this.readerLocation();return at&&this.insideFareGate?virtualWallet.adjustmentDue(at):0}
   payExtraFare(){const at=this.readerLocation();if(!at||!this.extraFare)return;const r=virtualWallet.adjust(at);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400)}
+  commerce?:CommerceView
+  get commerceEntrance(){return this.onPlatform&&atCommerceEntrance(this.walker)?entrance(this.footStation?.stop.code):undefined}
+  beginCommerce(){const p=this.commerceEntrance;if(!p||this.commerce||!isSiteOpen(p.site,this.clockNow))return false;this.commerce=new CommerceView(p.site,p.end);return true}
+  leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined;return true}
+  enterCommerce(code:string){
+    const st=this.sim.current
+    if(code!==st.stop.code||!entrance(code))return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    const w=this.makeFootWalker(st,st.d,near,near,far)
+    w.upper=true;w.paid=false;w.d=w.top+commerceOffset;w.x=w.stair.x;this.rot.x=Math.PI;return true
+  }
   private accessScene?:AccessScene
   azabudai?:AzabudaiView
   get azabudaiEnd(){return publicEnd(this.footStation?.stop.code)}
@@ -511,6 +525,7 @@ export class RailWorld extends ServiceStage {
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   zoomBy(degrees:number){this.fov=clamp(this.fov+degrees,-29,22);this.onDrag()}
   look(dx:number,dy:number){
+    if(this.commerce){const w=this.commerce.walk;w.look+=dx*.00435;w.pitch=clamp(w.pitch+dy*.0038,-1.18,1.18);return}
     if(this.azabudai){this.azabudai.look+=dx*.00435;this.azabudai.pitch=clamp(this.azabudai.pitch+dy*.0038,-1.18,1.18);return}
     if(this.toranomon){this.toranomon.look+=dx*.00435;this.toranomon.pitch=clamp(this.toranomon.pitch+dy*.0038,-1.18,1.18);return}
     if(this.kamata){this.kamata.look+=dx*.00435;this.kamata.pitch=clamp(this.kamata.pitch+dy*.0038,-1.18,1.18);return}
@@ -556,7 +571,8 @@ export class RailWorld extends ServiceStage {
     const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
     const sface=this.shibuyaFace;if(sface)this.shibuyaD=shibuyaLanding(c,st,sface)
     this.fares.open=false
-    const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),this.toraEnd?undefined:passageStart(st.stop.name,baseCode(c.line.code)))
+    // A commerce public-passage branch and the Toranomon passage both take the stair's side branch.
+    const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),this.toraEnd||entrance(st.stop.code)?undefined:passageStart(st.stop.name,baseCode(c.line.code)))
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop,this.day,st);this.accessScene.update(w)
     w.onCross=enter=>this.crossGate(enter);this.ticketBank?.dispose();this.ticketBank=new TicketBank(this.scene,c,st,w)
     void this.prepareStreet();void this.complexes.prepare(this.net,c,st);return w
@@ -575,6 +591,7 @@ export class RailWorld extends ServiceStage {
   get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
   /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
+    if(this.commerce){this.commerce.walk.clock=this.clockNow;this.commerce.walk.move(forward,across);return false}
     if(this.azabudai){this.azabudai.move(forward,across);return false}
     if(this.toranomon){this.toranomon.walk.move(forward);this.toranomon.look-=across*.48;return false}
     if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=across*.48;return false}
@@ -591,6 +608,7 @@ export class RailWorld extends ServiceStage {
     if(this.facilities.active){this.facilities.active.move(along,lat);return false}
     const nextX=w.x+lat
     if(this.azabudaiEntrance&&lat>0&&nextX>=w.stair.x+.96&&this.beginAzabudai())return false
+    if(this.commerceEntrance&&lat>0&&nextX>=w.stair.x+.96&&this.beginCommerce())return false
     w.move(along,lat);this.accessScene?.update(w)
     if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)return this.getOn()
     return false
@@ -1003,6 +1021,7 @@ export class RailWorld extends ServiceStage {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.commerce&&this.onPlatform){this.commerce.render(this.renderer,this.camera.aspect);return}
     if(this.azabudai&&this.onPlatform){this.azabudai.render(this.renderer,this.camera.aspect);return}
     if(this.toranomon&&this.onPlatform){this.toranomon.render(this.renderer,this.camera.aspect);return}
     if(this.kamata&&this.onPlatform){this.kamata.render(this.renderer,this.camera.aspect);return}
@@ -1025,7 +1044,7 @@ export class RailWorld extends ServiceStage {
   dispose(){
     this.ticketBank?.dispose();this.ticketBank=undefined
     if(this.closed)return
-    this.kamata?.dispose();this.toranomon?.dispose();this.azabudai?.dispose();this.kanda?.dispose();this.shibuya?.dispose();this.complexes.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.commerce?.dispose();this.kamata?.dispose();this.toranomon?.dispose();this.azabudai?.dispose();this.kanda?.dispose();this.shibuya?.dispose();this.complexes.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     this.trackside.dispose()
     for(const b of this.stations.values())b.dispose()

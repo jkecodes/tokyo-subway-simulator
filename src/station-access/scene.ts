@@ -1,5 +1,7 @@
 import {isMusashiKosugiEastJR} from './geometry.ts'
 import {publicEnd,ends} from '../azabudai/walk.ts'
+import {entrance} from '../commerce/registry.ts'
+import {operatorSignStyle} from '../wayfinding/sign-system.ts'
 import {visualProfile} from '../station-realism/visual-profile.ts'
 import {ginzaGate} from '../station-realism/gate-architecture.ts'
 import * as T from 'three'
@@ -69,9 +71,15 @@ export class AccessScene{
       placard(platformSign(code),at+.081,hy,Math.PI)
     }
     // Low rails, bright handrails and tactile guidance lead to the same gate plane used by collision.
-    const az=publicEnd(stop?.code)
+    const az=publicEnd(stop?.code),cp=entrance(stop?.code)
     if(az){
       placard({...gateExitSign(code,ends[az].exit),text:{ja:'麻布台ヒルズ',en:'Azabudai Hills · public walk',zh:'麻布台 Hills 公共步道'}},d+flight.branch+1.04,h+2.18,0)
+      b.box('base',d+flight.branch,x+1.67,h-.065,.99,.13,2.16,0xc8beac)
+      b.box('base',d+flight.branch,x+1.67,h+2.69,.99,.10,2.16,0xddd3bb)
+    }else if(cp){
+      // Public passage plaque in the shared sign grammar (public-walkway style, no operator art).
+      const zh=(cp.site as {zh?:string}).zh??cp.site.title
+      placard({kind:'direction',style:operatorSignStyle('public'),text:{ja:cp.site.title+'　連絡通路',en:cp.site.en+' · public walk',zh:zh+'　公共通道'},key:{type:'arrow',arrow:'→'}},d+flight.branch+1.04,h+2.18,0)
       b.box('base',d+flight.branch,x+1.67,h-.065,.99,.13,2.16,0xc8beac)
       b.box('base',d+flight.branch,x+1.67,h+2.69,.99,.10,2.16,0xddd3bb)
     }
@@ -81,7 +89,7 @@ export class AccessScene{
         b.box('porcelain',d+(a+z)/2,xx,h+1.34,.12,2.68,z-a,0xc5c7bf)
         b.pipe('steel',d+a,d+z,xx,h+1.04,.035,0x979b98)
       }
-      if(dir<0||(!w.hub&&!az))b.box('porcelain',d+flight.branch,xx,h+1.34,.12,2.68,2.2,0xc5c7bf)
+      if(dir<0||(!w.hub&&!az&&!cp))b.box('porcelain',d+flight.branch,xx,h+1.34,.12,2.68,2.2,0xc5c7bf)
       b.box('steel',d+flight.gate,x+dir*.83,h+.47,.50,.94,1.68,0xc1c5c7)
       b.box('rubber',d+flight.gate,x+dir*.83,h+.98,.49,.11,1.62,0x273333)
       for(const side of [-1,1]){
