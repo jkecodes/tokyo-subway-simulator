@@ -1,3 +1,4 @@
+import {samples,isHighSpeed} from '../shinkansen/catalog.ts'
 import type {Journey,Network,Line} from '../lines.ts'
 import {getTrainSpec} from '../train/fleet.ts'
 import {baseCode} from '../through.ts'
@@ -12,6 +13,7 @@ const fleets:Record<string,readonly string[]>={
 }
 export const needsProxy=(j:Journey)=>!j.train&&['reserved','limited'].includes(j.service?.id??'')
 export function formationOptions(code:string,service?:Journey['service']):readonly string[]{
+ if(isHighSpeed(code))return [samples.find(s=>s.line===code&&s.number===service?.id)?.stock??code]
  if(service&&['reserved','limited'].includes(service.id))return [baseCode(code)]
  if(code==='AP'){
    // The independent private-rail expansion provides this actual 6-car Keikyu 1500
@@ -34,5 +36,6 @@ export function formationLine(net:Network,j:Journey):Line{
 }
 export function trainForRun(net:Network,j:Journey):Line{
  const stock=formationLine(net,j)
+ if(isHighSpeed(j.line.code))return {...j.line,sampleNumber:j.service?.id,train:stock.train,model:stock.model}
  return stock===j.line?j.line:{...j.line,train:stock.train,model:stock.model}
 }

@@ -1,3 +1,4 @@
+import {highSpeedTrack} from './shinkansen/course.ts'
 import {kandaFace} from './station-realism/kanda.ts'
 import {loadInfrastructure,terrain,alignmentAt,type RouteAdditions} from './infrastructure/ground.ts'
 import {coverZones, structureAt, type StructureRun, type StructureTable} from './trackStructures.ts'
@@ -82,7 +83,7 @@ export class Course {
   private tunnels:Uint8Array
   constructor(line:Line,dir:Dir,tracks:Tracks) {
     this.line=line;this.dir=dir
-    const input=tracks[line.code][dir>0?0:1]
+    const input=highSpeedTrack(line,dir)??tracks[line.code][dir>0?0:1]
     const zones=privateCoverZones(line.code,line.length,dir,input.zones)
     const data=this.track=zones===input.zones?input:{...input,zones}
     this.length=data.stops.at(-1)!.d

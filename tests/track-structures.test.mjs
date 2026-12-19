@@ -2,11 +2,15 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
 import {coverZones,structureAt} from '../src/trackStructures.ts'
-import {branches} from '../src/lines.ts'
+import {rail as shinkRail,highSpeedCodes} from '../src/shinkansen/catalog.ts'
+import {highSpeedTrack} from '../src/shinkansen/course.ts'
+import {branches,networkFrom} from '../src/lines.ts'
 const data=n=>JSON.parse(readFileSync(new URL('../public/data/'+n,import.meta.url)))
 const {routes}=data('track-structures.json'),courses=data('courses.json'),rail=data('rail.json')
 const kinds=new Set(['surface','elevated','underground','tunnel','unknown','cutting','embankment','viaduct'])
 test('all selectable paths have ordered, directional structure runs, including explicit unknown gaps',()=>{
+  const net=networkFrom(rail)
+  for(const c of highSpeedCodes){const pair=[highSpeedTrack(net[c],1),highSpeedTrack(net[c],-1)];routes[c]=pair.map(t=>t.structures);courses[c]=pair;assert.ok(shinkRail(c))}
   assert.deepEqual(Object.keys(routes).sort(),branches.slice().sort())
   let unknown=false
   for(const [code,pair] of Object.entries(routes)){

@@ -1,3 +1,4 @@
+import {samples,isHighSpeed,sampleFor} from './shinkansen/catalog.ts'
 import {type Dir,type Journey,type Line,terminal} from './lines.ts'
 
 export type Service={id:string;type:string;stopIndices:number[]}
@@ -27,6 +28,7 @@ const patterns:Record<string,Pattern[]>={
 export function departures(line:Line,start:number,dir:Dir):Service[]{
   if(!line.stops[start]||!line.stops[start+dir])return []
   const count=Math.abs(terminal(line,dir)-start)+1
+  if(isHighSpeed(line.code))return samples.filter(s=>s.line===line.code&&s.dir===dir).map(s=>({id:s.number,type:s.label,stopIndices:Array.from({length:count},(_,i)=>start+i*dir)}))
   const options:Service[]=[{id:'local',type:'各駅停車',stopIndices:Array.from({length:count},(_,i)=>start+i*dir)}]
   for(const [id,type,pattern,both] of patterns[line.code]??[]){
     const forward=(pattern[1]-pattern[0])*dir>0
@@ -39,6 +41,10 @@ export function departures(line:Line,start:number,dir:Dir):Service[]{
 }
 
 export function stationRun(line:Line,start:number,dir:Dir,id='local'):Journey{
+  if(isHighSpeed(line.code)){
+    const options=departures(line,start,dir),service=options.find(x=>x.id===id)??options[0],s=sampleFor(line.code,dir,service?.id)
+    return {line,start,dir,service,stockCode:s?.stock}
+  }
   const service=id==='local'?undefined:departures(line,start,dir).find(s=>s.id===id)
   return {line,start,dir,service}
 }

@@ -91,6 +91,12 @@ car('MG','3020','3121',8,20,2.8,3.62,1.1,1.067,4,1.3,silver,0x009cd2,shade(0x009
 car('SH','3020','3122',8,20,2.8,3.62,1.1,1.067,4,1.3,silver,0x890d84,shade(0x890d84,.62),shade(0x890d84,.78),shade(0x890d84,.66),0x74786f,0xefeeea)
 car('E','12-600','12-691',8,16.5,2.49,3.138,.80,1.435,3,1.30,silver,0xb82c61,0xd87192,0x972b53,0xb63968,0x444b60,0xefede2)
 
+// Equal nominal pitch; end noses modelled inside that pitch. Door centres are
+// representative (not a complete seat/door survey). Standard gauge throughout.
+car('BX','N700S','N700S',16,25,3.36,3.60,1.28,1.435,2,1.0,0xf4f3e6,0x183e87,0x3559a0,0x445b88,0x394c73,0x75797a,0xe2dbc9)
+car('NX','E5','E5',10,25,3.35,3.65,1.30,1.435,2,1.0,0xd6d9d9,0x078b79,0xc94775,0x5e485c,0x4a3649,0x797771,0xe4dace)
+car('NXV','E7','E7',12,25,3.38,3.65,1.30,1.435,2,1.0,0xe8e4da,0x316b94,0xb87556,0x4c667f,0x354a63,0x777570,0xddd3bf)
+for(const id of ['BX','NX','NXV']){fleet[id].doors=[-10,10];fleet[id].wire=5}
 for(const [code,p] of Object.entries(privateStock)){
   const [series,number,count,length,width,height,floor,gauge,doors,body,band,accent,seat]=p.stock
   car(code,series,number,count,length,width,height,floor,gauge,doors,1.3,body,band,accent,seat,shade(seat,.85),0x676c74,0xe9e5d9)
