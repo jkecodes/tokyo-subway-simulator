@@ -58,6 +58,7 @@ for(const code of LINES)for(const dir of [1,-1])test(`trackside clears every env
     }
     main.dispose();detail?.dispose()
   }
-  assert.ok(checked>0||c.line.code==='M','nothing was drawn')
+  let open=0;for(let d=0;d<c.length;d+=10)if(!c.tunnel(d))open+=10
+  if(open>3000)assert.ok(checked>0,'nothing was drawn along '+open+' m of open track')
   assert.deepEqual([...new Set(bad)].slice(0,10),[],`${bad.length} placements`)
 })
