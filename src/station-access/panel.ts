@@ -1,3 +1,4 @@
+import {ends,other,length,section} from '../azabudai/walk.ts'
 import {kandaControls,showKanda} from '../kanda/panel.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {plateTime} from '../platform-service/dispatch.ts'
@@ -26,6 +27,15 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   if(showKanda(el,world))return
   if(facilityPanel(el,world))return
   const label=(id:string,text:string)=>{const node=el.querySelector(id)!;if(node.textContent!==text)node.textContent=text}
+  const az=world.azabudai?.walk,entrance=world.azabudaiEntrance
+  if(az||entrance){
+    const target=az?.target??other(entrance!),dest=ends[target]
+    el.dataset.zone=az?'azabudai-public-walk':'unpaid-concourse'
+    label('#foot-zone',az?'麻布台ヒルズ · '+section(az.along):ends[entrance!].station+' · '+ends[entrance!].exit+'番出口')
+    label('#foot-directions',tr('改札外の公共通路','Public walk outside the gates','閘外公共通道')+' → '+dest.station+' '+dest.exit+tr('番出口',' Exit',' 號出口')+(az?' · '+Math.round(az.distance)+' / ≈'+length+' m':''))
+    door.hidden=true;tap.hidden=true;link.hidden=!!az&&!az.atStart&&!az.atEnd;link.disabled=false
+    link.textContent=!az?tr('麻布台ヒルズへ（F）','Enter Azabudai Hills (F)','走進麻布台 Hills（F）'):az.atEnd?tr('駅改札外へ（F）','Enter station concourse (F)','進入站內閘外大廳（F）'):tr('駅へ戻る（F）','Return to station (F)','回到車站（F）');return
+  }
   const street=world.surface?.walk
   if(street){
     const start=street.start,end=streetPortals[start].target

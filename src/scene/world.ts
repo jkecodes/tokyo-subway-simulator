@@ -1,6 +1,8 @@
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
+import {AzabudaiView} from '../azabudai/view.ts'
+import {publicEnd,atEntrance,entranceOffset,type End as AzabudaiEnd} from '../azabudai/walk.ts'
 import {KandaView} from '../kanda/view.ts'
 import {DoorwayView} from './doorway-view.ts'
 import {Dispatch,rearmSeconds,runPose,approachSeconds,type Run} from '../platform-service/dispatch.ts'
@@ -193,6 +195,19 @@ export class RailWorld {
     this.clockNow+=t;this.schedulePoll=-1;this.stepService(.001);return true
   }
   private accessScene?:AccessScene
+  azabudai?:AzabudaiView
+  get azabudaiEnd(){return publicEnd(this.footStation?.stop.code)}
+  get azabudaiEntrance(){return this.onPlatform&&this.azabudaiEnd&&atEntrance(this.walker)?this.azabudaiEnd:undefined}
+  beginAzabudai(){const end=this.azabudaiEntrance;if(!end||this.azabudai)return false;this.azabudai=new AzabudaiView(end);return true}
+  leaveAzabudai(){if(!this.azabudai?.walk.atStart)return false;this.azabudai.dispose();this.azabudai=undefined;return true}
+  enterAzabudai(end:AzabudaiEnd){
+    const st=this.sim.current
+    if(publicEnd(st.stop.code)!==end)return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    const w=this.makeFootWalker(st,st.d,near,near,far)
+    w.upper=true;w.paid=false;w.d=w.top+entranceOffset;w.x=w.stair.x;this.rot.x=Math.PI;return true
+  }
   kanda?:KandaView
   private kandaD=0
   get kandaFace(){return this.footStation&&faceAt(this.footStation.stop.name,this.course.line.code,this.course.dir)}
@@ -426,6 +441,7 @@ export class RailWorld {
   /** Keep a visible pointer until mouse capture succeeds. */
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
+    if(this.azabudai){this.azabudai.look+=dx*.00435;this.azabudai.pitch=clamp(this.azabudai.pitch+dy*.0038,-1.18,1.18);return}
     if(this.kanda){this.kanda.look+=dx*.00435;this.kanda.pitch=clamp(this.kanda.pitch+dy*.0038,-1.18,1.18);return}
     if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     // All first-person views turn fully; exterior collision-aware orbit has its own limits.
@@ -482,6 +498,7 @@ export class RailWorld {
   get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
   /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
+    if(this.azabudai){this.azabudai.move(forward,across);return false}
     if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
@@ -489,6 +506,7 @@ export class RailWorld {
     const yaw=this.rot.x,along=forward*Math.cos(yaw)+across*Math.sin(yaw),lat=across*Math.cos(yaw)-forward*Math.sin(yaw)
     if(this.facilities.active){this.facilities.active.move(along,lat);return false}
     const nextX=w.x+lat
+    if(this.azabudaiEntrance&&lat>0&&nextX>=w.stair.x+.96&&this.beginAzabudai())return false
     w.move(along,lat);this.accessScene?.update(w)
     if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)return this.getOn()
     return false
@@ -877,6 +895,7 @@ export class RailWorld {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.azabudai&&this.onPlatform){this.azabudai.render(this.renderer,this.camera.aspect);return}
     if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
@@ -890,7 +909,7 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.azabudai?.dispose();this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()

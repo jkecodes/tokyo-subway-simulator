@@ -1,3 +1,4 @@
+import {publicEnd,ends} from '../azabudai/walk.ts'
 import {visualProfile} from '../station-realism/visual-profile.ts'
 import {ginzaGate} from '../station-realism/gate-architecture.ts'
 import * as T from 'three'
@@ -34,13 +35,19 @@ export class AccessScene{
     placard('foot-exit','↑  出場  ／  出口','Way out  ·  tap IC',d+flight.gate-.081,h+2.29,0)
     placard('foot-enter','↑  入場  ／  ホーム','To trains  ·  tap IC',d+flight.gate+.081,h+2.29,Math.PI)
     // Low rails, bright handrails and tactile guidance lead to the same gate plane used by collision.
+    const az=publicEnd(stop?.code)
+    if(az){
+      placard('azabudai-passage-'+az,'→ '+ends[az].exit+'番出口　麻布台ヒルズ','Azabudai Hills · public walk',d+flight.branch+1.04,h+2.18,0)
+      b.box('base',d+flight.branch,x+1.67,h-.065,.99,.13,2.16,0xc8beac)
+      b.box('base',d+flight.branch,x+1.67,h+2.69,.99,.10,2.16,0xddd3bb)
+    }
     for(const dir of [-1,1]){
       const xx=x+dir*1.28
       for(const [a,z] of [[0,flight.branch-1.1],[flight.branch+1.1,flight.exit]]){
         b.box('porcelain',d+(a+z)/2,xx,h+1.34,.12,2.68,z-a,0xc5c7bf)
         b.pipe('steel',d+a,d+z,xx,h+1.04,.035,0x979b98)
       }
-      if(dir<0||!w.hub)b.box('porcelain',d+flight.branch,xx,h+1.34,.12,2.68,2.2,0xc5c7bf)
+      if(dir<0||(!w.hub&&!az))b.box('porcelain',d+flight.branch,xx,h+1.34,.12,2.68,2.2,0xc5c7bf)
       b.box('steel',d+flight.gate,x+dir*.83,h+.47,.50,.94,1.68,0xc1c5c7)
       b.box('rubber',d+flight.gate,x+dir*.83,h+.98,.49,.11,1.62,0x273333)
       for(const side of [-1,1]){

@@ -1,3 +1,4 @@
+import {ends,type AzabudaiLanding} from './azabudai/walk.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
@@ -8,7 +9,7 @@ import type {Mode} from './simulation.ts'
 export interface Host {
   back:()=>void
   chart:(line:Journey['line'],d:number,dir:Journey['dir'])=>void
-  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding)=>void
+  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding|AzabudaiLanding)=>void
   help:()=>void
   settings:()=>void
   message:(text:string)=>void
@@ -69,7 +70,7 @@ export class Game {
     this.audioContext=audio;this.audio=new RailAudio(audio,this.plan.line)
     this.game=$('#game')
   }
-  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding){
+  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding|AzabudaiLanding){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
@@ -93,7 +94,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -257,6 +258,16 @@ export class Game {
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     const world=this.world,kanda=world.kanda
+    if(world.azabudai&&k.startsWith('access-')){
+      if(k==='access-link'){
+        const walk=world.azabudai.walk
+        if(walk.atEnd){const target=walk.target,line=this.net[ends[target].line],i=line.stops.findIndex(s=>s.code===target)
+          if(i>=0){this.clearInput();this.host.restart('ride',stationRun(line,i,1),{azabudai:target,at:world.clockNow})}}
+        else world.leaveAzabudai()
+      }
+      return
+    }
+    if(k==='access-link'&&world.beginAzabudai())return
     if(kanda&&k.startsWith('access-')){
       if(k==='access-tap')kanda.walk.tap()
       if(k==='access-link'){
