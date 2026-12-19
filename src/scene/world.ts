@@ -1,3 +1,7 @@
+import {choices,validation,type Landing as ShinkLanding} from '../shinkansen-stations/connection.ts'
+import {StationWalk} from '../shinkansen-stations/walk.ts'
+import {StationView} from '../shinkansen-stations/view.ts'
+import {type Access as ShinkAccess} from '../shinkansen-stations/profiles.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -193,6 +197,30 @@ export class RailWorld {
     this.clockNow+=t;this.schedulePoll=-1;this.stepService(.001);return true
   }
   private accessScene?:AccessScene
+  shinkView?:StationView
+  get shinkOptions(){
+    const st=this.footStation,w=this.walker
+    if(!st||!w||!this.onPlatform||this.surface||this.kanda||this.facilities.active||this.shinkView)return []
+    const street=w.upper&&!w.paid&&!w.inPassage&&w.positionName==='unpaid-concourse'
+    if(!(street||!w.upper&&w.paid))return []
+    return choices(this.course.line.code,st.stop.name,street,this.net,Number(st.platform))
+  }
+  get shinkOffset(){const w=this.walker;return w?(w.upper?7.1-w.u:w.stair.d-1.15-w.d):Infinity}
+  beginShink(id:string,mode:ShinkAccess){
+    const c=this.shinkOptions.find(q=>q.id===id);if(!c||Math.abs(this.shinkOffset)>2.05)return false
+    const w=new StationWalk(c.sheet,c.access,mode,c.track,c.inbound,p=>validation(p,c,this.course.line,this.net))
+    this.shinkView=new StationView(w,c);return true
+  }
+  enterShink(a:ShinkLanding['shinkansen']){
+    const st=this.sim.current,c=this.course
+    if(st.stop.name!==a.station||c.line.code!==a.line)return false
+    if((a.line==='BX'||a.line==='NX')&&(!a.run||a.public||Number(st.platform)!==a.track))return false
+    this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
+    const entry=stationStairSpec(c,st),w=this.makeFootWalker(st,entry.d-1.15,entry.x,near,far)
+    if(a.public){w.upper=true;w.paid=false;w.d=w.top+7.1;w.x=w.stair.x}
+    return true
+  }
   kanda?:KandaView
   private kandaD=0
   get kandaFace(){return this.footStation&&faceAt(this.footStation.stop.name,this.course.line.code,this.course.dir)}
@@ -426,6 +454,7 @@ export class RailWorld {
   /** Keep a visible pointer until mouse capture succeeds. */
   private cursor(){this.canvas.style.cursor=this.mode==='exterior'?'grab':'crosshair'}
   look(dx:number,dy:number){
+    if(this.shinkView){this.shinkView.look+=dx*.00435;this.shinkView.pitch=clamp(this.shinkView.pitch+dy*.0038,-1.18,1.18);return}
     if(this.kanda){this.kanda.look+=dx*.00435;this.kanda.pitch=clamp(this.kanda.pitch+dy*.0038,-1.18,1.18);return}
     if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     // All first-person views turn fully; exterior collision-aware orbit has its own limits.
@@ -482,6 +511,7 @@ export class RailWorld {
   get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
   /** Move in camera space, not relative to the moving body of the train. */
   walkPlatform(forward:number,across:number){
+    if(this.shinkView){const v=this.shinkView,dir=v.walk.inbound?1:-1,a=v.look;v.walk.move(dir*(forward*Math.cos(a)+across*Math.sin(a)),dir*(across*Math.cos(a)-forward*Math.sin(a)));return false}
     if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
@@ -877,6 +907,7 @@ export class RailWorld {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    if(this.shinkView&&this.onPlatform){this.shinkView.render(this.renderer,this.camera.aspect);return}
     if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
@@ -890,7 +921,7 @@ export class RailWorld {
   }
   dispose(){
     if(this.closed)return
-    this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.shinkView?.dispose();this.kanda?.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()

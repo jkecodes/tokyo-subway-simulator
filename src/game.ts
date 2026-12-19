@@ -1,3 +1,4 @@
+import type {Landing as ShinkLanding} from './shinkansen-stations/connection.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
@@ -8,7 +9,7 @@ import type {Mode} from './simulation.ts'
 export interface Host {
   back:()=>void
   chart:(line:Journey['line'],d:number,dir:Journey['dir'])=>void
-  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding)=>void
+  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding|ShinkLanding)=>void
   help:()=>void
   settings:()=>void
   message:(text:string)=>void
@@ -69,7 +70,7 @@ export class Game {
     this.audioContext=audio;this.audio=new RailAudio(audio,this.plan.line)
     this.game=$('#game')
   }
-  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding){
+  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding|ShinkLanding){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
@@ -93,7 +94,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('shinkansen' in landing?this.world.enterShink(landing.shinkansen):'kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -125,6 +126,7 @@ export class Game {
       if(this.world.onPlatform){if(this.world.walkPlatform((n('KeyW')-n('KeyS'))*dt*2.35,(n('KeyD')-n('KeyA'))*dt*2.35))this.hud.view(this.world.mode,this.world.car)}
       else if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     }
+    this.world.shinkView?.walk.tick(dt)
     this.world.kanda?.walk.tick(dt)
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
@@ -254,6 +256,24 @@ export class Game {
       case 'sound':this.host.sound();return
     }
     if(this.stage!=='on')return
+    const sh=this.world.shinkView
+    if(sh&&(k.startsWith('access-')||k.startsWith('facility-')||k.startsWith('ticket-')||k==='shink-start')){
+      if(k==='access-tap')sh.walk.interact()
+      if(k==='access-link'&&sh.walk.reached){
+        const ch=sh.choice,line=this.net[ch.line],i=line?.stops.findIndex(v=>v.name===ch.sheet.station)
+        if(!ch.preview&&line&&i>=0&&(ch.inbound?sh.walk.zone==='shinkansen':sh.walk.zone=== (ch.access==='transfer'?'conventional':'public'))){
+          this.keys.clear();const plan=stationRun(line,i,ch.dir,ch.run?.number)
+          this.host.restart('ride',plan,{at:this.world.clockNow,shinkansen:{station:ch.sheet.station,line:line.code,public:!ch.inbound&&ch.access==='public',track:ch.track,run:ch.run?.number}})
+        }
+      }else if(k==='access-link'&&sh.walk.returned){sh.dispose();this.world.shinkView=undefined}
+      return
+    }
+    if(k==='shink-start'||k==='access-link'&&this.world.shinkOptions.length&&Math.abs(this.world.shinkOffset)<=2.05){
+      const route=this.game.querySelector<HTMLSelectElement>('[name=shink-route]')?.value
+      const mode=this.game.querySelector<HTMLSelectElement>('[name=shink-equipment]')?.value
+      if(route)this.world.beginShink(route,mode==='lift'||mode==='escalator'?mode:'stairs')
+      return
+    }
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     const world=this.world,kanda=world.kanda

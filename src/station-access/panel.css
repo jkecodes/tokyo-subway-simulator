@@ -8,5 +8,5 @@
 /* The train really leaves: its gauge, next-stop data and cab selector must not
    disguise a walker as still travelling on board. Pause/map remain available. */
 #game[data-walking=true] :is(.speedo,.console,.views,.trip-context,#state-pill,#hint){display:none}
-#kanda-select:not([hidden]){display:inline-flex;flex-wrap:wrap;gap:.3em;align-items:center;max-width:100%;font-size:.84em}
-#kanda-select select{background:#13202b;color:#fff;border:1px solid #687780;border-radius:.35em;max-width:15em;font:inherit;padding:.25em}
+#shink-walk:not([hidden]),#kanda-select:not([hidden]){display:inline-flex;flex-wrap:wrap;gap:.3em;align-items:center;max-width:100%;font-size:.84em}
+#shink-walk select,#kanda-select select{background:#13202b;color:#fff;border:1px solid #687780;border-radius:.35em;max-width:15em;font:inherit;padding:.25em}
