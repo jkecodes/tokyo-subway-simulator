@@ -68,8 +68,8 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 霞ケ関,M15,H07,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
 霞ケ関,M15,C08,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
 霞ケ関,H07,C08,yes,Metro lines change inside the paid area (station not on Metro list of out-of-gate/60-min transfers),,https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
-東京,J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,yes,JR East lines share one paid area; 京葉線 underground platforms are about 500 m south of 八重洲南乗換口 (moving walkways),500,https://ja.wikipedia.org/wiki/東京駅,medium
-東京,M17,J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,no,JR 丸の内地下北口/中央口/南口 → 丸の内地下通路 → 丸ノ内線 gates,,https://ja.wikipedia.org/wiki/東京駅,medium
+東京,J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,yes,JR East lines share one paid area; 京葉線 underground platforms are about 500 m south of 八重洲南乗換口 (moving walkways),500,https://ja.wikipedia.org/wiki/東京駅,medium
+東京,M17,J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,no,JR 丸の内地下北口/中央口/南口 → 丸の内地下通路 → 丸ノ内線 gates,,https://ja.wikipedia.org/wiki/東京駅,medium
 大手町,M18,T09,yes,Metro inside the paid area (via 千代田線 concourse); 60-min exit transfer also allowed,,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
 大手町,M18,C11,yes,Metro inside the paid area; 60-min exit transfer also allowed,,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,medium
 大手町,M18,Z08,yes,Metro inside the paid area; 60-min exit transfer also allowed,,https://ja.wikipedia.org/wiki/大手町駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html,low
@@ -193,7 +193,7 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 日暮里,J07 JK32 JJ02,J07 JK32 JJ02,yes,JR East lines (山手線/京浜東北線/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
 田端,J09 JK34,J09 JK34,yes,JR East lines (山手線/京浜東北線) share one paid area; change inside the gates,,rule: one JR East station,medium
 大崎,J24 JA08 JS17,J24 JA08 JS17,yes,JR East lines (山手線/埼京線/湘南新宿ライン) share one paid area; change inside the gates,,rule: one JR East station,medium
-品川,J25 JK20 JJ03 JO17 JT03,J25 JK20 JJ03 JO17 JT03,yes,JR East lines share one paid area; 山手線↔京浜東北線 same platform (tracks 3/4) since 2021-12-05; 京急 (not in game) via 京急中間改札 on its platform 1,,https://ja.wikipedia.org/wiki/品川駅,medium
+品川,J25 JK20 JT03 JO17,J25 JK20 JT03 JO17,yes,JR East lines share one paid area; 山手線↔京浜東北線 same platform (tracks 3/4) since 2021-12-05; 京急 (not in game) via 京急中間改札 on its platform 1,,https://ja.wikipedia.org/wiki/品川駅,medium
 高輪ゲートウェイ,J26 JK21,J26 JK21,yes,JR shared paid area (2 island platforms),,https://ja.wikipedia.org/wiki/高輪ゲートウェイ駅,medium
 田町,J27 JK22,J27 JK22,yes,JR East lines (山手線/京浜東北線) share one paid area; change inside the gates,,rule: one JR East station,medium
 浜松町,J28 JK23,J28 JK23,yes,"JR shared paid area (山手線/京浜東北線, ground-level 2 island platforms)",,https://ja.wikipedia.org/wiki/浜松町駅,medium
@@ -239,7 +239,7 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 柏,JL28 JJ07,JL28 JJ07,yes,JR East lines (常磐線各停/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
 我孫子,JL30 JJ08,JL30 JJ08,yes,JR East lines (常磐線各停/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
 取手,JL32 JJ10,JL32 JJ10,yes,JR East lines (常磐線各停/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
-蘇我,JE17 JX03 JZ03,JE17 JX03 JZ03,yes,JR East lines (京葉線/外房線/内房線) share one paid area; change inside the gates,,rule: one JR East station,medium
+蘇我,JE18 JX03 JZ03,JE18 JX03 JZ03,yes,JR East lines (京葉線/外房線/内房線) share one paid area; change inside the gates,,rule: one JR East station,medium
 府中本町,JM35 JN20,JM35 JN20,yes,JR East lines (武蔵野線/南武線) share one paid area; change inside the gates,,rule: one JR East station,medium
 武蔵小杉,JN07 JO15 JS15,JN07 JO15 JS15,yes,JR shared paid area: Nambu ↔ Yokosuka and Shonan-Shinjuku via the approximately 500 m passage; Yokosuka/Shonan-Shinjuku share the same platform pair,500,https://www.jred.co.jp/projects/p158.html,high
 武蔵小杉,JN07 JO15 JS15,MG11,no,Exit the JR gates and re-enter Tokyu. Kawasaki documents a public pedestrian link between the JR Tsunashima-kaido gate and the Tokyu JR Lines gate (JR transfer gate 07:00–23:00); in-game corridor is schematic,,https://www.city.kawasaki.jp/500/cmsfiles/contents/0000082/82006/joukyouannai.pdf#page=2,high
@@ -267,7 +267,7 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 佐倉,JW06 JF33,JW06 JF33,yes,"same JR station: 総武本線 tracks 1/4, 成田線 tracks 2/3",,https://ja.wikipedia.org/wiki/佐倉駅,medium
 拝島,JV55 JY04 JR55,JV55 JY04 JR55,yes,"same JR gates: 五日市線 track 1, 青梅線 2/3, 八高線 4/5 (西武拝島線 tracks 6/7 has separate gates, no transfer gate)",,https://ja.wikipedia.org/wiki/拝島駅,high
 高麗川,JY09 JD11,JY09 JD11,yes,same JR station (junction of 川越線 and 八高線),,https://ja.wikipedia.org/wiki/高麗川駅,medium
-東京,J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,大手町 東西線 T09,no,JR 日本橋口 → 永代通り地下通路 → 東西線大手町駅 (JR↔東西線 through-ticketing),,https://ja.wikipedia.org/wiki/東京駅 https://ja.wikipedia.org/wiki/大手町駅_(東京都),medium
+東京,J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,大手町 東西線 T09,no,JR 日本橋口 → 永代通り地下通路 → 東西線大手町駅 (JR↔東西線 through-ticketing),,https://ja.wikipedia.org/wiki/東京駅 https://ja.wikipedia.org/wiki/大手町駅_(東京都),medium
 浜松町,J28 JK23,大門 浅草線/大江戸線 (A09 E20),no,JR 中央口 → 世界貿易センタービル connecting passage → 都営大門駅 (gate status not stated),,https://ja.wikipedia.org/wiki/浜松町駅,low
 高輪ゲートウェイ,J26 JK21,泉岳寺 浅草線 (A07),no,no direct passage; via the street,,https://ja.wikipedia.org/wiki/高輪ゲートウェイ駅,medium
 有楽町,Y18,日比谷 日比谷線/千代田線/三田線 (H08 C09 I08),no,leave the gates; underground passage (60-min out-of-gate for Metro lines),,https://ja.wikipedia.org/wiki/有楽町駅 https://www.tokyometro.jp/ticket/guide/transfertime/index.html,high
@@ -287,6 +287,6 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 小田急多摩センター,OT06,多摩都市モノレール 多摩センター,no,"pedestrian deck, uncovered",200,https://ja.wikipedia.org/wiki/多摩センター駅,medium
 浜川崎,JQ08,南武支線 浜川崎,no,separate gates across a road; must exit (IC: walk past simple Suica readers without tapping),,https://ja.wikipedia.org/wiki/浜川崎駅,medium
 越生,JY11,東武越生線 越生,yes,separate gates since 2019; tap IC at connecting reader,,https://ja.wikipedia.org/wiki/越生駅,medium
-寄居,JY17,秩父鉄道 / 東武東上線 寄居,yes,"inside gates, but IC must tap out and in at each company's simple reader",,https://ja.wikipedia.org/wiki/寄居駅,medium
+寄居,JY16,秩父鉄道 / 東武東上線 寄居,yes,"inside gates, but IC must tap out and in at each company's simple reader",,https://ja.wikipedia.org/wiki/寄居駅,medium
 五井,JZ06,小湊鐵道線 五井,yes,dedicated JR/小湊 transfer gate with simple Suica reader,,https://ja.wikipedia.org/wiki/五井駅,medium
-小川町,JY14,東武東上線 小川町,yes,transfer gate on connecting footbridge; IC must tap simple reader there,,https://ja.wikipedia.org/wiki/小川町駅_(埼玉県),medium
+小川町,JY13,東武東上線 小川町,yes,transfer gate on connecting footbridge; IC must tap simple reader there,,https://ja.wikipedia.org/wiki/小川町駅_(埼玉県),medium

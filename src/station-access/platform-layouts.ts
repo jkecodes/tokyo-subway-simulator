@@ -16,7 +16,7 @@ import {wikiLayouts,type WikiStop} from './wiki-layouts.generated.ts'
 export const THROUGH:Record<string,readonly [string,0|1,number,number][]>={
   FT:[['F',0,0,15],['TQ',0,0,20]], ZD:[['DT',1,0,26],['Z',0,0,13]],
   NM:[['MG',1,0,12],['N',0,0,18]], IM:[['MG',1,0,12],['I',0,0,26]],
-  TB:[['JB',0,0,6],['T',0,0,22],['JB',0,29,31]], CJ:[['C',0,0,18],['JL',0,0,7]],
+  TB:[['JB',0,0,6],['T',0,0,22],['JB',0,29,32]], CJ:[['C',0,0,18],['JL',0,0,13]],
 }
 
 /** 島式2面4線 and shared 方向別 stations: which pair of tracks this route stops on, from the CSV note.
@@ -70,8 +70,8 @@ export const directional:Record<string,string>={
   'M:M15':'M25',    // 霞ケ関: 池袋方面は1976年増設の相対式ホーム, 荻窪方面は旧島式の片側
   'JC:JC14':'JC24', // 東小金井: 下り単式1面1線, 上り島式1面2線
   'JO:JO06':'JO19', // 逗子: 横浜方面行は通常1番線 (単式)
-  'JU:JU09':'JU16', // 蓮田: 単式1番線は下り
-  'JP:JP12':'JP01', // 深谷: 1番線上り (単式), 2番下り (島式)
+  'JU:JU10':'JU16', // 蓮田: 単式1番線は下り
+  'JP:JP19':'JP01', // 深谷: 1番線上り (単式), 2番下り (島式)
 }
 
 /** Stations whose island+side survey row still has one form for both directions of this route:
@@ -81,7 +81,7 @@ export const uniform:Record<string,'island'|'side'>={
   'S:S05':'side',     // 九段下: 新宿線新宿方面は中央の島式 (半蔵門線と対面), 本八幡方面は外側の相対式
   'J:J18':'side','JB:JB11':'side', // 代々木: 相対式2面+島式1面の3面4線, the island shared between the lines
   'J:J25':'side',     // 品川: 1番線単式, 3番線は京浜東北線4番線と島式 (both on the outside of the 山手線 pair)
-  'JU:JU12':'island', // 久喜: 2・3番の主本線は島式, 単式1番線は待避線
+  'JU:JU13':'island', // 久喜: 2・3番の主本線は島式, 単式1番線は待避線
 }
 
 /** Kept exactly as the course data has them (no survey form, no reverse-direction fix), though the

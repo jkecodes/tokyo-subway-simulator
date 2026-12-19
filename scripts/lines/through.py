@@ -17,8 +17,8 @@ THROUGH = {
     'ZD': dict(parts=[('DT', 1, 0, 26), ('Z', 0, 0, 13)], tunnel=[0, 1200], speed=90),
     'NM': dict(parts=[('MG', 1, 0, 12), ('N', 0, 0, 18)], tunnel=[0, 3000], speed=90),
     'IM': dict(parts=[('MG', 1, 0, 12), ('I', 0, 0, 26)], tunnel=[0, 3000], speed=90),
-    'TB': dict(parts=[('JB', 0, 0, 6), ('T', 0, 0, 22), ('JB', 0, 29, 31)], tunnel=[0, 0, 0], speed=100),
-    'CJ': dict(parts=[('C', 0, 0, 18), ('JL', 0, 0, 7)], tunnel=[0, 0], speed=95),
+    'TB': dict(parts=[('JB', 0, 0, 6), ('T', 0, 0, 22), ('JB', 0, 29, 32)], tunnel=[0, 0, 0], speed=100),
+    'CJ': dict(parts=[('C', 0, 0, 18), ('JL', 0, 0, 13)], tunnel=[0, 0], speed=95),
 }
 
 def at(path, d):

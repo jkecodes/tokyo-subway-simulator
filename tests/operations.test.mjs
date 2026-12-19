@@ -10,7 +10,7 @@ const tracks=json('courses')
 const course=(code='G',dir=1)=>new Course(network[code],dir,tracks)
 test('network coverage, Honancho branch, double Oedo visit and Y/F overlap',()=>{
   assert.equal(lines.length,55);assert.equal(Object.keys(network).length,62)
-  assert.equal(Object.values(network).flatMap(l=>l.stops).length,1121)
+  assert.equal(Object.values(network).flatMap(l=>l.stops).length,1188)
   assert.ok(Math.abs(Object.values(network).reduce((x,l)=>x+l.length,0)-2098064.41)<.01) // +1308.60 m: JS 横浜–戸塚 on the 横須賀線 tracks (docs/next-stop-signs.md)
   assert.equal(network.E.stops[0].name,network.E.stops[28].name)
   assert.deepEqual(network.F.stops.slice(0,6).map(x=>x.name),network.Y.stops.slice(0,6).map(x=>x.name))
@@ -217,7 +217,7 @@ test('clearance at every station and door on both tracks',t=>{
       }
     }
   }
-  assert.equal(pairs,2242)
+  assert.equal(pairs,2376)
   assert.ok(largest<.45)
   t.diagnostic(JSON.stringify({pairs,total,fillers,min,largest,poseGap}))
 })

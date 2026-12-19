@@ -38,7 +38,7 @@ test('DEM-derived ride profiles keep sourced railhead profiles intact and all si
      assert.ok(Number.isFinite(y+z))
    }
  }
- assert.equal(missing,12);assert.equal(changed,74);assert.equal(knots,16186) // +7: JS 横浜–戸塚 takes the JO profile there (docs/next-stop-signs.md)
+ assert.equal(missing,12);assert.equal(changed,74);assert.equal(knots,15905) // +7: JS 横浜–戸塚 takes the JO profile there (docs/next-stop-signs.md)
 })
 test('four-track data are source ways, not symmetric offsets; both directions and true switch endpoints survive',()=>{
  for(const [k,partner] of [['DT','OM'],['OM','DT'],['JB','JC'],['JC','JB']])for(const r of routes[k]){

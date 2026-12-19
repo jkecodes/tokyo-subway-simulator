@@ -6,6 +6,7 @@
 // coordinates are projected onto this route). A removed stop is a platform the route's tracks
 // do not have. Service patterns that pass a platform live in src/services.ts, not here.
 import {readFileSync,writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
 
 const root=new URL('../../public/data/',import.meta.url)
 const read=name=>JSON.parse(readFileSync(new URL(name,root)))
@@ -41,6 +42,25 @@ export const removals=[
   ['JC','信濃町','四ツ谷','代々木'],
   ['JC','代々木','四ツ谷','新宿'],
 ]
+// Stations that exist in reality but not in the game's route data, found in OSM (railway=station) and ja.wikipedia
+// (駅構造, 駅ナンバリング): docs/stations/missing-stations.json, with source links, coordinates and the platform form.
+// Each is projected onto the route's own track (at most MAX_OFF metres from it) and levelled like every other stop.
+const missing=JSON.parse(readFileSync(new URL('../../docs/stations/missing-stations.json',import.meta.url))).stations
+const MAX_OFF=200
+
+// [route, station, new code]. Where JR East numbers the line, the number is the official one (ja.wikipedia 駅ナンバリング;
+// the 上野東京ライン platforms at 東京 and 品川 carry the 東海道線 numbers JT01 / JT03, as 新橋 carries JT02). JR East gives no
+// numbers on 宇都宮線 and 高崎線 north of 大宮, 総武本線 beyond 佐倉, 外房線, 内房線 or 八高線 (and none to 蘇我 on 京葉線): the game's
+// code there is the station's position in the line's real station list, from 1 at the first stop (JU/JP continue 大宮 = 07).
+export const recodes=[
+  ['JJ','品川','JT03'],['JJ','東京','JT01'],
+  ['JE','蘇我','JE18'],
+  ['JU','蓮田','JU10'],['JU','久喜','JU13'],
+  ['JP','上尾','JP09'],['JP','桶川','JP11'],['JP','北本','JP12'],['JP','鴻巣','JP13'],['JP','熊谷','JP17'],['JP','籠原','JP18'],['JP','深谷','JP19'],
+  ['JW','八街','JW09'],['JW','成東','JW11'],['JW','横芝','JW13'],['JW','八日市場','JW15'],['JW','旭','JW17'],['JW','飯岡','JW18'],
+  ['JX','上総一ノ宮','JX13'],['JX','大原','JX18'],['JX','御宿','JX20'],['JX','勝浦','JX21'],
+  ['JY','小川町','JY13'],['JY','寄居','JY16'],['JY','児玉','JY19'],
+]
 const FLAT=105
 
 function project(path,x,y){
@@ -62,10 +82,20 @@ function elevation(profile,d){
 // Level the track through a new platform, as every other station on the route is.
 function levelAt(profile,d){
   if(!profile)return
-  const z=+elevation(profile,d).toFixed(2)
-  const kept=profile.filter(k=>Math.abs(k[0]-d)>FLAT+180)
-  kept.push([d,z,FLAT]);kept.sort((a,b)=>a[0]-b[0])
-  profile.splice(0,profile.length,...kept)
+  const z=+elevation(profile,d).toFixed(2),before=profile.slice()
+  // Drop the knots near the platform and put a flat one in; if the ramps it leaves are steeper than the model allows
+  // (0.05 over a metre, as tests/infrastructure.test.mjs checks), drop knots further out so the grade spreads over more track.
+  for(const margin of [180,400,700,1100,1600]){
+    const next=before.filter(k=>Math.abs(k[0]-d)>FLAT+margin)
+    next.push([d,z,FLAT]);next.sort((a,b)=>a[0]-b[0])
+    const k=next.findIndex(r=>r[0]===d)
+    const steep=[k,k+1].some(j=>{
+      if(j<1||j>=next.length)return false
+      const [a,,p]=next[j-1],[b,,q]=next[j],m=(a+p+b-q)/2
+      return Math.abs(elevation(next,m+.5)-elevation(next,m-.5))>=.05
+    })
+    if(!steep||margin===1600){profile.splice(0,profile.length,...next);return}
+  }
 }
 const key=s=>s.code+'/'+s.name
 // Course stops point into the route's stop list by index: carry them across by station.
@@ -182,6 +212,54 @@ for(const [code,name,donor,stopCode,prev,next] of additions){
   untag(code)
   done.push(`+ ${code} ${prev}–${name}–${next} (${p.dist.toFixed(1)} m from ${donor})`)
 }
+for(const [code,name,newCode] of recodes){
+  const stop=rail[code].stops.find(s=>s.name===name)
+  if(!stop)throw Error(`${code} ${name}: no such stop to renumber`)
+  if(stop.code===newCode)continue
+  done.push(`# ${code} ${name} ${stop.code} -> ${newCode}`)
+  stop.code=newCode
+}
+const lonLat=(lat,lon)=>{
+  const R=6378137*Math.cos(35.68*Math.PI/180),Y0=Math.asinh(Math.tan(35.68*Math.PI/180))
+  return [R*(lon-139.75)*Math.PI/180,R*(Y0-Math.asinh(Math.tan(lat*Math.PI/180)))]
+}
+for(const m of missing){
+  const line=rail[m.route]
+  if(line.stops.some(s=>s.name===m.name))continue
+  const [sx,sy]=lonLat(m.lat,m.lon),p=project(line.path,sx,sy)
+  if(p.dist>MAX_OFF)throw Error(`${m.route} ${m.name}: ${p.dist.toFixed(0)} m from the route's track`)
+  const k=line.stops.findIndex(s=>s.d>p.d)
+  if(k<1)throw Error(`${m.route} ${m.name}: outside the route's stops`)
+  tag(m.route)
+  line.stops.splice(k,0,{name:m.name,en:m.en,code:m.code,d:p.d,x:p.x,y:p.y,id:m.id})
+  const length=line.stops.at(-1).d
+  for(const [dir,track] of courses[m.route].entries()){
+    const d=+(dir?length-p.d:p.d).toFixed(2)
+    const near=track.stops.reduce((a,b)=>Math.abs(b.d-d)<Math.abs(a.d-d)?b:a)
+    const z=+elevation(track.profile,d).toFixed(2),lift=near.railZ-near.ground
+    track.stops.push({side:near.side,src:near.src,span:near.span,width:near.width,d,i:-1,key:key(line.stops[k]),layout:near.layout,
+      ground:+(z-lift).toFixed(2),elevationSource:'model',railEstimate:z,railZ:z})
+    track.stops.sort((a,b)=>a.d-b.d)
+    levelAt(track.profile,d);levelAt(infra.routes[m.route]?.[dir]?.profile,d)
+  }
+  // A stop that is not underground does not stand in a "tunnel" record (a short road underpass in the OSM structure data
+  // can overlap its platform and would give it a station box): 地上 / 高架 stops get the surrounding track marked as such.
+  if(m.structure!=='地下'){
+    const type=m.structure==='高架'?'elevated':'surface',reach=FLAT+30
+    for(const [dir,rec] of (structures.routes[m.route]??[]).entries()){
+      const d=dir?length-p.d:p.d,a=d-reach,b=d+reach,typeAt=x=>{let t=rec[0][1];for(const r of rec){if(r[0]>x)break;t=r[1]};return t}
+      if(![a,b,d].some(x=>typeAt(x)==='tunnel')&&!rec.some(r=>r[1]==='tunnel'&&r[0]>a&&r[0]<b))continue
+      const back=typeAt(b)==='tunnel'?type:typeAt(b),kept=rec.filter(r=>r[0]<=a||r[0]>=b)
+      const merged=[...kept.filter(r=>r[0]<a),[Math.max(0,+a.toFixed(0)),type],...(back!==type?[[+b.toFixed(0),back]]:[]),...kept.filter(r=>r[0]>=b)]
+        .filter((r,i,all)=>(i===0||r[0]>all[i-1][0])&&(i===0||r[1]!==all[i-1][1])||i===0)
+      merged[0][0]=0
+      rec.splice(0,rec.length,...merged)
+      done.push(`~ ${m.route} dir ${dir} structure around ${m.name}: ${type}`)
+    }
+  }
+  untag(m.route)
+  done.push(`+ ${m.route} ${line.stops[k-1].name}–${m.name} ${m.code}–${line.stops[k+1]?.name} (${p.dist.toFixed(0)} m from OSM)`)
+}
 for(const [code,name,prev,next] of removals){
   const line=rail[code],k=line.stops.findIndex(s=>s.name===name)
   if(k<0)continue
@@ -203,21 +281,25 @@ writeFileSync(new URL('infrastructure/routes.json',root),JSON.stringify(infra))
 writeFileSync(new URL('track-structures.json',root),JSON.stringify(structures)+'\n')
 console.log(done.join('\n')||'nothing to change')
 
-// docs/stations/coverage.csv lists every route stop by index: renumber, and give a new stop the
-// donor platform's mapped OSM counts (the same physical station).
+// docs/stations/coverage.csv lists every route stop by index: renumber, give a stop copied from a donor route the donor
+// platform's mapped OSM counts (the same physical station), and mark a station found in OSM as unresolved (nothing mapped yet).
 const covUrl=new URL('../../docs/stations/coverage.csv',import.meta.url)
 const [head,...rows]=readFileSync(covUrl,'utf8').trimEnd().split('\n').map(r=>r.split(','))
 const byRoute=new Map()
 for(const r of rows){if(!byRoute.has(r[0]))byRoute.set(r[0],[]);byRoute.get(r[0]).push(r)}
-for(const code of new Set([...additions,...removals].map(a=>a[0]))){
-  const old=byRoute.get(code),find=s=>old.find(r=>r[2]===s.code&&r[3]===s.name)
+for(const code of new Set([...additions,...removals,...recodes].map(a=>a[0]).concat(missing.map(m=>m.route)))){
+  const old=byRoute.get(code)
   byRoute.set(code,rail[code].stops.map((s,i)=>{
-    const row=find(s)
-    if(row)return [code,String(i),...row.slice(2)]
-    const donor=additions.find(a=>a[0]===code&&a[1]===s.name)[2]
-    const from=byRoute.get(donor).find(r=>r[3]===s.name)
     const [f,b]=courses[code].map(t=>t.stops.find(x=>x.i===i))
-    return [code,String(i),s.code,s.name,from[4],from[5],f.layout,b.layout,String(f.src),String(b.src),from[10]]
+    const row=old.find(r=>r[3]===s.name)
+    if(row)return [code,String(i),s.code,s.name,...row.slice(4)]
+    const add=additions.find(a=>a[0]===code&&a[1]===s.name)
+    if(add){
+      const from=byRoute.get(add[2]).find(r=>r[3]===s.name)
+      return [code,String(i),s.code,s.name,from[4],from[5],f.layout,b.layout,String(f.src),String(b.src),from[10]]
+    }
+    // A station found in OSM / ja.wikipedia: no mapped exits or platform footprints yet.
+    return [code,String(i),s.code,s.name,'0','0',f.layout,b.layout,String(f.src),String(b.src),'unresolved']
   }))
 }
 writeFileSync(covUrl,[head,...[...byRoute.values()].flat()].map(r=>r.join(',')).join('\n')+'\n')

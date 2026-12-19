@@ -507,49 +507,49 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 霞ケ関,M15 H07 C08,C1,,35.6724783,139.7523879,260206980,https://www.openstreetmap.org/node/260206980,,,unknown,,medium
 霞ケ関,M15 H07 C08,C2,,35.6717727,139.7525998,5789643248,https://www.openstreetmap.org/node/5789643248,,,unknown,,medium
 霞ケ関,M15 H07 C08,C3,,35.6716559,139.7527938,6191139878,https://www.openstreetmap.org/node/6191139878,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,1,,35.6778724,139.7664368,6397075555,https://www.openstreetmap.org/node/6397075555,,,unknown,wheelchair=yes,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,10,,35.6798455,139.7638520,13324160240,https://www.openstreetmap.org/node/13324160240,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,2,,35.6773153,139.7656271,13306331817,https://www.openstreetmap.org/node/13306331817,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,24,,35.6792599,139.7713318,6397112219,https://www.openstreetmap.org/node/6397112219,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,3,,35.6779809,139.7654019,9756668638,https://www.openstreetmap.org/node/9756668638,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,5,,35.6777938,139.7637879,13243336057,https://www.openstreetmap.org/node/13243336057,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,6,,35.6778433,139.7630104,6397075543,https://www.openstreetmap.org/node/6397075543,,,unknown,wheelchair=yes,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,7,,35.6818447,139.7625412,6188909380,https://www.openstreetmap.org/node/6188909380,,,unknown,"2 OSM nodes carry this ref (separate stair/lift doors, or same number at different operators); wheelchair=no",medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,7,,35.6781218,139.7639433,6396893125,https://www.openstreetmap.org/node/6396893125,,,unknown,"2 OSM nodes carry this ref (separate stair/lift doors, or same number at different operators); wheelchair=yes",medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,8,,35.6787463,139.7634453,7177551941,https://www.openstreetmap.org/node/7177551941,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,9,,35.6796166,139.7637900,13324160236,https://www.openstreetmap.org/node/13324160236,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,D1(1),,35.6824043,139.7627436,2571379257,https://www.openstreetmap.org/node/2571379257,,,unknown,wheelchair=no,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M10,,35.6830306,139.7652324,5415072318,https://www.openstreetmap.org/node/5415072318,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M12,,35.6824486,139.7660656,1928225293,https://www.openstreetmap.org/node/1928225293,,,unknown,wheelchair=yes,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M14,,35.6835860,139.7670914,7600432427,https://www.openstreetmap.org/node/7600432427,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M2,,35.6805954,139.7646055,5415072300,https://www.openstreetmap.org/node/5415072300,,,unknown,wheelchair=no,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M3,,35.6803167,139.7637025,12511945182,https://www.openstreetmap.org/node/12511945182,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M4,,35.6814704,139.7642614,6188813886,https://www.openstreetmap.org/node/6188813886,,,unknown,wheelchair=no,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M5,,35.6814958,139.7635767,13323738096,https://www.openstreetmap.org/node/13323738096,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M6,,35.6816100,139.7636595,13323738099,https://www.openstreetmap.org/node/13323738099,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M7,,35.6820276,139.7644547,6188813885,https://www.openstreetmap.org/node/6188813885,,,unknown,wheelchair=no,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,M9,,35.6824828,139.7647947,6193744450,https://www.openstreetmap.org/node/6193744450,,,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,丸の内中央口,JR 丸の内中央口,,,,https://ja.wikipedia.org/wiki/東京駅,street,行幸通り・行幸地下通路,unknown,"IC only, daytime",medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,丸の内北口,JR 丸の内北口,35.6821951,139.7665129,7087262566,https://www.openstreetmap.org/node/7087262566 https://ja.wikipedia.org/wiki/東京駅,street,丸の内駅前広場; 北側自由通路で八重洲側へ,unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,丸の内南口,JR 丸の内南口,35.6804798,139.7658995,7087262567,https://www.openstreetmap.org/node/7087262567 https://ja.wikipedia.org/wiki/東京駅,street,丸の内駅前広場 (東京中央郵便局/KITTE 向かい),unknown,,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,丸の内地下中央口,JR 丸の内地下中央口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,丸の内地下通路 → 丸ノ内線,unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,丸の内地下北口,JR 丸の内地下北口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,"丸の内地下通路 → 丸ビル・新丸ビル, 丸ノ内線",unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,丸の内地下南口,JR 丸の内地下南口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,丸の内地下通路 → 丸ノ内線,unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,京葉地下丸の内口,JR 京葉線,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,地下通路 → 有楽町・二重橋前・日比谷,unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,京葉地下八重洲口,JR 京葉線,,,,https://ja.wikipedia.org/wiki/東京駅,street,八重洲側,yes,escalator beside the moving walkway,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,八重洲中央口,JR 八重洲中央口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,八重洲地下街,unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,八重洲北口,JR 八重洲北口,,,,https://ja.wikipedia.org/wiki/東京駅,building,"大丸東京店 (グラントウキョウノースタワー), グランルーフ",unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,八重洲南口,JR 八重洲南口,,,,https://ja.wikipedia.org/wiki/東京駅,bus_terminal,JRバス 高速バスのりば (南口駅前広場),unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,八重洲地下中央口,JR 八重洲地下中央口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,"八重洲地下街, 東京駅一番街",unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,日本橋口,JR 日本橋口,,,,https://ja.wikipedia.org/wiki/東京駅,street,永代通り; 長距離バス降車場; 地下で東西線大手町駅へ,unknown,no OSM node in atlas; position not surveyed,medium
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,,,35.6775601,139.7641881,2569142488,https://www.openstreetmap.org/node/2569142488,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=yes,low
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,,,35.6810228,139.7657766,5295049557,https://www.openstreetmap.org/node/5295049557,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,,,35.6795916,139.7715875,5826439470,https://www.openstreetmap.org/node/5826439470,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=no,low
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,,,35.6804272,139.7684199,6397091335,https://www.openstreetmap.org/node/6397091335,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,,,35.6793694,139.7710597,6397112218,https://www.openstreetmap.org/node/6397112218,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,,,35.6803216,139.7696349,6397114516,https://www.openstreetmap.org/node/6397114516,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=no,low
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,,,35.6800335,139.7694868,6397114519,https://www.openstreetmap.org/node/6397114519,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=yes,low
-東京,M17 J01 JK26 JC01 JJ01 JE01 JO19 JT01 JU01 JP01 JF19,,,35.6815845,139.7660203,12159810372,https://www.openstreetmap.org/node/12159810372,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,1,,35.6778724,139.7664368,6397075555,https://www.openstreetmap.org/node/6397075555,,,unknown,wheelchair=yes,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,10,,35.6798455,139.7638520,13324160240,https://www.openstreetmap.org/node/13324160240,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,2,,35.6773153,139.7656271,13306331817,https://www.openstreetmap.org/node/13306331817,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,24,,35.6792599,139.7713318,6397112219,https://www.openstreetmap.org/node/6397112219,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,3,,35.6779809,139.7654019,9756668638,https://www.openstreetmap.org/node/9756668638,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,5,,35.6777938,139.7637879,13243336057,https://www.openstreetmap.org/node/13243336057,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,6,,35.6778433,139.7630104,6397075543,https://www.openstreetmap.org/node/6397075543,,,unknown,wheelchair=yes,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,7,,35.6818447,139.7625412,6188909380,https://www.openstreetmap.org/node/6188909380,,,unknown,"2 OSM nodes carry this ref (separate stair/lift doors, or same number at different operators); wheelchair=no",medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,7,,35.6781218,139.7639433,6396893125,https://www.openstreetmap.org/node/6396893125,,,unknown,"2 OSM nodes carry this ref (separate stair/lift doors, or same number at different operators); wheelchair=yes",medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,8,,35.6787463,139.7634453,7177551941,https://www.openstreetmap.org/node/7177551941,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,9,,35.6796166,139.7637900,13324160236,https://www.openstreetmap.org/node/13324160236,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,D1(1),,35.6824043,139.7627436,2571379257,https://www.openstreetmap.org/node/2571379257,,,unknown,wheelchair=no,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M10,,35.6830306,139.7652324,5415072318,https://www.openstreetmap.org/node/5415072318,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M12,,35.6824486,139.7660656,1928225293,https://www.openstreetmap.org/node/1928225293,,,unknown,wheelchair=yes,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M14,,35.6835860,139.7670914,7600432427,https://www.openstreetmap.org/node/7600432427,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M2,,35.6805954,139.7646055,5415072300,https://www.openstreetmap.org/node/5415072300,,,unknown,wheelchair=no,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M3,,35.6803167,139.7637025,12511945182,https://www.openstreetmap.org/node/12511945182,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M4,,35.6814704,139.7642614,6188813886,https://www.openstreetmap.org/node/6188813886,,,unknown,wheelchair=no,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M5,,35.6814958,139.7635767,13323738096,https://www.openstreetmap.org/node/13323738096,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M6,,35.6816100,139.7636595,13323738099,https://www.openstreetmap.org/node/13323738099,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M7,,35.6820276,139.7644547,6188813885,https://www.openstreetmap.org/node/6188813885,,,unknown,wheelchair=no,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,M9,,35.6824828,139.7647947,6193744450,https://www.openstreetmap.org/node/6193744450,,,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,丸の内中央口,JR 丸の内中央口,,,,https://ja.wikipedia.org/wiki/東京駅,street,行幸通り・行幸地下通路,unknown,"IC only, daytime",medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,丸の内北口,JR 丸の内北口,35.6821951,139.7665129,7087262566,https://www.openstreetmap.org/node/7087262566 https://ja.wikipedia.org/wiki/東京駅,street,丸の内駅前広場; 北側自由通路で八重洲側へ,unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,丸の内南口,JR 丸の内南口,35.6804798,139.7658995,7087262567,https://www.openstreetmap.org/node/7087262567 https://ja.wikipedia.org/wiki/東京駅,street,丸の内駅前広場 (東京中央郵便局/KITTE 向かい),unknown,,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,丸の内地下中央口,JR 丸の内地下中央口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,丸の内地下通路 → 丸ノ内線,unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,丸の内地下北口,JR 丸の内地下北口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,"丸の内地下通路 → 丸ビル・新丸ビル, 丸ノ内線",unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,丸の内地下南口,JR 丸の内地下南口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,丸の内地下通路 → 丸ノ内線,unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,京葉地下丸の内口,JR 京葉線,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,地下通路 → 有楽町・二重橋前・日比谷,unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,京葉地下八重洲口,JR 京葉線,,,,https://ja.wikipedia.org/wiki/東京駅,street,八重洲側,yes,escalator beside the moving walkway,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,八重洲中央口,JR 八重洲中央口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,八重洲地下街,unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,八重洲北口,JR 八重洲北口,,,,https://ja.wikipedia.org/wiki/東京駅,building,"大丸東京店 (グラントウキョウノースタワー), グランルーフ",unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,八重洲南口,JR 八重洲南口,,,,https://ja.wikipedia.org/wiki/東京駅,bus_terminal,JRバス 高速バスのりば (南口駅前広場),unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,八重洲地下中央口,JR 八重洲地下中央口,,,,https://ja.wikipedia.org/wiki/東京駅,underground_mall,"八重洲地下街, 東京駅一番街",unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,日本橋口,JR 日本橋口,,,,https://ja.wikipedia.org/wiki/東京駅,street,永代通り; 長距離バス降車場; 地下で東西線大手町駅へ,unknown,no OSM node in atlas; position not surveyed,medium
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,,,35.6775601,139.7641881,2569142488,https://www.openstreetmap.org/node/2569142488,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=yes,low
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,,,35.6810228,139.7657766,5295049557,https://www.openstreetmap.org/node/5295049557,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,,,35.6795916,139.7715875,5826439470,https://www.openstreetmap.org/node/5826439470,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=no,low
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,,,35.6804272,139.7684199,6397091335,https://www.openstreetmap.org/node/6397091335,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,,,35.6793694,139.7710597,6397112218,https://www.openstreetmap.org/node/6397112218,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,,,35.6803216,139.7696349,6397114516,https://www.openstreetmap.org/node/6397114516,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=no,low
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,,,35.6800335,139.7694868,6397114519,https://www.openstreetmap.org/node/6397114519,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=yes,low
+東京,M17 J01 JK26 JC01 JT01 JE01 JO19 JU01 JP01 JF19,,,35.6815845,139.7660203,12159810372,https://www.openstreetmap.org/node/12159810372,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 大手町,M18 T09 C11 Z08 I09,13a,,35.6852275,139.7624805,2484630501,https://www.openstreetmap.org/node/2484630501,,,unknown,wheelchair=no,medium
 大手町,M18 T09 C11 Z08 I09,13b,,35.6854030,139.7615250,2484633967,https://www.openstreetmap.org/node/2484633967,,,unknown,wheelchair=yes,medium
 大手町,M18 T09 C11 Z08 I09,A1,,35.6875109,139.7659945,6188921760,https://www.openstreetmap.org/node/6188921760,,,unknown,,medium
@@ -1499,7 +1499,7 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 小川町,S07,B5,,35.6946410,139.7648842,2267027303,https://www.openstreetmap.org/node/2267027303,,,unknown,wheelchair=no,medium
 小川町,S07,B6,,35.6943047,139.7654573,6184743901,https://www.openstreetmap.org/node/6184743901,,,unknown,wheelchair=no,medium
 小川町,S07,B7,,35.6942871,139.7651892,6184743898,https://www.openstreetmap.org/node/6184743898,,,unknown,wheelchair=no,medium
-小川町,JY14,改札口,改札口,,,,https://ja.wikipedia.org/wiki/小川町駅_(埼玉県),bus_terminal,"south entrance (東武 side), bus stops in front",unknown,slope at entrance; elevators to each platform,medium
+小川町,JY13,改札口,改札口,,,,https://ja.wikipedia.org/wiki/小川町駅_(埼玉県),bus_terminal,"south entrance (東武 side), bus stops in front",unknown,slope at entrance; elevators to each platform,medium
 岩本町,S08,A1,,35.6954299,139.7742040,2272620307,https://www.openstreetmap.org/node/2272620307,,,unknown,,medium
 岩本町,S08,A2,,35.6958180,139.7741330,2267014618,https://www.openstreetmap.org/node/2267014618,,,unknown,,medium
 岩本町,S08,A3,,35.6959653,139.7751242,2178438708,https://www.openstreetmap.org/node/2178438708,,,unknown,wheelchair=no,medium
@@ -1723,12 +1723,12 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 大崎,J24 JA08 JS17,,,35.6201609,139.7284644,5587453916,https://www.openstreetmap.org/node/5587453916,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 大崎,J24 JA08 JS17,,,35.6201067,139.7284721,5587453918,https://www.openstreetmap.org/node/5587453918,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 大崎,J24 JA08 JS17,,,35.6200018,139.7278367,6783366624,https://www.openstreetmap.org/node/6783366624,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-品川,J25 JK20 JJ03 JO17 JT03,中央改札,JR 中央改札,,,,https://ja.wikipedia.org/wiki/品川駅,station_concourse,"中央コンコース (改札外) → 高輪口/港南口, 京急品川駅",unknown,no OSM node in atlas; position not surveyed,medium
-品川,J25 JK20 JJ03 JO17 JT03,北改札,JR 北改札,,,,https://ja.wikipedia.org/wiki/品川駅,station_concourse,北側コンコース,unknown,no OSM node in atlas; position not surveyed,low
-品川,J25 JK20 JJ03 JO17 JT03,港南口,JR 港南口 (東口),,,,https://ja.wikipedia.org/wiki/品川駅,bus_terminal,"港南口バス乗り場, JR品川イーストビル, アトレ品川",unknown,via 自由通路 (レインボーロード),medium
-品川,J25 JK20 JJ03 JO17 JT03,高輪口,JR 高輪口 (西口),,,,https://ja.wikipedia.org/wiki/品川駅,street,"国道15号, ホテル, 高輪口バス乗り場",unknown,via 中央改札 / 自由通路,medium
-品川,J25 JK20 JJ03 JO17 JT03,,,35.6285718,139.7378496,6435518714,https://www.openstreetmap.org/node/6435518714,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-品川,J25 JK20 JJ03 JO17 JT03,,,35.6290889,139.7402503,6810240944,https://www.openstreetmap.org/node/6810240944,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+品川,J25 JK20 JT03 JO17,中央改札,JR 中央改札,,,,https://ja.wikipedia.org/wiki/品川駅,station_concourse,"中央コンコース (改札外) → 高輪口/港南口, 京急品川駅",unknown,no OSM node in atlas; position not surveyed,medium
+品川,J25 JK20 JT03 JO17,北改札,JR 北改札,,,,https://ja.wikipedia.org/wiki/品川駅,station_concourse,北側コンコース,unknown,no OSM node in atlas; position not surveyed,low
+品川,J25 JK20 JT03 JO17,港南口,JR 港南口 (東口),,,,https://ja.wikipedia.org/wiki/品川駅,bus_terminal,"港南口バス乗り場, JR品川イーストビル, アトレ品川",unknown,via 自由通路 (レインボーロード),medium
+品川,J25 JK20 JT03 JO17,高輪口,JR 高輪口 (西口),,,,https://ja.wikipedia.org/wiki/品川駅,street,"国道15号, ホテル, 高輪口バス乗り場",unknown,via 中央改札 / 自由通路,medium
+品川,J25 JK20 JT03 JO17,,,35.6285718,139.7378496,6435518714,https://www.openstreetmap.org/node/6435518714,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+品川,J25 JK20 JT03 JO17,,,35.6290889,139.7402503,6810240944,https://www.openstreetmap.org/node/6810240944,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 高輪ゲートウェイ,J26 JK21,南改札,南改札 (opened at the 2025 full opening),,,,https://ja.wikipedia.org/wiki/高輪ゲートウェイ駅,street,,unknown,no OSM node in atlas; position not surveyed,low
 高輪ゲートウェイ,J26 JK21,改札口,改札口 (田町側),,,,https://ja.wikipedia.org/wiki/高輪ゲートウェイ駅,pedestrian_deck,改札外デッキ (田町駅側),unknown,橋上駅舎 3F/B1,medium
 田町,J27 JK22,,,35.6459863,139.7474178,819871727,https://www.openstreetmap.org/node/819871727,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
@@ -2044,9 +2044,9 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 海浜幕張,JE14,,,35.6487110,140.0411642,7021031544,https://www.openstreetmap.org/node/7021031544,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 海浜幕張,JE14,,,35.6487905,140.0416458,7021031545,https://www.openstreetmap.org/node/7021031545,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 海浜幕張,JE14,,,35.6485414,140.0414491,9657672048,https://www.openstreetmap.org/node/9657672048,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-蘇我,JE17 JX03 JZ03,,,35.5812057,140.1316460,1714433130,https://www.openstreetmap.org/node/1714433130,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-蘇我,JE17 JX03 JZ03,,,35.5812664,140.1305444,1714433291,https://www.openstreetmap.org/node/1714433291,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-蘇我,JE17 JX03 JZ03,,,35.5814578,140.1318656,6449426615,https://www.openstreetmap.org/node/6449426615,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+蘇我,JE18 JX03 JZ03,,,35.5812057,140.1316460,1714433130,https://www.openstreetmap.org/node/1714433130,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+蘇我,JE18 JX03 JZ03,,,35.5812664,140.1305444,1714433291,https://www.openstreetmap.org/node/1714433291,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+蘇我,JE18 JX03 JZ03,,,35.5814578,140.1318656,6449426615,https://www.openstreetmap.org/node/6449426615,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 府中本町,JM35 JN20,,,35.6661699,139.4773818,2655167442,https://www.openstreetmap.org/node/2655167442,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 府中本町,JM35 JN20,,,35.6664150,139.4770253,9938583156,https://www.openstreetmap.org/node/9938583156,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 北府中,JM34,府中街道側,改札 (left side),,,,https://ja.wikipedia.org/wiki/北府中駅,street,府中街道 (都道17号) via the 跨線橋,yes,lifts station-wide,medium
@@ -2218,10 +2218,10 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 平塚,JT11,東口,中央口,,,,https://ja.wikipedia.org/wiki/平塚駅,building,ラスカ平塚 (north) / ラスカ平塚南館 (south); 北口駅前広場・バス乗り場,unknown,escalators,medium
 平塚,JT11,西口,,,,,https://ja.wikipedia.org/wiki/平塚駅,street,,yes,lift 2013-10-31,medium
 尾久,JU03 JP03,,,35.7468612,139.7546473,7253616793,https://www.openstreetmap.org/node/7253616793,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-蓮田,JU09,,,35.9811078,139.6530846,9976164383,https://www.openstreetmap.org/node/9976164383,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-蓮田,JU09,,,35.9814986,139.6532952,9976164384,https://www.openstreetmap.org/node/9976164384,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-久喜,JU12,,,36.0656353,139.6781096,7319284415,https://www.openstreetmap.org/node/7319284415,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-久喜,JU12,,,36.0658494,139.6770766,7319284416,https://www.openstreetmap.org/node/7319284416,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+蓮田,JU10,,,35.9811078,139.6530846,9976164383,https://www.openstreetmap.org/node/9976164383,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+蓮田,JU10,,,35.9814986,139.6532952,9976164384,https://www.openstreetmap.org/node/9976164384,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+久喜,JU13,,,36.0656353,139.6781096,7319284415,https://www.openstreetmap.org/node/7319284415,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+久喜,JU13,,,36.0658494,139.6770766,7319284416,https://www.openstreetmap.org/node/7319284416,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 古河,JU16,東口,,,,,https://ja.wikipedia.org/wiki/古河駅,bus_terminal,ロータリー; buses to 三和・総和・八千代; 実験道路 shopping district,unknown,no OSM node in atlas; position not surveyed,medium
 古河,JU16,西口,,,,,https://ja.wikipedia.org/wiki/古河駅,bus_terminal,buses to 栗橋 (久喜市) and 境町,unknown,no OSM node in atlas; position not surveyed,medium
 下神明,OM02,改札口,,,,,https://ja.wikipedia.org/wiki/下神明駅,street,bus stops 二葉一丁目 (southeast) and 下神明駅入口 (west),yes,lift since 2014-02-28; exits not named on source,low
@@ -2397,15 +2397,15 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 物井,JW05,西口,西口,,,,https://ja.wikipedia.org/wiki/物井駅,street,千葉内陸バス; residential (もねの里),yes,bridge station building with elevator,medium
 佐倉,JW06 JF33,北口,"改札 (橋上駅舎, 1985)",,,,https://ja.wikipedia.org/wiki/佐倉駅,bus_terminal,"旧城下町側; 観光案内所, 路線バス乗り場",yes,lifts/escalators concourse↔platforms,medium
 佐倉,JW06 JF33,南口,改札 (shared),,,,https://ja.wikipedia.org/wiki/佐倉駅,street,佐倉駅南口郵便局方面,yes,no OSM node in atlas; position not surveyed,medium
-八街,JW08,北口,北口,,,,https://ja.wikipedia.org/wiki/八街駅,street,駅前広場; 八街市ふれあいバス,unknown,no OSM node in atlas; position not surveyed,medium
-八街,JW08,南口,南口,,,,https://ja.wikipedia.org/wiki/八街駅,street,"八街駅 bus stop (千葉交通, 九十九里鉄道 etc.)",unknown,no OSM node in atlas; position not surveyed,medium
-成東,JW10,南口,南口,,,,https://ja.wikipedia.org/wiki/成東駅,bus_terminal,南口ターミナル bus,unknown,no OSM node in atlas; position not surveyed,medium
-成東,JW10,改札口,改札口,,,,https://ja.wikipedia.org/wiki/成東駅,street,station building; footbridge to platforms,yes,footbridge elevators at both ends,medium
-横芝,JW12,南口,南口,,,,https://ja.wikipedia.org/wiki/横芝駅,bus_terminal,"plaza with bus, taxi, park-and-ride",yes,gate on platform 1 side; footbridge elevator to island,medium
-八日市場,JW14,北口,北口,,,,https://ja.wikipedia.org/wiki/八日市場駅,street,北口広場 (station building and gate),yes,no OSM node in atlas; position not surveyed,medium
-八日市場,JW14,南口,南口,,,,https://ja.wikipedia.org/wiki/八日市場駅,street,南口ロータリー via 南北自由通路 (outside gates),yes,no south gate; elevators shared inside/outside,medium
-旭,JW16,改札口,改札口,,,,https://ja.wikipedia.org/wiki/旭駅_(千葉県),street,,unknown,footbridge with elevator between platforms,low
-飯岡,JW17,改札口,改札口,,,,https://ja.wikipedia.org/wiki/飯岡駅,street,,unknown,simple Suica gate; footbridge between platforms,low
+八街,JW09,北口,北口,,,,https://ja.wikipedia.org/wiki/八街駅,street,駅前広場; 八街市ふれあいバス,unknown,no OSM node in atlas; position not surveyed,medium
+八街,JW09,南口,南口,,,,https://ja.wikipedia.org/wiki/八街駅,street,"八街駅 bus stop (千葉交通, 九十九里鉄道 etc.)",unknown,no OSM node in atlas; position not surveyed,medium
+成東,JW11,南口,南口,,,,https://ja.wikipedia.org/wiki/成東駅,bus_terminal,南口ターミナル bus,unknown,no OSM node in atlas; position not surveyed,medium
+成東,JW11,改札口,改札口,,,,https://ja.wikipedia.org/wiki/成東駅,street,station building; footbridge to platforms,yes,footbridge elevators at both ends,medium
+横芝,JW13,南口,南口,,,,https://ja.wikipedia.org/wiki/横芝駅,bus_terminal,"plaza with bus, taxi, park-and-ride",yes,gate on platform 1 side; footbridge elevator to island,medium
+八日市場,JW15,北口,北口,,,,https://ja.wikipedia.org/wiki/八日市場駅,street,北口広場 (station building and gate),yes,no OSM node in atlas; position not surveyed,medium
+八日市場,JW15,南口,南口,,,,https://ja.wikipedia.org/wiki/八日市場駅,street,南口ロータリー via 南北自由通路 (outside gates),yes,no south gate; elevators shared inside/outside,medium
+旭,JW17,改札口,改札口,,,,https://ja.wikipedia.org/wiki/旭駅_(千葉県),street,,unknown,footbridge with elevator between platforms,low
+飯岡,JW18,改札口,改札口,,,,https://ja.wikipedia.org/wiki/飯岡駅,street,,unknown,simple Suica gate; footbridge between platforms,low
 西立川,JV51,公園口,公園口,,,,https://ja.wikipedia.org/wiki/西立川駅,park,国営昭和記念公園,yes,escalator + elevator inside gates (2002),medium
 西立川,JV51,南口,南口,,,,https://ja.wikipedia.org/wiki/西立川駅,street,residential side,unknown,no OSM node in atlas; position not surveyed,medium
 東中神,JV52,北口,北口,,,,https://ja.wikipedia.org/wiki/東中神駅,street,"交通広場 (2017), 昭島病院",yes,no OSM node in atlas; position not surveyed,medium
@@ -2492,9 +2492,9 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 高麗川,JY09 JD11,西口,"改札口 (東西自由通路, new building 2024-12-08)",,,,https://ja.wikipedia.org/wiki/高麗川駅,street,,yes,lift 2013 with the passage,medium
 越生,JY11,東口,東口（山吹口）,,,,https://ja.wikipedia.org/wiki/越生駅,street,東西自由通路 (2019),unknown,no OSM node in atlas; position not surveyed,medium
 越生,JY11,西口,西口（道灌口）,,,,https://ja.wikipedia.org/wiki/越生駅,street,"JR八高線改札; 道灌おもてなしプラザ, bus stops",unknown,JR gate,medium
-寄居,JY17,北口,北口,,,,https://ja.wikipedia.org/wiki/寄居駅,street,"town office, 国道140号; school buses",yes,no OSM node in atlas; position not surveyed,medium
-寄居,JY17,南口,南口,,,,https://ja.wikipedia.org/wiki/寄居駅,bus_terminal,shops on 秩父往還; イーグルバス etc,yes,no OSM node in atlas; position not surveyed,medium
-児玉,JY20,改札口,改札口,,,,https://ja.wikipedia.org/wiki/児玉駅,street,,unknown,footbridge between platforms,low
+寄居,JY16,北口,北口,,,,https://ja.wikipedia.org/wiki/寄居駅,street,"town office, 国道140号; school buses",yes,no OSM node in atlas; position not surveyed,medium
+寄居,JY16,南口,南口,,,,https://ja.wikipedia.org/wiki/寄居駅,bus_terminal,shops on 秩父往還; イーグルバス etc,yes,no OSM node in atlas; position not surveyed,medium
+児玉,JY19,改札口,改札口,,,,https://ja.wikipedia.org/wiki/児玉駅,street,,unknown,footbridge between platforms,low
 日進,JD02,北口,北口,,,,https://ja.wikipedia.org/wiki/日進駅_(埼玉県),street,"north plaza, redeveloped district via passage",unknown,no OSM node in atlas; position not surveyed,medium
 日進,JD02,南口,南口,,,,https://ja.wikipedia.org/wiki/日進駅_(埼玉県),street,"south plaza, 七夕 shopping street",unknown,no OSM node in atlas; position not surveyed,medium
 西大宮,JD03,,,35.9224510,139.5797311,9908580460,https://www.openstreetmap.org/node/9908580460,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
@@ -2508,19 +2508,19 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 笠幡,JD09,改札口,改札口（簡易Suica）,,,,https://ja.wikipedia.org/wiki/笠幡駅,street,west-side 駅前広場,unknown,temporary Olympic gate removed,low
 武蔵高萩,JD10,北口,北口（あさひ口）,,,,https://ja.wikipedia.org/wiki/武蔵高萩駅,street,rotary,unknown,no OSM node in atlas; position not surveyed,medium
 武蔵高萩,JD10,南口,南口（さくら口）,,,,https://ja.wikipedia.org/wiki/武蔵高萩駅,bus_terminal,"rotary, イーグルバス",unknown,no OSM node in atlas; position not surveyed,medium
-上尾,JP02,東口,東口,,,,https://ja.wikipedia.org/wiki/上尾駅,pedestrian_deck,"東口駅前広場 bus (大51, 尾52)",yes,bridge station merged with free passage; platform elevators,medium
-上尾,JP02,西口,西口,,,,https://ja.wikipedia.org/wiki/上尾駅,pedestrian_deck,"西口駅前広場 bus (尾11, 尾12, 川越06, ぐるっとくん)",yes,no OSM node in atlas; position not surveyed,medium
-桶川,JP04,東口,東口,,,,https://ja.wikipedia.org/wiki/桶川駅,bus_terminal,bus stops (several operators),yes,free passage; platform elevators,medium
-桶川,JP04,西口,西口,,,,https://ja.wikipedia.org/wiki/桶川駅,pedestrian_deck,"rotary bus/taxi, 桶川市役所; deck to パトリア桶川, OKEGAWA Main",yes,no OSM node in atlas; position not surveyed,medium
-北本,JP05,東口,東口,,,,https://ja.wikipedia.org/wiki/北本駅,street,"東口 bus stop, shops, 郵便局",unknown,no OSM node in atlas; position not surveyed,medium
-北本,JP05,西口,西口,,,,https://ja.wikipedia.org/wiki/北本駅,street,"駅西口ビル, 西口 bus stop",unknown,no OSM node in atlas; position not surveyed,medium
-鴻巣,JP06,東口,東口,,,,https://ja.wikipedia.org/wiki/鴻巣駅,street,国道17号 / 旧中山道 side; エルミこうのす nearby,yes,elevator gate level↔platforms (2007),medium
-鴻巣,JP06,西口,西口,,,,https://ja.wikipedia.org/wiki/鴻巣駅,street,"quiet side, bus stop",yes,no OSM node in atlas; position not surveyed,medium
-熊谷,JP10,,,36.1396690,139.3909266,4033517350,https://www.openstreetmap.org/node/4033517350,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-籠原,JP11,北口,北口,,,,https://ja.wikipedia.org/wiki/籠原駅,building,"北口駅前広場, station building E'site籠原",unknown,no OSM node in atlas; position not surveyed,medium
-籠原,JP11,南口,南口,,,,https://ja.wikipedia.org/wiki/籠原駅,bus_terminal,"南口ロータリー, bus stops",unknown,no OSM node in atlas; position not surveyed,medium
-深谷,JP12,北口,北口,,,,https://ja.wikipedia.org/wiki/深谷駅,bus_terminal,"渋沢栄一像, rotary bus (くるリン)",unknown,bridge station building,medium
-深谷,JP12,南口,南口,,,,https://ja.wikipedia.org/wiki/深谷駅,street,"taxi/car/bus rotaries, small shops",unknown,no OSM node in atlas; position not surveyed,medium
+上尾,JP09,東口,東口,,,,https://ja.wikipedia.org/wiki/上尾駅,pedestrian_deck,"東口駅前広場 bus (大51, 尾52)",yes,bridge station merged with free passage; platform elevators,medium
+上尾,JP09,西口,西口,,,,https://ja.wikipedia.org/wiki/上尾駅,pedestrian_deck,"西口駅前広場 bus (尾11, 尾12, 川越06, ぐるっとくん)",yes,no OSM node in atlas; position not surveyed,medium
+桶川,JP11,東口,東口,,,,https://ja.wikipedia.org/wiki/桶川駅,bus_terminal,bus stops (several operators),yes,free passage; platform elevators,medium
+桶川,JP11,西口,西口,,,,https://ja.wikipedia.org/wiki/桶川駅,pedestrian_deck,"rotary bus/taxi, 桶川市役所; deck to パトリア桶川, OKEGAWA Main",yes,no OSM node in atlas; position not surveyed,medium
+北本,JP12,東口,東口,,,,https://ja.wikipedia.org/wiki/北本駅,street,"東口 bus stop, shops, 郵便局",unknown,no OSM node in atlas; position not surveyed,medium
+北本,JP12,西口,西口,,,,https://ja.wikipedia.org/wiki/北本駅,street,"駅西口ビル, 西口 bus stop",unknown,no OSM node in atlas; position not surveyed,medium
+鴻巣,JP13,東口,東口,,,,https://ja.wikipedia.org/wiki/鴻巣駅,street,国道17号 / 旧中山道 side; エルミこうのす nearby,yes,elevator gate level↔platforms (2007),medium
+鴻巣,JP13,西口,西口,,,,https://ja.wikipedia.org/wiki/鴻巣駅,street,"quiet side, bus stop",yes,no OSM node in atlas; position not surveyed,medium
+熊谷,JP17,,,36.1396690,139.3909266,4033517350,https://www.openstreetmap.org/node/4033517350,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+籠原,JP18,北口,北口,,,,https://ja.wikipedia.org/wiki/籠原駅,building,"北口駅前広場, station building E'site籠原",unknown,no OSM node in atlas; position not surveyed,medium
+籠原,JP18,南口,南口,,,,https://ja.wikipedia.org/wiki/籠原駅,bus_terminal,"南口ロータリー, bus stops",unknown,no OSM node in atlas; position not surveyed,medium
+深谷,JP19,北口,北口,,,,https://ja.wikipedia.org/wiki/深谷駅,bus_terminal,"渋沢栄一像, rotary bus (くるリン)",unknown,bridge station building,medium
+深谷,JP19,南口,南口,,,,https://ja.wikipedia.org/wiki/深谷駅,street,"taxi/car/bus rotaries, small shops",unknown,no OSM node in atlas; position not surveyed,medium
 鎌取,JX04,北口,北口,,,,https://ja.wikipedia.org/wiki/鎌取駅,street,north side,yes,elevator exit↔concourse,medium
 鎌取,JX04,南口,南口,,,,https://ja.wikipedia.org/wiki/鎌取駅,pedestrian_deck,"large deck to 緑区役所, ゆみーる鎌取SC, イオンスタイル鎌取",yes,no OSM node in atlas; position not surveyed,medium
 誉田,JX05,北口,北口,,,,https://ja.wikipedia.org/wiki/誉田駅,street,"北口駅前広場 taxi, 県道129号/67号",unknown,no OSM node in atlas; position not surveyed,medium
@@ -2530,12 +2530,12 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 大網,JX07,改札口,改札口,,,,https://ja.wikipedia.org/wiki/大網駅,street,"station building, front plaza",unknown,stairs to 外房線 1-2; passage to 東金線 3-4,low
 茂原,JX11,南口,南口,,,,https://ja.wikipedia.org/wiki/茂原駅,street,"south plaza, 南総サンヴェルプラザ, 茂原三越",unknown,no OSM node in atlas; position not surveyed,medium
 茂原,JX11,東口,東口,,,,https://ja.wikipedia.org/wiki/茂原駅,street,east side,unknown,gates under elevated tracks,medium
-上総一ノ宮,JX14,東口,東口,,,,https://ja.wikipedia.org/wiki/上総一ノ宮駅,street,IC-only gate on footbridge,yes,footbridge elevator,medium
-上総一ノ宮,JX14,西口,西口,,,,https://ja.wikipedia.org/wiki/上総一ノ宮駅,street,station building gate,unknown,no OSM node in atlas; position not surveyed,medium
-大原,JX20,,,35.2508989,140.3907661,6779233178,https://www.openstreetmap.org/node/6779233178,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-大原,JX20,,,35.2510103,140.3907640,6779233180,https://www.openstreetmap.org/node/6779233180,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-御宿,JX22,改札口,改札口,,,,https://ja.wikipedia.org/wiki/御宿駅,street,"station building, footbridge to platform",unknown,no OSM node in atlas; position not surveyed,low
-勝浦,JX23,南口,南口,,,,https://ja.wikipedia.org/wiki/勝浦駅,street,south side; 南北自由通路 (closed at night),unknown,bridge station building,low
+上総一ノ宮,JX13,東口,東口,,,,https://ja.wikipedia.org/wiki/上総一ノ宮駅,street,IC-only gate on footbridge,yes,footbridge elevator,medium
+上総一ノ宮,JX13,西口,西口,,,,https://ja.wikipedia.org/wiki/上総一ノ宮駅,street,station building gate,unknown,no OSM node in atlas; position not surveyed,medium
+大原,JX18,,,35.2508989,140.3907661,6779233178,https://www.openstreetmap.org/node/6779233178,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+大原,JX18,,,35.2510103,140.3907640,6779233180,https://www.openstreetmap.org/node/6779233180,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+御宿,JX20,改札口,改札口,,,,https://ja.wikipedia.org/wiki/御宿駅,street,"station building, footbridge to platform",unknown,no OSM node in atlas; position not surveyed,low
+勝浦,JX21,南口,南口,,,,https://ja.wikipedia.org/wiki/勝浦駅,street,south side; 南北自由通路 (closed at night),unknown,bridge station building,low
 浜野,JZ04,東口,東口,,,,https://ja.wikipedia.org/wiki/浜野駅,bus_terminal,"plaza, 小湊バス 浜野駅東口",unknown,bridge station building,medium
 浜野,JZ04,西口,西口,,,,https://ja.wikipedia.org/wiki/浜野駅,street,"県道219号, 浜野駅前 bus stop",unknown,no OSM node in atlas; position not surveyed,medium
 八幡宿,JZ05,東口,東口,,,,https://ja.wikipedia.org/wiki/八幡宿駅,street,,unknown,bridge station building,low
