@@ -180,11 +180,18 @@ for(const name of ['目黒','表参道'])test(`${name} guided view: textured pla
       const trip=new ComplexTrip(c,'P:'+f.id,target,ctx),scene=trip.inside['scene']
       const slabs=distinctSlabs([f,...(target.kind==='face'?[c.face(target.face)]:[])].map(g=>({x:g.x,z:g.z,floor:g.floor,ax:g.ax,az:g.az,length:60,width:7,track:g.side,island:g.side>0})))
       const floors=named(scene,'guided-platform-floor'),dots=named(scene,'guided-tactile'),lines=named(scene,'guided-edge-line')
-      assert.equal(floors.length,slabs.length,`${f.id}→${target.face??target.exit}: one floor per platform`)
+      // Each platform keeps its floor; a stair the walk takes down through it leaves a well (walk-clearance.ts).
+      const along=(m,s)=>(m.position.x-s.x)*s.ax+(m.position.z-s.z)*s.az
+      for(const s of slabs){
+        const runs=floors.filter(m=>Math.abs(along(m,s))<=s.length/2&&Math.abs(m.position.y-s.floor*4)<.05&&Math.abs((m.position.x-s.x)*s.az-(m.position.z-s.z)*s.ax)<.01)
+        const covered=runs.reduce((n,m)=>n+m.geometry.parameters.height,0)
+        assert.ok(runs.length>=1&&covered>=s.length-6.01,`${f.id}→${target.face??target.exit}: platform floor ${covered.toFixed(1)} of ${s.length} m`)
+      }
+      assert.ok(floors.length>=slabs.length,`${f.id}→${target.face??target.exit}: a floor on every platform`)
       assert.ok(floors.every(m=>m.material.map instanceof T.Texture&&m.material.roughnessMap instanceof T.Texture),'floor texture')
       assert.ok(dots.every(m=>m.material.map instanceof T.Texture&&m.material.polygonOffset),'tactile texture')
-      // A strip `at` metres across slab s, centred on it along the track, on its floor.
-      const on=(m,s,at)=>Math.abs((m.position.x-s.x)*s.ax+(m.position.z-s.z)*s.az)<1&&Math.abs(m.position.y-s.floor*4)<.05&&
+      // A strip `at` metres across slab s, along it within its length, on its floor.
+      const on=(m,s,at)=>Math.abs((m.position.x-s.x)*s.ax+(m.position.z-s.z)*s.az)<=s.length/2&&Math.abs(m.position.y-s.floor*4)<.05&&
         Math.abs((m.position.x-s.x)*s.az-(m.position.z-s.z)*s.ax-at)<.01
       for(const s of slabs)for(const e of slabMarkings(s).edges){
         assert.ok(dots.some(m=>on(m,s,e.tactile)),`${f.id}→${target.face??target.exit}: tactile row on edge ${e.side}`)
