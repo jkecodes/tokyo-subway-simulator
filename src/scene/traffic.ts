@@ -1,3 +1,4 @@
+import {isHighSpeed,sampleFor} from '../shinkansen/catalog.ts'
 import * as T from 'three'
 import {type Course} from '../course.ts'
 import {clamp,position,segment,mix,type Vehicle} from '../lines.ts'
@@ -40,7 +41,7 @@ export class Traffic {
     }
     // A self-contained free run has its own counter service, including at
     // night when there are no trains on the real-world map.
-    if(!this.trains.length){
+    if(!this.trains.length&&!isHighSpeed(line.code)){
       for(let s=Math.min(c.length,start+775);s<=c.length;s+=2550){
         const target=segment(c.stations,s,z=>z.d)
         this.trains.push({at:s,v:s===c.length?0:12,target,dwell:s===c.length?8:0,calls:[],id:'local'+s,elapsed:0})
@@ -52,7 +53,8 @@ export class Traffic {
   private buildTrain(){
     const line=this.c.line, reverse=this.c.stations.slice().reverse().map(s=>s.stop)
     const run={calls:reverse,type:'各駅停車',lowDetail:true,dir:(this.c.dir===1?-1:1) as 1|-1}
-    const train=makeTrain(line.code,reverse.at(-1)!.name,'34',line.stops,run)
+    const sample=sampleFor(line.code,run.dir)
+    const train=makeTrain(line.code,reverse.at(-1)!.name,sample?.number??'34',line.stops,run,sample?.stock??line.code)
     for(const car of train.cars){car.visible=false;this.scene.add(car)}
     return train
   }

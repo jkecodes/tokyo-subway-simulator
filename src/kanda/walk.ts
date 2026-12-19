@@ -49,6 +49,7 @@ export function journey(from:Face,to:Face,access:Access='stairs'){
 }
 export class KandaWalk{
   path:string[];metres=[0];readers:number[]=[];distance=0;from:Face;to:Face
+  onCross?:(enter:boolean,face:Face)=>boolean
   private ticket?:number
   equipment:{i:number;kind:'lift'|'escalator'}[]=[]
   private requested?:{from:number;to:number}
@@ -87,7 +88,7 @@ export class KandaWalk{
     }
     for(const g of (m>0?this.readers:[...this.readers].reverse())){
       if(!((this.distance<g&&next>=g)||(this.distance>=g&&next<g)))continue
-      if(this.ticket===g){this.ticket=undefined;continue}
+      if(this.ticket===g){this.ticket=undefined;const i=this.readers.indexOf(g);if(!this.onCross||this.onCross(m>0?i%2===1:i%2===0,i===0?this.from:this.to))continue}
       next=m>0?g-.04:g+.04;break
     }
     for(const {i,kind} of this.equipment)if(kind==='lift'){

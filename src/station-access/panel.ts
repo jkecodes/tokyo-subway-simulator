@@ -1,4 +1,5 @@
 import {stationControls,stationPanel} from '../shinkansen-stations/panel.ts'
+import {stationMachineLabel} from '../fares/station.ts'
 import {kandaControls,showKanda} from '../kanda/panel.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {plateTime} from '../platform-service/dispatch.ts'
@@ -10,7 +11,7 @@ import {facilityButtons,facilityPanel,facilityDirections} from '../station-facil
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div>
-<button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${stationControls}
+<button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${stationControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
@@ -23,6 +24,13 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const site=world.verifiableEntrance
   exhibit.hidden=!site
   if(site)exhibit.textContent=world.exteriorPreview?tr('出口踊り場に戻る','Back to landing','回到出口平台'):tr('出口外観を見る：','View entrance: ','查看出口外觀：')+site.tag
+  const kiosk=el.querySelector<HTMLButtonElement>('[data-act=ticket-machine]')!,near=world.ticketBank?.nearest
+  kiosk.hidden=!near||!!world.kanda||!!world.surface||!!world.facilities.active;if(near)kiosk.textContent=stationMachineLabel(near.kind)+' (T)'
+  const chooser=el.querySelector<HTMLLabelElement>('#fare-medium')!,sel=chooser.querySelector('select')!,options=world.fareOptions
+  chooser.hidden=!options.length
+  const key=document.documentElement.lang+':'+options.map(q=>q.id).join('/')
+  if(chooser.dataset.choices!==key){chooser.dataset.choices=key;world.fareMedium='auto';chooser.querySelector('span')!.textContent=tr('改札の支払方法 ','Gate payment ','過閘方式 ');const def=options.length===1?'→ '+options[0].product.destination.station:tr('選択してください','Choose payment','請選擇');sel.replaceChildren(new Option(def,'auto'),new Option('IC','ic'),...options.map(q=>new Option(q.id+' → '+q.product.destination.station,q.id)));sel.onchange=()=>{world.fareMedium=sel.value}}
+  const adjust=el.querySelector<HTMLButtonElement>('[data-act=fare-adjust]')!,due=world.extraFare;adjust.hidden=due<=0;if(due)adjust.textContent=tr('不足額をチャージ','Pay virtual fare adjustment','以遊戲現金補足車資')+' ¥'+due
   wait.hidden=true
   if(stationPanel(el,world))return
   if(showKanda(el,world))return
@@ -61,7 +69,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const facilities=facilityDirections(world)
   label('#foot-directions',facilities?hint+' · '+facilities:hint)
   door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')
-  tap.hidden=!w?.atReader;tap.textContent=tr('IC タッチ（E）','Tap IC (E)')
+  tap.hidden=!w?.atReader;tap.textContent=tr('乗車券／IC（E）','Use ticket / IC (E)','使用車票／IC（E）')
   if(world.streetPortal&&w?.positionName==='exit-top'&&!w.paid){
     const p=world.streetPortal
     label('#foot-zone','蔵前 · '+tr('出口踊り場（模式）','Exit landing (schematic)'))

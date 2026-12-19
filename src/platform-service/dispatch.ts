@@ -1,3 +1,4 @@
+import {boardableRunsAt,isHighSpeed,sampleFor,serviceDate} from '../shinkansen/catalog.ts'
 import type {Line,Dir} from '../lines.ts'
 import {departures} from '../services.ts'
 import type * as Local from '../../server/timetable.mjs'
@@ -43,6 +44,14 @@ export class Dispatch{
   }
   next(line:Line,i:number,dir:Dir,from:number,n=3):Run[]{
     if(!line.stops[i]||!line.stops[i+dir]||!Number.isFinite(from)||n<=0)return []
+    if(isHighSpeed(line.code)){
+      const selected=sampleFor(line.code,dir,line.sampleNumber),k=dir===1?i:2-i
+      const runs=boardableRunsAt(line.code,line.stops[i].code).filter(r=>r.dir===dir&&(!selected||r.track===selected.platforms[k]&&r.stock===selected.stock)).map(r=>{
+        const dep=Date.parse(serviceDate+'T'+r.time+':00+09:00')/1000,calls=dir===1?[0,1,2].slice(i):[2,1,0].slice(2-i)
+        return {id:r.id,code:line.code,index:i,dir,number:r.number,type:r.label,calls,dest:calls.at(-1)!,arr:dep-25,dep,basis:'timetable' as const}
+      })
+      return runs.filter(r=>r.dep>=from).sort((a,b)=>a.dep-b.dep).slice(0,n)
+    }
     const day=this.data.serviceClock(from*1000)
     if(this.data.localSchedule(day.day)[line.code]){
       const visible:Run[]=[]

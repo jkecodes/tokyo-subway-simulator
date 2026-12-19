@@ -1,3 +1,4 @@
+import {rail as highSpeedRail,isHighSpeed,highSpeedCodes,sampleFor} from './shinkansen/catalog.ts'
 import {privateRail,privateCodes} from './private-rail/catalog.ts'
 import { getTrainSpec, type TrainSpec } from './train/fleet.ts'
 import type {Service} from './services.ts'
@@ -10,7 +11,7 @@ export type Dir = 1 | -1
 export type Stop = { name:string; en:string; code:string; d:number; x:number; y:number; id?:string }
 export type Point = [x:number, y:number, d:number]
 export type Line = {
-  code:string; name:string; en:string; color:string; ink:string; operator:string
+  sampleNumber?:string; code:string; name:string; en:string; color:string; ink:string; operator:string
   max:number; accel:number; brake:number; train:TrainSpec; model:string; home:number
   stops:Stop[]; path:Point[]; length:number
 }
@@ -28,15 +29,18 @@ export type Feed = {
   feeds:Record<string,{state:'ok'|'stale'|'unavailable'|'disabled';fetchedAt:number|null;sourceAt:number|null;url:string}>
 }
 
-export const lines = [...'GMHTCYZNFAISE', ...jrCodes, ...tokyuCodes,...privateCodes]
+export const lines = [...'GMHTCYZNFAISE', ...jrCodes, ...highSpeedCodes, ...tokyuCodes,...privateCodes]
 export const branches = [...lines,'Mb',...throughCodes]
 export const isToei = (code:string) => ['A','I','S','E'].includes(baseCode(code))
-export const isJr = (code:string) => jrCodes.includes(baseCode(code))
+export const isJr = (code:string) => isHighSpeed(code)||jrCodes.includes(baseCode(code))
 export const isTokyu = (code:string) => tokyuCodes.includes(baseCode(code))
 /** Operator group of a line, used to heading the line list. */
-export const operatorGroup = (code:string) => privateRail[code] ? 'PR' : isToei(code) ? 'A' : isJr(code) ? 'J' : isTokyu(code) ? 'TQ' : 'G'
+export const operatorGroup = (code:string) => code==='BX'?'BX':privateRail[code] ? 'PR' : isToei(code) ? 'A' : isJr(code) ? 'J' : isTokyu(code) ? 'TQ' : 'G'
 export const mainCode = (code:string)=>baseCode(code)
-export const home = (line:Line):Journey=>({line,start:line.home,dir:line.home===line.stops.length-1?-1:1})
+export const home = (line:Line):Journey=>{
+ const start=line.home,dir=start===line.stops.length-1?-1:1,s=sampleFor(line.code,dir)
+ return s?{line,start,dir,stockCode:s.stock,service:{id:s.number,type:s.label,stopIndices:dir===1?[0,1,2]:[2,1,0]}}:{line,start,dir}
+}
 export const terminal = (line:Line,dir:Dir)=>dir>0 ? line.stops.length-1 : 0
 export const clamp = (v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v))
 export const mix = (a:number,b:number,t:number)=>a+(b-a)*t
@@ -52,6 +56,8 @@ export const destIndex=(plan:Journey)=>plan.train?.destinationIndex??plan.servic
 export const destName=(plan:Journey)=>plan.line.stops[destIndex(plan)]?.name??plan.line.stops[terminal(plan.line,plan.dir)].name
 export const meta:Record<string,[string,string,string,number,number,number,number]> = {
   // Display colour, line speed (km/h), representative startup and service braking (km/h/s), initial station
+  BX:['東海道新幹線','Tokaido Shinkansen','#2876b4',185,2.0,2.6,0],
+  NX:['東北新幹線','Tohoku Shinkansen','#278663',130,1.7,2.7,0],
   G:['銀座','Ginza','#ffa51f',65,3.3,3.5,8],
   M:['丸ノ内','Marunouchi','#ff4649',75,3.2,3.5,15],
   Mb:['丸ノ内','Marunouchi Branch','#ff595e',65,3.2,3.5,0],
@@ -117,14 +123,14 @@ export function networkFrom(data:Record<string,Pick<Line,'path'|'stops'>>):Netwo
   return Object.fromEntries(branches.map(code=>{
     const [ja,en,color,max,accel,brake,home]=meta[code]
     const train=getTrainSpec(code)
-    const {stops,path}=data[code]
+    const {stops,path}=data[code]??highSpeedRail(code)!
     registerStops(stops)
-    const name=ja+'線'
+    const name=isHighSpeed(code)?ja:ja+'線'
     const model=train.series+(privateRail[code]?.suffix??(isToei(code)?'形':'系'))
-    const operator=privateRail[code]?.company[0]??(isToei(code)?'都営地下鉄':isJr(code)?'東日本旅客鉄道':isTokyu(code)?'東急電鉄' :'東京メトロ')
+    const operator=code==='BX'?'東海旅客鉄道':privateRail[code]?.company[0]??(isToei(code)?'都営地下鉄':isJr(code)?'東日本旅客鉄道':isTokyu(code)?'東急電鉄' :'東京メトロ')
     const rgb=parseInt(color.slice(1),16),luma=.213*(rgb>>16)+.715*(rgb>>8&255)+.072*(rgb&255)
     const ink=['M','Mb','I','E','F'].includes(code)||(code.length>1&&code!=='Mb'&&luma<142)?'#fff':'#11151c'
-    return [code,{code,name,en:en+' Line',operator,color,ink,max,accel,brake,home,train,model,stops,path,length:stops.at(-1)!.d}]
+    return [code,{code,name,en:isHighSpeed(code)?en:en+' Line',operator,color,ink,max,accel,brake,home,train,model,stops,path,length:stops.at(-1)!.d}]
   }))
 }
 export async function loadNetwork():Promise<Network> {

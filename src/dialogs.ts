@@ -27,7 +27,7 @@ export function lineList(net:Network,codes=branches,sel='',extra=false,families=
     <span class="value"><strong>${routeName(l)}</strong><small>${subtitle}</small></span>
     <span class="sub">${modelName(l)}</span>${code===sel?icon('Check',18):icon('ChevronRight',15)}</button>`
   }).join('')
-  const keys=['G','A','J','TQ',...privateCodes]
+  const keys=['G','A','J','BX','TQ',...privateCodes]
   const groups=keys.map(g=>codes.filter(c=>c===g||operatorGroup(c)===g))
   return groups.map((list,i)=>!list.length?'':operatorHeading(keys[i])+block(i===0?list.sort((a,b)=>branches.indexOf(mainCode(a))-branches.indexOf(mainCode(b))):list)).join('')
 }

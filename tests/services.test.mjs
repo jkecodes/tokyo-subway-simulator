@@ -32,6 +32,12 @@ test('every free stopping pattern is supported by a service map or bundled sched
     for(const start of line.stops.keys()){
       const options=departures(line,start,dir)
       if(start+dir<0||start+dir>=line.stops.length){assert.equal(options.length,0);continue}
+      if(code==='BX'||code==='NX'){
+        const ids=code==='BX'?(dir===1?['21A']:['24A']):(dir===1?['3001B','601E']:['304C'])
+        assert.deepEqual(options.map(s=>s.id),ids)
+        for(const s of options){assert.equal(s.stopIndices[0],start);assert.equal(s.stopIndices.at(-1),dir===1?2:0)}
+        continue
+      }
       assert.equal(options[0].id,'local')
       assert.equal(new Set(options.map(o=>o.id)).size,options.length)
       for(const {id,type,stopIndices} of options.slice(1)){

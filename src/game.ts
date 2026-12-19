@@ -1,4 +1,7 @@
 import type {Landing as ShinkLanding} from './shinkansen-stations/connection.ts'
+import {installHighSpeedGateBridge} from './fares/high-speed-bridge.ts'
+import {virtualWallet} from './fares/adapter.ts'
+import {boardableRunsAt,serviceDate,isHighSpeed} from './shinkansen/catalog.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
@@ -75,6 +78,8 @@ export class Game {
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
     if(this.abort.signal.aborted)return
+    if(landing&&'shinkansen' in landing&&landing.shinkansen.newTicketJourney)virtualWallet.startAtTicketHall()
+    else if(this.mode==='ride'&&!landing)virtualWallet.scenarioRide()
     this.sim=new Simulation(new Course(this.plan.line,this.plan.dir,tracks),this.plan,this.mode)
     this.sim.driverAssist=prefs.assist
     this.sim.events=name=>{
@@ -82,7 +87,8 @@ export class Game {
       if(name==='arrival')this.hud.arrival()
       this.announce(name)
     }
-    const start=landing?.at??Date.now()/1000
+    const sample=boardableRunsAt(this.plan.line.code,this.plan.line.stops[this.plan.start].code).find(s=>s.number===this.plan.service?.id&&s.dir===this.plan.dir)
+    const start=landing?.at??(sample?Date.parse(serviceDate+'T'+sample.time+':00+09:00')/1000-25:Date.now()/1000)
     this.hud=new Hud(this.game,this.sim,start*1000)
     this.inset=new PovMap(this.game)
     this.world=new RailWorld($<HTMLCanvasElement>('#view'),this.sim,this.net,this.mode==='ride'?'passenger':'cab',this.host.vehicles())
@@ -145,6 +151,7 @@ export class Game {
   }
   private install(){
     const signal=this.abort.signal
+    installHighSpeedGateBridge(window,signal,()=>this.stage==='on'&&this.mode==='ride'&&this.walking)
     const feet=new Map<number,string>()
     this.game.addEventListener('pointerdown',e=>{
       const b=(e.target as HTMLElement).closest<HTMLElement>('[data-foot]')
@@ -249,7 +256,7 @@ export class Game {
       case 'access-terminal':
         if(this.stage==='finish'&&s.mode==='ride'){this.world.switchTo('passenger');if(this.world.getOff()){this.hud.view('platform',this.world.car);this.resume()}}
         return
-      case 'turn':this.host.restart(s.mode,{...stationRun(this.net[this.plan.line.code],s.final.i,this.plan.dir===1?-1:1,this.plan.service?.id),stockCode:this.plan.stockCode,hostCode:this.plan.hostCode});return
+      case 'turn':this.host.restart(s.mode,{...stationRun(this.net[this.plan.line.code],s.final.i,this.plan.dir===1?-1:1,this.plan.service?.id),...(!isHighSpeed(this.plan.line.code)?{stockCode:this.plan.stockCode}:{}),hostCode:this.plan.hostCode});return
       case 'settings':this.world.releasePov();this.host.settings();return
       case 'help':this.world.releasePov();this.host.help();return
       case 'full':this.host.full();return
@@ -274,6 +281,8 @@ export class Game {
       if(route)this.world.beginShink(route,mode==='lift'||mode==='escalator'?mode:'stairs')
       return
     }
+    if(k==='ticket-machine'){this.clearInput();this.world.releasePov();this.world.ticketBank?.open(this.game);return}
+    if(k==='fare-adjust'){this.world.payExtraFare();return}
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     const world=this.world,kanda=world.kanda
@@ -353,6 +362,7 @@ export class Game {
   }
   key(ev:KeyboardEvent){
     if(this.stage==='off'||this.stage==='loading')return
+    if(this.world.ticketBank?.openNow)return
     const code=ev.code
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(code)&&code!=='Tab')ev.preventDefault()
     if(code==='Escape'||code==='KeyP'){
@@ -360,6 +370,7 @@ export class Game {
       return
     }
     if(this.stage!=='on')return
+    if(code==='KeyT'&&this.world.ticketBank?.nearest){if(!ev.repeat)this.action('ticket-machine');return}
     if(code==='KeyK'||((ev.target as HTMLElement).id==='horn'&&(code==='Space'||code==='Enter'))){
       ev.preventDefault()
       if(!ev.repeat)this.startHorn(code)
