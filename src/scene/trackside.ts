@@ -449,7 +449,7 @@ function barrierAt(c:Course,d:number){
 /** Low shrubs on embankment slopes and on the fill behind retaining walls. */
 function vegetation(b:Batch,a:number,z:number,level:Level){
   const c=b.course,per=level===2?2:1
-  grid(a,z,5,(d,i)=>{
+  grid(a,z,5,d=>{
     if(!lineside(c,d))return
     const f=formationAt(c,d),rng=random(Math.imul(Math.round(d*4)+7,2654435761)^c.line.code.charCodeAt(0)*977^(c.dir>0?17:3))
     const gap=gapAt(c,d),place:[number,number][]=[]
