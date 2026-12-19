@@ -5,7 +5,7 @@ import {privateCodes} from './private-rail/catalog.ts'
 import {lines,branches,isToei,operatorGroup,mainCode,routeName,jp,jst,terminal,destIndex,type Network,type Journey,type Vehicle,type Feed,type Dir} from './lines.ts'
 import {departures,stationRun,serviceName} from './services.ts'
 import {icon,$,action,badge,escape,dataBadge,rowText,jstatus,prefs,operatorLabel,type Preferences} from './ui.ts'
-import {displayLine,displayCode} from './identity.ts'
+import {displayLine,displayCode,hasStationNumber} from './identity.ts'
 import {driveKeys} from './mascon.ts'
 import {tr,isEnglish,stationName,place,lineName,operatorName,modelName,serviceType,statusMessage} from './i18n.ts'
 
@@ -76,7 +76,7 @@ export function search(net:Network,active:Journey){
     const full=new Map<string,string>(),partial=new Map<string,string>()
     const graph=graphFor(net)
     for(const line of Object.values(net))line.stops.forEach((st,i)=>{
-      const keys=[st.name,st.en,st.code,displayCode(st.code)].map(searchKey)
+      const keys=[st.name,st.en,...(hasStationNumber(st.code)?[st.code,displayCode(st.code)]:[])].map(searchKey)
       const exact=keys.includes(q)||keys[0]+'駅'===q||keys[0]+'站'===q||keys[1]+'station'===q
       if(exact||keys.some(k=>k.includes(q))||(keys[0]+'駅').includes(q)){
         const group=exact?full:partial

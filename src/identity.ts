@@ -86,9 +86,19 @@ export function displayLine(code:string):Label {
   return fictional.get(routeKey(code)) ??
     { name:code, en:code, operator:'', operatorEn:'', short:code }
 }
+// Routes with no official station numbering: [first, last] unnumbered sequence per route.
+// Internal ids keep their digits; only what is shown must not carry a number.
+const unnumbered:Record<string,readonly [number,number]> = {
+  JX:[1,99], JZ:[1,99], JY:[1,99], JU:[8,99], JP:[8,99], JW:[7,99], JE:[18,18],
+}
+export function hasStationNumber(code:string) {
+  const range=unnumbered[routeKey(code)], n=code.match(/(\d{2})$/)?.[1]
+  return !!n && !(range && +n>=range[0] && +n<=range[1])
+}
 export function displayCode(code:string) {
   const key = routeKey(code)
   const label = fictional.get(key)
+  if (!hasStationNumber(code)) return label ? label.short : key
   return label ? label.short + code.slice(key.length) : code
 }
 
@@ -175,7 +185,7 @@ type Lettering={ text:string; baseline:number; size:number; weight:number; width
 // Sizes and alphabetic baselines are in a 100-unit badge. Line colors stay unchanged;
 // the operator motif occupies the crown, separate from the high-contrast code.
 function letters(code:string, family:BrandFamily):Lettering[] {
-  const label=displayLine(routeKey(code)).short, number=code.match(/\d{2}$/)?.[0]
+  const label=displayLine(routeKey(code)).short, number=hasStationNumber(code)?code.match(/\d{2}$/)?.[0]:undefined
   const condensed=families[family].type==='condensed'
   const weight=condensed?600:800
   return number ? [

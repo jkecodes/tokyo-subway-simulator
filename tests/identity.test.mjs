@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { baseCode } from '../src/through.ts'
 import { branches, home, networkFrom, optionsAt, routeName } from '../src/lines.ts'
-import { displayCode, displayLine, displayText, jrCodes, tokyuCodes } from '../src/identity.ts'
+import { displayCode, displayLine, hasStationNumber, displayText, jrCodes, tokyuCodes } from '../src/identity.ts'
 import { badge } from '../src/ui.ts'
 import { lineList, stationRows, trainRows } from '../src/dialogs.ts'
 
@@ -49,7 +49,7 @@ test('fictional presentation preserves station names, track order and feed keys'
     assert.ok(badge(line).includes('>'+symbol+'<'))
     for (const stop of line.stops) {
       const key = stop.code.slice(0,-2)
-      assert.equal(displayCode(stop.code), labels[key][0]+stop.code.slice(-2))
+      if (hasStationNumber(stop.code)) assert.equal(displayCode(stop.code), labels[key][0]+stop.code.slice(-2))
       assert.equal(displayLine(stop.code).name, labels[key][1])
     }
   }

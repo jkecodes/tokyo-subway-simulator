@@ -1,4 +1,5 @@
 import type { LcdInput, LcdLanguageIndex, LcdPhase, LcdSide, LcdStop } from './lcdTypes.ts'
+import { hasStationNumber } from '../identity.ts';
 
 /** Structural subset of upstream Platform. No runtime simulator dependency. */
 interface LcdPlatform {
@@ -79,7 +80,7 @@ export function simulationToLcd(
     const remaining = options.remainingSeconds?.[id]
     return {
       id,
-      code: p.stop.code,
+      code: hasStationNumber(p.stop.code) ? p.stop.code : '',
       nameJa: p.stop.name,
       ...(p.stop.en ? { nameEn: p.stop.en } : {}),
       ...(translated?.kana ? { nameKana: translated.kana } : {}),
