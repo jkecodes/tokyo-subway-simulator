@@ -13,7 +13,7 @@ export function showKanda(el:HTMLElement,w:RailWorld){
   const visible=!w.walker.upper&&w.walker.paid
   if(!visible)return false
   if(trip){
-    for(const b of el.querySelectorAll<HTMLElement>('[data-act]'))b.hidden=true
+    for(const b of el.querySelectorAll<HTMLElement>('[data-act]:not([data-act=fare-adjust])'))b.hidden=true
     el.dataset.zone='kanda-transfer'
     el.querySelector('#foot-zone')!.textContent='神田 · '+trip.floor+' · '+(trip.paid?t('改札内','Inside gates','付費區'):t('改札外','Outside gates','非付費區'))+' → '+title(trip.to)
     const equipmentHint=trip.cabin?t('エレベーター移動中','Riding lift','電梯運行中'):trip.needsLift?t('E で乗って移動','Press E to take lift','按 E 搭電梯'):undefined

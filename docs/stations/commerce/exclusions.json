@@ -1,0 +1,45 @@
+[
+  {
+    "id": "coredo-nihonbashi-closed",
+    "facility": "コレド日本橋",
+    "station": "日本橋",
+    "status": "temporarily-closed",
+    "reason": "Operator closed the facility after 2026-10-15 for redevelopment. A future autumn 2027 opening is not an existing through route.",
+    "sources": [
+      "https://prtimes.jp/main/html/rd/p/000000050.000033162.html",
+      "https://mitsui-shopping-park.com/urban/nihonbashi/"
+    ]
+  },
+  {
+    "id": "yaechika-kyobashi",
+    "facility": "ヤエチカ（京橋方面）",
+    "station": "京橋",
+    "status": "unproven-underground",
+    "reason": "Facility directions describe walking from Exit 8; this is not proof of a continuous underground corridor.",
+    "sources": [
+      "https://www.yaechika.com/access/",
+      "https://www.edogrand.tokyo/access/"
+    ]
+  },
+  {
+    "id": "yaechika-nihombashi",
+    "facility": "ヤエチカ（日本橋方面）",
+    "station": "日本橋",
+    "status": "unproven-underground",
+    "reason": "Walking directions are not evidence there is an open underground route all the way.",
+    "sources": [
+      "https://www.yaechika.com/access/",
+      "https://www.yaesu.tokyo-midtown.com/access"
+    ]
+  },
+  {
+    "id": "shinmaru-tokiomarine",
+    "facility": "新丸ビル・旧東京海上経由",
+    "station": "大手町",
+    "status": "current-route-unverified",
+    "reason": "An operator page mentions the Tokio Marine connection. The current alignment during redevelopment has not been cleared; use only the verified OAZO approach in the priority build.",
+    "sources": [
+      "https://www.marunouchi.com/building/shinmaru/information-access/"
+    ]
+  }
+]

@@ -1,6 +1,15 @@
 # Tokyo simulator: integration and independent player QA
 
-**This is the simulator, not a release or an instruction to merge.** Current candidate for the next independent Muse retest: `codex/tokyo-muse-retest-integrated`. The previous visual candidate was `codex/tokyo-visual-fidelity@a150cdc0814586188bfae75ad94d02d8716476fb`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
+## Commerce, transfer and ticket integration (in progress)
+
+Test only `codex/tokyo-commerce-ticket-integrated`. Combines the two complete Hills walks, the Tokyo commercial-access **inventory** (not 121 playable walks), Kamata geography / gameplay and local ticket machines, based on the independent Muse retest candidate `eedb6fc`. Cross-scene real gate transactions are integrated; walking between the two Tokyu platforms keeps the same admission. Integration QA pending, not released to main or independently signed off. High-speed train/seat/gate expansion, OAZO/COREDO and later 3D batches are separate.
+
+**Earlier independent QA:** Muse completed regressions #1–4, which were closed. [#2 final retest](https://github.com/jkecodes/tokyo-subway-simulator/issues/2#issuecomment-7839218937) · [#4 final retest](https://github.com/jkecodes/tokyo-subway-simulator/issues/4#issuecomment-7839225386). Historical first-round results below do not reopen them and do not sign off this branch.
+
+### Source-branch evidence: Azabudai Hills public walk
+Originally on `codex/tokyo-azabudai-hills-link`: [sources, player directions, validation and screenshots](station-commerce/azabudai.md). H05 exit 5 ↔ N05 exit 4 via the public district route; distinct rail stations, no fare-transfer implication. Developer tested 367/367, production build and both actual walks/reboardings. **Muse:** independently try both directions with separate gate taps and waiting, view the destination concourse with HUD hidden, and distinguish the illustrative gallery/grade from surveyed building interiors. Not released to main; not an independent acceptance.
+
+**This is the simulator, not a release or an instruction to merge.** Historical basis for the prior independent Muse retest: `codex/tokyo-muse-retest-integrated`. The previous visual candidate was `codex/tokyo-visual-fidelity@a150cdc0814586188bfae75ad94d02d8716476fb`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
 
 ## Independent Muse findings vs. the new candidate
 
@@ -171,3 +180,6 @@ Report format (one row per reproducible result):
 
 ### Kanda transfer follow-up (also present in this candidate)
 `codex/tokyo-kanda-transfer` builds on `6aa8d336`. JR's three services now share the Kanda paid-area marker; Metro G13 remains across two fare gates. The route follows mapped passenger circulation in both directions, with eight selectable platform faces and a real waiting/boarding handoff. Open the Kanda station-area sheet from the station picker. See [Kanda source notes and limits](stations/kanda-transfer.md). This is **one** station, not completion of Tokyo; JR-only equipment selection is not proof of an end-to-end accessible Metro transfer.
+
+### Station commerce evidence handoff (standalone branch)
+`codex/tokyo-mall-link-inventory` adds a [source audit and staged modeling queue](stations/station-commerce.md) against eedb6fc, not a world integration or gate change. 652 station names / 657 Tokyo geography groups reviewed in discovery; 121 evidence cases, 139 linked endpoints, 90 geographic groups represented. Remaining candidate URLs and unresolved geography are not verified links. Independent QA should distinguish real destinations from rail transfers, test both directions on each later implementation, and never mark this data-only branch as 121 playable paths.
