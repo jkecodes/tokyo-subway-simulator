@@ -86,7 +86,7 @@ export const place=(jp:string)=>isEnglish()?stationNames.get(jp)??jp:jp
 export const englishPlace=(jp:string)=>stationNames.get(jp)??jp
 
 const services=new Map(Object.entries({
-  '各駅停車':'Local','普通':'Local','急行':'Express','特急':'Limited Express','快速':'Rapid',
+  '各駅停車':'Local','普通':'Local','急行':'Express','特急':'Limited Express','快速':'Rapid','特別快速':'Special Rapid',
   '空港特急':'Airport Limited Express','快特':'Rapid Limited Express','空港快特':'Airport Rapid Limited Express',
   '通勤特急':'Commuter Limited Express','通勤急行':'Commuter Express','通勤快速':'Commuter Rapid',
   '準急':'Semi-Express','直通急行':'Through Express','座席指定急行':'Reserved-seat Express',
