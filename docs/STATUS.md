@@ -325,3 +325,10 @@ Report format (one row per reproducible result):
 - npm test 735/735、build 成功；測試常數更新（站數 1121→1188、clearance 2242→2376、DEM 節點 16186→15905）。瀏覽器：`scripts/lines/name-boards-browser.mjs` 在 北松戸、東船橋、土呂、本千葉、新習志野、毛呂、天王台 的月台上截圖（`docs/stations/missing-stations/*.webp`），站名牌與方向（馬橋・取手方面、蘇我・勝浦方面）正確。
 - **未實測：** 其餘 53 個新站的月台與站名牌；新站的出口／轉乘（沒有出口資料，走 OSM 圖資後備，coverage 標 unresolved）；列車實際在新站停車的乘車流程（只測了站在月台上）。
 - **待 QA：** 常磐緩行線／千代田線直通、東西線直通、京葉線、武蔵野線各站的停車與下一站顯示；新站月台高度與前後路段坡度（為了不超過 5%，部分站前後的高度節點被併掉）。
+
+### 整合 p19（branch `claude/p19-integrated`，基於 `claude/p18-tunnel-cover@9f57def`）
+- 合進 `claude/p18-missing-stations@5697e85`（Claude Code：新增 60 站、站號修正，見上一節），沒有衝突。新站讓外房線（JX）的里程窗口移位，已重跑 `node scripts/infrastructure/tunnel-cover.mjs`；露出地面的隧道仍是 0.15 km（只剩京急空港線大鳥居附近，沒有高程資料）。
+- p18-tunnel-cover：全網露出地面的隧道頂 35.04 km → 0.15 km。真隧道壓低、短覆蓋與站上蓋板打開、坑口移位、青梅線與內房線剖面重畫（奧多摩原本高出地面 126 m）；丸ノ內線茗荷谷→後楽園→本郷三丁目為地上段，中間只留 58 m 的安藤坂隧道；日吉共用島式月台高度 15.10 → 13.07，新綱島 −18.60。[docs/infrastructure/tunnel-cover.md](infrastructure/tunnel-cover.md)。
+- **出口標示雙面箭頭（JKE 回報）：** 站內材質全是雙面，單片招牌從背面看會顯示同一張圖的鏡像，出口箭頭在背面也指向前方，把人帶錯方向。新增 `src/scene/sign-back.ts`：單片招牌的背面改成素面鋼板色（#3b4046），正面不變、招牌從背面也不會消失。套用在 `Kit.sign`（月台、閘門、樓梯、設施招牌）、引導步行、神田、蒲田、出口站房招牌。原本就做成兩片背對背的雙面招牌（吊牌、LED、閘門正反面）各自保留正面。測試 `tests/sign-back.test.mjs`。
+- npm test 741/741、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **待 Muse QA：** 走到出口標示、月台樓梯上方「出口」牌、閘門牌、蒲田／神田通道牌的背面，確認是素面、正面照舊；新站停車與下一站顯示（常磐緩行／千代田線直通、東西線直通、京葉線、武蔵野線）；丸ノ內線茗荷谷–本郷三丁目地上段、日吉／新綱島、青梅線與內房線地形；上一輪 p17 的待驗項目。

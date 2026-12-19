@@ -4,6 +4,7 @@ import type {XY,Way,Footprint} from '../shibuya/footways.ts'
 import {terrainGrid,wellContains,WELL_DEPTH,type Ground,type Headhouse} from './exit-street.ts'
 import {headhouseGeometry,type HouseGeometry,type Part} from './headhouse-parts.ts'
 import {patternKey,type HouseStyle,type Pattern,type Slot} from './headhouse-style.ts'
+import {plainBack} from '../scene/sign-back.ts'
 
 /** Three.js side of the exit tops (docs/stations/exits-system.md, "Exit tops and headhouses").
  * One builder draws the street around an exit — DEM terrain, mapped ways and buildings, the
@@ -128,7 +129,7 @@ export function addHouse(target:T.Object3D,h:HouseInput,ground:Ground,mats:House
       ctx.fillStyle='#22272b';ctx.fillRect(0,0,448,176);ctx.fillStyle=h.style.accent;ctx.fillRect(0,0,448,18)
       ctx.fillStyle='#fff';ctx.font='bold 64px sans-serif';ctx.fillText(h.label.title,26,92,400);ctx.font='30px sans-serif';ctx.fillText(h.label.sub,26,150,400)
       const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
-      const m=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,fog:mats.opts.fog}),g=new T.PlaneGeometry(geo.sign.w,Math.min(geo.sign.h*1.6,geo.sign.w*176/448))
+      const m=plainBack(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,fog:mats.opts.fog})),g=new T.PlaneGeometry(geo.sign.w,Math.min(geo.sign.h*1.6,geo.sign.w*176/448))
       disposables.push(tex,m,g)
       const s=new T.Mesh(g,m);s.position.set(geo.sign.x-geo.sign.nx*.03,geo.sign.y,geo.sign.z-geo.sign.nz*.03);s.rotation.y=Math.atan2(geo.sign.nx,geo.sign.nz)
       if(opts.where==='inside')s.position.set(geo.sign.x+geo.sign.nx*.0,geo.sign.y,geo.sign.z)

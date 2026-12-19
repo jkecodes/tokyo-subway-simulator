@@ -2,6 +2,7 @@ import * as T from 'three'
 import {frame,KamataWalk,type Face} from './walk.ts'
 import {buildKamataStreetBackdrop} from '../surface/kamata-street-backdrop.ts'
 import type {LightMode} from '../scene/materials.ts'
+import {plainBack} from '../scene/sign-back.ts'
 /** Schematic station interior around the authored path; exact line/side facts are separate from the mesh. */
 export class KamataView{
  readonly walk:KamataWalk;readonly camera=new T.PerspectiveCamera(68,1,.05,500)
@@ -36,7 +37,7 @@ export class KamataView{
    const name=w.to==='AP'?'Keikyu Kamata':w.to==='JK'?'JR Kamata':'Tokyu Kamata'
    ctx.font='34px sans-serif';ctx.fillText((index===0?'Exit / transfer':'Enter / platform')+'  ·  '+name,32,123,700)
    const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const geo=new T.PlaneGeometry(3.1,.65)
-   const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),sign=new T.Mesh(geo,mat);sign.position.set(ahead.x,ahead.y+2.50,ahead.z)
+   const mat=plainBack(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide})),sign=new T.Mesh(geo,mat);sign.position.set(ahead.x,ahead.y+2.50,ahead.z)
    sign.rotation.y=Math.atan2(v.x-ahead.x,v.z-ahead.z);this.scene.add(sign);this.resources.push(tex,geo,mat)
    for(const s of [-1,1]){const x=v.x+s*Math.cos(v.yaw)*.75,z=v.z-s*Math.sin(v.yaw)*.75
     box(x,v.y+.48,z,.48,.96,1.6,v.yaw,0,0x898f90);box(x,v.y+.99,z,.36,.08,.49,v.yaw,0,0x478d9e)}}

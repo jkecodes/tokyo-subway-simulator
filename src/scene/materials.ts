@@ -3,6 +3,7 @@ import {createStationSurface,isStationSurface} from './station-surfaces.ts'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {random} from './geometry.ts'
 import type {Preferences} from '../ui.ts'
+import {plainBack} from './sign-back.ts'
 export const font='"Noto Sans JP Variable","Yu Gothic UI",sans-serif'
 export const latin='"Inter Variable",Arial,sans-serif'
 export function canvasMap(w:number,h:number,draw:(ctx:CanvasRenderingContext2D,w:number,h:number)=>void,readBack=false){
@@ -81,7 +82,7 @@ export class Surfaces{
   has(key:string){return this.items.has(key)}
   sign(key:string,texture:T.Texture,brightness=.92){
     this.keep(texture)
-    return this.set(key,new T.MeshBasicMaterial({map:texture,color:new T.Color(brightness,brightness,brightness)}))
+    return this.set(key,plainBack(new T.MeshBasicMaterial({map:texture,color:new T.Color(brightness,brightness,brightness)})))
   }
   // The same 100 m mark can occur in two different 60 m track batches.
   // Release its map as soon as the final visible owner is gone.

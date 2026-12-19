@@ -5,6 +5,7 @@ import {createStationSurface} from '../scene/station-surfaces.ts'
 import {addStreet,HouseMaterials,outdoorLight,skyDome,type Light,type StreetInput} from './exit-scene.ts'
 import type {Ground} from './exit-street.ts'
 import type {Part} from './headhouse-parts.ts'
+import {plainBack} from '../scene/sign-back.ts'
 export type Sign={ja:string;en:string;accent:string}
 export type Level={floor:number;ring:[number,number][]}
 /** A schematic platform slab around a face landing: centre, direction along the track, length. */
@@ -66,7 +67,7 @@ export class GuidedView{
     p.fillStyle='#22272b';p.fillRect(0,0,768,172);p.fillStyle=accent;p.fillRect(0,0,15,172)
     p.fillStyle='white';p.font='bold 56px sans-serif';p.textBaseline='middle';p.fillText(ja,31,53,706)
     p.fillStyle='#e7e9e3';p.font='36px sans-serif';p.fillText(en,32,124,702)
-    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const g=new T.PlaneGeometry(width,height),m=new T.MeshBasicMaterial({map:t,side:T.DoubleSide});this.extra.push({g,m,t});return new T.Mesh(g,m)
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const g=new T.PlaneGeometry(width,height),m=plainBack(new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));this.extra.push({g,m,t});return new T.Mesh(g,m)
   }
   /** `openings`: plan points [x, z] where the walk reaches the street; a sky-lit opening is drawn
    * above each. `slabs`: schematic platforms to stand on at faces with no mapped footprint. */
