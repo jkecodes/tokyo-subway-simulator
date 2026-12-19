@@ -108,7 +108,7 @@ The ordinary platform walker's exit landing (`exit-top`) is still the end of tha
 - Headhouse parts stay off avenue carriageways (mapped ways wider than 4 m, estimated width) and out of other mapped buildings. Mapped shelter outlines are exempt from the road test (the map wins over estimated road widths). 83 exits (4%) have their surveyed point inside an estimated carriageway. There the road test is dropped rather than losing the structure (`roadConflict`).
 - The floor is never under the ground; every part standing on it reaches below the ground at its corners.
 - Well walls end 2 cm under the lowest ground beside them, so no box of the underground structure shows above the terrain at the exit.
-- Course tunnel boxes within 25 m of an exit stay under the DEM, except at 四ツ谷 (丸ノ内線), 赤坂見附 and 目黒. Those come from the world's rail profile against the DEM, not from exit geometry, and are left for the track work. The test fails if any other station joins them. The exit street scenes draw no tunnels.
+- Course tunnel boxes within 25 m of an exit stay under the DEM, at every station. 四ツ谷 (丸ノ内線), 赤坂見附 and 目黒 used to be exceptions (the world's rail profile against the DEM, not exit geometry); the tunnel cover repair (`docs/infrastructure/tunnel-cover.md`) fixed them, and 港南台 and 横浜, which showed up once those windows carried the game's own cover. The exit street scenes draw no tunnels.
 
 ## Tests
 

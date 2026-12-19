@@ -1,14 +1,14 @@
 import {visualProfile,awajichoWallRuns} from '../station-realism/visual-profile.ts'
-import {StationFurniture,boxAt} from '../station-realism/furniture.ts'
+import {StationFurniture,boxAt,intersects,type Bounds} from '../station-realism/furniture.ts'
 import {kandaFace,jrDecks} from '../station-realism/kanda.ts'
 import {stationSurvey} from '../station-access/atlas.ts'
 import {placeStreetMarkers} from '../station-access/street.ts'
 import {coveredRoof} from '../station-access/canopy.ts'
-import {stairOpening,stationStairSpec,stationCeiling,isLuxuryStation} from '../station-access/geometry.ts'
+import {stairOpening,stationStairSpec,stationCeiling,isLuxuryStation,platformGap,gapRange} from '../station-access/geometry.ts'
 import * as T from 'three'
 import {Batch,HALF,PI,tint,random,type ProfilePoint} from './geometry.ts'
 import {type Course,type Platform} from '../course.ts'
-import {gapAt,gateOfTunnel} from './way.ts'
+import {gateOfTunnel} from './way.ts'
 import {type Network,clamp} from '../lines.ts'
 import type {Surfaces} from './materials.ts'
 import {signs,type BoardService} from './signs.ts'
@@ -94,12 +94,13 @@ export class Station {
     this.shibuya=st.stop.code==='G01'
     this.elevated=st.outside
     this.metal=['H','M','Z','E','N','I'].includes(c.line.code)
-    this.gap=gapAt(c,st.d)
+    this.gap=platformGap(c,st)
     this.edge=st.edge
     this.floor=this.t.floor-.026
     this.y=stationCeiling(c,st)
     this.wall=st.side===1?-2.48:-this.edge-clamp(st.width||5.3,4.1,7.7)
-    this.farWall=this.stacked?(st.side>0?this.gap-this.edge:2.45):this.gap-this.wall
+    // An island's far wall stands beyond the opposite track where that track lies widest.
+    this.farWall=this.stacked?(st.side>0?this.gap-this.edge:2.45):(st.side>0?gapRange(c,st).max:this.gap)-this.wall
     this.batch=new Batch(c,kit,'Station / '+st.stop.name)
     this.slideA=new Batch(c,kit,'Screen doors A');this.slideB=new Batch(c,kit,'Screen doors B')
     this.steps=new Batch(c,kit,'Gap fillers')
@@ -323,7 +324,8 @@ export class Station {
         const pieces=active?coveredRoof(a,z,profile,opening):[[a,z,profile] as [number,number,ProfilePoint[]]]
         for(const [lo,hi,part] of pieces)b.sweep(key,lo,hi,part,color,tile)
       }
-      slab('cement',[[l-.24,-1.13],[l-.24,f-.15],[r+.24,f-.15],[r+.24,-1.13]],0xa8aaa3,1.9)
+      // The slab face stays flush with the deck edge: a lip beyond it would stand in the train's path.
+      slab('cement',[[l,-1.13],[l,f-.15],[r,f-.15],[r,-1.13]],0xa8aaa3,1.9)
       slab('granite',[[l,f-.14],[l,f],[r,f],[r,f-.14]],0xd2d0c4,2)
       if(active){
         // A descending flight is a lined opening inside the elevated station, not a hole to the sky.
@@ -360,6 +362,7 @@ export class Station {
         if(active&&d>opening.a-2.5&&d<opening.z+2.5)continue
         b.box('steel',d,m,f+(roof-f)*.5,.24,roof-f,.38,0x8f9998)
         this.placement.reserve('column',boxAt(d,m,.36,.26))
+        this.placement.solid('column',boxAt(d,m,.2,.13))
         for(const dx of [-1,1]){
           const x=dx<0?l+.08:r-.08
           if(first===3||first===5){
@@ -391,14 +394,16 @@ export class Station {
             for(const dx of [-.85,.85])b.box('steel',zz,m+dx,(h+roof)/2,.032,roof-h,.032,0x697672)
           }
         }
-        if(active&&j%5===2){
+        if(active&&j%5===2&&this.freeFloor(boxAt(d+2.5,m,1.76,.075),spec)){
           const dd=d+2.5,xx=m,h=f+1.59,face=-side
+          this.placement.solid('sign-stand',boxAt(dd,xx,1.76,.075))
           b.box('paint',dd,xx,h,.11,.78,3.5,0x394548)
           this.protectedFace('name',this.labels.name,dd,xx+face*.064,h,3.44,.72,face*HALF)
           for(const off of [-1.22,1.22])b.box('steel',dd+off,xx,f+.62,.072,1.24,.08,0x697270)
         }
-        if(active&&j%7===3&&this.labels.area){
+        if(active&&j%7===3&&this.labels.area&&this.freeFloor(boxAt(d+2.7,m,1.61,.08),spec)){
           const dd=d+2.7,h=f+1.58
+          this.placement.solid('sign-stand',boxAt(dd,m,1.61,.08))
           b.box('paint',dd,m,h,.13,1.58,3.22,0x434b49)
           this.protectedFace('map',this.labels.area,dd,m-side*.071,h,3.14,1.51,-side*HALF)
           if(this.labels.directory)this.protectedFace('map',this.labels.directory,dd,m+side*.071,h,3.14,1.51,side*HALF)
@@ -511,6 +516,7 @@ export class Station {
       this.placement.reserve('edge',{d0:this.a,d1:this.z,x0:guide-.30,x1:guide+.30})
     }
     const o=stairOpening(spec);this.placement.reserve('stair',{d0:o.a-1.65,d1:o.z+1.4,x0:o.left-.55,x1:o.right+.55})
+    const radius=tochomae?.39:.274+(theme===3?.07:0),stairKeep=this.stairKeep(spec)
     for(let i=0;i<count*2+1;i++){
       const d=start+i*6.2
       const nearStair=d>stairs-1.5&&d<stairs+10.4
@@ -518,8 +524,11 @@ export class Station {
       for(const x of this.shibuya?[]:this.stacked?[column]:[column,far]){
         if(s>0&&Math.abs(x-column)<1&&x!==column)continue
         if(nearStair&&Math.abs(x-spec.x)<spec.width*.5+.44)continue
+        // No column (with its pole sign and extinguisher) in the flight or on its landing.
+        if(stairKeep.some(k=>intersects(k,boxAt(d,x,radius+.05,radius+.1))))continue
         this.placement.reserve('column',boxAt(d,x,.57,.57))
-        const radius=tochomae?.39:.274+(theme===3?.07:0)
+        // Drawn extent: cladding, foot ring, the pole sign on one face and the extinguisher on the other.
+        this.placement.solid('column',boxAt(d,x,radius+.05,radius+.1))
         const paint=bespoke?(st.stop.code==='E23'?0x2c2b30:this.luxury?0xc1bab1:this.historic?0x963d2b:tiles):this.lit(clad.joint)
         const delta=x===column?-s:s
         const pole=(h:number,thick:number,extra:number,mat:string,color:number)=>{
@@ -602,6 +611,7 @@ export class Station {
         const area=i%8===2?this.labels.area??this.labels.directory:undefined
         const at=this.placement.site(d+3.1,x,area?1.72:2.12,.15,this.a,this.z)
         if(at===undefined)return
+        this.placement.solid('map-stand',boxAt(at,x,Math.max(area?1.675:2.075,1.75),.08))
         b.box('paint',at,x,f+1.49,.132,area?1.72:1.12,area?3.35:4.15,mixColor(this.body.sign.backing,0x3b4248,.3))
         this.protectedFace('map',area??this.labels.map,at,x-s*.075,f+1.49,area?3.2:4,area?1.6:1,-s*HALF)
         if(this.labels.directory)this.protectedFace('map',this.labels.directory,at,x+s*.075,f+1.49,area?3.2:4,area?1.6:1,s*HALF)
@@ -610,6 +620,15 @@ export class Station {
     }
     for(const place of [...maps,...benches])place()
     this.stairs(spec)
+  }
+  /** The flight with its side walls, and the 1.5 m landing in front of its platform end. */
+  private stairKeep(spec:ReturnType<typeof stationStairSpec>):Bounds[]{
+    const hw=spec.width/2
+    return [{d0:spec.d,d1:spec.d+spec.run,x0:spec.x-hw-.11,x1:spec.x+hw+.11},{d0:spec.d-1.5,d1:spec.d,x0:spec.x-hw,x1:spec.x+hw}]
+  }
+  /** A floor-standing fitting may go here: off the flight and its landing and clear of other solids. */
+  private freeFloor(b:Bounds,spec:ReturnType<typeof stationStairSpec>){
+    return !this.stairKeep(spec).some(k=>intersects(k,b))&&!this.placement.solids.some(k=>intersects(k,b))
   }
   private stairs({d,x,width,count,stepRise,stepRun}:ReturnType<typeof stationStairSpec>){
     const {batch:b,floor:f,y}=this
@@ -642,6 +661,7 @@ export class Station {
   }
   private bench(d:number,x:number,s:number){
     this.placement.reserve('bench',boxAt(d,x,1.35,.55))
+    this.placement.solid('bench',{d0:d-1.25,d1:d+1.25,x0:Math.min(x-s*.225,x+s*.275),x1:Math.max(x-s*.225,x+s*.275)})
     const {batch:b,floor:f}=this
     for(let j=0;j<5;j++){
       const dz=d+(j-2)*.485
@@ -659,6 +679,7 @@ export class Station {
   private vending(d:number,x:number,s:number){
     const {batch:b,floor:f}=this
     const front=x-s*.384
+    this.placement.solid('vending',{d0:d-.59,d1:d+.59,x0:Math.min(x+s*.37,x-s*.465),x1:Math.max(x+s*.37,x-s*.465)})
     b.box('paint',d,x,f+.939,.73,1.86,1.15,0xf1efe9)
     b.box('rubber',d,x,f+.091,.736,.16,1.17,0x292f34)
     b.box('light',d,front,f+1.376,.038,.82,1.053,0xa9bdc9)
@@ -836,12 +857,15 @@ export class Station {
       }else{
         b.box('steel',d,center,floor+.65,endWidth,1.22,.1,0x76777b)
       }
-      for(const x of [side*(edge+.36),gap-side*(edge+.36)]){
+      // A stacked face has no opposite platform: its far side is the wall.
+      for(const x of this.stacked?[side*(edge+.36)]:[side*(edge+.36),gap-side*(edge+.36)]){
+        this.placement.solid('end-post',boxAt(d+dir*.5,x,.07,.07))
         b.pole('base',d+dir*.5,x,floor+1.32,.054,2.62,0x777875)
         for(let j=0;j<5;j++)b.pole('paint',d+dir*.5,x,floor+.5+j*.34,.061,.16,0xffb535)
       }
     }
     const at=st.d+c.halfTrain+2.7
+    this.placement.solid('stop-marker',boxAt(at,x,.03,.03))
     b.box('steel',at,x,1.91,.044,1.75,.045,0x625f56)
     b.box('base',at,x,2.602,.44,.443,.08,0x262729)
     b.face(this.labels.stop,at-.044,x,2.602,.407,.407,0)

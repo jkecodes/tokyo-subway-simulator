@@ -17,7 +17,8 @@ export function ginzaGate(b:Batch,d:number,x:number,h:number,form:GateForm,accen
    if(form==='triangular')for(let i=0;i<4;i++)for(const side of [-1,1])seam(mid-L/2+i*L/4,x+(i%2?0:side*W/2),mid-L/2+(i+1)*L/4,x+(i%2?side*W/2:0))
  }
  for(const side of [-1,1]){
-   const xx=x+1.18*side
+   // Pilasters half set into the side walls (1.28 m): the walker may stand 0.99 m off the axis.
+   const xx=x+1.25*side
    b.sweep('sf-granite',mid-L/2,mid+L/2,[[xx,h],[xx,h+.30]],0x3d4043)
    for(const dd of [mid-1.55,mid+1.55]){
      b.pole('sf-brushed-steel',dd,xx,h+1.31,.113,2.62,0x9fa8ad)

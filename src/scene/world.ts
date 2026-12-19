@@ -47,7 +47,7 @@ import {CrossingScenery} from './crossings.ts'
 import {reflectedLight} from './reflected-light.ts'
 import {Rivers} from './rivers.ts'
 
-import {stationStairSpec} from '../station-access/geometry.ts'
+import {stationStairSpec,platformGap} from '../station-access/geometry.ts'
 import {doorAt,openAt,passageStart,Walker} from '../station-access/walker.ts'
 import {portalAt,streetPortals,type StreetData,type StreetEnd} from '../surface-transfer/corridor.ts'
 import {StreetScene} from '../surface-transfer/streetscape.ts'
@@ -292,7 +292,7 @@ export class RailWorld {
     const st=this.sim.current
     if(faceAt(st.stop.name,this.course.line.code,this.course.dir)!==face)return false
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
-    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:platformGap(this.course,st)-st.edge-.21
     this.makeFootWalker(st,landingD(this.course,st,face),near+(far-near)*.55,near,far)
     return true
   }
@@ -332,7 +332,7 @@ export class RailWorld {
     const st=this.sim.current
     if(shibuyaFaceAt(st.stop.name,this.course.line.code,this.course.dir)!==face)return false
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
-    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:platformGap(this.course,st)-st.edge-.21
     this.makeFootWalker(st,shibuyaLanding(this.course,st,face),near+(far-near)*.55,near,far)
     return true
   }
@@ -352,7 +352,7 @@ export class RailWorld {
     const st=this.sim.current
     if(this.complexes.faceIdAt(this.course,st)!==face)return false
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
-    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:platformGap(this.course,st)-st.edge-.21
     this.makeFootWalker(st,this.complexes.landing(this.course,st),near+(far-near)*.55,near,far)
     return true
   }
@@ -600,7 +600,7 @@ export class RailWorld {
     if(Math.abs(this.sim.position-st.d)>1.25||!this.doorIsOpen(st.side)||doorAt(local,t.doorPositions(this.car),c.line.train.doorWidth)===undefined)return false
     const d=this.carCentre()-local
     if(Math.abs(d-st.d)>st.half-.3)return false
-    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(c,st.d)-st.edge-.21
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:platformGap(c,st)-st.edge-.21
     const yaw=this.rot.x-(this.mode==='window'?this.aimSide*1.32:0)
     const pitch=this.rot.y+(this.mode==='window'?-.04:-.089),fov=this.fov+viewSettings[this.mode]-viewSettings.platform
     this.preview=undefined;this.switchTo('platform');this.rot={x:yaw,y:pitch};this.fov=fov;this.footStation=st
@@ -628,7 +628,7 @@ export class RailWorld {
     const st=this.sim.current
     if(portalAt(st.stop.code,this.course.dir)!==portal)return false
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
-    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
+    const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:platformGap(this.course,st)-st.edge-.21
     const w=this.makeFootWalker(st,st.d,near,near,far)
     w.upper=true;w.paid=false;w.d=w.top+endOfExit;w.x=w.stair.x;this.rot.x=Math.PI
     return true

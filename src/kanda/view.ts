@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {WalkClearance} from '../station-access/walk-clearance.ts'
 import {KandaWalk,type Face,type Access} from './walk.ts'
 /** Original, metre-scale, guided public circulation model. XY follows OSM; floor heights,
  * corridor widths, material and gate geometry are schematic, not surveyed architecture. */
@@ -20,10 +21,10 @@ export class KandaView{
     const walk=this.walk=new KandaWalk(from,to,mode),scene=this.scene
     scene.background=new T.Color(0xb4c7cd);scene.add(new T.HemisphereLight(0xfffaf2,0xa4b9c3,2))
     const sun=new T.DirectionalLight(0xffe6bb,1.3);sun.position.set(-30,50,-20);scene.add(sun)
-    const buckets=new Map<number,T.Matrix4[]>(),tmp=new T.Object3D()
+    // Nothing of the scenery stands in the walk itself (walk-clearance.ts).
+    const buckets=new Map<number,T.Matrix4[]>(),clear=new WalkClearance(walk)
     const box=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,yaw=0,pitch=0)=>{
-      tmp.position.set(x,y,z);tmp.rotation.set(pitch,yaw,0,'YXZ');tmp.scale.set(w,h,d);tmp.updateMatrix()
-      const q=buckets.get(col)??[];q.push(tmp.matrix.clone());buckets.set(col,q)
+      const q=buckets.get(col)??[];q.push(...clear.pieces(x,y,z,w,h,d,yaw,pitch));buckets.set(col,q)
     }
     for(let i=1;i<walk.metres.length;i++){
       const a=walk.sample(walk.metres[i-1]),b=walk.sample(walk.metres[i]),dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,run=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz)

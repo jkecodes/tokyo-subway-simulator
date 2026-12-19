@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {WalkClearance} from './walk-clearance.ts'
 import type {GuidedWalk} from './guided-walk.ts'
 import {createStationSurface} from '../scene/station-surfaces.ts'
 import {addStreet,HouseMaterials,outdoorLight,skyDome,type Light,type StreetInput} from './exit-scene.ts'
@@ -84,10 +85,10 @@ export class GuidedView{
     const climbing=(a:{x:number;y:number;z:number},b:{x:number;y:number;z:number})=>Math.min(a.y,b.y)<-.1&&this.climbs.some(c=>(Math.hypot(c.a.x-a.x,c.a.z-a.z)<.05&&Math.hypot(c.b.x-b.x,c.b.z-b.z)<.05)||(Math.hypot(c.a.x-b.x,c.a.z-b.z)<.05&&Math.hypot(c.b.x-a.x,c.b.z-a.z)<.05))
     scene.background=new T.Color(0x2e3134);scene.fog=new T.Fog(0x2e3134,40,140)
     scene.add(new T.HemisphereLight(0xfff8ec,0x6e6a64,2.1))
-    const buckets=new Map<number,T.Matrix4[]>(),tmp=new T.Object3D()
+    // Nothing of the scenery stands in the walk itself (walk-clearance.ts).
+    const buckets=new Map<number,T.Matrix4[]>(),clear=new WalkClearance(walk)
     const box=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,yaw=0,pitch=0)=>{
-      tmp.position.set(x,y,z);tmp.rotation.set(pitch,yaw,0,'YXZ');tmp.scale.set(w,h,d);tmp.updateMatrix()
-      const q=buckets.get(col)??[];q.push(tmp.matrix.clone());buckets.set(col,q)
+      const q=buckets.get(col)??[];q.push(...clear.pieces(x,y,z,w,h,d,yaw,pitch));buckets.set(col,q)
     }
     // Platform context: the mapped platform halves as 1 m floor and ceiling tiles, with stairwells
     // left open wherever a stair or escalator of this walk passes through that plane.
@@ -163,15 +164,18 @@ export class GuidedView{
         const ox=Math.cos(yaw)*side*.72,oz=-Math.sin(yaw)*side*.72
         box(q.x+ox,q.y+.49,q.z+oz,.43,.98,1.55,0x8e9a9c,yaw);box(q.x+ox,q.y+1.02,q.z+oz,.24,.025,.35,0x30a8ca,yaw)
       }
-      if(signs.gate){const s=walk.sample(Math.max(.6,r-1.6)),p=this.plaque(signs.gate.ja,signs.gate.en,signs.gate.accent,2.3,.52);p.position.set(s.x,s.y+2.45,s.z);p.rotation.y=walk.sample(Math.max(.6,r-1.6)-.5).yaw;scene.add(p)}
+      const at=Math.max(.6,r-1.6),g=walk.sample(at),gy=walk.sample(at-.5).yaw
+      if(signs.gate&&!clear.blocks(g.x,g.y+2.45,g.z,2.3,.52,.02,gy)){const p=this.plaque(signs.gate.ja,signs.gate.en,signs.gate.accent,2.3,.52);p.position.set(g.x,g.y+2.45,g.z);p.rotation.y=gy;scene.add(p)}
     }
     // Direction board at the start and before every change of floor.
     for(let i=0;i<walk.path.length-1;i++){
       const a=walk.sample(walk.metres[i]),b=walk.sample(walk.metres[i+1])
       if(i>0&&Math.abs(b.y-a.y)<.12)continue
-      const d=Math.min(walk.metres[i]+1.2,walk.metres[i+1]-.2),s=walk.sample(d)
+      // On the level floor before a flight, never over the flight itself (the head would meet it).
+      const d=Math.abs(b.y-a.y)<.12?Math.min(walk.metres[i]+1.2,walk.metres[i+1]-.2):Math.max(.3,walk.metres[i]-1.2),s=walk.sample(d),yaw=walk.sample(d-.5).yaw
+      if(clear.blocks(s.x,s.y+2.55,s.z,2.3,.52,.02,yaw))continue
       const p=this.plaque(signs.toward.ja,signs.toward.en,signs.toward.accent,2.3,.52)
-      p.position.set(s.x,s.y+2.55,s.z);p.rotation.y=walk.sample(d-.5).yaw;scene.add(p)
+      p.position.set(s.x,s.y+2.55,s.z);p.rotation.y=yaw;scene.add(p)
     }
     // Schematic platform slabs: a textured stone floor; along every track edge the edge line, a
     // dotted tactile row 0.8 m in and the trackbed; a wall behind a side platform.
@@ -184,13 +188,23 @@ export class GuidedView{
       line.name='guided-edge-line'
       this.extra.push({m:floor},{m:tactile,t:dots},{m:line})
       // A flat strip on the floor, `across` metres from the slab centre, with UVs in `tile`-metre repeats.
+      // Laid in runs that leave out every 0.6 m cell the walk passes through (a stair down through the slab).
       const strip=(s:Slab,across:number,width:number,lift:number,m:T.Material,tile:number,name:string)=>{
-        const g=new T.PlaneGeometry(width,s.length),uv=g.getAttribute('uv') as T.BufferAttribute
-        for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*width/tile,uv.getY(i)*s.length/tile)
-        const mesh=new T.Mesh(g,m);mesh.name=name
-        mesh.rotation.set(-Math.PI/2,0,Math.atan2(s.ax,s.az),'YXZ')
-        mesh.position.set(s.x+s.az*across,s.floor*4+lift,s.z-s.ax*across)
-        this.extra.push({g});scene.add(mesh)
+        const yaw=Math.atan2(s.ax,s.az),cell=.6,n=Math.max(1,Math.round(s.length/cell)),step=s.length/n,y=s.floor*4+lift
+        const at=(t:number)=>[s.x+s.az*across+s.ax*t,s.z-s.ax*across+s.az*t] as const
+        const open:boolean[]=[]
+        for(let i=0;i<n;i++){const [cx,cz]=at(-s.length/2+(i+.5)*step);open.push(!clear.blocks(cx,y,cz,width,.02,step,yaw))}
+        for(let i=0;i<n;){
+          if(!open[i]){i++;continue}
+          let j=i;while(j<n&&open[j])j++
+          const len=(j-i)*step,t=-s.length/2+(i+j)/2*step,[cx,cz]=at(t)
+          const g=new T.PlaneGeometry(width,len),uv=g.getAttribute('uv') as T.BufferAttribute
+          for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*width/tile,(uv.getY(k)*len+i*step)/tile)
+          const mesh=new T.Mesh(g,m);mesh.name=name
+          mesh.rotation.set(-Math.PI/2,0,yaw,'YXZ')
+          mesh.position.set(cx,y,cz)
+          this.extra.push({g});scene.add(mesh);i=j
+        }
       }
       for(const s of distinctSlabs(slabs)){
         const y=s.floor*4,yaw=Math.atan2(s.ax,s.az),px=s.az,pz=-s.ax,mark=slabMarkings(s)

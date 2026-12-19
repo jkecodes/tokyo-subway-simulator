@@ -14,11 +14,17 @@ export function readingBay(d:number,x:number,width:number,yaw:number,depth=3.6):
   x0:Math.min(x,x+sx*depth)-hx-.12,x1:Math.max(x,x+sx*depth)+hx+.12}
 }
 export const vendingBody=(d:number,x:number)=>boxAt(d,x,.64,.49)
+/** Physical floor-standing objects as drawn (not the larger keep-out reservations): what the
+ * clearance audit (docs/stations/clearance-audit.md) checks against stairs, edges, walls and paths. */
+export type SolidKind='column'|'bench'|'vending'|'map-stand'|'sign-stand'|'stop-marker'|'end-post'
+export type Solid=Bounds & {kind:SolidKind}
 export class StationFurniture{
  readonly reserved:Keep[]=[]
+ readonly solids:Solid[]=[]
  readonly placed:{d:number;x:number;s:number}[]=[]
  readonly requests:{d:number;x:number;s:number}[]=[]
  reserve(kind:Kind,b:Bounds){this.reserved.push({kind,...b})}
+ solid(kind:SolidKind,b:Bounds){this.solids.push({kind,...b})}
  sign(kind:'name'|'map'|'column',d:number,x:number,width:number,yaw:number,depth?:number){
   this.reserve(kind,readingBay(d,x,width,yaw,depth))
   if(kind==='map'){
