@@ -61,6 +61,7 @@ const links=(a:string,nameA:string,b:string,nameB=nameA,kind:LinkKind='exit-gate
   a.split(' ').flatMap(l=>b.split(' ').map(r=>({a:at(l,nameA),b:at(r,nameB),kind,source})))
 export const transferEdges:TransferEdge[]=[
   ...links('H','神谷町','N','六本木一丁目','public-passage',azabudai.access),
+  ...links('G Z','三越前','JF','新日本橋','public-passage','https://mitsui-shopping-park.com/urban/muromachi/'),
   ...links('G','神田','J JK JC','神田','exit-gates',metro+'kanda/yardmap/index_print.html'),
   ...links('JK','蒲田','AP','京急蒲田','public-street','https://keikyufaq.fastcloud.jp/fa/keikyucall/web/knowledge654.html'),
   ...links('TM','蒲田','JK','蒲田','exit-gates','https://www.tokyu.co.jp/railway/station_map/pdf/ik15-kamata_0.pdf'),

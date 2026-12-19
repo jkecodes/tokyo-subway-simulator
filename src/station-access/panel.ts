@@ -2,6 +2,7 @@ import {ends,other,length,section} from '../azabudai/walk.ts'
 import {toraControls,showTora} from '../toranomon/panel.ts'
 import {kamataControls,showKamata} from '../kamata/panel.ts'
 import {stationMachineLabel} from '../fares/station.ts'
+import {isSiteOpen} from '../commerce/registry.ts'
 import {kandaControls,showKanda} from '../kanda/panel.ts'
 import {shibuyaControls,showShibuya} from '../shibuya/panel.ts'
 import {complexControls,showComplex} from './complex-panel.ts'
@@ -65,6 +66,17 @@ export function showAccess(root:HTMLElement,world:RailWorld){
     label('#foot-directions',tr('改札外の公共通路','Public walk outside the gates','閘外公共通道')+' → '+dest.station+' '+dest.exit+tr('番出口',' Exit',' 號出口')+(az?' · '+Math.round(az.distance)+' / ≈'+length+' m':''))
     door.hidden=true;tap.hidden=true;link.hidden=!!az&&!az.atStart&&!az.atEnd;link.disabled=false
     link.textContent=!az?tr('麻布台ヒルズへ（F）','Enter Azabudai Hills (F)','走進麻布台 Hills（F）'):az.atEnd?tr('駅改札外へ（F）','Enter station concourse (F)','進入站內閘外大廳（F）'):tr('駅へ戻る（F）','Return to station (F)','回到車站（F）');return
+  }
+  const cw=world.commerce?.walk,cp=world.commerceEntrance
+  if(cw||cp){
+    const site=cw?.site??cp!.site,end=cw?.near
+    el.dataset.zone=cw?'commerce-public-walk':'unpaid-concourse'
+    label('#foot-zone',site.title+' · '+(cw?cw.place.ja:cp!.end.gate))
+    label('#foot-directions',tr('改札外の公共通路','Public walk outside the gates','閘外公共步道')+' · '+site.ends.map(e=>e.name+' '+e.code).join(' ↔ ')+(cw?' · '+Math.round(cw.travel)+' m':''))
+    door.hidden=true;tap.hidden=true;link.hidden=!!cw&&!end;link.disabled=!cw&&!isSiteOpen(site,world.clockNow)
+    link.textContent=cw?(end?end.name+'　'+end.gate+' (F)':''):tr('公共通路へ（F）','Enter public passage (F)','進入公共通道（F）')
+    if(link.disabled)link.textContent=tr('通行時間外','Passage closed','目前非開放時段')
+    return
   }
   const street=world.surface?.walk
   if(street){
