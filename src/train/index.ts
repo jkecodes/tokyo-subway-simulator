@@ -1,3 +1,5 @@
+import {makeHighSpeedTrain} from '../shinkansen/train-model.ts'
+import {isHighSpeed} from '../shinkansen/catalog.ts'
 import { Group, Mesh, Vector3, type BufferGeometry, type Camera, type Vector2 } from 'three'
 import {coachNumber,isGreen,layout} from './green-layout'
 import {greenCoach} from './green-coach'
@@ -49,6 +51,7 @@ export interface Train {
  */
 export function makeTrain(code:string,destination:string,service:string,stops:readonly StopLabel[]=[],run?:RunLabels,stockCode=code):Train {
   const f=getTrainSpec(stockCode)
+  if(isHighSpeed(code))return makeHighSpeedTrain(f,destination,service,run?.dir??1,run?.lowDetail)
   const prints=printing(f,destination,service,stops,run,code)
   const design=stockBody(f.code,f.series)
   if(design){

@@ -1,3 +1,4 @@
+import type {SaleContext} from '../shinkansen-stations/sales.ts'
 import type {Course,Platform} from '../course.ts'
 import type * as T from 'three'
 import {coord} from '../scene/geometry.ts'
@@ -10,8 +11,8 @@ export const ticketLanguage=():TicketLocale=>isEnglish()?'en':isTraditionalChine
 export const stationMachineLabel=(k:MachineKind)=>k==='local'?tr('券売機・ICチャージ','Tickets / IC top-up','自動售票機／IC 加值'):k==='reserved'?tr('指定席券売機','Reserved-seat machine','指定席售票機'):tr('みどりの窓口','Staffed ticket counter','綠色窗口（人工）')
 export class TicketBank{
  private terminals:{kind:MachineKind;u:number;view:ReturnType<typeof createTicketMachineView>}[]=[]
- constructor(scene:T.Scene,course:Course,st:Platform,private w:Walker){const loc=ticketLanguage(),s=w.stair;for(const [index,kind] of facilitiesAt(course.line,st.stop).entries()){
-   const u=7.05+index*1.97,frame=course.frame(w.top+u),view=createTicketMachineView(kind,makeFareAdapter(virtualWallet,kind,course.line,st.stop,course.dir),loc)
+ constructor(scene:T.Scene,course:Course,st:Platform,private w:Walker,ctx?:SaleContext){const loc=ticketLanguage(),s=w.stair;for(const [index,kind] of facilitiesAt(course.line,st.stop).entries()){
+   const u=7.05+index*1.97,frame=course.frame(w.top+u),view=createTicketMachineView(kind,makeFareAdapter(virtualWallet,kind,course.line,st.stop,course.dir,ctx),loc)
    view.group.scale.setScalar(.82);view.group.position.copy(coord(frame,s.x-1.13,s.floor+s.rise+(s.rise<0?0:.36)));view.group.rotation.y=frame.yaw+Math.PI/2;scene.add(view.group)
    this.terminals.push({kind,u,view});w.machineObstacles.push({u,half:kind==='counter'?.72:.42})
  }}

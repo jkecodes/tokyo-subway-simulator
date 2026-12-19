@@ -10,6 +10,8 @@ export const jrCodes = ['J','JK','JC','JB','JA','JL','JJ','JE','JM','JN','JH','J
 export const tokyuCodes = ['TQ','DT','OM','IK','TM','SG','KD','MG','SH']
 export const toeiCodes = ['A','I','S','E']
 const routes = [
+  ['BX','東海道新幹線','Tokaido Shinkansen','QS','東海高速線','Tokai High-Speed Line'],
+  ['NX','東北新幹線','Tohoku Shinkansen','QN','北都高速線','Hokuto High-Speed Line'],
   ['G','銀座線','Ginza Line','AY','青山線','Aoyama Line'],
   ['M','丸ノ内線','Marunouchi Line','AK','赤坂線','Akasaka Line'],
   ['Mb','丸ノ内線','Marunouchi Branch Line','HN','方南町支線','Honancho Branch'],
@@ -68,11 +70,11 @@ const routes = [
   ['CJ','千代田線・常磐線直通','Chiyoda-Joban Through Service','YL','代々木・筑波直通','Yoyogi-Tsukuba Through'],
 ]
 for (const [code, name, en, short, photoName, photoEn] of routes) {
-  const base = baseCode(code), city = toeiCodes.includes(base), jr = jrCodes.includes(base), tokyu = tokyuCodes.includes(base)
-  real.set(code, { name, en, operator:jr ? '東日本旅客鉄道' : tokyu ? '東急電鉄' : city ? '都営地下鉄' : '東京メトロ',
-    operatorEn:jr ? 'East Japan Railway Company' : tokyu ? 'Tokyu Corporation' : city ? 'Toei Subway' : 'Tokyo Metro', short:code })
-  fictional.set(code, { name:photoName, en:photoEn, operator:jr ? '関東旅客鉄道' : tokyu ? '城西急行電鉄' : city ? '武蔵都市交通' : '都心高速鉄道',
-    operatorEn:jr ? 'Kanto Passenger Railway' : tokyu ? 'Josei Express Railway' : city ? 'Musashi City Transit' : 'Toshin Rapid Railway', short })
+  const base = baseCode(code), city = toeiCodes.includes(base), jr = jrCodes.includes(base)||code==='BX'||code==='NX', tokyu = tokyuCodes.includes(base)
+  real.set(code, { name, en, operator:code==='BX'?'東海旅客鉄道':jr ? '東日本旅客鉄道' : tokyu ? '東急電鉄' : city ? '都営地下鉄' : '東京メトロ',
+    operatorEn:code==='BX'?'Central Japan Railway Company':jr ? 'East Japan Railway Company' : tokyu ? 'Tokyu Corporation' : city ? 'Toei Subway' : 'Tokyo Metro', short:code })
+  fictional.set(code, { name:photoName, en:photoEn, operator:code==='BX'?'東海高速鉄道':jr ? '関東旅客鉄道' : tokyu ? '城西急行電鉄' : city ? '武蔵都市交通' : '都心高速鉄道',
+    operatorEn:code==='BX'?'Tokai High-Speed Railway':jr ? 'Kanto Passenger Railway' : tokyu ? 'Josei Express Railway' : city ? 'Musashi City Transit' : 'Toshin Rapid Railway', short })
 }
 
 for(const code of privateCodes){

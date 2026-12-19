@@ -1,3 +1,4 @@
+import {stationControls,stationPanel} from '../shinkansen-stations/panel.ts'
 import {ends,other,length,section} from '../azabudai/walk.ts'
 import {toraControls,showTora} from '../toranomon/panel.ts'
 import {kamataControls,showKamata} from '../kamata/panel.ts'
@@ -13,7 +14,7 @@ import {facilityButtons,facilityPanel,facilityDirections} from '../station-facil
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div>
-<button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${toraControls}${kamataControls}
+<button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${stationControls}${toraControls}${kamataControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
@@ -34,6 +35,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   if(chooser.dataset.choices!==key){chooser.dataset.choices=key;world.fareMedium='auto';chooser.querySelector('span')!.textContent=tr('改札の支払方法 ','Gate payment ','過閘方式 ');const def=options.length===1?'→ '+options[0].product.destination.station:tr('選択してください','Choose payment','請選擇');sel.replaceChildren(new Option(def,'auto'),new Option('IC','ic'),...options.map(q=>new Option(q.id+' → '+q.product.destination.station,q.id)));sel.onchange=()=>{world.fareMedium=sel.value}}
   const adjust=el.querySelector<HTMLButtonElement>('[data-act=fare-adjust]')!,due=world.extraFare;adjust.hidden=due<=0;if(due)adjust.textContent=tr('不足額をチャージ','Pay virtual fare adjustment','以遊戲現金補足車資')+' ¥'+due
   wait.hidden=true
+  if(stationPanel(el,world))return
   if(showTora(el,world))return
   if(showKamata(el,world)||showKanda(el,world))return
   if(facilityPanel(el,world))return
