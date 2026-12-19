@@ -3,7 +3,7 @@ export interface FareStop {line:string;operator:string;station:string;metres:num
 export interface Leg {origin:FareStop;destination:FareStop}
 export interface FareProduct extends Leg {id:string;price:number;type:'ordinary'|'free'|'reserved';run?:string;seats?:readonly string[]}
 export type Coupon={id:string;product:FareProduct;seat?:string;state:'unused'|'entered'|'used'|'refunded'|'exchanged'}
-export type Decision={ok:true}|{ok:false;reason:'funds'|'invalid'|'occupied'|'wrong-gate'|'used'|'topup'|'wrong-seat'}
+export type Decision={ok:true}|{ok:false;reason:'funds'|'invalid'|'occupied'|'wrong-gate'|'used'|'topup'|'wrong-seat'|'choose'}
 const yes:Decision={ok:true};const no=(reason:Extract<Decision,{ok:false}>['reason']):Decision=>({ok:false,reason})
 const equal=(a:FareStop,b:FareStop)=>a.station===b.station&&a.operator===b.operator
 const yen=(n:number)=>Number.isSafeInteger(n)&&n>=0
@@ -34,8 +34,9 @@ export class FareLedger{
   change(id:string,p:FareProduct,seat?:string):Decision{const t=this.tickets.get(id);if(t?.state!=='unused')return no('used');const ok=this.live(p,seat,id);if(!ok.ok)return ok;const diff=p.price-t.product.price;if(this.cash<diff)return no('funds');this.cash-=diff;t.state='exchanged';this.issue(p,seat);return yes}
   refund(id:string):Decision{const t=this.tickets.get(id);if(t?.state!=='unused')return no('used');this.cash+=t.product.price;t.state='refunded';return yes}
   /** Gate mutations run at *physical crossing*, never at reader preview. Idempotent on denial. */
-  cross(enter:boolean,at:FareStop):Decision{
-    if(enter){if(this.admitted)return no('wrong-gate');const t=[...this.tickets.values()].find(t=>t.state==='unused'&&equal(t.product.origin,at));if(t){t.state='entered';this.admitted={type:'paper',ticket:t.id};return yes}
+  usableFrom(at:FareStop){return [...this.tickets.values()].filter(t=>t.state==='unused'&&equal(t.product.origin,at))}
+  cross(enter:boolean,at:FareStop,medium='auto'):Decision{
+    if(enter){if(this.admitted)return no('wrong-gate');const candidates=this.usableFrom(at);if(medium==='auto'&&candidates.length>1)return no('choose');const t=medium==='auto'?candidates[0]:medium==='ic'?undefined:candidates.find(q=>q.id===medium);if(!t&&medium!=='auto'&&medium!=='ic')return no('wrong-gate');if(t){t.state='entered';this.admitted={type:'paper',ticket:t.id};return yes}
       if(this.ic<180)return no('funds');this.admitted={type:'ic',origin:{...at}};return yes}
     const j=this.admitted;if(!j)return no('wrong-gate')
     if(j.type==='paper'){const t=this.tickets.get(j.ticket);if(!t||t.state!=='entered')return no('used');if(equal(t.product.origin,at)){t.state='unused'}else if(equal(t.product.destination,at)){t.state='used'}else return no('wrong-gate')}

@@ -21,4 +21,3 @@ export interface TicketAdapter {snapshot():TicketSnapshot; dispatch(action:Ticke
 export const localize = (ja:string,en:string,zh:string):LText => ({ja,en,'zh-Hant':zh})
 export const offeredAt = (kind:MachineKind,offer:TicketOffer):boolean =>
   (kind === 'counter' || (kind === 'local' ? offer.category === 'local' : offer.category !== 'local')) && offer.products.some(p => Number.isFinite(p.price) && p.price>=0)
-

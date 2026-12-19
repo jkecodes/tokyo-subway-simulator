@@ -17,7 +17,13 @@ export class TicketPresenter {
   private offerId='';private productId='';private seatId='';private ownedId='';private amount=0
   private result?:TicketResult
   private pending=false
-  constructor(readonly kind:MachineKind,private adapter:TicketAdapter,public locale:TicketLocale,private changed:()=>void=()=>{}){}
+  readonly kind:MachineKind
+  private adapter:TicketAdapter
+  locale:TicketLocale
+  private changed:()=>void
+  constructor(kind:MachineKind,adapter:TicketAdapter,locale:TicketLocale,changed:()=>void=()=>{}){
+    this.kind=kind;this.adapter=adapter;this.locale=locale;this.changed=changed
+  }
   private go(stage:Stage){this.stage=stage;this.offset=0}
   private home(){this.go('home');this.offerId=this.productId=this.seatId=this.ownedId='';this.amount=0;this.result=undefined}
   private choices(s:TicketSnapshot){return s.offers.filter(x=>offeredAt(this.kind,x))}
@@ -103,4 +109,3 @@ export class TicketPresenter {
     this.changed()
   }
 }
-

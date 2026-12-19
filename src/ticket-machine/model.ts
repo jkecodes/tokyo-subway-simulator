@@ -54,6 +54,14 @@ export function createMachineModel(kind:MachineKind){
     box('window-frame-east',[.055,.80,.06],[.82,1.3,.055],trim)
     box('staff-uniform',[.32,.41,.15],[-.32,1.07,-.14],blue)
     const head=new T.Mesh(new T.SphereGeometry(.12,16,12),skin);head.name='staff';head.position.set(-.32,1.40,-.14);group.add(head)
+    box('uniform-pocket',[.07,.05,.015],[-.24,1.16,-.05],trim)
+    box('uniform-collar',[.13,.04,.012],[-.32,1.25,-.054],shell)
+    box('uniform-tie',[.032,.14,.018],[-.32,1.16,-.047],charcoal)
+    box('cap-brim',[.25,.018,.12],[-.32,1.47,-.03],charcoal)
+    box('stationery-tray',[.28,.018,.09],[-.43,.93,.31],charcoal)
+    box('customer-form',[.16,.005,.08],[-.44,.942,.315],shell)
+    box('pass-through-opening',[.32,.026,.12],[-.32,.89,.09],trim)
+    box('desk-kickplate',[1.53,.07,.025],[0,.06,.36],charcoal)
     box('staff-cap',[.25,.055,.21],[-.32,1.49,-.11],blue)
     box('terminal-case',[.67,.51,.08],[sx,sy,sz-.052],charcoal)
     box('window-cornice',[1.73,.25,.17],[0,1.83,.055],stripe)
@@ -69,6 +77,12 @@ export function createMachineModel(kind:MachineKind){
     box('ticket-delivery-rim',[.27,.018,.055],[.13,.69,.36],stripe)
     box('ic-reader',[.19,.032,.15],[-.24,.92,.39],blue)
     box('receipt-slot',[.17,.026,.022],[.24,.97,.36],trim)
+    box('contactless-tap-target',[.13,.005,.07],[-.24,.94,.39],trim)
+    box('note-acceptor',[.20,.040,.05],[.12,.62,.35],charcoal)
+    box('note-acceptor-indicator',[.11,.010,.01],[.12,.651,.377],stripe)
+    box('coin-return',[.092,.07,.04],[-.24,.67,.35],charcoal)
+    box('service-door-lock',[.028,.028,.025],[wide*.38,.50,.36],charcoal)
+    for(let i=0;i<3;i++)box('lower-air-louvre-'+i,[.29,.009,.012],[-.12,.33+i*.027,.358],charcoal)
     if(kind==='reserved')box('booking-reference-reader',[.13,.11,.04],[.32,1.07,.36],glass)
   }
   const screen=plane('interactive-touchscreen',isDesk?.61:.70,isDesk?.42:.482,sx,sy,sz,screenMat)
@@ -109,4 +123,3 @@ export function createMachineModel(kind:MachineKind){
       return targets.find(b=>!b.disabled&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)?.id
     },dispose(){group.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()});mats.forEach(m=>m.dispose());touch.texture.dispose();sign.texture.dispose();group.removeFromParent()}}
 }
-

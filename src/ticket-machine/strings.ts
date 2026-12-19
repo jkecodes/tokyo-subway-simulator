@@ -26,4 +26,3 @@ export const words={
   reservedHelp:t('運行中の新幹線・特急のみ','Available bullet and limited-express trains only','僅列出模擬器可搭乘的新幹線與特急'),
   fund:t('チャージ後のIC残高','IC balance after top-up','加值後 IC 餘額'),
 } as const
-

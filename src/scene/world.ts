@@ -1,6 +1,5 @@
 import {TicketBank,ticketLanguage} from '../fares/station.ts'
 import {errors,virtualWallet,fareStop} from '../fares/adapter.ts'
-import {toast} from '../ui.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -18,7 +17,7 @@ import {updateTrainVisionLcd} from '../lcd/updateTrainVisionLcd.ts'
 import {makeTrain,preloadTrainAds,type Train} from '../train/index.ts'
 import {lookAngles} from '../pov-angle.ts'
 import {bindPovPointer} from '../pov-pointer.ts'
-import {prefs} from '../ui.ts'
+import {prefs,toast} from '../ui.ts'
 import {tr} from '../i18n.ts'
 import {Surfaces,lightingMode,type LightMode} from './materials.ts'
 import {PI,type Batch} from './geometry.ts'
@@ -145,6 +144,7 @@ export class RailWorld {
     this.train.dispose();this.buildTrain();this.onService(next)
   }
   stepService(dt:number){
+    if(this.sitting&&this.sitAt&&!this.seatPermitted(this.sitAt))this.stand()
     this.clockNow+=dt
     const st=this.footStation
     if(this.timedRun&&this.sim.mode!=='ride')this.timedRun=undefined
@@ -197,9 +197,12 @@ export class RailWorld {
   }
   ticketBank?:TicketBank
   private atFareGate(code=this.course.line.code){const line=this.net[code],station=this.footStation?.stop;const st=station&&line?.stops.find(s=>s.name===station.name);return line&&st?fareStop(line,st):undefined}
-  private crossGate(enter:boolean,code=this.course.line.code){const st=this.atFareGate(code);if(!st)return false;const r=virtualWallet.cross(enter,st);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400);return r.ok}
-  get extraFare(){const at=this.atFareGate();return this.walker?.atReader&&this.walker.paid&&!this.kanda&&at?virtualWallet.adjustmentDue(at):0}
-  payExtraFare(){const at=this.atFareGate();if(!at||!this.extraFare)return;const r=virtualWallet.adjust(at);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400)}
+  fareMedium='auto'
+  private readerLocation(){if(this.kanda){const w=this.kanda.walk,r=w.atReader;if(r===undefined)return;const f=w.readers[0]===r?w.from:w.to;return this.atFareGate(faces.find(x=>x.id===f)!.code)}return this.walker?.atReader?this.atFareGate():undefined}
+  get fareOptions(){const at=this.readerLocation();return at&&!(this.kanda?.walk.paid??this.walker?.paid)?virtualWallet.usableFrom(at):[]}
+  private crossGate(enter:boolean,code=this.course.line.code){const st=this.atFareGate(code);if(!st)return false;const r=virtualWallet.cross(enter,st,this.fareMedium);if(r.ok)this.fareMedium='auto';if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400);return r.ok}
+  get extraFare(){const at=this.readerLocation();return at&&(this.kanda?.walk.paid??this.walker?.paid)?virtualWallet.adjustmentDue(at):0}
+  payExtraFare(){const at=this.readerLocation();if(!at||!this.extraFare)return;const r=virtualWallet.adjust(at);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400)}
   private accessScene?:AccessScene
   kanda?:KandaView
   private kandaD=0
@@ -544,7 +547,7 @@ export class RailWorld {
    * proxy reserved stock permits standing/walking but not claiming a fictitious place. */
   private seatPermitted(seat:{side:number;z:number}){
     const s=this.sim,type=s.service,run=this.timedRun?.id??s.plan.train?.id??s.plan.service?.id??'scenario'
-    const designated=['reserved','limited'].includes(s.plan.service?.id??'')||['S-TRAIN','THライナー','特急'].includes(type)
+    const designated=['reserved','limited'].includes(s.plan.service?.id??'')||['S-TRAIN','THライナー'].includes(type)||(s.course.line.code==='C'&&type==='特急')
     const carClass=designated?'reserved':'commuter';const id=[this.car+1,this.deck,seat.side,seat.z].join(':')
     return virtualWallet.canSit({run,line:s.course.line.code,position:s.course.chainage(s.position),carClass,seat:id,occupied:false})
   }

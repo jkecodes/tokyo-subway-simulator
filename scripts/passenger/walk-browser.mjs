@@ -7,6 +7,7 @@ import {basename,resolve} from 'node:path'
 import {mkdir,writeFile} from 'node:fs/promises'
 async function verify(){
 const passageQA=process.argv.includes('--public-passage'),kanda=process.argv.includes('--kanda-north')
+const ticketTokyo=process.argv.includes('--ticket-tokyo')
 const entranceName=kanda?'kanda-north':'ginza-a3-on-foot',frontMaterial=kanda?'field-front-kanda-north':'field-front-ginza-a3'
 const left=process.argv.includes('--left'), waiting=process.argv.includes('--waiting'),roundTrip=process.argv.includes('--reboard-after-walk')
 const base='http://127.0.0.1:'+Number(process.env.PORT||5287),original=process.argv.includes('--baseline')
@@ -57,7 +58,7 @@ try{
   await page.goto(base+'/?photo=0'+(process.argv.includes('--clock-tw')?'&lang=zh-Hant':''),{waitUntil:'domcontentloaded'})
   const act=v=>page.locator('[data-do="'+v+'"]:visible').first().click()
   await page.waitForSelector('#card');await act('search');await page.locator('#query').fill(kanda?'Kanda':left?'Shimbashi':'Ginza')
-  await boardTestStation(page,kanda?'J':'G',kanda?1:left?7:8);await act('ride')
+  await boardTestStation(page,ticketTokyo?'JC':kanda?'J':'G',ticketTokyo?0:kanda?1:left?7:8);await act('ride')
   await page.waitForFunction(()=>window.__ride?.stage==='on',null,{timeout:180000})
   assert(await page.locator('#view').evaluate(el=>el.getContext('webgl2')?.drawingBufferWidth>0))
   const snap=()=>page.evaluate(()=>{const {sim:s,world:k}=window.__ride,w=k.walker
@@ -184,14 +185,20 @@ try{
     w=await snap();assert.equal(w.zone,'paid-concourse');assert(w.paid)
     await move('KeyW',.7);w=await snap();assert(w.paid);assert.equal(w.notice,'tap')
     await capture('inside-gate');await page.keyboard.press('KeyE');await move('KeyW',.48);w=await snap();assert(!w.paid);assert.equal(w.permit,0)
-    if(process.argv.includes('--ticket-machine')){
+    if(process.argv.includes('--ticket-machine')||ticketTokyo){
       await go(w.top+7.06);await tick(.12)
       const openMachine=page.locator('[data-act=ticket-machine]');assert(await openMachine.isVisible());await openMachine.click();const dialog=page.locator('dialog:modal');await dialog.waitFor()
       const opt=id=>dialog.locator(`[data-action="${id}"]`),footer=()=>dialog.locator('footer').innerText()
       assert.match(await footer(),/5,000/);await opt('top-up').click();await opt('a:500').click();await opt('commit').click();assert.match(await footer(),/1,500/);assert.match(await footer(),/4,500/)
       await opt('home').click();await opt('purchase').click();const dest=dialog.locator('button[data-action^="o:"]').first();await dest.click();await opt('p:ordinary').click();await opt('commit').click();assert.match(await footer(),/4,320/)
-      if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.CAPTURE_DIR+'/ginza-ticket-sale.png'})}
-      await dialog.getByRole('button',{name:'Leave machine'}).click();await go(w.gate+.48);await page.keyboard.press('KeyE');await move('KeyS',.50);assert((await snap()).paid)
+      if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await page.screenshot({path:process.env.CAPTURE_DIR+(ticketTokyo?'/tokyo-ticket-sale.png':'/ginza-ticket-sale.png')})}
+      await dialog.getByRole('button',{name:'Leave machine'}).click()
+      if(ticketTokyo){
+        await go(w.top+9.02);await tick(.1);await openMachine.click();assert.match(await dialog.innerText(),/Reserved/i);assert(await opt('purchase').isDisabled());await dialog.getByRole('button',{name:'Leave machine'}).click()
+        await go(w.top+11.0);await tick(.1);await openMachine.click();await opt('change').click();await opt('t:T1').click();await dialog.locator('button[data-action^="o:"]').nth(1).click();await opt('p:ordinary').click();await opt('commit').click();await opt('home').click();await opt('refund').click();await opt('t:T2').click();await opt('commit').click();assert.match(await footer(),/4,500/);await dialog.getByRole('button',{name:'Leave machine'}).click()
+        await go(w.gate+.48);await page.keyboard.press('KeyE');await move('KeyS',.50);assert((await snap()).paid);console.log('PASS Tokyo: local machine, unavailable reserved inventory, staffed change and refund, entered on IC');assert.deepEqual(errors,[]);return
+      }
+      await go(w.gate+.48);await page.keyboard.press('KeyE');await move('KeyS',.50);assert((await snap()).paid)
       const book=()=>page.evaluate(async()=>{const a=await import('/src/fares/adapter.ts');return {cash:a.virtualWallet.cash,ic:a.virtualWallet.ic,tickets:[...a.virtualWallet.tickets.values()].map(t=>({state:t.state,to:t.product.destination.station}))}})
       assert.deepEqual((await book()).tickets.map(t=>t.state),['entered']);await page.keyboard.press('KeyE');await move('KeyW',.8);assert(!(await snap()).paid);assert.deepEqual((await book()).tickets.map(t=>t.state),['unused']);assert.equal((await book()).ic,1500)
       console.log('PASS: walked out, opened Ginza machine, topped up 500, bought paper ticket, re-entered on paper rather than IC, cancelled same-station entry without debiting IC',await book())
@@ -278,6 +285,13 @@ try{
       await go(undefined,lane);reached((await snap()).x,lane,'return side aisle')
       await go(doorD);reached((await snap()).d,doorD,'original door bay')
       await checkNextTrain()
+      if(process.argv.includes('--ticket-machine')){
+        const reached=await page.evaluate(()=>{const k=window.__ride;for(let i=0;i<240;i++){if(k.sim.current.stop.name==='京橋'&&k.sim.phase==='open'&&k.sim.doors>=.99)return true;window.__tick(.5)}return false});assert(reached,'scheduled train must stop at the purchased destination')
+        await page.keyboard.press('KeyG');w=await snap();assert.equal(w.zone,'platform');const st=w.stair,ap=w.apron
+        const bays=[[ap.minX,st.x-st.width/2-.22],[st.x+st.width/2+.22,ap.maxX]].filter(([a,b])=>b-a>.18).filter(([a,b])=>w.d<st.d||w.d>w.top+.12||(w.x-st.x)*((a+b)/2-st.x)>0).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))
+        assert(bays.length);await go(undefined,(bays[0][0]+bays[0][1])/2);await go(st.d-1);await go(undefined,st.x);await go(w.gate-.4);await page.keyboard.press('KeyE');await move('KeyW',.8);assert(!(await snap()).paid)
+        const redeemed=await page.evaluate(async()=>{const {virtualWallet}=await import('/src/fares/adapter.ts');return [virtualWallet.tickets.get('T1').state,virtualWallet.ic]});assert.deepEqual(redeemed,['used',1500]);console.log('PASS: Ginza → Kyobashi aboard the next service; exited at destination with same ticket, no second IC fare')
+      }
     }
     console.log('PASS: wrong side blocked; walk out/back; train departs independently; denial and taps both ways; upper landing cap and return to platform. Public passage tested:',!left&&!kanda)
   }
