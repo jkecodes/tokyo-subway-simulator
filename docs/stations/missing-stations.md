@@ -33,6 +33,6 @@ JY 小川町 14 → 13, 寄居 17 → 16, 児玉 20 → 19.
 
 ## Not added
 
-See `not_added` in the JSON: JJ 三河島 and 南千住 (the game's JJ track is a chord there, see [next-stop-signs.md](../next-stop-signs.md)). Entries are not guessed.
+Nothing is left in `not_added`. JJ 三河島 (JJ03) and 南千住 (JJ04) were first held back because the game's JJ track was a 3.8 km chord; p20 redrew 日暮里–北千住 from OSM (`osm-jj-nippori-kitasenju.json`, `reroutes` in `scripts/lines/physical-stops.mjs`) and added both (島式1面2線 高架駅, ja.wikipedia).
 
 Screenshots (platform view, game in Japanese): `docs/stations/missing-stations/*.webp`, from `scripts/lines/name-boards-browser.mjs`.

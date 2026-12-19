@@ -332,3 +332,10 @@ Report format (one row per reproducible result):
 - **出口標示雙面箭頭（JKE 回報）：** 站內材質全是雙面，單片招牌從背面看會顯示同一張圖的鏡像，出口箭頭在背面也指向前方，把人帶錯方向。新增 `src/scene/sign-back.ts`：單片招牌的背面改成素面鋼板色（#3b4046），正面不變、招牌從背面也不會消失。套用在 `Kit.sign`（月台、閘門、樓梯、設施招牌）、引導步行、神田、蒲田、出口站房招牌。原本就做成兩片背對背的雙面招牌（吊牌、LED、閘門正反面）各自保留正面。測試 `tests/sign-back.test.mjs`。
 - npm test 741/741、build 成功；**本環境沒有瀏覽器，未實玩**。
 - **待 Muse QA：** 走到出口標示、月台樓梯上方「出口」牌、閘門牌、蒲田／神田通道牌的背面，確認是素面、正面照舊；新站停車與下一站顯示（常磐緩行／千代田線直通、東西線直通、京葉線、武蔵野線）；丸ノ內線茗荷谷–本郷三丁目地上段、日吉／新綱島、青梅線與內房線地形；上一輪 p17 的待驗項目。
+
+### 無站號路線不顯示號碼＋JJ 日暮里–北千住重建（branch `claude/p20-codes-jj`，基於 `claude/p19-integrated@1f060505cf27e27f1ac4b340e850b48c5df346d6`）
+- 程式 SHA 見最後一次 commit（回報中寫全 40 碼）。**不顯示號碼：** 宇都宮線・高崎線大宮以北（JU08+、JP08+）、總武本線佐倉以東（JW07+）、外房線 JX、內房線 JZ、八高線 JY、京葉線蘇我（JE18）。站 id／內部 code 不動；`src/identity.ts` 的 `hasStationNumber()` 判斷，`displayCode`、站名牌／下一站牌／LCD 的 `drawMark`／`markSvg`／`badge` 都只畫路線符號、不畫數字；搜尋不再用站號當關鍵字（站名照常）；車內 LCD 資料的 `code` 給空字串。有官方站號的路線沒動。測試：`tests/unnumbered-stations.test.mjs`。
+- **JJ：** 日暮里–北千住從 OSM 常磐線重畫（3.84 km 直線 → 5.14 km，+1302.2 m，`docs/stations/osm-jj-nippori-kitasenju.json`），兩端各 900 m 用 Hermite 曲線接回原本的月台位置（月台要站在直線上，否則 clearance 測試的縫隙會超過 0.45 m）。其間的剖面／水域／結構型態按新長度拉伸，之後的站與資料整體後移。新增 三河島 JJ03、南千住 JJ04（島式1面2線・高架，ja.wikipedia；讀音みかわしま／みなみせんじゅ），`not_added` 清空。南千住 JR 與日比谷線的轉乘加進 `transfer-evidence.ts`（public-street：Wikipedia 說三家車站是不同建物、要出站過馬路）。つくばエクスプレス不在遊戲路網，沒有可連的站。
+- 重跑 `node scripts/infrastructure/tunnel-cover.mjs`；`tunnel-over-ground.mjs` 仍是 0.15 km、同樣 2 段（京急空港線大鳥居），JJ 沒有露出地面的隧道。坡度測試通過（<5%）。npm test 全數通過、build 成功。測試常數：站數 1188→1190、clearance 2376→2380、DEM 節點 15905→15899、全網長度 +1302.2 m。
+- 瀏覽器：三河島、南千住、勝浦月台截圖 `docs/stations/p20/*.webp`（`scripts/lines/name-boards-browser.mjs`，`ONLY=` 可指定站；無號碼的站改用站名搜尋）。
+- **沒做到／沒測到：** 新路徑的高程沿用舊 DEM 剖面按長度拉伸，沒有用新路徑重取 DEM；列車實際從日暮里開到北千住的乘車流程、出口／站體周邊（兩新站 coverage 為 unresolved，沒有出口資料）未實測；截圖只看到下一站牌，站名牌本體未入鏡。
