@@ -23,10 +23,11 @@ const patterns:Record<string,Pattern[]>={
   C:[['limited','特急',[17,10,7,3]]],
   Y:[['reserved','S-TRAIN',[21,17,12]]],
   // 湘南新宿ライン. The local
-  // is the 宇都宮線–横須賀線 普通 that calls at 西大井 and 新川崎; the 高崎線–東海道線 快速 passes
-  // them, and the 特別快速 also passes 恵比寿 (ja.wikipedia 湘南新宿ライン, 西大井駅; docs/next-stop-signs.md).
-  JS:[['rapid','快速',[0,1,2,3,4,5,6,7,9,11,12,13],true],
-      ['special-rapid','特別快速',[0,1,2,3,4,5,7,9,11,12,13],true]]
+  // is the 宇都宮線–横須賀線 普通 that calls at 西大井, 新川崎, 保土ケ谷 and 東戸塚; the 高崎線–東海道線 快速
+  // passes them, and the 特別快速 also passes 恵比寿 (ja.wikipedia 湘南新宿ライン, 西大井駅, 保土ケ谷駅,
+  // 東戸塚駅; docs/next-stop-signs.md).
+  JS:[['rapid','快速',[0,1,2,3,4,5,6,7,9,11,14,15],true],
+      ['special-rapid','特別快速',[0,1,2,3,4,5,7,9,11,14,15],true]]
 }
 
 export function departures(line:Line,start:number,dir:Dir):Service[]{

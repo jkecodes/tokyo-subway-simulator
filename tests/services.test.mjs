@@ -51,8 +51,8 @@ test('every free stopping pattern is supported by a service map or bundled sched
           assert.equal(type,'急行')
           assert.deepEqual(stopIndices.map(i=>line.stops[i].name),names.slice(names.indexOf(line.stops[start].name)))
         }else if(code==='JS'){
-          // 湘南新宿ライン 高崎線–東海道線系統 (ja.wikipedia 湘南新宿ライン, 西大井駅): the 快速 passes 西大井 and
-          // 新川崎; the 特別快速 also passes 恵比寿. Both call at 浦和 and 大崎. docs/next-stop-signs.md.
+          // 湘南新宿ライン 高崎線–東海道線系統 (ja.wikipedia 湘南新宿ライン, 西大井駅, 保土ケ谷駅): the 快速 passes
+          // 西大井, 新川崎, 保土ケ谷 and 東戸塚; the 特別快速 also passes 恵比寿. Both call at 浦和 and 大崎. docs/next-stop-signs.md.
           const rapid=['大宮','浦和','赤羽','池袋','新宿','渋谷','恵比寿','大崎','武蔵小杉','横浜','戸塚','大船']
           const names=type==='快速'?rapid:rapid.filter(n=>n!=='恵比寿')
           assert.ok(['快速','特別快速'].includes(type))

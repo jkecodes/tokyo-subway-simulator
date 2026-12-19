@@ -27,7 +27,7 @@ const course=(line,dir)=>{
 const passes={
   JA:'五反田 目黒 原宿 代々木 新大久保 高田馬場 目白',             // 山手貨物線 has no platforms there
   JS:'五反田 目黒 原宿 代々木 新大久保 高田馬場 目白 十条 板橋 蕨 西川口 鶴見 新子安 東神奈川', // 貨物線 / 品鶴線
-  JC:'水道橋 市ケ谷 千駄ケ谷 大久保 東中野',                       // 急行線 between 御茶ノ水 and 中野
+  JC:'水道橋 市ケ谷 信濃町 千駄ケ谷 代々木 大久保 東中野',         // 急行線 between 御茶ノ水 and 中野
   JF:'両国 亀戸 平井 小岩 本八幡 下総中山 西船橋 幕張本郷 幕張 新検見川 西千葉', // 総武快速線
   JJ:'有楽町 神田 秋葉原 御徒町 綾瀬 亀有 金町 新松戸',             // 上野東京ライン, 常磐快速線
   JO:'有楽町 鶴見 新子安 東神奈川',
@@ -95,6 +95,22 @@ test('the 大崎 湘南新宿ライン board names 西大井; the 快速 calls n
   const south=course(line,-1),kosugi=south.stations.find(s=>s.stop.name==='武蔵小杉')
   assert.equal(nameBoardNeighbours(south.stations,kosugi.index).next.stop.name,'西大井')
   assert.equal(new Simulation(south,stationRun(line,kosugi.i,-1,'rapid'),'ride').target.stop.name,'大崎')
+})
+
+test('横浜 湘南新宿ライン board names 保土ケ谷 (横須賀線 tracks); the 快速 calls next at 戸塚. JC 四ツ谷 board names 新宿',()=>{
+  const line=net.JS,c=course(line,1),yokohama=c.stations.find(s=>s.stop.name==='横浜')
+  assert.equal(nameBoardNeighbours(c.stations,yokohama.index).next.stop.name,'保土ケ谷')
+  const next=id=>new Simulation(c,stationRun(line,yokohama.i,1,id),'ride').target.stop.name
+  assert.equal(next('local'),'保土ケ谷')
+  assert.equal(next('rapid'),'戸塚')
+  assert.equal(next('special-rapid'),'戸塚')
+  const north=course(line,-1),totsuka=north.stations.find(s=>s.stop.name==='戸塚')
+  assert.equal(nameBoardNeighbours(north.stations,totsuka.index).next.stop.name,'東戸塚')
+  assert.equal(new Simulation(north,stationRun(line,totsuka.i,-1,'rapid'),'ride').target.stop.name,'横浜')
+  const jc=net.JC,east=course(jc,1),yotsuya=east.stations.find(s=>s.stop.name==='四ツ谷')
+  assert.equal(nameBoardNeighbours(east.stations,yotsuya.index).next.stop.name,'新宿')
+  assert.ok(!jc.stops.some(s=>['信濃町','代々木'].includes(s.name)))
+  assert.equal(new Set(jc.stops.map(s=>s.code)).size,jc.stops.length,'JC stop codes are unique')
 })
 
 // Every stopping pattern a player can board: free patterns at every stop, and every bundled

@@ -63,6 +63,51 @@ to the service names (i18n, zh-Hant, board).
 At 大崎 now: board 恵比寿 ← 大崎 → 西大井; local next 西大井; 快速 and 特別快速 next 武蔵小杉. Southbound
 from 武蔵小杉 the board names 西大井 and the 快速's next call is 大崎.
 
+### 2026-12-19 follow-up: JS 横浜–戸塚 on the 横須賀線 tracks; JC 信濃町/代々木 removed
+
+Both were open items here. Same script (`realignments`, `additions`, `removals` in
+`scripts/lines/physical-stops.mjs`, still idempotent).
+
+- **JS 横浜–戸塚 realigned onto JO**. Per 湘南新宿ライン, "鶴見駅 - 戸塚駅間は東海道本線の旧貨物線(現在は
+  横須賀線専用線)を走行する", but the route was drawn on the 東海道線 passenger tracks (up to 1.4 km away).
+  The new `realignments` step replaces JS between 横浜 and the point 750 m past 戸塚 where the two
+  centrelines meet again (and stay within 0.5 m for 1 km) with the JO (横須賀線) data: path, both
+  courses' profile and water, the DEM profile and water in `infrastructure/routes.json`, and the
+  structure types in `track-structures.json`. Both ends are matched by projection, so distances carry
+  over without a jump. JS 戸塚 (JS10) moves to JO's 戸塚 platform (82 m west); the route grows by
+  1,308.6 m (JO's 横浜–戸塚 is 12.03 km, the old JS 10.70 km), and every distance after it moves along.
+- **JS 保土ケ谷 (JS12) and 東戸塚 (JS11)** added, copied from JO (0.0 m from the new track). Numbers as
+  the station pages give them: 保土ケ谷駅 "横浜駅 (JS 13) - 保土ケ谷駅 (JS 12) - 東戸塚駅 (JS 11)";
+  東戸塚駅 "湘南新宿ライン (JS 11)". The existing JS numbering (JS24 大宮 … JS09 大船) already left
+  JS12/JS11 free, so nothing was renumbered.
+- **Patterns** (`src/services.ts`): the 快速 and 特別快速 pass 保土ケ谷 and 東戸塚. 保土ケ谷駅: "当駅には横須賀線
+  専用線路上にのみ旅客ホームがあり、同線路を走行する横須賀線電車および湘南新宿ラインの宇都宮線 - 横須賀線直通
+  列車のみが停車し", "湘南新宿ラインの東海道線 - 高崎線系統は全列車が快速運転のため通過する"; 東戸塚駅 says the
+  same. 湘南新宿ライン (quoted above) gives the 快速 passing "西大井駅・新川崎駅・保土ケ谷駅・東戸塚駅".
+  The local (宇都宮線–横須賀線 普通) calls at both.
+- **JC 信濃町 and 代々木 removed** (`removals`). 代々木駅: "急行線を走行する中央線快速や山手貨物線を走行する
+  埼京線・湘南新宿ラインおよび特急列車は停車しない"; 中央線快速: "信濃町駅を通過する"; the layout survey
+  (`docs/stations/layouts/jr1.csv`) said the same. The 0-platform JC11/JC13 survey rows are dropped
+  from jr1.csv. The remaining JC numbers are JC01 東京 … JC04 四ツ谷, JC05 新宿 … JC24 高尾 with no gaps, so
+  吉祥寺 JC11 and 武蔵境 JC13 are no longer duplicated and nothing was renumbered (the real numbering
+  also has no JC number at 信濃町/代々木, which are JB13/JB11 only).
+- **Exits and transfers** (`docs/stations/exits/`, regenerated with `build-exits.mjs`): 代々木's
+  in-gate row is now J18 ↔ JB11 (中央線快速 passes on the 急行線) and its 大江戸線 row points to J18 JB11;
+  信濃町's JC13 ↔ JB13 row is dropped (one line, nothing to change between); the exits of 代々木 and
+  信濃町 no longer list JC11/JC13. The JS platforms that share JO's (西大井 JS16, 新川崎 JS14, 保土ケ谷 JS12,
+  東戸塚 JS11) are added to those stations' exit rows. jr2.csv gets JS12/JS11 rows (island 1面2線,
+  shared with JO, as JO12/JO11).
+- **Audit**: the JC pass list gains 信濃町 and 代々木 (the 急行線 runs past their 緩行線 platforms).
+  A new test checks the 横浜 board names 保土ケ谷 southbound, the local's next call is 保土ケ谷 and the
+  快速/特別快速's is 戸塚; northbound from 戸塚 the board names 東戸塚 and the 快速 calls next at 横浜;
+  the JC 四ツ谷 board names 新宿.
+- **Counts in other tests**: `tests/operations.test.mjs` network length 2,096,755.81 → 2,098,064.41 m
+  (+1,308.60, the longer JS); `tests/infrastructure.test.mjs` DEM profile knots 16,179 → 16,186 (+7, JO's
+  profile points on the new stretch). Stop count unchanged (1,121: +2 JS, −2 JC).
+  `src/infrastructure/tunnel-cover.json` regenerated: only the JS northbound 大宮 window moved (+1,308.6 m).
+- Not done: `public/data/urban/coverage.json` (an outdoor-street assessment, per route totals) still
+  counts the old JS length; no visual check in a browser.
+
 ## Audit (`tests/next-stop-signs.test.mjs`)
 
 1. **Physical adjacency**: for every route, any other route's station within 15 m of its track and
@@ -84,17 +129,6 @@ from 武蔵小杉 the board names 西大井 and the 快速's next call is 大崎
 
 ## Open items (not fixed)
 
-- **JS 横浜–戸塚 alignment**: the route is drawn on the Tokaido passenger tracks (about 180 m from
-  the 横須賀線 保土ケ谷 platform). Per 湘南新宿ライン, "鶴見駅 - 戸塚駅間は東海道本線の旧貨物線(現在は横須賀線
-  専用線)を走行する", and Tokaido trains change tracks only south of 戸塚. So the real 横浜 board names
-  保土ケ谷 (JS12), then 東戸塚 (JS11). Fixing it means redrawing about 9 km of JS geometry and every
-  distance-keyed record after it; then add 保土ケ谷 and 東戸塚 as stops, passed by the 快速/特別快速.
-- **JC 信濃町 (shown JC13) and 代々木 (shown JC11)** are stops of 中央線快速 in the data, but the rapid
-  (急行線) tracks have no platforms there (中央線快速: "信濃町駅を通過する", "代々木駅を通過する"; the repo's
-  own `docs/stations/layouts/jr1.csv` rows say so too). The removal is ready in
-  `scripts/lines/physical-stops.mjs` (`removals`), but `docs/stations/exits/transfers.csv` rows 188
-  and 220 name JC11 代々木 and JC13 信濃町, and that folder was out of scope here. Needs those rows
-  changed first. Their codes also collide with 吉祥寺 JC11 and 武蔵境 JC13.
 - **Stations absent from all game data** (no coordinates to copy; the route's own station numbers
   skip them, names unverified unless stated): JB 東船橋 (JB32, also TB); JL 6 stations between 松戸
   and 取手 (also CJ); JJ 三河島, 南千住, 天王台 (rapid platforms, to confirm); JF 東千葉 (JF29),

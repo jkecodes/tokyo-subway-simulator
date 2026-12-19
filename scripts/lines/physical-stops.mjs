@@ -1,6 +1,6 @@
 // Make each route's stop list its physical platforms, so 駅名標 name the adjacent station.
 // Run once: node scripts/lines/physical-stops.mjs  (idempotent; rewrites rail.json, courses.json,
-// infrastructure/routes.json). Sources and reasons: docs/next-stop-signs.md.
+// infrastructure/routes.json, track-structures.json, docs/stations/coverage.csv). Sources and reasons: docs/next-stop-signs.md.
 //
 // A missing stop is copied from a line that already stops there on the same tracks (its
 // coordinates are projected onto this route). A removed stop is a platform the route's tracks
@@ -10,21 +10,37 @@ import {readFileSync,writeFileSync} from 'node:fs'
 const root=new URL('../../public/data/',import.meta.url)
 const read=name=>JSON.parse(readFileSync(new URL(name,root)))
 const rail=read('rail.json'),courses=read('courses.json'),infra=read('infrastructure/routes.json')
+const structures=read('track-structures.json')
+
+// [route, station where the tracks part, station after which they meet again, donor route]: the
+// route runs on the donor's tracks between the two. Its geometry there (path, both courses' profile,
+// water and stop elevations, the DEM profile and structure types) is replaced by the donor's and
+// everything after it moves by the change in length. Runs before `additions`, which then adds the
+// donor's platforms on the new track.
+export const realignments=[
+  // 湘南新宿ライン: "鶴見駅 - 戸塚駅間は東海道本線の旧貨物線(現在は横須賀線専用線)を走行する"; the route was
+  // drawn on the 東海道線 passenger tracks from 横浜 to 戸塚 (docs/next-stop-signs.md).
+  ['JS','横浜','戸塚','JO'],
+]
 
 // [route, station, donor route, code on this route, previous stop, next stop]
 export const additions=[
   ['JS','西大井','JO','JS16','大崎','武蔵小杉'],
   ['JS','新川崎','JO','JS14','武蔵小杉','横浜'],
+  ['JS','東戸塚','JO','JS11','横浜','戸塚'],
+  ['JS','保土ケ谷','JO','JS12','横浜','東戸塚'],
   ['JJ','新橋','JT','JT02','品川','東京'],
   ['JF','稲毛','JB','JF27','津田沼','千葉'],
   ['JF','都賀','JW','JF30','千葉','佐倉'],
   ['JF','四街道','JW','JF31','都賀','佐倉'],
   ['JF','物井','JW','JF32','四街道','佐倉'],
 ]
-// [route, station, previous stop, next stop]. Empty for now: the 中央線快速 rows for 信濃町 (JC13)
-// and 代々木 (JC11) have no platform on the rapid tracks, but docs/stations/exits/transfers.csv still
-// names them; see "Open items" in docs/next-stop-signs.md before adding them here.
-export const removals=[]
+// [route, station, previous stop, next stop]. The 中央線快速 runs on the 急行線 past 信濃町 and 代々木,
+// which have platforms on the 緩行線 only (中央線快速, 代々木駅: "急行線を走行する中央線快速…は停車しない").
+export const removals=[
+  ['JC','信濃町','四ツ谷','代々木'],
+  ['JC','代々木','四ツ谷','新宿'],
+]
 const FLAT=105
 
 function project(path,x,y){
@@ -60,6 +76,88 @@ function untag(code){
 }
 
 const done=[]
+function pointAt(path,d){
+  const i=Math.max(1,path.findIndex(p=>p[2]>=d)),[ax,ay,ad]=path[i-1],[bx,by,bd]=path[i],t=(d-ad)/(bd-ad||1)
+  return {x:r2(ax+(bx-ax)*t),y:r2(ay+(by-ay)*t)}
+}
+const at=(list,d)=>{let v=list[0][1];for(const k of list){if(k[0]>d)break;v=k[1]}return v}
+const r2=d=>+d.toFixed(2)
+for(const [code,from,to,donor] of realignments){
+  const line=rail[code],src=rail[donor]
+  const a=line.stops.find(s=>s.name===from),b=line.stops.find(s=>s.name===to)
+  const a2=src.stops.find(s=>s.name===from),b2=src.stops.find(s=>s.name===to)
+  // Already on the donor's tracks: every donor platform between the two is within 15 m.
+  const between=src.stops.filter(s=>s.d>a2.d&&s.d<b2.d)
+  if(between.length&&between.every(s=>project(line.path,s.x,s.y).dist<15))continue
+  // Rejoin: the first vertex past the far station from which the two paths stay together for 1 km.
+  const k=line.path.findIndex((p,i)=>p[2]>b.d&&line.path.slice(i).filter(q=>q[2]<p[2]+1000).every(q=>project(src.path,q[0],q[1]).dist<.5))
+  if(k<0)throw Error(`${code}: does not rejoin ${donor} after ${to}`)
+  // Both ends are matched by projection, so donor distances map onto this route without a jump.
+  const A=a.d,A2=project(src.path,a.x,a.y).d,B=line.path[k][2],B2=project(src.path,line.path[k][0],line.path[k][1]).d
+  if(Math.hypot(a.x-a2.x,a.y-a2.y)>15)throw Error(`${code} ${from}: not on ${donor}'s platform`)
+  const L=line.stops.at(-1).d,L2=src.stops.at(-1).d,delta=(B2-A2)-(B-A)
+  // Per direction: own window [w0,w1], donor window [v0,v1]; the station end (`from`) is the own one's.
+  const windows=dir=>dir?{w0:L-B,w1:L-A,v0:L2-B2,v1:L2-A2,end:1}:{w0:A,w1:B,v0:A2,v1:B2,end:0}
+  const splice=(own,theirs,dir,{flat}={})=>{
+    // Records within 50 m of the station end are the station's own (its key, its stop): keep this route's.
+    const {w0,w1,v0,v1,end}=windows(dir),e=50
+    const before=own.filter(r=>end?r[0]<w0:r[0]<=w0+e)
+    const after=own.filter(r=>end?r[0]>=w1-e:r[0]>w1).map(r=>[r2(r[0]+delta),...r.slice(1)])
+    const mid=theirs.filter(r=>end?r[0]>=v0&&r[0]<v1-e:r[0]>v0+e&&r[0]<=v1)
+      .map(r=>[r2(w0+r[0]-v0),...r.slice(1)]).map(r=>flat&&r[2]>0?[r[0],r[1],flat]:r)
+    return [...before,...mid,...after]
+  }
+  const changes=(own,theirs,dir)=>{
+    const {w0,w1,v0,v1}=windows(dir),out=[]
+    for(const r of [...own.filter(r=>r[0]<w0),[w0,at(theirs,v0)],
+      ...theirs.filter(r=>r[0]>v0&&r[0]<=v1).map(r=>[r2(w0+r[0]-v0),r[1]]),
+      [r2(w1+delta),at(own,w1)],...own.filter(r=>r[0]>w1).map(r=>[r2(r[0]+delta),r[1]])])
+      if(out.at(-1)?.[1]!==r[1])out.push(r)
+    return out
+  }
+  const spans=(own,theirs,dir)=>{
+    const {w0,w1,v0,v1}=windows(dir),out=[]
+    for(const [s,t,...rest] of own){
+      if(s<w0)out.push([s,Math.min(t,w0),...rest])
+      if(t>w1)out.push([r2(Math.max(s,w1)+delta),r2(t+delta),...rest])
+    }
+    for(const [s,t,...rest] of theirs)if(t>v0&&s<v1)out.push([r2(w0+Math.max(s,v0)-v0),r2(w0+Math.min(t,v1)-v0),...rest])
+    return out.filter(r=>r[1]>r[0]).sort((p,q)=>p[0]-q[0])
+  }
+  // Path (direction 0); the courses' paths are it and its reverse.
+  const cut=pointAt(line.path,A)
+  const path=[...line.path.filter(p=>p[2]<A),[cut.x,cut.y,A],...src.path.filter(p=>p[2]>A2+1&&p[2]<B2).map(p=>[p[0],p[1],r2(A+p[2]-A2)]),
+    ...line.path.filter(p=>p[2]>=B).map(p=>[p[0],p[1],r2(p[2]+delta)])]
+  const length=path.at(-1)[2]
+  line.path=path
+  // The far station takes the donor's platform; later stops move along.
+  for(const s of line.stops)if(s.d>A){
+    if(s===b)Object.assign(s,{d:r2(A+b2.d-A2),x:b2.x,y:b2.y})
+    else if(s.d>B)s.d=r2(s.d+delta)
+    else throw Error(`${code} ${s.name}: own stop inside the realigned stretch`)
+  }
+  for(const [dir,track] of courses[code].entries()){
+    const theirs=courses[donor][dir],{w0,w1,v0}=windows(dir),flat=track.profile.find(p=>p[2]>0)[2]
+    track.path=dir?path.slice().reverse().map(p=>[p[0],p[1],r2(length-p[2])]):path.map(p=>[...p])
+    track.profile=splice(track.profile,theirs.profile,dir,{flat})
+    track.water=spans(track.water,theirs.water,dir)
+    for(const s of track.stops){
+      if(s.d>w0&&s.d<w1){ // the far station: the donor's platform
+        const t=theirs.stops.find(x=>src.stops[x.i].name===to)
+        Object.assign(s,{d:r2(w0+t.d-v0),ground:t.ground,elevationSource:t.elevationSource,railEstimate:t.railEstimate,railZ:t.railZ})
+      }else if(s.d>=w1-(dir?1:0)&&!(dir===0&&s.d<=w0))s.d=r2(s.d+delta)
+    }
+    track.stops.sort((p,q)=>p.d-q.d)
+    const own=infra.routes[code]?.[dir],them=infra.routes[donor]?.[dir]
+    if(own&&them){
+      own.profile=splice(own.profile,them.profile,dir,{flat:own.profile.find(p=>p[2]>0)[2]})
+      own.water=spans(own.water,them.water,dir)
+    }
+    const st=structures.routes[code],ss=structures.routes[donor]
+    if(st?.[dir]&&ss?.[dir])st[dir]=changes(st[dir],ss[dir],dir)
+  }
+  done.push(`~ ${code} ${from}–${to} on ${donor}'s tracks (${(delta>=0?'+':'')+delta.toFixed(1)} m)`)
+}
 for(const [code,name,donor,stopCode,prev,next] of additions){
   const line=rail[code]
   if(line.stops.some(s=>s.name===name))continue
@@ -102,6 +200,7 @@ for(const [code,track] of Object.entries(courses))for(const t of track){
 writeFileSync(new URL('rail.json',root),JSON.stringify(rail))
 writeFileSync(new URL('courses.json',root),JSON.stringify(courses))
 writeFileSync(new URL('infrastructure/routes.json',root),JSON.stringify(infra))
+writeFileSync(new URL('track-structures.json',root),JSON.stringify(structures)+'\n')
 console.log(done.join('\n')||'nothing to change')
 
 // docs/stations/coverage.csv lists every route stop by index: renumber, and give a new stop the

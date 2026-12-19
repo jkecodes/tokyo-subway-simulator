@@ -210,13 +210,13 @@ export const exitRows:ExitRow[]=[
   {"station":"人形町","codes":["H14","A14"],"id":"A3","lat":35.6863673,"lon":139.7827105,"connects":"street","osm":6178454122,"confidence":"medium"},
   {"station":"人形町","codes":["H14","A14"],"id":"A4","lat":35.6867878,"lon":139.7826273,"connects":"street","osm":3677243173,"confidence":"medium"},
   {"station":"人形町","codes":["H14","A14"],"id":"A5","lat":35.6863388,"lon":139.782047,"connects":"street","osm":6178454121,"confidence":"medium"},
-  {"station":"代々木","codes":["E26","J18","JC11","JB11"],"id":"","lat":35.6839958,"lon":139.7016781,"connects":"street","osm":2504465914,"confidence":"low"},
-  {"station":"代々木","codes":["E26","J18","JC11","JB11"],"id":"","lat":35.6829478,"lon":139.7021105,"connects":"street","osm":5488540485,"confidence":"low"},
-  {"station":"代々木","codes":["E26","J18","JC11","JB11"],"id":"","lat":35.6829767,"lon":139.7019812,"connects":"street","osm":5488540486,"confidence":"low"},
-  {"station":"代々木","codes":["E26","J18","JC11","JB11"],"id":"","lat":35.6833644,"lon":139.7028494,"connects":"street","osm":11255399699,"confidence":"low"},
-  {"station":"代々木","codes":["E26","J18","JC11","JB11"],"id":"A1","lat":35.6826031,"lon":139.7014792,"connects":"street","osm":5260661559,"confidence":"medium"},
-  {"station":"代々木","codes":["E26","J18","JC11","JB11"],"id":"A2","lat":35.6830925,"lon":139.7018932,"connects":"street","osm":5260661560,"confidence":"medium"},
-  {"station":"代々木","codes":["E26","J18","JC11","JB11"],"id":"A3","lat":35.6839463,"lon":139.701656,"connects":"street","osm":6806168542,"stepFree":true,"confidence":"medium"},
+  {"station":"代々木","codes":["E26","J18","JB11"],"id":"","lat":35.6839958,"lon":139.7016781,"connects":"street","osm":2504465914,"confidence":"low"},
+  {"station":"代々木","codes":["E26","J18","JB11"],"id":"","lat":35.6829478,"lon":139.7021105,"connects":"street","osm":5488540485,"confidence":"low"},
+  {"station":"代々木","codes":["E26","J18","JB11"],"id":"","lat":35.6829767,"lon":139.7019812,"connects":"street","osm":5488540486,"confidence":"low"},
+  {"station":"代々木","codes":["E26","J18","JB11"],"id":"","lat":35.6833644,"lon":139.7028494,"connects":"street","osm":11255399699,"confidence":"low"},
+  {"station":"代々木","codes":["E26","J18","JB11"],"id":"A1","lat":35.6826031,"lon":139.7014792,"connects":"street","osm":5260661559,"confidence":"medium"},
+  {"station":"代々木","codes":["E26","J18","JB11"],"id":"A2","lat":35.6830925,"lon":139.7018932,"connects":"street","osm":5260661560,"confidence":"medium"},
+  {"station":"代々木","codes":["E26","J18","JB11"],"id":"A3","lat":35.6839463,"lon":139.701656,"connects":"street","osm":6806168542,"stepFree":true,"confidence":"medium"},
   {"station":"代々木上原","codes":["C01"],"id":"北口1","lat":35.6695152,"lon":139.680518,"connects":"street","osm":6283635947,"confidence":"medium"},
   {"station":"代々木上原","codes":["C01"],"id":"北口2","lat":35.6698009,"lon":139.6810845,"connects":"street","osm":6283628692,"confidence":"medium"},
   {"station":"代々木上原","codes":["C01"],"id":"南口1","lat":35.6692859,"lon":139.6806748,"connects":"street","osm":6283635948,"confidence":"medium"},
@@ -244,8 +244,8 @@ export const exitRows:ExitRow[]=[
   {"station":"住吉","codes":["Z12","S13"],"id":"A4","lat":35.6888639,"lon":139.8163349,"connects":"street","osm":4974826518,"confidence":"medium"},
   {"station":"住吉","codes":["Z12","S13"],"id":"B1","lat":35.6872425,"lon":139.8157166,"connects":"street","osm":7598989813,"confidence":"medium"},
   {"station":"住吉","codes":["Z12","S13"],"id":"B2","lat":35.6900137,"lon":139.8155019,"connects":"street","osm":4974760537,"confidence":"medium"},
-  {"station":"信濃町","codes":["JC13","JB13"],"id":"","lat":35.6800002,"lon":139.7197098,"connects":"street","osm":6988124804,"confidence":"low"},
-  {"station":"信濃町","codes":["JC13","JB13"],"id":"","lat":35.6804355,"lon":139.7195421,"connects":"street","osm":7623553607,"confidence":"low"},
+  {"station":"信濃町","codes":["JB13"],"id":"","lat":35.6800002,"lon":139.7197098,"connects":"street","osm":6988124804,"confidence":"low"},
+  {"station":"信濃町","codes":["JB13"],"id":"","lat":35.6804355,"lon":139.7195421,"connects":"street","osm":7623553607,"confidence":"low"},
   {"station":"元住吉","codes":["MG12","TQ12"],"id":"","lat":35.5649292,"lon":139.6541155,"connects":"street","osm":6791529566,"confidence":"low"},
   {"station":"元住吉","codes":["MG12","TQ12"],"id":"","lat":35.5648363,"lon":139.6545239,"connects":"street","osm":6791529567,"confidence":"low"},
   {"station":"光が丘","codes":["E38"],"id":"A1","lat":35.7588773,"lon":139.6293108,"connects":"street","osm":5429135106,"confidence":"medium"},
@@ -2071,7 +2071,7 @@ export const exitRows:ExitRow[]=[
   {"station":"麻布十番","codes":["N04","E22"],"id":"6","lat":35.6563768,"lon":139.7373869,"connects":"street","osm":2197748582,"confidence":"medium"},
   {"station":"麻布十番","codes":["N04","E22"],"id":"7","lat":35.6568877,"lon":139.7351478,"connects":"street","osm":2628346258,"confidence":"medium"},
 ]
-/** Surveyed transfers between lines of one complex (269 rows). */
+/** Surveyed transfers between lines of one complex (268 rows). */
 export const transferRows:TransferRow[]=[
   {"station":"渋谷","from":["J20","JA10","JS19"],"to":["J20","JA10","JS19"],"paid":true,"summary":"JR East lines (山手線/埼京線/湘南新宿ライン) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
   {"station":"渋谷","from":["G01"],"to":["Z01"],"paid":false,"summary":"out-of-gate: 銀座線 スクランブルスクエア方面改札 (3F) → down to 田園都市線/半蔵門線 B3F gates (ハチ公/宮益坂方面); Wikipedia suggests changing at 表参道 instead","source":"https://ja.wikipedia.org/wiki/渋谷駅","confidence":"medium"},
@@ -2259,8 +2259,8 @@ export const transferRows:TransferRow[]=[
   {"station":"森下","from":["S11"],"to":["E13"],"paid":true,"summary":"same operator (Toei); assumed inside the paid area, not yet checked","source":"rule: same operator (unverified)","confidence":"low"},
   {"station":"本八幡","from":["S21"],"to":["JB28"],"paid":false,"summary":"connecting passage inside the シャポー本八幡 station building (gate status not stated; different operators)","source":"https://ja.wikipedia.org/wiki/本八幡駅","confidence":"low"},
   {"station":"両国","from":["E12"],"to":["JB21"],"paid":false,"summary":"JR東口 → 清澄通り → 大江戸線 exits; nearest exits more than 300 m apart","walk":300,"source":"https://ja.wikipedia.org/wiki/両国駅","confidence":"medium"},
-  {"station":"代々木","from":["J18","JC11","JB11"],"to":["J18","JC11","JB11"],"paid":true,"summary":"JR East lines (山手線/中央線快速/中央・総武線各停) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
-  {"station":"代々木","from":["E26"],"to":["J18","JC11","JB11"],"paid":false,"summary":"JR北口 → lift → 大江戸線改札 (out-of-gate); Wikipedia calls 代々木 the easier change than 新宿","source":"https://ja.wikipedia.org/wiki/代々木駅","confidence":"medium"},
+  {"station":"代々木","from":["J18","JB11"],"to":["J18","JB11"],"paid":true,"summary":"JR East lines (山手線/中央・総武線各停) share one paid area; change inside the gates (中央線快速 passes on the 急行線)","source":"rule: one JR East station","confidence":"medium"},
+  {"station":"代々木","from":["E26"],"to":["J18","JB11"],"paid":false,"summary":"JR北口 → lift → 大江戸線改札 (out-of-gate); Wikipedia calls 代々木 the easier change than 新宿","source":"https://ja.wikipedia.org/wiki/代々木駅","confidence":"medium"},
   {"station":"東中野","from":["E31"],"to":["JB08"],"paid":false,"summary":"JR東口 → north passage (no stairs) → 大江戸線 / 山手通り (gate status not stated; different operators)","source":"https://ja.wikipedia.org/wiki/東中野駅","confidence":"low"},
   {"station":"御徒町","from":["J04","JK29"],"to":["J04","JK29"],"paid":true,"summary":"JR East lines (山手線/京浜東北線) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
   {"station":"鶯谷","from":["J06","JK31"],"to":["J06","JK31"],"paid":true,"summary":"JR shared paid area (2 island platforms)","source":"https://ja.wikipedia.org/wiki/鶯谷駅","confidence":"medium"},
@@ -2291,7 +2291,6 @@ export const transferRows:TransferRow[]=[
   {"station":"東神奈川","from":["JK13","JH13"],"to":["JK13","JH13"],"paid":true,"summary":"JR East lines (京浜東北線/横浜線) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
   {"station":"横浜","from":["JK12","JO13","JS13","JT05","JI12"],"to":["JK12","JO13","JS13","JT05","JI12"],"paid":true,"summary":"JR East lines (京浜東北線/横須賀・総武快速線/湘南新宿ライン/東海道線/根岸線) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
   {"station":"横浜","from":["JK12","JO13","JS13","JT05","JI12"],"to":["TQ21"],"paid":false,"summary":"out-of-gate via the 中央通路 or the B2 南北自由通路 (JR↔東急 transfer gate closed 2004)","source":"https://ja.wikipedia.org/wiki/横浜駅","confidence":"medium"},
-  {"station":"信濃町","from":["JC13","JB13"],"to":["JC13","JB13"],"paid":true,"summary":"JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
   {"station":"高円寺","from":["JC07","JB06"],"to":["JC07","JB06"],"paid":true,"summary":"JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
   {"station":"阿佐ケ谷","from":["JC08","JB05"],"to":["JC08","JB05"],"paid":true,"summary":"JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
   {"station":"西荻窪","from":["JC10","JB03"],"to":["JC10","JB03"],"paid":true,"summary":"JR shared paid area; 快速 (急行線) and 各停 (緩行線) on separate island platforms; tracks 3/4 closed on weekends","source":"https://ja.wikipedia.org/wiki/西荻窪駅","confidence":"medium"},
@@ -2357,17 +2356,17 @@ export const streetTransferRows:StreetTransferRow[]=[
   {"station":"京成金町","from":["KM51"],"to":["JL21"],"paid":false,"summary":"across station plaza to JR金町 南口","source":"https://ja.wikipedia.org/wiki/京成金町駅","confidence":"low","toStation":"金町"},
 ]
 // Dropped: 14 transfer rows to lines that are not in the game:
-//   transfers.csv:278 都賀 → 千葉都市モノレール 都賀
-//   transfers.csv:280 天空橋 → 東京モノレール 天空橋
-//   transfers.csv:281 曳舟 → 東武スカイツリーライン (伊勢崎線) 曳舟
-//   transfers.csv:282 羽田空港第3ターミナル → 東京モノレール 羽田空港第3ターミナル
-//   transfers.csv:283 京成高砂 → 京成本線 / 北総線 / スカイアクセス線 (tracks 1-4, not in game)
-//   transfers.csv:285 白糸台 → 京王線 武蔵野台 / 多磨霊園
-//   transfers.csv:286 小田急永山 → 京王相模原線 京王永山
-//   transfers.csv:287 小田急多摩センター → 京王相模原線 京王多摩センター
-//   transfers.csv:288 小田急多摩センター → 多摩都市モノレール 多摩センター
-//   transfers.csv:289 浜川崎 → 南武支線 浜川崎
-//   transfers.csv:290 越生 → 東武越生線 越生
-//   transfers.csv:291 寄居 → 秩父鉄道 / 東武東上線 寄居
-//   transfers.csv:292 五井 → 小湊鐵道線 五井
-//   transfers.csv:293 小川町 → 東武東上線 小川町
+//   transfers.csv:277 都賀 → 千葉都市モノレール 都賀
+//   transfers.csv:279 天空橋 → 東京モノレール 天空橋
+//   transfers.csv:280 曳舟 → 東武スカイツリーライン (伊勢崎線) 曳舟
+//   transfers.csv:281 羽田空港第3ターミナル → 東京モノレール 羽田空港第3ターミナル
+//   transfers.csv:282 京成高砂 → 京成本線 / 北総線 / スカイアクセス線 (tracks 1-4, not in game)
+//   transfers.csv:284 白糸台 → 京王線 武蔵野台 / 多磨霊園
+//   transfers.csv:285 小田急永山 → 京王相模原線 京王永山
+//   transfers.csv:286 小田急多摩センター → 京王相模原線 京王多摩センター
+//   transfers.csv:287 小田急多摩センター → 多摩都市モノレール 多摩センター
+//   transfers.csv:288 浜川崎 → 南武支線 浜川崎
+//   transfers.csv:289 越生 → 東武越生線 越生
+//   transfers.csv:290 寄居 → 秩父鉄道 / 東武東上線 寄居
+//   transfers.csv:291 五井 → 小湊鐵道線 五井
+//   transfers.csv:292 小川町 → 東武東上線 小川町

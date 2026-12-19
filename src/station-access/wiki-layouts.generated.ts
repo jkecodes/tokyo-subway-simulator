@@ -578,6 +578,8 @@ export const wikiLayouts:Record<string,WikiStop>={
   "JR:JR86:武蔵五日市":{"layout":"island","confidence":"medium","faces":1,"tracks":2,"structure":"高架"},
   "JS:JS09:大船":{"layout":"island","confidence":"medium","faces":2,"tracks":4,"structure":"地上","shared":["JO","JT"]},
   "JS:JS10:戸塚":{"layout":"island","confidence":"medium","faces":2,"tracks":2,"structure":"地上","shared":["JT","JO"]},
+  "JS:JS11:東戸塚":{"layout":"island","confidence":"high","faces":1,"tracks":2,"structure":"地上","shared":["JO"]},
+  "JS:JS12:保土ケ谷":{"layout":"island","confidence":"high","faces":1,"tracks":2,"structure":"地上","shared":["JO"]},
   "JS:JS13:横浜":{"layout":"island","confidence":"medium","faces":1,"tracks":2,"structure":"地上","shared":["JO"]},
   "JS:JS15:武蔵小杉":{"layout":"side","confidence":"high","faces":2,"tracks":2,"structure":"高架","shared":["JO"]},
   "JS:JS17:大崎":{"layout":"island","confidence":"high","faces":2,"tracks":4,"structure":"地上","shared":["JA","TWR"]},

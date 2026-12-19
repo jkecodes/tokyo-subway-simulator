@@ -185,8 +185,8 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 森下,S11,E13,yes,"same operator (Toei); assumed inside the paid area, not yet checked",,rule: same operator (unverified),low
 本八幡,S21,JB28,no,connecting passage inside the シャポー本八幡 station building (gate status not stated; different operators),,https://ja.wikipedia.org/wiki/本八幡駅,low
 両国,E12,JB21,no,JR東口 → 清澄通り → 大江戸線 exits; nearest exits more than 300 m apart,300,https://ja.wikipedia.org/wiki/両国駅,medium
-代々木,J18 JC11 JB11,J18 JC11 JB11,yes,JR East lines (山手線/中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
-代々木,E26,J18 JC11 JB11,no,JR北口 → lift → 大江戸線改札 (out-of-gate); Wikipedia calls 代々木 the easier change than 新宿,,https://ja.wikipedia.org/wiki/代々木駅,medium
+代々木,J18 JB11,J18 JB11,yes,JR East lines (山手線/中央・総武線各停) share one paid area; change inside the gates (中央線快速 passes on the 急行線),,rule: one JR East station,medium
+代々木,E26,J18 JB11,no,JR北口 → lift → 大江戸線改札 (out-of-gate); Wikipedia calls 代々木 the easier change than 新宿,,https://ja.wikipedia.org/wiki/代々木駅,medium
 東中野,E31,JB08,no,JR東口 → north passage (no stairs) → 大江戸線 / 山手通り (gate status not stated; different operators),,https://ja.wikipedia.org/wiki/東中野駅,low
 御徒町,J04 JK29,J04 JK29,yes,JR East lines (山手線/京浜東北線) share one paid area; change inside the gates,,rule: one JR East station,medium
 鶯谷,J06 JK31,J06 JK31,yes,JR shared paid area (2 island platforms),,https://ja.wikipedia.org/wiki/鶯谷駅,medium
@@ -217,7 +217,6 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 東神奈川,JK13 JH13,JK13 JH13,yes,JR East lines (京浜東北線/横浜線) share one paid area; change inside the gates,,rule: one JR East station,medium
 横浜,JK12 JO13 JS13 JT05 JI12,JK12 JO13 JS13 JT05 JI12,yes,JR East lines (京浜東北線/横須賀・総武快速線/湘南新宿ライン/東海道線/根岸線) share one paid area; change inside the gates,,rule: one JR East station,medium
 横浜,JK12 JO13 JS13 JT05 JI12,TQ21,no,out-of-gate via the 中央通路 or the B2 南北自由通路 (JR↔東急 transfer gate closed 2004),,https://ja.wikipedia.org/wiki/横浜駅,medium
-信濃町,JC13 JB13,JC13 JB13,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
 高円寺,JC07 JB06,JC07 JB06,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
 阿佐ケ谷,JC08 JB05,JC08 JB05,yes,JR East lines (中央線快速/中央・総武線各停) share one paid area; change inside the gates,,rule: one JR East station,medium
 西荻窪,JC10 JB03,JC10 JB03,yes,JR shared paid area; 快速 (急行線) and 各停 (緩行線) on separate island platforms; tracks 3/4 closed on weekends,,https://ja.wikipedia.org/wiki/西荻窪駅,medium

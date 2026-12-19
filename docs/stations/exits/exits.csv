@@ -1654,16 +1654,16 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 国立競技場,E25,A3,,35.6801103,139.7134347,4416057386,https://www.openstreetmap.org/node/4416057386,,,unknown,,medium
 国立競技場,E25,A4,,35.6805472,139.7119093,3012473516,https://www.openstreetmap.org/node/3012473516,,,unknown,wheelchair=no,medium
 国立競技場,E25,A5,,35.6807455,139.7119816,3012473517,https://www.openstreetmap.org/node/3012473517,,,unknown,wheelchair=no,medium
-代々木,E26 J18 JC11 JB11,A1,,35.6826031,139.7014792,5260661559,https://www.openstreetmap.org/node/5260661559,,,unknown,wheelchair=no,medium
-代々木,E26 J18 JC11 JB11,A2,,35.6830925,139.7018932,5260661560,https://www.openstreetmap.org/node/5260661560,,,unknown,wheelchair=no,medium
-代々木,E26 J18 JC11 JB11,A3,,35.6839463,139.7016560,6806168542,https://www.openstreetmap.org/node/6806168542 https://ja.wikipedia.org/wiki/代々木駅,street,,yes,"wheelchair=yes; 大江戸線, lift to concourse (also from JR北口)",medium
-代々木,E26 J18 JC11 JB11,北口,JR,,,,https://ja.wikipedia.org/wiki/代々木駅,station_concourse,大江戸線改札 (lift),yes,lift to the 大江戸線 gate,medium
-代々木,E26 J18 JC11 JB11,東口,JR,,,,https://ja.wikipedia.org/wiki/代々木駅,street,"高架下の一方通行路, 山手貨物線踏切の先 (dome entrance)",unknown,no OSM node in atlas; position not surveyed,medium
-代々木,E26 J18 JC11 JB11,西口,JR,,,,https://ja.wikipedia.org/wiki/代々木駅,bus_terminal,京王バス「代々木駅」,unknown,no OSM node in atlas; position not surveyed,medium
-代々木,E26 J18 JC11 JB11,,,35.6839958,139.7016781,2504465914,https://www.openstreetmap.org/node/2504465914,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=yes,low
-代々木,E26 J18 JC11 JB11,,,35.6829478,139.7021105,5488540485,https://www.openstreetmap.org/node/5488540485,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-代々木,E26 J18 JC11 JB11,,,35.6829767,139.7019812,5488540486,https://www.openstreetmap.org/node/5488540486,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-代々木,E26 J18 JC11 JB11,,,35.6833644,139.7028494,11255399699,https://www.openstreetmap.org/node/11255399699,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=no,low
+代々木,E26 J18 JB11,A1,,35.6826031,139.7014792,5260661559,https://www.openstreetmap.org/node/5260661559,,,unknown,wheelchair=no,medium
+代々木,E26 J18 JB11,A2,,35.6830925,139.7018932,5260661560,https://www.openstreetmap.org/node/5260661560,,,unknown,wheelchair=no,medium
+代々木,E26 J18 JB11,A3,,35.6839463,139.7016560,6806168542,https://www.openstreetmap.org/node/6806168542 https://ja.wikipedia.org/wiki/代々木駅,street,,yes,"wheelchair=yes; 大江戸線, lift to concourse (also from JR北口)",medium
+代々木,E26 J18 JB11,北口,JR,,,,https://ja.wikipedia.org/wiki/代々木駅,station_concourse,大江戸線改札 (lift),yes,lift to the 大江戸線 gate,medium
+代々木,E26 J18 JB11,東口,JR,,,,https://ja.wikipedia.org/wiki/代々木駅,street,"高架下の一方通行路, 山手貨物線踏切の先 (dome entrance)",unknown,no OSM node in atlas; position not surveyed,medium
+代々木,E26 J18 JB11,西口,JR,,,,https://ja.wikipedia.org/wiki/代々木駅,bus_terminal,京王バス「代々木駅」,unknown,no OSM node in atlas; position not surveyed,medium
+代々木,E26 J18 JB11,,,35.6839958,139.7016781,2504465914,https://www.openstreetmap.org/node/2504465914,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=yes,low
+代々木,E26 J18 JB11,,,35.6829478,139.7021105,5488540485,https://www.openstreetmap.org/node/5488540485,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+代々木,E26 J18 JB11,,,35.6829767,139.7019812,5488540486,https://www.openstreetmap.org/node/5488540486,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+代々木,E26 J18 JB11,,,35.6833644,139.7028494,11255399699,https://www.openstreetmap.org/node/11255399699,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=no,low
 西新宿五丁目,E29,A1,,35.6899430,139.6845450,6365220052,https://www.openstreetmap.org/node/6365220052,,,unknown,wheelchair=yes,medium
 西新宿五丁目,E29,A2,,35.6895221,139.6840827,6365220053,https://www.openstreetmap.org/node/6365220053,,,unknown,wheelchair=yes,medium
 東中野,E31 JB08,A1,,35.7064924,139.6832701,5109522962,https://www.openstreetmap.org/node/5109522962,,,unknown,wheelchair=yes,medium
@@ -1909,8 +1909,8 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 横浜,JK12 JO13 JS13 JT05 TQ21 JI12,,,35.4661127,139.6232386,5248364589,https://www.openstreetmap.org/node/5248364589,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 横浜,JK12 JO13 JS13 JT05 TQ21 JI12,,,35.4662356,139.6199239,5251884843,https://www.openstreetmap.org/node/5251884843,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 横浜,JK12 JO13 JS13 JT05 TQ21 JI12,,,35.4663719,139.6220520,6448882139,https://www.openstreetmap.org/node/6448882139,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-信濃町,JC13 JB13,,,35.6800002,139.7197098,6988124804,https://www.openstreetmap.org/node/6988124804,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=no,low
-信濃町,JC13 JB13,,,35.6804355,139.7195421,7623553607,https://www.openstreetmap.org/node/7623553607,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
+信濃町,JB13,,,35.6800002,139.7197098,6988124804,https://www.openstreetmap.org/node/6988124804,,,unknown,OSM entrance without ref tag; exit number not known from OSM; wheelchair=no,low
+信濃町,JB13,,,35.6804355,139.7195421,7623553607,https://www.openstreetmap.org/node/7623553607,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 高円寺,JC07 JB06,,,35.7054944,139.6501958,3900914886,https://www.openstreetmap.org/node/3900914886,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 高円寺,JC07 JB06,,,35.7051992,139.6502082,3900914890,https://www.openstreetmap.org/node/3900914890,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 阿佐ケ谷,JC08 JB05,,,35.7049293,139.6361365,6988144606,https://www.openstreetmap.org/node/6988144606,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
@@ -2178,13 +2178,13 @@ station,stop_codes,exit_id,exit_name,lat,lon,osm_node,source,connects_to,connect
 相原,JH29,,,35.6070026,139.3318686,7573348224,https://www.openstreetmap.org/node/7573348224,,,yes,OSM entrance without ref tag; exit number not known from OSM; OSM tags: lift,low
 八王子みなみ野,JH30,,,35.6311316,139.3309223,748765216,https://www.openstreetmap.org/node/748765216,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 片倉,JH31,,,35.6398673,139.3415590,7573279334,https://www.openstreetmap.org/node/7573279334,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
-西大井,JO16,改札口,改札口,,,,https://ja.wikipedia.org/wiki/西大井駅,street,,unknown,no OSM node in atlas; position not surveyed,low
-新川崎,JO14,東口,東側 (鹿島田側),,,,https://ja.wikipedia.org/wiki/新川崎駅,other,新川崎スクエア 歩行者専用通路 → 鹿島田駅,yes,lift outside the station building,medium
-新川崎,JO14,西口,西側 (加瀬側),,,,https://ja.wikipedia.org/wiki/新川崎駅,pedestrian_deck,"鹿島田跨線歩道橋 → 新川崎交通広場, シンカモール",yes,lifts at the plaza and mall,medium
-保土ケ谷,JO12,東口,,,,,https://ja.wikipedia.org/wiki/保土ケ谷駅,bus_terminal,国道1号の歩道橋の先 バスターミナル 1〜8番 (神奈中・相鉄・市営),unknown,no OSM node in atlas; position not surveyed,medium
-保土ケ谷,JO12,西口,,,,,https://ja.wikipedia.org/wiki/保土ケ谷駅,street,"旧東海道 (環状1号線), 天王町方面, 横浜ビジネスパーク free bus",yes,lift gate↔platform (2007),medium
-東戸塚,JO11,東口,,,,,https://ja.wikipedia.org/wiki/東戸塚駅,pedestrian_deck,deck from the station building 3F → オーロラシティ,yes,"escalators, lift",medium
-東戸塚,JO11,西口,,,,,https://ja.wikipedia.org/wiki/東戸塚駅,building,モレラ東戸塚,yes,no OSM node in atlas; position not surveyed,medium
+西大井,JO16 JS16,改札口,改札口,,,,https://ja.wikipedia.org/wiki/西大井駅,street,,unknown,no OSM node in atlas; position not surveyed,low
+新川崎,JO14 JS14,東口,東側 (鹿島田側),,,,https://ja.wikipedia.org/wiki/新川崎駅,other,新川崎スクエア 歩行者専用通路 → 鹿島田駅,yes,lift outside the station building,medium
+新川崎,JO14 JS14,西口,西側 (加瀬側),,,,https://ja.wikipedia.org/wiki/新川崎駅,pedestrian_deck,"鹿島田跨線歩道橋 → 新川崎交通広場, シンカモール",yes,lifts at the plaza and mall,medium
+保土ケ谷,JO12 JS12,東口,,,,,https://ja.wikipedia.org/wiki/保土ケ谷駅,bus_terminal,国道1号の歩道橋の先 バスターミナル 1〜8番 (神奈中・相鉄・市営),unknown,no OSM node in atlas; position not surveyed,medium
+保土ケ谷,JO12 JS12,西口,,,,,https://ja.wikipedia.org/wiki/保土ケ谷駅,street,"旧東海道 (環状1号線), 天王町方面, 横浜ビジネスパーク free bus",yes,lift gate↔platform (2007),medium
+東戸塚,JO11 JS11,東口,,,,,https://ja.wikipedia.org/wiki/東戸塚駅,pedestrian_deck,deck from the station building 3F → オーロラシティ,yes,"escalators, lift",medium
+東戸塚,JO11 JS11,西口,,,,,https://ja.wikipedia.org/wiki/東戸塚駅,building,モレラ東戸塚,yes,no OSM node in atlas; position not surveyed,medium
 戸塚,JO10 JS10 JT06,,,35.4007436,139.5345013,2183094399,https://www.openstreetmap.org/node/2183094399,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 大船,JO09 JS09 JT07 JI01,,,35.3545482,139.5319776,1661407522,https://www.openstreetmap.org/node/1661407522,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
 大船,JO09 JS09 JT07 JI01,,,35.3545969,139.5319977,1669464128,https://www.openstreetmap.org/node/1669464128,,,unknown,OSM entrance without ref tag; exit number not known from OSM,low
