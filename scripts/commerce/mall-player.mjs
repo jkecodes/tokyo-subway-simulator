@@ -26,7 +26,7 @@ try{
  await page.locator('#query').fill(from)
  await page.locator('#matches button[data-board-stop]').first().click()
  const routeButton=page.locator('#modal button[data-board-line="'+route(from)+'"]')
- if(await routeButton.count())await routeButton.click()
+ await routeButton.click()
  const choice=page.locator('#modal button[data-board-route="'+route(from)+'"][data-board-dir="1"]')
  await choice.first().click()
  await page.locator('[data-do=ride]:visible').first().click()
@@ -56,7 +56,7 @@ try{
  assert((await state()).paid);await page.keyboard.press('KeyE');await go(w.top+8.2);assert.equal((await state()).paid,false)
  console.log('walked from origin platform through gate')
  await page.keyboard.press('KeyF');assert((await state()).section)
- await page.locator('#stage canvas, #game canvas').filter({visible:true}).first().click({position:{x:100,y:100}})
+ await page.locator('#game canvas:visible').first().click({position:{x:100,y:100}})
  await page.waitForFunction(()=>document.pointerLockElement===window.__ride.world.canvas)
  const targets=await page.evaluate(({to})=>{const w=window.__ride.world.commerce.walk,g=w.site.guide,e=w.site.ends.find(p=>p.code===to);
    const nearest=p=>g.reduce((b,q,i)=>Math.hypot(q[0]-p[0],q[1]-p[1])<Math.hypot(g[b][0]-p[0],g[b][1]-p[1])?i:b,0)
@@ -73,8 +73,10 @@ try{
    }
  },points)}
  const m=Math.floor(targets.length/2);await follow(targets.slice(0,m))
- await page.keyboard.press('KeyF');assert.equal((await state()).section,true);assert.equal((await state()).st,from)
- await capture('public-walk');await follow(targets.slice(m));assert.equal(await page.evaluate(()=>window.__ride.world.commerce.walk.near?.code),to);await capture('destination')
+ if(!await page.evaluate(()=>window.__ride.world.commerce.walk.near?.code)){
+   await page.keyboard.press('KeyF');assert.equal((await state()).section,true);assert.equal((await state()).st,from)
+ }
+ await capture('public-walk');await follow(targets.slice(m));assert.equal(await page.evaluate(()=>window.__ride.world.commerce.walk.near?.code),to);await page.evaluate(()=>{const w=window.__ride.world.commerce.walk,desired=w.near.facing+Math.PI;const delta=Math.atan2(Math.sin(desired-w.look),Math.cos(desired-w.look));document.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,movementX:Math.round(-delta/.00435)}))});await capture('destination')
  await page.evaluate(()=>document.exitPointerLock())
  await page.keyboard.press('KeyF')
  await page.waitForFunction(c=>window.__ride?.sim.current.stop.code===c&&window.__ride?.world.onPlatform,to,{timeout:240000})

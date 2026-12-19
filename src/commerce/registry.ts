@@ -1,7 +1,7 @@
 import {oazoFloor,oazoGuide} from './oazo-footprint.ts'
 export interface CommerceEnd{code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
 export interface Place{at:number[];ja:string;en:string;kind:'shop'|'junction'|'stairs'|'hall'}
-export interface CommerceSite{id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
+export interface CommerceSite{jstHours?:readonly [number,number];openAir?:boolean;decorate?:(scene:import('three').Scene)=>()=>void;id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
 export type CommerceLanding={commerce:string;at:number}
 const pin=(at:number[],ja:string,en:string,kind:Place['kind']):Place=>({at,ja,en,kind})
 const portal=(code:string,line:string,name:string,en:string,gate:string,point:number[],facing:number):CommerceEnd=>({code,line,name,en,gate,point,facing})
@@ -32,3 +32,11 @@ export const sites:readonly CommerceSite[]=[oazo,coredo]
 export function entrance(code:string|undefined){if(!code)return;for(const site of sites){const end=site.ends.find(e=>e.code===code);if(end)return {site,end}}}
 export const entranceOffset=8.2
 export const atEntrance=(w?:{paid:boolean;positionName:string;u:number;lateral:number})=>!!w&&!w.paid&&w.positionName==='unpaid-concourse'&&Math.abs(w.u-entranceOffset)<1.4&&Math.abs(w.lateral)<1.06
+
+/** Facility-specific admission only. Never prevent departure from a space already
+ * entered. Real-life exceptional closures are not live service information. */
+export function isSiteOpen(site:CommerceSite,clock:number){
+ if(!site.jstHours)return true
+ const [a,b]=site.jstHours,minute=((clock%86400)+86400)%86400/60
+ return a<=b?minute>=a&&minute<b:minute>=a||minute<b
+}

@@ -1,5 +1,5 @@
 import {CommerceView} from '../commerce/view.ts'
-import {atEntrance,entrance,entranceOffset} from '../commerce/registry.ts'
+import {atEntrance,entrance,entranceOffset,isSiteOpen} from '../commerce/registry.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -196,7 +196,7 @@ export class RailWorld {
   }
   commerce?:CommerceView
   get commerceEntrance(){return this.onPlatform&&atEntrance(this.walker)?entrance(this.footStation?.stop.code):undefined}
-  beginCommerce(){const p=this.commerceEntrance;if(!p||this.commerce)return false;this.commerce=new CommerceView(p.site,p.end);return true}
+  beginCommerce(){const p=this.commerceEntrance;if(!p||this.commerce||!isSiteOpen(p.site,this.clockNow))return false;this.commerce=new CommerceView(p.site,p.end);return true}
   leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined;return true}
   enterCommerce(code:string){
     const st=this.sim.current

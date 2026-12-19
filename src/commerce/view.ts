@@ -4,6 +4,7 @@ import type {CommerceSite,CommerceEnd} from './registry.ts'
 // Original procedural materials. No photographs, operator logos or copied map tiles.
 export class CommerceView{
  readonly walk:CommerceWalk
+ private cleanup?:()=>void
  private scene=new T.Scene();private cam=new T.PerspectiveCamera(66,1,.055,135)
  private geos=new Set<T.BufferGeometry>();private mats=new Set<T.Material>();private textures:T.Texture[]=[];private meshes:T.InstancedMesh[]=[]
  constructor(site:CommerceSite,from:CommerceEnd){
@@ -20,7 +21,17 @@ export class CommerceView{
   }
   const vec=(p:number[])=>new T.Vector2(p[0],p[1])
   const xy=(v:T.Vector2,y:number)=>[v.x,y+site.elevation(v.x,v.y),v.y]
-  const tri=(col:number,pos:number[])=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();this.geos.add(g);this.scene.add(new T.Mesh(g,mat(col)))}
+  const tri=(col:number,pos:number[])=>{if(!pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+   // The stone slabs are physically scaled rather than stretched over an entire wing.
+   if(col===(oazo?0xd1bea3:0xb4b2a8)){
+    const uv=[];for(let i=0;i<pos.length;i+=3)uv.push(pos[i]/2.4,pos[i+2]/2.4)
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const c=document.createElement('canvas');c.width=c.height=128;const ct=c.getContext('2d')!;
+    ct.fillStyle='#f2eee9';ct.fillRect(0,0,128,128)
+    for(let i=0;i<1500;i++){const px=(i*91+Math.floor(i/43)*33)%128,py=(i*73+Math.floor(i/31)*7)%128;ct.fillStyle=i%7?'#ece7e0':'#dedbd5';ct.fillRect(px,py,1,1)}
+    ct.fillStyle='#aba393';ct.fillRect(0,0,128,1.3);ct.fillRect(0,64,128,1.3);ct.fillRect(0,0,1.4,64);ct.fillRect(64,64,1.4,64)
+    const m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;this.textures.push(m);mat(col).map=m
+   }
+   this.geos.add(g);this.scene.add(new T.Mesh(g,mat(col)))}
   for(const rings of site.floor){
    const r=rings.map(ring=>ring.slice(0,-1).map(vec)),points=r.flat(),f:number[]=[],ceiling:number[]=[],wall:number[]=[]
    const infill=(a:T.Vector2,b:T.Vector2,c:T.Vector2)=>{
@@ -31,8 +42,9 @@ export class CommerceView{
     f.push(...xy(a,0),...xy(b,0),...xy(c,0));ceiling.push(...xy(c,height),...xy(b,height),...xy(a,height))
    }
    for(const [i,j,k] of T.ShapeUtils.triangulateShape(r[0],r.slice(1)))infill(points[i],points[j],points[k])
-   tri(oazo?0xd1bea3:0xb4b2a8,f);tri(oazo?0xe1d8c4:0xd1d1c8,ceiling)
+   tri(oazo?0xd1bea3:0xb4b2a8,f);if(!site.openAir)tri(oazo?0xe1d8c4:0xd1d1c8,ceiling)
    for(const ring of r)for(let i=0;i<ring.length;i++){
+    if(site.openAir)continue
     const a=ring[i],b=ring[(i+1)%ring.length],len=a.distanceTo(b);if(len<.03)continue
     const count=Math.ceil(len/2.6),ang=-Math.atan2(b.y-a.y,b.x-a.x)
     for(let j=0;j<count;j++){
@@ -44,6 +56,17 @@ export class CommerceView{
      if(gallery){
       box(oazo?0x67777b:0x624b3c,m.x,floor+1.47,m.y,len/count-.14,2.30,.12,ang)
       box(oazo?0x387776:0xa4322a,m.x,floor+2.68,m.y,len/count,.18,.16,ang)
+      // Mullions, waist rail, a warm display niche and shelving behind the glass.
+      const nx=Math.sin(ang),nz=Math.cos(ang),dx=(q.x-p.x),dz=(q.y-p.y)
+      box(0x8e7558,m.x-dx*.46,floor+1.49,m.y-dz*.46,.09,2.37,.18,ang)
+      for(const side of [-1,1]){
+       const off=.085*side
+       box(oazo?0xc6b7a1:0xaa967c,m.x+nx*off,floor+.64,m.y+nz*off,len/count-.22,.065,.075,ang)
+       if((j+i)%3===0&&len/count>1.1){
+        box(oazo?0xcbaf88:0xd4af85,m.x+nx*off,floor+1.63,m.y+nz*off,len/count*.54,.88,.075,ang)
+        for(let k=0;k<3;k++)box([0x616e70,0x976b51,0xe2d8c4][k],m.x+nx*off*1.3+dx*(k-1)*.12,floor+1.58,m.y+nz*off*1.3+dz*(k-1)*.12,len/count*.09,.42,.09,ang)
+       }
+      }
       if(!oazo)for(let k=-2;k<=2;k++)box(0x755741,m.x+(q.x-p.x)*k*.15,floor+1.50,m.y+(q.y-p.y)*k*.15,.05,2.26,.18,ang)
      }else box(oazo?0xaba18e:0x938879,m.x,floor+1.10,m.y,len/count,.075,.095,ang)
     }
@@ -65,7 +88,7 @@ export class CommerceView{
   const sorted=site.ends.map(e=>({e,s:len[nearIndex(e.point)]})).sort((a,b)=>a.s-b.s)
   for(let s=2;s<len.at(-1)!-.1;s+=4){
    const p=chain(s),q=chain(s+.015),a=Math.atan2(q[0]-p[0],q[1]-p[1]),y=site.elevation(p[0],p[1])
-   box(0xfff1d8,p[0],y+height-.08,p[1],.30,.08,1.75,a)
+   if(!site.openAir)box(0xfff1d8,p[0],y+height-.08,p[1],.30,.08,1.75,a)
    if((s-2)%32===0){
     const dest=sorted.find(d=>d.s>s+2)??sorted.at(-1)!,back=sorted.filter(d=>d.s<s-2).at(-1)??sorted[0]
     plaque(p[0],p[1],y+height-.53,a+Math.PI,'↑ '+dest.e.name+'　'+dest.e.gate,dest.e.en+' · '+site.en)
@@ -75,9 +98,20 @@ export class CommerceView{
   for(const place of site.points){const [x,z]=place.at,y=site.elevation(x,z)+height-.92
    if(place.kind==='shop'||place.kind==='stairs'){plaque(x,z,y,0,place.ja,place.en,2.5);plaque(x,z,y,Math.PI,place.ja,place.en,2.5)}
   }
-  for(const e of site.ends){const [x,z]=e.point;box(0xe6ad44,x,site.elevation(x,z)+.012,z,1.2,.016,.30,e.facing);plaque(x,z,site.elevation(x,z)+2.17,e.facing+Math.PI,e.name+'駅　'+e.gate,e.en+' · '+e.code,2.45)}
+  for(const e of site.ends){
+   const [x,z]=e.point,f=e.facing,oy=site.elevation(x,z),width=1.98
+   const gx=x+Math.sin(f)*1.15,gz=z+Math.cos(f)*1.15
+   box(0xe6ad44,x,oy+.012,z,1.2,.016,.30,f)
+   for(const side of [-1,1]){box(0x4d5e5c,gx+Math.cos(f)*side*width/2,oy+1.24,gz-Math.sin(f)*side*width/2,.10,2.48,.18,f)}
+   box(0x364845,gx,oy+2.52,gz,width+.25,.46,.22,f)
+   plaque(gx-Math.sin(f)*.13,gz-Math.cos(f)*.13,oy+2.51,f+Math.PI,e.name+'駅　'+e.gate,e.en+' · '+e.code,width)
+  }
+  if(oazo)for(let j=0;j<=19;j++){const z=76-j*15/19,x=241.1+(76-z)*.255
+   box(0xa69b82,x,site.elevation(x,z)+.04,z,1.6,.09,.20,-.25)
+   box(0xd8be73,x,site.elevation(x,z)+.087,z,1.55,.008,.046,-.25)}
+  this.cleanup=site.decorate?.(this.scene)
   for(const [col,ms] of batches){const obj=new T.InstancedMesh(unit,mat(col),ms.length);ms.forEach((m,i)=>obj.setMatrixAt(i,m));obj.computeBoundingSphere();this.scene.add(obj);this.meshes.push(obj)}
  }
  render(renderer:T.WebGLRenderer,aspect:number){const w=this.walk,c=this.cam;c.aspect=aspect;c.updateProjectionMatrix();c.position.set(w.x,w.elevation+1.6,w.z);c.rotation.set(w.pitch,w.look,0,'YXZ');renderer.setRenderTarget(null);renderer.render(this.scene,c)}
- dispose(){for(const m of this.meshes)m.dispose();for(const g of this.geos)g.dispose();for(const m of this.mats)m.dispose();for(const t of this.textures)t.dispose();this.scene.clear()}
+ dispose(){this.cleanup?.();for(const m of this.meshes)m.dispose();for(const g of this.geos)g.dispose();for(const m of this.mats)m.dispose();for(const t of this.textures)t.dispose();this.scene.clear()}
 }

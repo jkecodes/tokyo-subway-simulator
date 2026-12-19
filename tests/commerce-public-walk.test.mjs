@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {entrance,sites,atEntrance} from '../src/commerce/registry.ts'
+import {entrance,sites,atEntrance,isSiteOpen} from '../src/commerce/registry.ts'
 import {within,canStand,CommerceWalk} from '../src/commerce/walk.ts'
 const net=JSON.parse(readFileSync(new URL('../public/data/rail.json',import.meta.url)))
 for(const site of sites){
@@ -30,4 +30,9 @@ test('A6 is a side visit, not a required trip through a shop or a gate-free ride
  w.x=0;w.z=-137;w.move(0,24);assert(w.dist([24,-137])<.1);assert.equal(w.near,undefined)
  w.move(0,100);assert(w.x<29);assert(!within(p.site,30,-137))
  const n=new CommerceWalk(p.site,p.end);n.clock=1*3600;n.x=0;n.z=-137;n.move(0,24);assert(n.x<=4.05);n.move(0,-1);n.move(8,0);assert(n.z< -144)
+})
+
+test('individual facility hours use JST whole minutes and overnight rollover, not shop hours',()=>{
+ const s={...sites[0],jstHours:[420,1410]};assert(!isSiteOpen(s,419*60));assert(isSiteOpen(s,420*60));assert(!isSiteOpen(s,1410*60))
+ assert(isSiteOpen(s,(24*60+420)*60));assert(isSiteOpen({...s,jstHours:[1380,240]},2*3600));assert(isSiteOpen(sites[0],2*3600))
 })
