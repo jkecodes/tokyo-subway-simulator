@@ -1,4 +1,5 @@
 import {shinjukuSites} from '../shinjuku-commerce/sites.ts'
+import {westSite} from '../shinjuku-commerce/west.ts'
 import {oazoFloor,oazoGuide} from './oazo-footprint.ts'
 export interface CommerceEnd{code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
 export interface Place{at:number[];ja:string;en:string;kind:'shop'|'junction'|'stairs'|'hall'}
@@ -23,13 +24,15 @@ const coredoGuide=[[0,0],[0,-35],[0,-137],[0,-202],[0,-244],[0,-281],[0,-312],[6
 const coredo:CommerceSite={id:'coredo',title:'コレド室町1',en:'COREDO Muromachi 1',source:'https://mitsui-shopping-park.com/urban/muromachi/',
  guide:coredoGuide,floor:[[[[-3.8,4],[3.8,4],[3.8,-132],[29,-132],[29,-142],[3.8,-142],[3.8,-306],[87,-306],[87,-318],[-5.5,-318],[-5.5,-258],[-3.8,-258],[-3.8,4]]]],
  ends:[portal('Z09','Z','三越前','Mitsukoshimae','日本橋方面改札',coredoGuide[0],0),
- portal('G12','G','三越前','Mitsukoshimae','室町三丁目方面改札',[-1.2,-202],0),
+ // Side gate frame stands clear of the main passage (clearance test: tests/shinjuku-west-clearance).
+ portal('G12','G','三越前','Mitsukoshimae','室町三丁目方面改札',[-2.6,-202],0),
  portal('JF20','JF','新日本橋','Shin-Nihombashi','JR 改札（JO20）',coredoGuide.at(-1)!,Math.PI/2)],
  points:[pin([0,-35],'三越本店方面','Mitsukoshi side','junction'),pin([0,-137],'A6　江戸桜通り地下歩道 →','Edo Sakura-dori public walkway','junction'),
  pin([24,-137],'コレド室町1　B1入口','COREDO Muromachi 1 · B1 entrance','shop'),pin([0,-202],'室町三丁目方面改札','Muromachi 3-chome gate','hall'),
  pin([0,-252],'室町テラス方面','For COREDO Muromachi Terrace','junction'),pin([0,-311],'JR新日本橋駅 →','JR Shin-Nihombashi','junction')],
  elevation:()=>0}
-export const sites:readonly CommerceSite[]=[oazo,coredo,...shinjukuSites]
+// Order matters: entrance(code) returns the first site that lists the code (M08 → Subnade).
+export const sites:readonly CommerceSite[]=[oazo,coredo,...shinjukuSites,westSite]
 export function entrance(code:string|undefined){if(!code)return;for(const site of sites){const end=site.ends.find(e=>e.code===code);if(end)return {site,end}}}
 export const entranceOffset=8.2
 export const atEntrance=(w?:{paid:boolean;positionName:string;u:number;lateral:number})=>!!w&&!w.paid&&w.positionName==='unpaid-concourse'&&Math.abs(w.u-entranceOffset)<1.4&&Math.abs(w.lateral)<1.06

@@ -1,0 +1,28 @@
+import type {CommerceSite,CommerceEnd,Place} from '../commerce/registry.ts'
+import {westPlaza as W} from './west-footprint.ts'
+// Shinjuku west underground: 西口地下広場, 京王モール and the 京王新線口 concourse.
+// SCHEMATIC: the outline joins anchors taken from the repo's OSM atlas (platform-end gates,
+// street exits) and rail.json; widths, the single B1 level and the corridor lines are not
+// surveyed. Topology per ja.wikipedia 新宿駅 / 新宿西口駅 (docs/stations/shinjuku-commerce/connections.md).
+// Odakyu and Keio trains are not in the simulator: their gates are signed places, never boarding.
+const a=W.anchors
+type Localized={zh:string;gateEn:string;gateZh:string}
+const end=(code:string,line:string,name:string,en:string,gate:string,point:number[],facing:number,l:Localized):CommerceEnd=>Object.assign({code,line,name,en,gate,point,facing},l)
+const mark=(at:number[],ja:string,en:string,zh:string,kind:Place['kind']='junction'):Place=>Object.assign({at,ja,en,kind},{zh})
+export const westSite:CommerceSite&{zh:string}={id:'shinjuku-west',title:'新宿駅西口地下広場',en:'Shinjuku West Underground Plaza',zh:'新宿站西口地下廣場',
+ source:'https://ja.wikipedia.org/wiki/新宿駅',floor:W.floor,guide:W.spine,
+ ends:[
+  end('E01','E','新宿西口','Shinjuku-nishiguchi','大江戸線 改札',a.e01,Math.PI,{zh:'新宿西口',gateEn:'Oedo Line gate',gateZh:'大江戶線閘口'}),
+  // Exit-only in this build: the Marunouchi platform's own concourse already enters Subnade.
+  end('M08','M','新宿','Shinjuku','丸ノ内線 西改札',a.m8w,Math.PI/2,{zh:'新宿',gateEn:'Marunouchi Line west gate',gateZh:'丸之內線西側閘口'}),
+  end('S01','S','新宿','Shinjuku','京王新線口改札',a.s01,-Math.PI/2,{zh:'新宿',gateEn:'Keio New Line gate (Shinjuku Line)',gateZh:'京王新線口閘口（新宿線）'}),
+  end('E27','E','新宿','Shinjuku','大江戸線 改札B',a.e27,Math.PI/2,{zh:'新宿',gateEn:'Oedo Line gate B',gateZh:'大江戶線 B 閘口'})],
+ points:[
+  mark([-44,0],'新宿駅西口地下広場','West Underground Plaza','新宿站西口地下廣場','hall'),
+  mark(a.odakyu,'小田急線 西口地下改札','Odakyu west underground gate · no playable Odakyu train','小田急線西口地下閘口（不可搭車）','hall'),
+  mark(a.keio,'京王線 広場口改札（出場専用）','Keio plaza gate · exit only · no playable Keio train','京王線廣場口閘口（僅出站，不可搭車）','hall'),
+  mark([-31,190],'京王モール','Keio Mall · public passage','京王 Mall 公共通道','shop'),
+  mark(a['exit-9'],'出口9・8　西口バスのりば方面','Exits 9 / 8 · west bus terminal','9、8 號出口・西口巴士站','stairs'),
+  mark(a['exit-B17'],'B16・B17　新宿西口駅方面','Exits B16 / B17 · toward Shinjuku-nishiguchi','B16、B17 號出口・往新宿西口站','stairs'),
+  mark([-24,300],'京王新線口・都営線改札方面','Keio New Line / Toei gates','京王新線口・都營線閘口方向')],
+ elevation:()=>0}
