@@ -22,6 +22,7 @@ export function enablePanelKeys(getContext:()=>BindingContext,pausePointer:()=>(
  let items:HTMLElement[]=[], previous:Element|null=null
  function dismiss(){
    if(!dialog)return
+   document.documentElement.classList.remove('key-numbers')
    dialog.close();dialog.remove();dialog=undefined
    if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true})
    previous=null;restore?.();restore=undefined;refresh()
@@ -33,7 +34,9 @@ export function enablePanelKeys(getContext:()=>BindingContext,pausePointer:()=>(
      const act=el.dataset.act??el.dataset.do??'', view=el.dataset.view
      const key=el.dataset.ticketKey||(tc&&el.matches('button:not([data-action])')?'Esc':'')||
         (scope===document.body?rows.find(r=>r.id===(view?'view-'+(['cab','passenger','window','exterior','front'].indexOf(view)+1):act==='chart'&&context!=='drive'?'game-map':act))?.keys.map(keyGlyph).join('/'):'')
+     // Real keys stay on the button; palette numbers only show while the F2 list is open (Gemini QA p14).
      const badge=key||(el.dataset.foot?keyGlyph(el.dataset.foot):'F2·'+numberForIndex(i))
+     if(key||el.dataset.foot)delete el.dataset.keyNumbered;else el.dataset.keyNumbered=''
      if(el.dataset.keyLabel!==badge)el.dataset.keyLabel=badge
      if(el.dataset.keyNumber!==String(i+1))el.dataset.keyNumber=String(i+1)
      if(el.matches('input,select,canvas,[role=slider]')){
@@ -56,7 +59,7 @@ export function enablePanelKeys(getContext:()=>BindingContext,pausePointer:()=>(
  window.addEventListener('resize',refresh);window.addEventListener('focus',refresh);document.addEventListener('focusin',refresh)
  function show(overview:boolean){
    if(dialog){dismiss();return}
-   items=snapshot()
+   items=snapshot();document.documentElement.classList.add('key-numbers')
    const ctx=getContext();previous=document.activeElement;restore=pausePointer()
    const d=dialog=document.createElement('dialog');d.className='control-keyboard';d.id='keyboard-shortcuts'
    d.setAttribute('aria-labelledby','shortcut-title')

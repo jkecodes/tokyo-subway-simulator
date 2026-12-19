@@ -99,6 +99,11 @@ export function search(net:Network,active:Journey){
       e.preventDefault()
       $('button',list)?.click()
     }
+    // A search input eats Escape to clear itself, which kept the dialog open (Gemini QA p14).
+    else if(e.key==='Escape'&&!e.isComposing){
+      e.preventDefault();e.stopPropagation()
+      d('#modal').close()
+    }
   }
   results();field.focus()
 }

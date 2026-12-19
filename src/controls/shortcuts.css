@@ -20,3 +20,8 @@ canvas+.control-field-key{display:none}
 .control-keyboard kbd{font-family:monospace;background:#263e4e;padding:.2em;border-radius:4px;min-width:4em}
 .control-keyboard section>div{padding:.25rem 0;border-bottom:1px solid #304553}
 
+
+/* F2 palette numbers only while the F2 list is open; touch screens show no key badges at all (Gemini QA p14:
+   always-on numbers pushed the phone header off screen and covered route badges, zoom and close buttons). */
+html:not(.key-numbers) [data-key-numbered]::after,html:not(.key-numbers) [data-key-numbered]+.control-field-key{display:none}
+@media (hover:none) and (pointer:coarse){html:not(.key-numbers) [data-key-label]::after,html:not(.key-numbers) .control-field-key{display:none}}
