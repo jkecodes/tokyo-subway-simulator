@@ -1,3 +1,4 @@
+import {sample as toraSample,spine as toraSpine,spurs as toraSpurs,type TransferWalk} from '../toranomon/walk.ts'
 import type {Platform,Course} from '../course.ts'
 import type {PerspectiveCamera} from 'three'
 import {displayCode} from '../identity.ts'
@@ -11,6 +12,7 @@ type Walker={positionName:string;d:number;x:number;upper:boolean;paid:boolean;st
 export interface PositionSource{
   camera:PerspectiveCamera;mode:string;course:Course;viewDistance:number
   sim?:{calls:readonly Platform[]}
+  toranomon?:{camera:PerspectiveCamera;walk:TransferWalk}
   kanda?:{camera:PerspectiveCamera;walk:{sample:(d:number)=>Place;metres:number[];distance:number;length:number;from:string;to:string}}
   walker?:Walker;footStation?:Platform;surface?:Street
   facilities?:{active?:Vertical;view?:{camera:PerspectiveCamera}}
@@ -28,14 +30,20 @@ export function currentMap(s:PositionSource){
   const street=s.mode==='platform'?s.surface:undefined,w=s.mode==='platform'?s.walker:undefined
   const facility=s.mode==='platform'?s.facilities?.active:undefined
   const kanda=s.mode==='platform'?s.kanda:undefined
-  const camera=kanda?.camera??street?.camera??(facility?s.facilities?.view?.camera:undefined)??s.camera,{x,z}=camera.position,q=camera.quaternion
+  const tora=s.mode==='platform'?s.toranomon:undefined
+  const camera=tora?.camera??kanda?.camera??street?.camera??(facility?s.facilities?.view?.camera:undefined)??s.camera,{x,z}=camera.position,q=camera.quaternion
   const dx=-2*(q.x*q.z+q.w*q.y),dz=-(1-2*(q.x*q.x+q.y*q.y)),angle=Math.atan2(dx,-dz)
   const c=s.course,d=s.viewDistance,walk=s.mode==='platform',at=s.footStation??c.nearest(d)
   const path:Place[]=[],marks:Mark[]=[]
   const mark=(station:Platform)=>({ ...c.frame(station.d),name:displayCode(station.stop.code)})
   let caption='',key='',span=walk?110:1900,railAngle:number|undefined
   let geographic=true
-  if(kanda){
+  if(tora){geographic=false;span=125;key=tr('地下乗換模式図','Transfer schematic','地下轉乘示意圖')
+    path.push(...toraSpine);const t=tora.walk
+    marks.push({...toraSample(10),name:displayCode('G07')+' B1'},{...toraSample(460),name:displayCode('H06')+' B2'})
+    for(const [id,v] of Object.entries(toraSpurs))marks.push({...toraSample(v.at),name:id==='business'?'B3':tr('アトリウム','Atrium','中庭')})
+    caption=t.branch?(t.branch==='business'?tr('ビジネスタワー B3 出口','Business Tower · Exit B3','商業大樓 B3 出口'):tr('ステーションアトリウム B2','Station Atrium B2','車站中庭 B2')):tr('歩行中','Walking','步行中')+' · '+Math.round(t.d)+' m'
+  }else if(kanda){
     const w=kanda.walk;span=100;key=tr('神田乗換','Kanda transfer','神田轉乘');path.push(...w.metres.map(d=>w.sample(d)));marks.push({...path[0],name:w.from},{...path.at(-1)!,name:w.to});caption=w.from+' → '+w.to+' · '+Math.round(w.distance)+' / '+Math.round(w.length)+' m'
   }else if(facility && s.facilities?.view){
     // This separate cutaway is *not* in Tokyo map coordinates. Never show a north arrow

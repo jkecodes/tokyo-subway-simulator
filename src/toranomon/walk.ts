@@ -6,14 +6,14 @@ export type Branch='business'|'atrium'
 export type Point={x:number;y:number;z:number}
 export const metroEvidence={route:'https://www.tokyometro.jp/info/files/200514_toranomon_norikaeeki.pdf',g07:'https://www.tokyometro.jp/station/toranomon/yardmap/index_print.html',h06:'https://www.tokyometro.jp/news/images_h/metroNews230621_g15.pdf',exits:'https://www.tokyometro.jp/station/toranomon-hills/yardmap/index_print.html',facility:'https://www.toranomonhills.com/access/train.html'}
 export const gateG=10,gateH=460,end=488
-export const endpoints={G07:{line:'G',name:'虎ノ門',floor:'B1',gate:'西新橋方面改札'},H06:{line:'H',name:'虎ノ門ヒルズ',floor:'B2',gate:'虎ノ門ヒルズ方面改札'}} as const
+export const endpoints={G07:{line:'G',name:'虎ノ門',floor:'B1',gate:'西新橋方面改札'},H06:{line:'H',name:'虎ノ門ヒルズ',floor:'B2',gate:'虎ノ門ヒルズ駅 改札'}} as const
 export const other=(e:End):End=>e==='G07'?'H06':'G07'
 export const endAt=(id:string,code:string):End|undefined=>id==='G07'&&code==='G'?'G07':id==='H06'&&code==='H'?'H06':undefined
 // Simplified bend sequence from operator diagrams. Not longitude/latitude; transfer length is rounded.
 const raw:[[number,number,number],...[number,number,number][]]=[[0,0,0],[0,0,-10],[0,-3.8,-39],[-13,-3.8,-49],[-13,-3.8,-188],[7,-3.8,-209],[7,-3.8,-335],[-63,-3.8,-370],[-88,-3.8,-401],[-105,-3.8,-401]]
 const reach=raw.slice(2).reduce((s,p,i)=>s+Math.hypot(p[0]-raw[i+1][0],p[2]-raw[i+1][2]),0),k=450/reach
 const g=[0,0,-10];const scaled=raw.map((p,i)=>i<2?p:[g[0]+(p[0]-g[0])*k,p[1],g[2]+(p[2]-g[2])*k]);const last=scaled.at(-1)!
-const stations=scaled.map((p,i)=>i===0?0:i===1?gateG:0);for(let i=2;i<stations.length;i++)stations[i]=stations[i-1]+Math.hypot(scaled[i][0]-scaled[i-1][0],scaled[i][2]-scaled[i-1][2]);stations[stations.length-1]=gateH
+const stations:number[]=scaled.map((_,i)=>i===0?0:i===1?gateG:0);for(let i=2;i<stations.length;i++)stations[i]=stations[i-1]+Math.hypot(scaled[i][0]-scaled[i-1][0],scaled[i][2]-scaled[i-1][2]);stations[stations.length-1]=gateH
 scaled.push([last[0]-8,-3.8,last[2]],[last[0]-22,0,last[2]],[last[0]-28,0,last[2]]);stations.push(468,482,end)
 export const spine=scaled.map((p,i)=>({d:stations[i],x:p[0],y:p[1],z:p[2]}))
 export function sample(d:number){d=Math.max(0,Math.min(end,d));const i=Math.min(spine.length-2,Math.max(0,spine.findLastIndex(a=>a.d<=d))),a=spine[i],b=spine[i+1],f=(d-a.d)/(b.d-a.d);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f,yaw:Math.atan2(a.x-b.x,a.z-b.z)}}

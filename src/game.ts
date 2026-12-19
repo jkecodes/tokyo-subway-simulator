@@ -1,3 +1,4 @@
+import {endpoints,type ToranomonLanding} from './toranomon/walk.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
@@ -8,7 +9,7 @@ import type {Mode} from './simulation.ts'
 export interface Host {
   back:()=>void
   chart:(line:Journey['line'],d:number,dir:Journey['dir'])=>void
-  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding)=>void
+  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding|ToranomonLanding)=>void
   help:()=>void
   settings:()=>void
   message:(text:string)=>void
@@ -69,7 +70,7 @@ export class Game {
     this.audioContext=audio;this.audio=new RailAudio(audio,this.plan.line)
     this.game=$('#game')
   }
-  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding){
+  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding|ToranomonLanding){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
@@ -93,7 +94,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('toranomon' in landing?this.world.enterTora(landing.toranomon):'kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -257,6 +258,20 @@ export class Game {
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     const world=this.world,kanda=world.kanda
+    const transfer=world.toranomon
+    if(transfer){
+      const w=transfer.walk
+      if(k==='access-tap')w.tap()
+      if(k==='access-link'){
+        if(w.branch||w.nearby){w.toggleBranch();transfer.look=0}
+        else if(w.platform===w.start){transfer.dispose();world.toranomon=undefined}
+        else if(w.platform&&w.paid){const dest=w.platform,line=this.net[endpoints[dest].line],i=line.stops.findIndex(st=>st.code===dest)
+          const dir=this.game.querySelector<HTMLSelectElement>('[name=tora-direction]')?.value==='-1'?-1:1
+          if(i>=0){this.keys.clear();this.host.restart('ride',stationRun(line,i,dir),{toranomon:dest,at:world.clockNow})}}
+      }
+      if(k.startsWith('access-')||k.startsWith('facility-'))return
+    }
+    if(k==='tora-start'||(k==='access-link'&&world.toraEnd&&!world.walker?.upper)){world.beginTora();return}
     if(kanda&&k.startsWith('access-')){
       if(k==='access-tap')kanda.walk.tap()
       if(k==='access-link'){
