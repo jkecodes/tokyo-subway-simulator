@@ -8,6 +8,7 @@ import {displayCode,drawMark} from './identity.ts'
 import {tr,place,lineName,stationName,serviceType} from './i18n.ts'
 import {branches,isThrough,clamp,destIndex,mix,pointAt,position,smoothstep,type Journey,type Line,type Network,type Stop,type Vehicle,type Dir} from './lines.ts'
 import {serviceStops} from './services.ts'
+import {LabelGroups} from './map-labels.ts'
 
 export type Pick={line:Line;index:number;train?:Vehicle;marker?:StationMarker}
 type Hit=Pick&{x:number;y:number;r:number}
@@ -459,9 +460,12 @@ export class RailMap {
     const sorted=candidates.sort((a,b)=>order(b)-order(a))
     const dotBoxes:Box[]=dots.map(s=>[s.x-5,s.y-5,10,10])
     if(this.labels){
+      const groups=new LabelGroups()
       for(const {line,stop,index,priority,marker} of sorted){
         const {x,y}=this.xy(marker)
         if(!this.inView(x,y,10))continue
+        // One caption per station group (multi-line hubs): the highest-priority marker keeps it.
+        if(groups.taken(stop.name,marker.x,marker.y))continue
         const focus=line===active,big=priority>=10,med=priority>=2
         if(!focus&&z<.037&&!big)continue
         if(!focus&&z<.064&&!med)continue
@@ -484,6 +488,7 @@ export class RailMap {
         const call=this.planned(line,index)
         c.fillStyle=call==='pass'?'#b0bfd1':call?'#ffe19a':big?'#f5f7fa':focus?'#ffdfa0':med?'#cdd6de':'#a3b0bd'
         c.fillText(caption,box[0]+1,box[1]+h/2+.5)
+        groups.add(stop.name,marker.x,marker.y)
         this.texts.push(Object.assign(box,{hit:{line,index,marker}}))
       }
       for(const [name,en,wx,wy] of landmarks){

@@ -30,6 +30,9 @@ export type Feed = {
 
 export const lines = [...'GMHTCYZNFAISE', ...jrCodes, ...tokyuCodes,...privateCodes]
 export const branches = [...lines,'Mb',...throughCodes]
+/** Rows of the "Choose a line" menu, in order (Mb after the second line). scripts/smoke.mjs
+ * counts the menu against this list rather than a hard-coded number. */
+export const lineMenuCodes = () => {const a=[...lines];a.splice(2,0,'Mb');return a}
 export const isToei = (code:string) => ['A','I','S','E'].includes(baseCode(code))
 export const isJr = (code:string) => jrCodes.includes(baseCode(code))
 export const isTokyu = (code:string) => tokyuCodes.includes(baseCode(code))

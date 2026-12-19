@@ -92,8 +92,12 @@ html:lang(en) .loader span{font-size:13px;text-align:center}
   #topbar .brand .identity-notice{border:none;padding:0}
   #topbar .brand img{width:29px;height:29px}
   #topbar #continue{font-size:11px;padding:0 5px}
-  html:lang(en) #line-status .status{font-size:0;gap:0}
-  html:lang(en) #line-status{min-width:15px;min-height:30px;display:flex;justify-content:center;align-items:center}
+  /* Phone English card (QA 390x844): long operator names wrap to two lines instead of being cut
+     ("Toshin Rapic"), and the status keeps its short word next to the dot. */
+  html:lang(en) #choose-line .operator-name{align-items:flex-start;min-width:0}
+  html:lang(en) #choose-line .operator-text{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.15;overflow-wrap:anywhere}
+  html:lang(en) #line-status{flex-shrink:0;min-height:30px;display:flex;justify-content:center;align-items:center}
+  html:lang(en) #line-status .status,html:lang(en) .fictional #line-status .status.disrupted{font-size:9px;gap:3px;white-space:nowrap}
   html:lang(en) .card-heading{padding-right:4px;gap:3px}
 }
 @media (max-width:380px){
@@ -129,6 +133,8 @@ html:lang(en) .loader span{font-size:13px;text-align:center}
   html:lang(en) .operator-name{font-size:9px}
   html:lang(en) .choose strong{font-size:13px}
   html:lang(en) .journey-source{gap:3px}
+  /* Narrowest phones: no room for the word; the dot keeps its aria-label. */
+  html:lang(en) #line-status .status,html:lang(en) .fictional #line-status .status.disrupted{font-size:0;gap:0}
 }
 @media (min-width:740px) and (max-width:975px), (min-width:740px) and (max-height:662px){
   html:lang(en) .choose strong{font-size:13px}

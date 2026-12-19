@@ -24,7 +24,7 @@ export function badge(line:Line, code=line.code, cls=''){
   const label = displayCode(code)
   return `<span role="img" class="badge ${escape(cls)}" data-family="${brandFamily(code)}" aria-label="${escape(label)}">${markSvg(code,line.color)}</span>`
 }
-export const operatorLabel=(code:string)=>`${operatorSvg(code)}${operatorName(code)}`
+export const operatorLabel=(code:string)=>`${operatorSvg(code)}<span class="operator-text">${operatorName(code)}</span>`
 export const identityNotice=()=>`<small>${tr('非公式・個人制作','Unofficial fan project')}</small>`
 export const jstatus=(src?:Feed['lines'][string])=>{
   const kind=!src||src.stale?'unknown':src.status

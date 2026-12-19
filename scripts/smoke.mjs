@@ -2,6 +2,11 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
+// Compare the line menu against the game's own line list (src/lines.ts), never a fixed number.
+const {lineMenuCodes,operatorGroup}=await import('../src/lines.ts')
+const {privateCodes}=await import('../src/private-rail/catalog.ts')
+const menuGroups=['G','A','J','TQ',...privateCodes]
+const menuRows=lineMenuCodes().filter(c=>menuGroups.some(g=>c===g||operatorGroup(c)===g)).length
 const base='http://127.0.0.1:' + Number(process.env.PORT||5287)
 const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:
   existsSync(chromium.executablePath())?{}:{channel:'chrome'})
@@ -27,7 +32,10 @@ try {
   assert.match(await page.locator('#card').innerText(),/青山線/)
   assert.match(await page.locator('#card').innerText(),/AY09/)
   await action('lines')
-  assert.equal(await page.locator('#modal [data-family]').count(),50)
+  // One row button per line, each carrying one route badge (both have data-family).
+  assert.ok(menuRows>0)
+  assert.equal(await page.locator('#modal button[data-family]').count(),menuRows)
+  assert.equal(await page.locator('#modal [data-family]').count(),2*menuRows)
   assert.doesNotMatch(await page.locator('#modal').innerText(),/東京メトロ|都営地下鉄|銀座線|大江戸線/)
   await page.keyboard.press('Escape')
   const language=async code=>{

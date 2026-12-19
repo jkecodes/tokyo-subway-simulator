@@ -12,7 +12,7 @@ import '@fontsource/barlow-condensed/600.css'
 import './style.css'
 import './language.css'
 import {baseCode as hostCodeForStock,throughRoutes} from './through.ts'
-import {lines,operatorGroup,loadNetwork,mainCode,home,jst,terminal,routeName,destName,destIndex,progressAt,type Feed,type Journey,type Vehicle,type Dir,type Line} from './lines.ts'
+import {lines,lineMenuCodes,operatorGroup,loadNetwork,mainCode,home,jst,terminal,routeName,destName,destIndex,progressAt,type Feed,type Journey,type Vehicle,type Dir,type Line} from './lines.ts'
 import {RailMap,type Pick} from './map.ts'
 import {icon,$,all,action,badge,jstatus,prefs,savePrefs,toast,escape,basis,rowText,volumeIcon,clockText,operatorLabel,type Preferences} from './ui.ts'
 import {displayCode,displayLine,displayText} from './identity.ts'
@@ -367,7 +367,7 @@ async function init(){
       case 'collapse':$('#card').hidden=true;$('#expand').hidden=false;$('#geography').classList.add('reduced');map.invalidate();break
       case 'expand':$('#card').hidden=false;$('#expand').hidden=true;$('#geography').classList.remove('reduced');map.invalidate();break
       case 'search':search(net,journey);break
-      case 'lines':modal(tr('路線を選択','Choose a line'),lineList(net,branchesSorted(),line.code,false,true),'lines');break
+      case 'lines':modal(tr('路線を選択','Choose a line'),lineList(net,lineMenuCodes(),line.code,false,true),'lines');break
       case 'board-current':clickStation({line,index:start,marker:graphFor(net).of({line,index:start},dir)});break
       case 'stations':stationDialog(net,journey);break
       case 'directions':directions(journey);break
@@ -404,7 +404,6 @@ async function init(){
       case 'cancel-load':back();break
     }
   }
-  function branchesSorted(){const a=[...lines];a.splice(2,0,'Mb');return a}
   app.addEventListener('click',ev=>{
     const el=ev.target as HTMLElement
     if(el===dlg){const b=dlg.getBoundingClientRect();if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)close();return}
