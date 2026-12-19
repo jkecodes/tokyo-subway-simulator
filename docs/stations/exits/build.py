@@ -86,7 +86,7 @@ for x in research['exits']:
     else:
         added += 1
         r = dict(station=names[st], key=st, stop_codes=' '.join(stations[st]), exit_id=x['exit_id'], exit_name=x.get('exit_name', ''),
-                 lat=x.get('lat', ''), lon=x.get('lon', ''), osm_node='', source=x.get('source', ''),
+                 lat=x.get('lat', ''), lon=x.get('lon', ''), osm_node=str(x.get('osm_node', '')), source=x.get('source', ''),
                  connects_to=x.get('connects_to', ''), connects_detail=x.get('connects_detail', ''),
                  step_free=x.get('step_free', 'unknown'),
                  notes=x.get('notes', 'no OSM node in atlas; position not surveyed'),

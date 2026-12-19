@@ -37,6 +37,12 @@ through-service route codes included.
    the research fields are merged into that atlas row (so it keeps its coordinates). Otherwise the row is added
    with **empty `lat`/`lon`/`osm_node`**: its position has not been surveyed and must not be guessed.
 
+   A research row gets a position only when `research.json` carries `lat`, `lon` and `osm_node` for it, taken from an
+   OSM `railway=subway_entrance` node whose `ref`/`local_ref` (or a name that is only the exit number) equals the
+   Wikipedia exit number, lies within 750 m of the complex and is not nearer another complex (such rows are `high`:
+   Wikipedia and OSM agree). A row that still has no position says why in `notes`, starting with `no coordinates:`
+   (signed JR/private ground-level exits are not `subway_entrance` nodes; or OSM numbers that station's exits differently).
+
 For JR and private ground stations the exit is named as signed (北口, 南口, 中央改札, 公園口 …), with the gate
 in `exit_name`. For subway lines the numbered exit is used (A1, 3, B5 …); where a subway line has no numbered
 exits at that station (銀座線 渋谷), its gates are listed instead.

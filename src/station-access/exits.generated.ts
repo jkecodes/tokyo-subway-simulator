@@ -4,7 +4,7 @@ export type ExitConnection='street'|'building'|'underground_mall'|'station_conco
 export interface ExitRow{station:string;codes:string[];id:string;lat:number;lon:number;connects:ExitConnection;name?:string;osm?:number;detail?:string;stepFree?:boolean;confidence:'high'|'medium'|'low'}
 export interface TransferRow{station:string;from:string[];to:string[];paid:boolean|null;summary?:string;walk?:number;source?:string;confidence:'high'|'medium'|'low'}
 export interface StreetTransferRow extends TransferRow{toStation:string}
-/** Surveyed station exits (2064 rows). An empty id is an OSM entrance node without a ref. */
+/** Surveyed station exits (2070 rows). An empty id is an OSM entrance node without a ref. */
 export const exitRows:ExitRow[]=[
   {"station":"あざみ野","codes":["DT16"],"id":"","lat":35.5684243,"lon":139.5531236,"connects":"street","osm":3920397678,"confidence":"low"},
   {"station":"あざみ野","codes":["DT16"],"id":"","lat":35.5685034,"lon":139.5535754,"connects":"street","osm":6802316529,"confidence":"low"},
@@ -476,6 +476,7 @@ export const exitRows:ExitRow[]=[
   {"station":"大手町","codes":["M18","T09","C11","Z08","I09"],"id":"B3","lat":35.6846681,"lon":139.7669803,"connects":"street","osm":2484696326,"confidence":"medium"},
   {"station":"大手町","codes":["M18","T09","C11","Z08","I09"],"id":"B4","lat":35.683969,"lon":139.7672997,"connects":"street","osm":258770280,"confidence":"medium"},
   {"station":"大手町","codes":["M18","T09","C11","Z08","I09"],"id":"B5","lat":35.6839571,"lon":139.7675662,"connects":"street","osm":2571379251,"confidence":"medium"},
+  {"station":"大手町","codes":["M18","T09","C11","Z08","I09"],"id":"B6","lat":35.6844191,"lon":139.768591,"connects":"street","osm":2571379252,"detail":"呉服橋付近","confidence":"high"},
   {"station":"大手町","codes":["M18","T09","C11","Z08","I09"],"id":"B7","lat":35.6839577,"lon":139.7688122,"connects":"street","osm":2571379253,"detail":"呉服橋; 東京駅日本橋口に隣接","confidence":"low"},
   {"station":"大手町","codes":["M18","T09","C11","Z08","I09"],"id":"C1","lat":35.6876711,"lon":139.7641519,"connects":"street","osm":2484587295,"detail":"神田橋付近","confidence":"low"},
   {"station":"大手町","codes":["M18","T09","C11","Z08","I09"],"id":"C10","lat":35.6856285,"lon":139.7624595,"connects":"street","osm":2484628935,"confidence":"medium"},
@@ -666,6 +667,7 @@ export const exitRows:ExitRow[]=[
   {"station":"戸田","codes":["JA19"],"id":"","lat":35.8178661,"lon":139.6696066,"connects":"street","osm":7040504744,"confidence":"low"},
   {"station":"戸田公園","codes":["JA18"],"id":"","lat":35.8079701,"lon":139.6777508,"connects":"street","osm":7040438847,"confidence":"low"},
   {"station":"戸田公園","codes":["JA18"],"id":"","lat":35.8080186,"lon":139.6783054,"connects":"street","osm":7040438848,"confidence":"low"},
+  {"station":"戸越","codes":["A04"],"id":"A1","lat":35.6139575,"lon":139.716358,"connects":"street","name":"戸越銀座通り方面改札 or 戸越3・4丁目方面改札","osm":3736820790,"detail":"国道1号 (第二京浜) / 戸越銀座商店街 area","confidence":"high"},
   {"station":"戸越公園","codes":["OM03"],"id":"","lat":35.6089283,"lon":139.7180031,"connects":"street","osm":1287848158,"confidence":"low"},
   {"station":"戸越公園","codes":["OM03"],"id":"","lat":35.6087932,"lon":139.7179509,"connects":"street","osm":8208750954,"confidence":"low"},
   {"station":"押上","codes":["Z14","A20"],"id":"","lat":35.710523,"lon":139.8127077,"connects":"street","osm":7487289890,"confidence":"low"},
@@ -1059,6 +1061,7 @@ export const exitRows:ExitRow[]=[
   {"station":"本郷三丁目","codes":["M21","E08"],"id":"4","lat":35.7079048,"lon":139.7611439,"connects":"street","osm":4414246610,"confidence":"medium"},
   {"station":"本郷三丁目","codes":["M21","E08"],"id":"5","lat":35.7072968,"lon":139.7611965,"connects":"street","osm":4414246611,"confidence":"medium"},
   {"station":"本郷台","codes":["JI02"],"id":"","lat":35.3673754,"lon":139.5503271,"connects":"street","osm":6945475264,"confidence":"low"},
+  {"station":"本駒込","codes":["N13"],"id":"1","lat":35.7238674,"lon":139.7536546,"connects":"street","osm":5909738856,"confidence":"high"},
   {"station":"東中野","codes":["E31","JB08"],"id":"A1","lat":35.7064924,"lon":139.6832701,"connects":"street","osm":5109522962,"confidence":"medium"},
   {"station":"東中野","codes":["E31","JB08"],"id":"A2","lat":35.7070607,"lon":139.6828388,"connects":"street","osm":5134105413,"confidence":"medium"},
   {"station":"東中野","codes":["E31","JB08"],"id":"A3","lat":35.706471,"lon":139.6826765,"connects":"street","osm":5134105409,"confidence":"medium"},
@@ -2024,6 +2027,7 @@ export const exitRows:ExitRow[]=[
   {"station":"馬喰町","codes":["JF21"],"id":"C3","lat":35.6952835,"lon":139.7847191,"connects":"street","osm":7939831003,"confidence":"medium"},
   {"station":"馬喰町","codes":["JF21"],"id":"C4","lat":35.695105,"lon":139.7840365,"connects":"street","osm":7939830993,"confidence":"medium"},
   {"station":"馬喰町","codes":["JF21"],"id":"C5","lat":35.6948876,"lon":139.783844,"connects":"street","osm":7939830985,"confidence":"medium"},
+  {"station":"馬込","codes":["A02"],"id":"A1","lat":35.5956997,"lon":139.7116873,"connects":"street","name":"環七通り方面改札","osm":1925187591,"detail":"松原橋交差点 (環七通り×第二京浜) 下","confidence":"high"},
   {"station":"駒沢大学","codes":["DT04"],"id":"","lat":35.6335974,"lon":139.6615992,"connects":"street","osm":7093851118,"confidence":"low"},
   {"station":"駒沢大学","codes":["DT04"],"id":"","lat":35.6333909,"lon":139.6619002,"connects":"street","osm":7093851119,"confidence":"low"},
   {"station":"駒沢大学","codes":["DT04"],"id":"","lat":35.6335989,"lon":139.6614014,"connects":"street","osm":13465512615,"stepFree":true,"confidence":"low"},
@@ -2060,6 +2064,8 @@ export const exitRows:ExitRow[]=[
   {"station":"鴨居","codes":["JH18"],"id":"","lat":35.5107269,"lon":139.5671883,"connects":"street","osm":7573190519,"confidence":"low"},
   {"station":"鶴見","codes":["JK15","JQ01"],"id":"","lat":35.5086798,"lon":139.6758285,"connects":"street","osm":7024601323,"confidence":"low"},
   {"station":"鶴見","codes":["JK15","JQ01"],"id":"","lat":35.5081421,"lon":139.6770404,"connects":"street","osm":7039660678,"confidence":"low"},
+  {"station":"麹町","codes":["Y15"],"id":"1","lat":35.6837921,"lon":139.7380022,"connects":"street","osm":3949450484,"confidence":"high"},
+  {"station":"麹町","codes":["Y15"],"id":"6","lat":35.6866258,"lon":139.7366503,"connects":"street","osm":4416147081,"detail":"旧日本テレビ「マイスタジオ」脇","confidence":"high"},
   {"station":"麻布十番","codes":["N04","E22"],"id":"","lat":35.6567021,"lon":139.7361025,"connects":"street","osm":1145077278,"confidence":"low"},
   {"station":"麻布十番","codes":["N04","E22"],"id":"1","lat":35.6538726,"lon":139.7367436,"connects":"street","osm":11129056351,"confidence":"medium"},
   {"station":"麻布十番","codes":["N04","E22"],"id":"2","lat":35.6538432,"lon":139.7370555,"connects":"street","osm":1145077261,"confidence":"medium"},
