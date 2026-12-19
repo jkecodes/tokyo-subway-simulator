@@ -85,4 +85,6 @@ export const transferEdges:TransferEdge[]=[
   ...links('M','東京','T','大手町','public-passage','https://visit-chiyoda.tokyo/app/spot/detail/323'),
   ...links('JE','東京','Y','有楽町','public-passage','https://www.t-i-forum.co.jp/contact/faq/'),
   ...links('G','銀座','H','東銀座','public-passage','https://ginza6.tokyo/access/'),
+  // JR・日比谷線・つくばエクスプレスの駅はそれぞれ別棟で、乗り換えは改札を出て道路を渡る (ja.wikipedia 南千住駅 駅構造). つくばエクスプレスはこのゲームの路線にない。
+  ...links('H','南千住','JJ','南千住','public-street','https://ja.wikipedia.org/wiki/南千住駅'),
 ]

@@ -24,6 +24,16 @@ export const realignments=[
   ['JS','横浜','戸塚','JO'],
 ]
 
+// [route, station, station, OSM polyline file]: the stretch between the two stations is drawn from OSM instead (the game's
+// own path was a chord). The OSM line (lon/lat, from the first station to the second) joins the two platforms by a smooth
+// curve over BLEND metres at each end, so both stops stay where they are on a straight run. Every distance-keyed record in between (both courses'
+// profile, water, the DEM profile, structure types) is stretched by the change in length and the rest of the route moves
+// along, as a realignment does. 三河島 and 南千住 are then added by `missing` below.
+export const reroutes=[
+  ['JJ','日暮里','北千住','docs/stations/osm-jj-nippori-kitasenju.json'],
+]
+const BLEND=900
+
 // [route, station, donor route, code on this route, previous stop, next stop]
 export const additions=[
   ['JS','西大井','JO','JS16','大崎','武蔵小杉'],
@@ -187,6 +197,61 @@ for(const [code,from,to,donor] of realignments){
     if(st?.[dir]&&ss?.[dir])st[dir]=changes(st[dir],ss[dir],dir)
   }
   done.push(`~ ${code} ${from}–${to} on ${donor}'s tracks (${(delta>=0?'+':'')+delta.toFixed(1)} m)`)
+}
+for(const [code,from,to,file] of reroutes){
+  const line=rail[code],a=line.stops.find(s=>s.name===from),b=line.stops.find(s=>s.name===to),A=a.d,B=b.d
+  const R=6378137*Math.cos(35.68*Math.PI/180),Y0=Math.asinh(Math.tan(35.68*Math.PI/180))
+  const osm=JSON.parse(readFileSync(new URL('../../'+file,import.meta.url))).points_lon_lat
+    .map(([lon,lat])=>[R*(lon-139.75)*Math.PI/180,R*(Y0-Math.asinh(Math.tan(lat*Math.PI/180)))])
+  // Already drawn from OSM: the middle of the OSM line lies on the route's path.
+  const mid=osm[osm.length>>1]
+  if(project(line.path,mid[0],mid[1]).dist<15)continue
+  const cut=(d)=>pointAt(line.path,d),pa=cut(A),pb=cut(B)
+  const cum=[0];for(let i=1;i<osm.length;i++)cum.push(cum[i-1]+Math.hypot(osm[i][0]-osm[i-1][0],osm[i][1]-osm[i-1][1]))
+  const S=cum.at(-1)
+  // Each end leaves the platform along the old path's heading there (a train must stand on a straight run) and bends onto the
+  // OSM line by a cubic Hermite curve; the OSM line itself runs from BLEND metres after the first station to BLEND before the second.
+  const unit=(x,y)=>{const l=Math.hypot(x,y)||1;return [x/l,y/l]}
+  const heading=d=>{const p=cut(d-60),q=cut(d+60);return unit(q.x-p.x,q.y-p.y)}
+  const hermite=(p0,t0,p1,t1)=>{
+    const c=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),n=Math.max(4,Math.ceil(c/30)),out=[]
+    for(let i=0;i<=n;i++){
+      const u=i/n,h00=2*u**3-3*u**2+1,h10=u**3-2*u**2+u,h01=-2*u**3+3*u**2,h11=u**3-u**2
+      out.push([h00*p0[0]+h10*c*t0[0]+h01*p1[0]+h11*c*t1[0],h00*p0[1]+h10*c*t0[1]+h01*p1[1]+h11*c*t1[1]])
+    }
+    return out
+  }
+  const j1=cum.findIndex(c=>c>=BLEND),j2=cum.length-1-[...cum].reverse().findIndex(c=>S-c>=BLEND)
+  const dir=(i)=>unit(osm[i+1][0]-osm[i-1][0],osm[i+1][1]-osm[i-1][1])
+  const warped=[...hermite([pa.x,pa.y],heading(A),osm[j1],dir(j1)).slice(0,-1),...osm.slice(j1,j2+1),
+    ...hermite(osm[j2],dir(j2),[pb.x,pb.y],heading(B)).slice(1)]
+  // Distances along the new stretch.
+  const mids=[];let acc=A,prev=[pa.x,pa.y]
+  for(const p of warped){acc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);prev=p;mids.push([r2(p[0]),r2(p[1]),r2(acc)])}
+  mids[0]=[pa.x,pa.y,A]
+  const B2=r2(acc+Math.hypot(pb.x-prev[0],pb.y-prev[1])),delta=r2(B2-B),k=(B2-A)/(B-A)
+  const L=line.stops.at(-1).d
+  const path=[...line.path.filter(p=>p[2]<A),...mids,...line.path.filter(p=>p[2]>B).map(p=>[p[0],p[1],r2(p[2]+delta)])]
+  line.path=path
+  const length=path.at(-1)[2]
+  // Old distance -> new distance, in direction 0 and in direction 1 (measured from the other end).
+  const f0=d=>d<=A?d:d>=B?r2(d+delta):r2(A+(d-A)*k)
+  const w0=L-B,w1=L-A
+  const f1=e=>e<=w0?e:e>=w1?r2(e+delta):r2(w0+(e-w0)*k)
+  for(const s of line.stops){if(s.d>A&&s.d<B)throw Error(`${code} ${s.name}: own stop inside the rerouted stretch`);s.d=f0(s.d)}
+  // [d, ...] records (knots) and [from, to, ...] spans.
+  const knots=(list,f)=>{list.forEach(r=>{r[0]=f(r[0])});return list}
+  const spans=(list,f)=>{list.forEach(r=>{r[0]=f(r[0]);r[1]=f(r[1])});return list}
+  for(const [dir,track] of courses[code].entries()){
+    const f=dir?f1:f0
+    track.path=dir?path.slice().reverse().map(p=>[p[0],p[1],r2(length-p[2])]):path.map(p=>[...p])
+    knots(track.profile,f);spans(track.water,f);for(const z of track.zones)z[0]=f(z[0])
+    for(const s of track.stops)s.d=f(s.d)
+    const own=infra.routes[code]?.[dir]
+    if(own){knots(own.profile,f);spans(own.water,f);spans(own.truss??[],f)}
+    const st=structures.routes[code]?.[dir];if(st)knots(st,f)
+  }
+  done.push(`~ ${code} ${from}–${to} redrawn from OSM (${(delta>=0?'+':'')+delta.toFixed(1)} m, ${osm.length} points)`)
 }
 for(const [code,name,donor,stopCode,prev,next] of additions){
   const line=rail[code]

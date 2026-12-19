@@ -438,6 +438,8 @@ export const wikiLayouts:Record<string,WikiStop>={
   "JI:JI11:桜木町":{"layout":"island","confidence":"high","faces":2,"tracks":3,"structure":"高架","shared":["JK"]},
   "JI:JI12:横浜":{"layout":"island","confidence":"medium","faces":1,"tracks":2,"structure":"地上","shared":["JK","JH"]},
   "JJ:JJ02:日暮里":{"layout":"island","confidence":"low","faces":1,"tracks":2,"structure":"地上"},
+  "JJ:JJ03:三河島":{"layout":"island","confidence":"high","faces":1,"tracks":2,"structure":"高架"},
+  "JJ:JJ04:南千住":{"layout":"island","confidence":"high","faces":1,"tracks":2,"structure":"高架"},
   "JJ:JJ05:北千住":{"layout":"island+side","confidence":"high","faces":2,"tracks":3,"structure":"地上"},
   "JJ:JJ06:松戸":{"layout":"island","confidence":"high","faces":2,"tracks":3,"structure":"地上","shared":["JL"]},
   "JJ:JJ07:柏":{"layout":"island","confidence":"high","faces":1,"tracks":2,"structure":"地上"},

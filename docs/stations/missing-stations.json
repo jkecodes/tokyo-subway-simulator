@@ -136,6 +136,44 @@
   },
   {
    "route": "JJ",
+   "structure": "高架",
+   "layout": "island",
+   "faces": 1,
+   "tracks": 2,
+   "shared_with": "",
+   "confidence": "high",
+   "name": "三河島",
+   "en": "Mikawashima",
+   "id": "Mikawashima",
+   "code": "JJ03",
+   "kana": "みかわしま",
+   "wiki": "三河島駅",
+   "osm": "https://www.openstreetmap.org/node/240510683",
+   "lat": 35.73334,
+   "lon": 139.77739,
+   "note": "島式1面2線(高架駅); 常磐線(快速)・上野東京ライン"
+  },
+  {
+   "route": "JJ",
+   "structure": "高架",
+   "layout": "island",
+   "faces": 1,
+   "tracks": 2,
+   "shared_with": "",
+   "confidence": "high",
+   "name": "南千住",
+   "en": "Minami-senju",
+   "id": "Minamisenju",
+   "code": "JJ04",
+   "kana": "みなみせんじゅ",
+   "wiki": "南千住駅",
+   "osm": "https://www.openstreetmap.org/node/1314411833",
+   "lat": 35.7333,
+   "lon": 139.79901,
+   "note": "島式1面2線(高架駅・ホームは2階); 日比谷線・つくばエクスプレスの駅は別棟"
+  },
+  {
+   "route": "JJ",
    "name": "天王台",
    "en": "Tennodai",
    "id": "Tennodai",
@@ -1282,20 +1320,5 @@
    "through_of": "JL"
   }
  ],
- "not_added": [
-  {
-   "route": "JJ",
-   "name": "三河島",
-   "code": "JJ03",
-   "osm": "https://www.openstreetmap.org/node/240510683",
-   "reason": "OSM station found (35.73334, 139.77739) but the game's JJ track between 日暮里 and 北千住 is a single straight chord (3.8 km) while the real 常磐線 runs 三河島 → 南千住 (about 5.2 km); the station is 156 m from the drawn track. Adding it needs the JJ path rebuilt from OSM (its ends are also 80-180 m from the 日暮里 / 北千住 platforms), which is a separate change."
-  },
-  {
-   "route": "JJ",
-   "name": "南千住",
-   "code": "JJ04",
-   "osm": "https://www.openstreetmap.org/node/1314411833",
-   "reason": "Same chord: the OSM JR station (35.73330, 139.79901) is 1,083 m from the game's JJ track, so no platform can be put on a track there."
-  }
- ]
+ "not_added": []
 }
