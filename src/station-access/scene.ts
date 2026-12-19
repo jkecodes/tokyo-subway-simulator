@@ -47,6 +47,9 @@ export class AccessScene{
     const eastJR=!!stop&&isMusashiKosugiEastJR(stop)
     const exitRef=stop?portalAt(stop.code,privateCourse.dir):undefined
     const jrExit=eastJR?{ja:'1F 新南改札（横須賀線口）',en:'1F New South Gate',zh:'1F 新南改札（橫須賀線口）'}:undefined
+    // The first decision point is the platform stair mouth, before the player is committed
+    // to the flight. Never put a street name on the reverse sign pointing back to the platform.
+    if(jrExit)placard({...gateExitSign(code),text:jrExit,key:{type:'arrow',arrow:'↓'}},s.d-.48,s.floor+2.24,0,2.35)
     // Three shallow treads bring the landing above the roof slab.
     if(atGrade)floor(-.16,1.2,h);else for(let i=0;i<3;i++)floor(.4*i,.4*(i+1),h-.24+.12*i)
     floor(1.2,flight.exit,h)

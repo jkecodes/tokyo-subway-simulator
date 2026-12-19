@@ -51,7 +51,7 @@ export function showComplex(el:HTMLElement,w:RailWorld){
     const exitEnd=trip.phase==='inside'&&trip.target.kind==='exit'
     const waiting=walk.end&&exitEnd&&!trip.sealed&&!trip.streetReady
     const sealed=walk.end&&exitEnd&&trip.sealed
-    const note=trip.target.kind==='face'&&trip.phase==='inside'?' · '+linkNote(c,trip.origin.slice(2),trip.target.face):tr(' · 通路は模式・出口位置は実測',' · corridors schematic, exit position mapped',' · 通道為示意・出口位置為實測')
+    const note=trip.target.kind==='face'&&trip.phase==='inside'?' · '+linkNote(c,ctl.face!,trip.target.face):tr(' · 通路は模式・出口位置は実測',' · corridors schematic, exit position mapped',' · 通道為示意・出口位置為實測')
     label('#foot-directions',m+' · '+(sealed?tr('この出口は「','This exit leads into ','此出口通往「')+(trip.exit!.detail??trip.exit!.connects)+tr('」に通じています（内部は未実装）。S で戻る','; inside not modelled. Walk back with S','」（內部未實作）。按 S 返回')
       :waiting?tr('地上の地図を読み込み中','Loading the street','載入地面地圖中')
       :arrived?(exitEnd?tr('地上へ（F）','Street level (F)','到地面 (F)'):trip.phase==='return'?tr('到着：F で戻る','Arrived: F to continue','已抵達：按 F 繼續'):tr('到着：F でホームへ','Arrived: F to join platform','已抵達：按 F 走上月台'))
