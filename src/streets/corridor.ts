@@ -8,6 +8,7 @@ import {drape,roadEdges,roadPatches,footprintLevels,type StreetIndex,type Street
 import {UrbanPacks,type UrbanIndex} from './urban.ts'
 import {chooseSkin,gable,polygonArea} from './skin-profile.ts'
 import {StreetSkins} from './skins.ts'
+import {StreetFurniture,furniturePlan,TRACK_KEEP} from './furniture.ts'
 const key=(x:number,z:number)=>x+','+z
 type SiteTile=StreetTile&{p?:[number,number[]][]}
 type SiteData={sites:Record<string,Record<string,SiteTile>>}
@@ -22,6 +23,7 @@ export class StreetCorridor{
  private skyline:Skyline
  private asphalt=ground(0x41474b)
  private skins=new StreetSkins()
+ private furniture=new StreetFurniture();private quality='auto'
  private zones:Record<string,Record<number,number>>={}
  private colours:Record<string,Record<number,number>>={}
  private foot=ground(0xbeb8b0)
@@ -154,6 +156,10 @@ export class StreetCorridor{
     for(const p of cross<0?[u,v,w]:[u,w,v]){tops.push(p.x,top,p.y);roofUV.push((p.x-cx)/8,(p.y-cz)/8);roofKeys.push(key+6);roofPaint.push(...paint)}
    }
   }
+  // Utility poles and street trees (none at low quality); kept clear of the railway and buildings.
+  const level=this.quality==='low'?0:this.quality==='high'?2:1
+  const plan=furniturePlan(data.r,data.b.map(b=>b[1] as number[]),x0,z0,sample,(x,z)=>this.nearTrack(x,z)||this.skyline.clashes(x,z,.8,.8,sample(x,z)??0),level)
+  if(plan.poles.length||plan.trees.length)group.add(this.furniture.build(plan))
   const entry:Entry={group}
   if(walls.length||tops.length){
    const blocks=new T.Group();blocks.name='Surveyed buildings'
@@ -162,9 +168,16 @@ export class StreetCorridor{
   }
   this.scene.add(group);return entry
  }
- private drop(e:Entry){e.group.removeFromParent();e.group.traverse(m=>{if(m instanceof T.Mesh)m.geometry.dispose()})}
+ /** Within TRACK_KEEP (+ opposite track and sample spacing) of the open course centreline. */
+ private nearTrack(x:number,z:number){
+  const i=Math.floor(x/64),j=Math.floor(z/64),r=TRACK_KEEP+5
+  for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const p of this.tracks.get(key(a,b))??[])if((x-p.x)**2+(z-p.z)**2<r*r)return true
+  return false
+ }
+ private drop(e:Entry){e.group.removeFromParent();e.group.traverse(m=>{if(m.userData.shared)(m as T.InstancedMesh).dispose();else if(m instanceof T.Mesh||m instanceof T.LineSegments)m.geometry.dispose()})}
  update(d:number,quality:string,mode:LightMode,streetEye?:{x:number;z:number;node:number}){
   if(this.dead)return
+  if(quality!==this.quality){this.quality=quality;for(const e of this.sectors.values())this.drop(e);this.sectors.clear();this.previous=''}
   if(streetEye&&!this.requested){
     this.requested=true
     void fetch('/data/stations/entrance-blocks-odbl.json').then(r=>r.ok?r.json():null).then(a=>{
@@ -213,5 +226,5 @@ export class StreetCorridor{
   }
  }
  dispose(){this.dead=true;this.packs.dispose();for(const q of this.inflight.values())q.abort();for(const e of this.sectors.values())this.drop(e)
-  this.ready.clear();this.sectors.clear();this.foot.dispose();this.asphalt.dispose();this.skins.dispose()}
+  this.ready.clear();this.sectors.clear();this.foot.dispose();this.asphalt.dispose();this.skins.dispose();this.furniture.dispose()}
 }
