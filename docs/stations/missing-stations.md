@@ -8,7 +8,23 @@ in `courses.json` and levels the track through the platform in `infrastructure/r
 ja.wikipedia 駅構造 section), `exits/exits.csv`, `exits/transfers.csv`, `docs/pa/station-kana.tsv`. Regenerate with `build-layouts.mjs`, `build-exits.mjs`,
 `scripts/pa/build-readings.mjs`. Both scripts are idempotent.
 
-## Sources
+## After changing a route (rail.json): regeneration order (p20–p25)
+
+```
+node scripts/lines/physical-stops.mjs          # reroutes / added stops -> rail.json, courses.json, infrastructure/routes.json, track-structures.json
+node scripts/lines/missing-stops-docs.mjs
+node scripts/stations/build-layouts.mjs
+node scripts/stations/build-exits.mjs
+node scripts/pa/build-readings.mjs
+node scripts/infrastructure/tunnel-cover.mjs
+node scripts/infrastructure/tunnel-over-ground.mjs   # buried track above the ground must stay at 0.15 km
+node scripts/prepare-feed.mjs                  # server/data/stops.json (the Worker's station order) from rail.json
+npm test && npm run build
+```
+
+`prepare-feed.mjs` lists only the routes that have an ODPT live feed (Toei A I S E, Tokyo Metro, the Mb branch); JR, Tokyu, private and through-service routes
+stay out because `/api/live` walks every route in `stops.json`. `tests/feed-stops.test.mjs` fails with this command in its message when `stops.json` is stale.
+
 
 - Names, order and numbers: ja.wikipedia line articles (中央・総武緩行線, 常磐緩行線, 常磐線, 京葉線, 武蔵野線, 総武快速線, 総武本線, 成田線, 宇都宮線, 高崎線,
   外房線, 内房線, 八高線), read 2026-12-19. Coordinates: OSM `railway=station` nodes (ODbL; the node link is in each entry). Platform forms: each station's article.

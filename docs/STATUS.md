@@ -372,3 +372,10 @@ Report format (one row per reproducible result):
 - 修正：`src/commerce/walk.ts` 站在改札端點（`near`，1.9 m 內）時，標題改用該改札名稱；離開改札仍取最近標記點。只影響 HUD 文字，閘門、碰撞、票價都沒動。測試加在 `tests/shinjuku-west.test.mjs`（沒修正前會失敗）。issue #8 未關，留給 Muse 驗收。
 - npm test 762/762、build 成功；**本環境沒有瀏覽器，未實玩**。
 - **待 Muse QA：** E01 → 西口廣場 → JR 西改札、JR 中央西改札，看 HUD 標題；離開改札後標題回到廣場地點；其餘同 p19–p23 待驗項目。
+
+### prepare-feed.mjs 改成讀 rail.json 自動產生 stops.json（branch `claude/p25-feed`，基於 `claude/p24-gate-title@ba41980b4390195f5359aa850dbb684bcb464067`）
+- **確認 stops.json 的用途：** `server/rail.mjs` 匯入它，`server/live.mjs` 對 `Object.keys(stops)` 的每一條線逐一算狀態與預測（用 Metro／都營的運行資訊與時刻表）。所以 stops.json **不能**放 rail.json 的全部 62 條線：JR、東急、私鐵、直通路線沒有即時資料，放進去會讓 `/api/live` 多出一堆無資料的線；全部放進去也會讓 stops.json 從 27,500 bytes 變 126,359 bytes。因此「讀所有路線」解成：讀 rail.json 全部路線，再排除 JR／東急／私鐵／直通（和 `tests/live-worker.test.mjs` 原本的篩選相同），之後 rail.json 新增符合條件的路線會自動進來。
+- 14 條線的總數檢查拿掉；改成針對 A I S E、E 環狀（第 0 與第 28 站相同）、Mb 終點 M06、都營時刻表與站序相容，錯誤訊息指名路線。
+- 產出和 p23 手改的 stops.json byte 相同（27,500 bytes）；toei.json 不變。Worker 前後都是 1,694,769 bytes。
+- 新增 `tests/feed-stops.test.mjs`（stops.json 與 rail.json 站序一致，過期時訊息寫 `node scripts/prepare-feed.mjs`；只有 14 條有 feed 的線；各項檢查會點名路線）。重跑流程寫在 `docs/stations/missing-stations.md`。
+- npm test 765/765、build 成功；dev server 打 `/api/live` 200，14 條線（G M H T C Y Z N F A I S E Mb）都在；測試時段是 JST 凌晨「運轉終了」，所以 trains／estimates 為 0（沒看到實際列車）。
