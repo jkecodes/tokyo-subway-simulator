@@ -1,3 +1,4 @@
+import {installHighSpeedGateBridge} from './fares/high-speed-bridge.ts'
 import {virtualWallet} from './fares/adapter.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
@@ -145,6 +146,7 @@ export class Game {
   }
   private install(){
     const signal=this.abort.signal
+    installHighSpeedGateBridge(window,signal,()=>this.stage==='on'&&this.mode==='ride'&&this.walking)
     const feet=new Map<number,string>()
     this.game.addEventListener('pointerdown',e=>{
       const b=(e.target as HTMLElement).closest<HTMLElement>('[data-foot]')
