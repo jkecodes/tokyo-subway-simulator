@@ -86,3 +86,14 @@ test('issue #8: at the JR west / central-west gates the HUD place names that gat
  // Away from any gate the nearest marked point still names the spot.
  const w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=[-44,0];assert.equal(w.near,undefined);assert.equal(w.place.ja,'新宿駅西口地下広場')
 })
+test('walking back up from a platform reached through a west-plaza JR gate returns to the west plaza, not Subnade',()=>{
+ for(const code of ['JC05','J17','M08']){
+  assert.notEqual(entrance(code).site.id,'shinjuku-west','first listed site is still the east side')
+  const back=entrance(code,'shinjuku-west');assert.equal(back.site.id,'shinjuku-west');assert.equal(back.end.code,code)
+ }
+ assert.equal(entrance('E01','subnade').site.id,'shinjuku-west','an unknown preference falls back to the listed site')
+ const game=readFileSync(new URL('../src/game.ts',import.meta.url),'utf8'),world=readFileSync(new URL('../src/scene/world.ts',import.meta.url),'utf8')
+ assert.match(game,/\{commerce:e\.code,site:w\.site\.id,at:/)
+ assert.match(game,/enterCommerce\(landing\.commerce,landing\.site\)/)
+ assert.match(world,/entrance\(code,home&&home\.code===code\?home\.site:undefined\)/)
+})

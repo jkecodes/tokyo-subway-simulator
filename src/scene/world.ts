@@ -161,12 +161,18 @@ export class RailWorld extends ServiceStage {
   get extraFare(){const at=this.readerLocation();return at&&this.insideFareGate?virtualWallet.adjustmentDue(at):0}
   payExtraFare(){const at=this.readerLocation();if(!at||!this.extraFare)return;const r=virtualWallet.adjust(at);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400)}
   commerce?:CommerceView
-  get commerceEntrance(){return this.onPlatform&&atCommerceEntrance(this.walker)?entrance(this.footStation?.stop.code):undefined}
+  /** The site the player last arrived from by a commerce landing, at that stop only. */
+  private commerceHome?:{code:string;site:string}
+  get commerceEntrance(){
+    const code=this.footStation?.stop.code,home=this.commerceHome
+    return this.onPlatform&&atCommerceEntrance(this.walker)?entrance(code,home&&home.code===code?home.site:undefined):undefined
+  }
   beginCommerce(){const p=this.commerceEntrance;if(!p||this.commerce||!isSiteOpen(p.site,this.clockNow))return false;this.commerce=new CommerceView(p.site,p.end);return true}
   leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined;return true}
-  enterCommerce(code:string){
+  enterCommerce(code:string,site?:string){
     const st=this.sim.current
-    if(code!==st.stop.code||!entrance(code))return false
+    if(code!==st.stop.code||!entrance(code,site))return false
+    this.commerceHome=site?{code,site}:undefined
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:gapAt(this.course,st.d)-st.edge-.21
     const w=this.makeFootWalker(st,st.d,near,near,far)

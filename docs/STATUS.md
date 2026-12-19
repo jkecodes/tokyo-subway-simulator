@@ -380,3 +380,10 @@ Report format (one row per reproducible result):
 - 產出和 p23 手改的 stops.json byte 相同（27,500 bytes）；toei.json 不變。Worker 前後都是 1,694,769 bytes。
 - 新增 `tests/feed-stops.test.mjs`（stops.json 與 rail.json 站序一致，過期時訊息寫 `node scripts/prepare-feed.mjs`；只有 14 條有 feed 的線；各項檢查會點名路線）。重跑流程寫在 `docs/stations/missing-stations.md`。
 - npm test 765/765、build 成功；dev server 打 `/api/live` 200，14 條線（G M H T C Y Z N F A I S E Mb）都在；測試時段是 JST 凌晨「運轉終了」，所以 trains／estimates 為 0（沒看到實際列車）。
+
+### p26：新宿連通道瞬移（branch `claude/p26-shinjuku-return`，基於 `claude/p25-feed@6402fdab29fab327b147f98b783516330a75141d`）
+- JKE 實玩回報：新宿連通道會把人瞬移到別的地方。原因：JC05、J17、M08 同時列在 Subnade（東側）和西口地下廣場；從西口廣場走 JR 西改札／中央西改札／丸ノ內線西改札進站後，再從那個月台上樓按 F，`entrance()` 永遠回第一個列出的 Subnade，人就被搬到約 300 m 外的東側。
+- 修正：commerce landing 帶上出發的 site（`CommerceLanding.site`），`World` 記住「在這一站是從哪個 site 進來的」，同一站上樓時優先回那個 site；別的站或沒有記錄時照舊。`src/commerce/registry.ts`、`src/scene/world.ts`、`src/game.ts`；測試在 `tests/shinjuku-west.test.mjs`。閘門、碰撞、票價都沒動。
+- npm test 766/766、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **已知限制：** 記錄只在同一次遊玩內有效；同一次遊玩中若改搭列車回到同一站，上樓仍會回到上次進來的 site。
+- **待 QA：** 西口廣場 → JR 西改札 → 進站 → 回到月台上樓按 F，應回到 JR 西改札（不是 Subnade）；J17、M08 同樣。從 JR 月台直接上樓（沒走過西口）仍進 Subnade。

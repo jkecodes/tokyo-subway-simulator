@@ -109,7 +109,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('commerce' in landing?this.world.enterCommerce(landing.commerce):'azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):'complex' in landing?this.world.enterComplex(landing.complex):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('commerce' in landing?this.world.enterCommerce(landing.commerce,landing.site):'azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):'complex' in landing?this.world.enterComplex(landing.complex):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -357,7 +357,7 @@ export class Game {
         const w=world.commerce.walk,e=w.near
         if(e&&e!==w.origin){
           const line=this.net[e.line],i=line?.stops.findIndex(stop=>stop.code===e.code)
-          if(i!==undefined&&i>=0){this.clearInput();this.host.restart('ride',stationRun(line,i,i===line.stops.length-1?-1:1),{commerce:e.code,at:world.clockNow})}
+          if(i!==undefined&&i>=0){this.clearInput();this.host.restart('ride',stationRun(line,i,i===line.stops.length-1?-1:1),{commerce:e.code,site:w.site.id,at:world.clockNow})}
         }else world.leaveCommerce()
       }
       return

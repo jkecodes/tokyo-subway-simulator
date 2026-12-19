@@ -4,7 +4,7 @@ import {oazoFloor,oazoGuide} from './oazo-footprint.ts'
 export interface CommerceEnd{code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
 export interface Place{at:number[];ja:string;en:string;kind:'shop'|'junction'|'stairs'|'hall'}
 export interface CommerceSite{jstHours?:readonly [number,number];openAir?:boolean;decorate?:(scene:import('three').Scene)=>()=>void;id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
-export type CommerceLanding={commerce:string;at:number}
+export type CommerceLanding={commerce:string;site?:string;at:number}
 const pin=(at:number[],ja:string,en:string,kind:Place['kind']):Place=>({at,ja,en,kind})
 const portal=(code:string,line:string,name:string,en:string,gate:string,point:number[],facing:number):CommerceEnd=>({code,line,name,en,gate,point,facing})
 const clip=(n:number)=>Math.max(0,Math.min(1,n))
@@ -33,7 +33,15 @@ const coredo:CommerceSite={id:'coredo',title:'コレド室町1',en:'COREDO Murom
  elevation:()=>0}
 // Order matters: entrance(code) returns the first site that lists the code (M08 → Subnade).
 export const sites:readonly CommerceSite[]=[oazo,coredo,...shinjukuSites,westSite]
-export function entrance(code:string|undefined){if(!code)return;for(const site of sites){const end=site.ends.find(e=>e.code===code);if(end)return {site,end}}}
+// `prefer` names the site the player last arrived from at this stop: walking back up from a
+// platform reached through the west plaza's JR gate returns there, not to Subnade (also listed
+// for JC05 / J17 / M08), which would move the player some 300 m across Shinjuku.
+export function entrance(code:string|undefined,prefer?:string){
+ if(!code)return
+ const own=prefer&&sites.find(s=>s.id===prefer),end=own&&own.ends.find(e=>e.code===code)
+ if(own&&end)return {site:own,end}
+ for(const site of sites){const end=site.ends.find(e=>e.code===code);if(end)return {site,end}}
+}
 export const entranceOffset=8.2
 export const atEntrance=(w?:{paid:boolean;positionName:string;u:number;lateral:number})=>!!w&&!w.paid&&w.positionName==='unpaid-concourse'&&Math.abs(w.u-entranceOffset)<1.4&&Math.abs(w.lateral)<1.06
 
