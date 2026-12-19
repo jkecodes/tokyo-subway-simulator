@@ -1,3 +1,4 @@
+import type {ComplexTrip} from '../station-access/complex-trip.ts'
 import {sample as azaSample,length as azaLength,section as azaSection,type PublicWalk} from '../azabudai/walk.ts'
 import {sample as toraSample,spine as toraSpine,spurs as toraSpurs,type TransferWalk} from '../toranomon/walk.ts'
 import type {Platform,Course} from '../course.ts'
@@ -10,7 +11,7 @@ export type Mark=Place&{name:string;short?:string}
 type Street={camera:PerspectiveCamera;walk:{start:string;pts:readonly (readonly [number,number])[];distance:number;length:number}}
 // Optional interfaces allow this independent branch to use station/transfer scenes when installed.
 type Vertical={id:'platform-lift'|'A5-lift'|'A6-escalators';floor:0|1;phase:string;aboard:boolean;car:number;s:number;level:number}
-type Walker={positionName:string;d:number;x:number;upper:boolean;paid:boolean;stair:{d:number;x:number};passageLabel?:string}
+type Walker={positionName:string;d:number;x:number;upper:boolean;paid:boolean;accessEnabled?:boolean;stair:{d:number;x:number;rise?:number};passageLabel?:string}
 export interface PositionSource{
   camera:PerspectiveCamera;mode:string;course:Course;viewDistance:number
   sim?:{calls:readonly Platform[]}
@@ -18,6 +19,7 @@ export interface PositionSource{
   toranomon?:{camera:PerspectiveCamera;walk:TransferWalk}
   kanda?:{camera:PerspectiveCamera;walk:{sample:(d:number)=>Place;metres:number[];distance:number;length:number;from:string;to:string}}
   kamata?:PositionSource['kanda']
+  complexTrip?:ComplexTrip
   walker?:Walker;footStation?:Platform;surface?:Street
   facilities?:{active?:Vertical;view?:{camera:PerspectiveCamera}}
 }
@@ -36,7 +38,8 @@ export function currentMap(s:PositionSource){
   const kanda=s.mode==='platform'?(s.kamata??s.kanda):undefined
   const tora=s.mode==='platform'?s.toranomon:undefined
   const az=s.mode==='platform'?s.azabudai:undefined
-  const camera=az?.camera??tora?.camera??kanda?.camera??street?.camera??(facility?s.facilities?.view?.camera:undefined)??s.camera,{x,z}=camera.position,q=camera.quaternion
+  const complex=s.mode==='platform'?s.complexTrip:undefined
+  const camera=complex?.current.camera??az?.camera??tora?.camera??kanda?.camera??street?.camera??(facility?s.facilities?.view?.camera:undefined)??s.camera,{x,z}=camera.position,q=camera.quaternion
   const dx=-2*(q.x*q.z+q.w*q.y),dz=-(1-2*(q.x*q.x+q.y*q.y)),angle=Math.atan2(dx,-dz)
   const c=s.course,d=s.viewDistance,walk=s.mode==='platform',at=s.footStation??c.nearest(d)
   const path:Place[]=[],marks:Mark[]=[]
@@ -55,6 +58,20 @@ export function currentMap(s:PositionSource){
     caption=t.branch?(t.branch==='business'?tr('ビジネスタワー B3 出口','Business Tower · Exit B3','商業大樓 B3 出口'):tr('ステーションアトリウム B2','Station Atrium B2','車站中庭 B2')):tr('歩行中','Walking','步行中')+' · '+Math.round(t.d)+' m'
   }else if(kanda){
     const w=kanda.walk;span=100;key=s.kamata?tr('蒲田乗換','Kamata transfer','蒲田轉乘'):tr('神田乗換','Kanda transfer','神田轉乘');path.push(...w.metres.map(d=>w.sample(d)));marks.push({...path[0],name:w.from},{...path.at(-1)!,name:w.to});caption=w.from+' → '+w.to+' · '+Math.round(w.distance)+' / '+Math.round(w.length)+' m'
+  }else if(complex){
+    const w=complex.phase==='street'?complex.street?.walk:undefined
+    span=120
+    if(w){
+      key=tr('地上連絡','Street walk','地面步道')
+      for(const [x,z] of w.pts)path.push({x,z})
+      if(path[0]&&complex.exit)marks.push({...path[0],name:complex.exit.label})
+      caption=stationName(at.stop)+' · '+tr('地上（改札外）','Street level · outside gates','地面（非付費區）')+' · '+Math.round(w.distance)+' / '+Math.round(w.length)+' m'
+    }else{
+      geographic=false;key=tr('構内模式図','Station schematic','站內示意圖')
+      const w=complex.phase==='return'?complex.back!.walk:complex.inside.walk
+      path.push(...w.metres.map(d=>w.sample(d)))
+      caption=stationName(at.stop)+' · '+w.floor+' · '+Math.round(w.distance)+' / '+Math.round(w.length)+' m'
+    }
   }else if(facility && s.facilities?.view){
     // This separate cutaway is *not* in Tokyo map coordinates. Never show a north arrow
     // or geographically place its two landings using the previous platform camera.
@@ -78,10 +95,10 @@ export function currentMap(s:PositionSource){
     const zone=w?.positionName??'platform'
     const floor=zones[zone]
     caption=stationName(at.stop)+' · '+(floor?tr(...floor):tr('構内','Station','站內'))
-    if(at.level&&zone==='platform')caption+=' '+at.level
-    if(w&&w.positionName!=='public-passage'){
+    if(at.level&&zone==='platform'&&w?.accessEnabled)caption+=' '+at.level
+    if(w?.accessEnabled&&w.positionName!=='public-passage'){
       // Mark the walker's actual simulated stair foot. Not a surveyed station floor plan.
-      const p=c.place(w.stair.d,w.stair.x);marks.push({...p,name:tr('ホーム階段','Platform stairs','月台樓梯'),short:tr('階段','Stairs','樓梯')})
+      const p=c.place(w.stair.d,w.stair.x);marks.push({...p,name:w.stair.rise!==0?tr('ホーム階段','Platform stairs','月台樓梯'):tr('通路','Passage','通道'),short:w.stair.rise!==0?tr('階段','Stairs','樓梯'):tr('通路','Path','通道')})
     }else if(w?.positionName==='public-passage'&&w.passageLabel)caption+=' · '+w.passageLabel
     if(!w?.upper){
       for(let dist=at.d-at.half;dist<at.d+at.half;dist+=6)path.push(c.frame(dist))

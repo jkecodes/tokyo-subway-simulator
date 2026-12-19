@@ -3,7 +3,7 @@ import type {PassageEdge} from './passages.ts'
 import {passageNodes,passages} from './passages.ts'
 
 const bound=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x))
-export type Stair={d:number;x:number;width:number;floor:number;rise:number;run:number}
+export type Stair={d:number;x:number;width:number;floor:number;rise:number;run:number;enabled?:boolean;exitLanding?:boolean}
 type Apron={minD:number;maxD:number;minX:number;maxX:number}
 export const flight={gate:4.6,branch:8.2,exit:12,steps:18,tread:.29,riser:.16,landing:1.8}
 export const endOfExit=flight.exit+flight.steps*flight.tread+flight.landing
@@ -37,26 +37,29 @@ export class Walker{
   choice=0
   d:number; x:number; readonly apron:Apron; readonly stair:Stair
   constructor(d:number,x:number,apron:Apron,stair:Stair,origin?:string){this.d=d;this.x=x;this.apron=apron;this.stair=stair;if(origin)this.publicTrail=[origin]}
+  get accessEnabled(){return this.stair.enabled!==false}
+  get exitLandingEnabled(){return this.accessEnabled&&this.stair.exitLanding!==false}
+  get upperLimit(){return this.exitLandingEnabled?endOfExit:flight.exit}
   get top(){return this.stair.d+this.stair.run}
   get u(){return this.d-this.top}
   get lateral(){return this.x-this.stair.x}
   get height(){
     const s=this.stair
-    if(!this.upper)return s.floor
+    if(!this.upper||!this.accessEnabled)return s.floor
     if(this.arcadeRoute&&this.inPassage)return s.floor+s.rise+.36
     const landed=s.floor+s.rise*bound((this.d-s.d)/s.run,0,1)
-    if(s.rise<0)return landed
-    return landed+.36*bound(this.u/1.2,0,1)+flight.steps*flight.riser*bound((this.u-flight.exit)/(flight.steps*flight.tread),0,1)
+    if(s.rise<=0)return landed
+    return landed+.36*bound(this.u/1.2,0,1)+(this.exitLandingEnabled?flight.steps*flight.riser*bound((this.u-flight.exit)/(flight.steps*flight.tread),0,1):0)
   }
   get inPassage(){return this.upper&&this.lateral>1.25}
-  get positionName(){return !this.upper?'platform':this.inPassage?'public-passage':this.d<this.top?'platform-stairs':this.paid?'paid-concourse':this.u>=endOfExit-.10?'exit-top':this.u>flight.exit&&this.stair.rise>=0?'exit-stairs':'unpaid-concourse'}
-  get atReader(){return this.upper&&!this.inPassage&&Math.abs(this.u-flight.gate)<=1.55&&Math.abs(this.lateral)<.72}
+  get positionName(){return !this.upper?'platform':this.inPassage?'public-passage':this.d<this.top&&this.stair.rise!==0?'platform-stairs':this.paid?'paid-concourse':this.exitLandingEnabled&&this.u>=endOfExit-.10?'exit-top':this.exitLandingEnabled&&this.u>flight.exit&&this.stair.rise>=0?'exit-stairs':'unpaid-concourse'}
+  get atReader(){return this.accessEnabled&&this.upper&&!this.inPassage&&Math.abs(this.u-flight.gate)<=1.55&&Math.abs(this.lateral)<.72}
   tap(){
     if(!this.atReader)return false
     this.permit=this.paid?1:-1;this.notice='swiped';return true
   }
   get hub(){return this.publicTrail.at(-1)}
-  get options(){return passages.filter(([a,b])=>(a===this.hub&&!this.publicTrail.includes(b))||(b===this.hub&&!this.publicTrail.includes(a))).map(([a,b,e]:PassageEdge)=>({node:a===this.hub?b:a,source:e}))}
+  get options(){return passages.filter(([a,b])=>(this.stair.enabled!==true||(a==='hibiya-arcade'&&b==='ginza-unpaid'))&&((a===this.hub&&!this.publicTrail.includes(b))||(b===this.hub&&!this.publicTrail.includes(a)))).map(([a,b,e]:PassageEdge)=>({node:a===this.hub?b:a,source:e}))}
   get intersection(){return 1.24+(this.publicTrail.length-1)*passageLength}
   get arcadeRoute(){return this.publicTrail[0]==='ginza-unpaid'&&usesArcade(this.publicTrail,this.destination)}
   get nearJunction(){if(this.arcadeRoute&&this.publicTrail.length===1&&this.inPassage)return false
@@ -73,6 +76,7 @@ export class Walker{
     const s=this.stair,a=this.apron,r=s.width/2-.19
     const previousD=this.d,previousX=this.x
     let d=this.d+along,x=this.x+across
+    if(!this.accessEnabled){this.d=bound(d,a.minD,a.maxD);this.x=bound(x,a.minX,a.maxX);return}
     if(!this.upper){
       d=bound(d,a.minD,a.maxD);x=bound(x,a.minX,a.maxX)
       if(d>=s.d&&d<=this.top+.1&&Math.abs(x-s.x)<s.width/2+.12){
@@ -109,7 +113,7 @@ export class Walker{
     if(this.paid&&u>=flight.gate){if(this.permit===1&&(!this.onCross||this.onCross(false))){this.paid=false;this.permit=0}else{u=flight.gate-.025;this.permit=0;this.notice='tap'}}
     if(!this.paid&&u<flight.gate){if(this.permit===-1&&(!this.onCross||this.onCross(true))){this.paid=true;this.permit=0}else{u=flight.gate+.025;this.permit=0;this.notice='tap'}}
     if(Math.abs(u-flight.gate)>1.7)this.permit=0
-    if(u>=endOfExit){u=endOfExit;this.notice='top'}
+    if(u>=this.upperLimit){u=this.upperLimit;this.notice='top'}
     this.d=this.top+u;this.x=s.x+lat
   }
 }

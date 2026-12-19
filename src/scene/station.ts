@@ -149,7 +149,7 @@ export class Station {
   }
   private installVendors(){
     const p=this.placement,st=this.st,spec=stationStairSpec(this.c,st),opening=stairOpening(spec)
-    p.reserve('stair',{d0:opening.a-1.65,d1:opening.z+1.4,x0:opening.left-.55,x1:opening.right+.55})
+    if(spec.enabled&&spec.rise!==0)p.reserve('stair',{d0:opening.a-1.65,d1:opening.z+1.4,x0:opening.left-.55,x1:opening.right+.55})
     // Keep the continuous platform-edge walking strip clear, including islands without screen doors.
     const e=this.side*this.edge
     p.reserve('edge',{d0:this.a,d1:this.z,x0:Math.min(e,e+this.side*1.28),x1:Math.max(e,e+this.side*1.28)})
@@ -529,11 +529,11 @@ export class Station {
       const guide=this.wall+1.45
       this.placement.reserve('edge',{d0:this.a,d1:this.z,x0:guide-.30,x1:guide+.30})
     }
-    const o=stairOpening(spec);this.placement.reserve('stair',{d0:o.a-1.65,d1:o.z+1.4,x0:o.left-.55,x1:o.right+.55})
+    const o=stairOpening(spec);if(spec.enabled&&spec.rise!==0)this.placement.reserve('stair',{d0:o.a-1.65,d1:o.z+1.4,x0:o.left-.55,x1:o.right+.55})
     const radius=tochomae?.39:.274+(theme===3?.07:0),stairKeep=this.stairKeep(spec)
     for(let i=0;i<count*2+1;i++){
       const d=start+i*6.2
-      const nearStair=d>stairs-1.5&&d<stairs+10.4
+      const nearStair=spec.enabled&&spec.rise!==0&&d>stairs-1.5&&d<stairs+10.4
       const far=s<0?gap-column:gap-e-2.5
       for(const x of this.shibuya?[]:this.stacked?[column]:[column,far]){
         if(s>0&&Math.abs(x-column)<1&&x!==column)continue
@@ -637,6 +637,7 @@ export class Station {
   }
   /** The flight with its side walls, and the 1.5 m landing in front of its platform end. */
   private stairKeep(spec:ReturnType<typeof stationStairSpec>):Bounds[]{
+    if(!spec.enabled||spec.rise===0)return []
     const hw=spec.width/2
     return [{d0:spec.d,d1:spec.d+spec.run,x0:spec.x-hw-.11,x1:spec.x+hw+.11},{d0:spec.d-1.5,d1:spec.d,x0:spec.x-hw,x1:spec.x+hw}]
   }
@@ -644,7 +645,8 @@ export class Station {
   private freeFloor(b:Bounds,spec:ReturnType<typeof stationStairSpec>){
     return !this.stairKeep(spec).some(k=>intersects(k,b))&&!this.placement.solids.some(k=>intersects(k,b))
   }
-  private stairs({d,x,width,count,stepRise,stepRun}:ReturnType<typeof stationStairSpec>){
+  private stairs({d,x,width,count,stepRise,stepRun,enabled}:ReturnType<typeof stationStairSpec>){
+    if(!enabled||count===0)return
     const {batch:b,floor:f,y}=this
     if(stepRise<0){
       for(let j=0;j<count;j++){

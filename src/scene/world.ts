@@ -48,13 +48,13 @@ import {reflectedLight} from './reflected-light.ts'
 import {Rivers} from './rivers.ts'
 
 import {stationStairSpec,platformGap} from '../station-access/geometry.ts'
-import {doorAt,openAt,passageStart,Walker} from '../station-access/walker.ts'
+import {gateProfile} from '../station-access/profiles.ts'
+import {doorAt,openAt,Walker} from '../station-access/walker.ts'
 import {portalAt,streetPortals,type StreetData,type StreetEnd} from '../surface-transfer/corridor.ts'
 import {StreetScene} from '../surface-transfer/streetscape.ts'
 import {AccessScene} from '../station-access/scene.ts'
 import {FacilityControl} from '../station-facilities/controller.ts'
 import {FareWallet,destination,icFare} from '../station-access/fares.ts'
-import {baseCode} from '../through.ts'
 import {ComplexControl} from '../station-access/complex-control.ts'
 import type {ComplexTarget} from '../station-access/complex-trip.ts'
 import {groundOf} from '../station-access/exit-street.ts'
@@ -99,7 +99,8 @@ export class RailWorld {
   get exteriorPreview(){return !!this.preview}
   get verifiableEntrance(){
     const st=this.footStation
-    if(!this.onPlatform||!st||this.walker?.positionName!=='exit-top'||this.walker.paid||st.ground===undefined)return
+    const w=this.walker
+    if(!this.onPlatform||!st||!w?.accessEnabled||!w.upper||w.paid||w.u<w.upperLimit-.12||st.ground===undefined)return
     return this.entrance?.site
   }
   toggleExteriorView(){
@@ -359,7 +360,7 @@ export class RailWorld {
   surface?:StreetScene
   streetState:'idle'|'loading'|'ready'|'unavailable'='idle'
   private streetData?:StreetData
-  get streetPortal(){return this.footStation&&portalAt(this.footStation.stop.code,this.course.dir)}
+  get streetPortal(){return this.footStation&&gateProfile(this.footStation.stop)?.street==='kuramae'&&portalAt(this.footStation.stop.code,this.course.dir)}
   private async prepareStreet(){
     if(!this.streetPortal||this.streetState==='loading'||this.streetData)return
     this.streetState='loading'
@@ -625,16 +626,19 @@ export class RailWorld {
     const face=this.kandaFace;if(face)this.kandaD=landingD(c,st,face)
     const sface=this.shibuyaFace;if(sface)this.shibuyaD=shibuyaLanding(c,st,sface)
     this.fares.open=false
-    const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),this.toraEnd?undefined:passageStart(st.stop.name,baseCode(c.line.code)))
-    this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop,this.day,st);this.accessScene.update(w)
-    w.onCross=enter=>this.crossGate(enter);this.ticketBank?.dispose();this.ticketBank=new TicketBank(this.scene,c,st,w)
+    const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),st.stop.name==='銀座'&&st.stop.code==='G09'?'ginza-unpaid':undefined)
+    this.accessScene?.dispose()
+    this.accessScene=w.accessEnabled?new AccessScene(c,this.kit,this.scene,w,st.stop,this.day,st):undefined
+    this.accessScene?.update(w)
+    w.onCross=enter=>this.crossGate(enter)
+    this.ticketBank?.dispose();this.ticketBank=w.accessEnabled?new TicketBank(this.scene,c,st,w):undefined
     void this.prepareStreet();void this.complexes.prepare(this.net,c,st);return w
   }
   /** Enter only the destination's public stair landing after walking its full street approach.
    * Never spawn the player on a train or past a gate. */
   enterLanding(portal:StreetEnd){
     const st=this.sim.current
-    if(portalAt(st.stop.code,this.course.dir)!==portal)return false
+    if(gateProfile(st.stop)?.street!=='kuramae'||portalAt(st.stop.code,this.course.dir)!==portal)return false
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:platformGap(this.course,st)-st.edge-.21
     const w=this.makeFootWalker(st,st.d,near,near,far)

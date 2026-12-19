@@ -81,7 +81,7 @@ test('the walker\'s concourse, gate lane and exit stair: nothing drawn inside th
   console.warn=()=>{}
   try{
     const r=await L.auditAccess()
-    assert.ok(r.runs>=2200,`${r.runs}`)
+    assert.ok(r.runs>=22&&r.runs+r.platformOnly>=2200,`${r.runs} modeled + ${r.platformOnly} platform-only`)
     assert.deepEqual(show(r.findings),[],`${r.findings.length} problems`)
   }finally{console.warn=silence}
 })

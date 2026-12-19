@@ -337,7 +337,7 @@ try{
       }
       await move('KeyA',(w.x-w.stair.x)/2.35);w=await snap();assert.equal(w.zone,'unpaid-concourse')
     }else assert(left||kanda,'Ginza should have a verified unpaid link')
-    await go(w.top+22);w=await snap();assert.equal(w.zone,'exit-top');const limit=w.d;await move('KeyW',2);assert.equal((await snap()).d,limit)
+    await go(w.top+22);w=await snap();assert.equal(w.zone,w.stair.exitLanding===false?'unpaid-concourse':'exit-top');const limit=w.d;await move('KeyW',2);assert.equal((await snap()).d,limit)
     await capture('exit-landing')
     if(process.argv.includes('--entrance-preview')){
       const ex=page.locator('[data-act=access-exterior]')

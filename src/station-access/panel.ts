@@ -1,3 +1,4 @@
+import {gateProfile,floorName} from './profiles.ts'
 import {ends,other,length,section} from '../azabudai/walk.ts'
 import {toraControls,showTora} from '../toranomon/panel.ts'
 import {kamataControls,showKamata} from '../kamata/panel.ts'
@@ -83,11 +84,16 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const diff=w?w.stair.d-w.d:0,dx=w?w.stair.x-w.x:0
   let hint=tr('開いたドアに向かって歩く（WASD）','Walk through the open doorway (WASD)')
   if(w){
-    if(!w.upper)hint=tr('階段入口：','Stair foot: ')+(diff>=0?'↑':'↓')+Math.abs(diff).toFixed(1)+' m · '+(dx>=0?'→':'←')+Math.abs(dx).toFixed(1)+' m '+tr('（進行方向基準）','(relative to track)')
+    if(!w.accessEnabled)hint=world.shibuyaFace||world.kandaFace||world.kamataFace||world.toraEnd
+      ?tr('案内された経路のみ歩けます。','Use the modeled route shown here; other concourse paths are unavailable.','可走畫面列出的路線；其他月台通道尚未建模。')
+      :tr('このホームの改札・出口は未実装です。待つか、開いたドアから乗車できます。','Gates and exits are not modeled for this platform. You can wait or board through an open door.','這個月台的閘門與出口尚未建模。可在月台候車，或從開啟的車門上車。')
+    else if(!w.upper)hint=(w.stair.rise<0?tr('下り階段入口：','Downstairs entrance: ','下樓處：'):w.stair.rise>0?tr('上り階段入口：','Upstairs entrance: ','上樓處：'):tr('通路入口：','Passage entrance: ','通道入口：'))+(diff>=0?'↑':'↓')+Math.abs(diff).toFixed(1)+' m · '+(dx>=0?'→':'←')+Math.abs(dx).toFixed(1)+' m '+tr('（進行方向基準）','(relative to track)')
     else if(w.nearJunction||w.inPassage)hint=(w.hub?passageName(w.hub):'')+(w.destination?' → '+passageName(w.destination):'')+tr('（模式通路・来た道を戻れます）',' · schematic; retrace to return')
     else if(w.positionName==='exit-top')hint=tr('ここから先の地上は未実装です。振り返って戻れます。','Street ends here. Turn around to return.')
     else hint=w.atReader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · cross now'):tr('入出場とも IC タッチ（X）が必要','Tap X before crossing in either direction')):tr('階段と改札に沿って進んでください','Follow the stairs and fare gate')
   }
+  const modeled=st&&gateProfile(st.stop)
+  if(w?.accessEnabled&&modeled&&w.positionName==='platform')hint+=' · '+(modeled.gate===null?'':floorName(modeled.gate)+' ')+tr(modeled.name.ja,modeled.name.en,modeled.name.zh)
   if(w&&!w.upper&&w.paid){
     const r=world.upcoming
     if(r&&!world.timedRun){
@@ -97,7 +103,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   }
   // Operator-styled exit / transfer chip. An exit number only where this stair's street walk is
   // verified (Kuramae); a documented entrance view is NOT evidence of where the stair leads.
-  showSign(sign,world.exteriorPreview||!st?undefined:hudSign(zone,st.stop,world.streetPortal||undefined,isEnglish()))
+  showSign(sign,world.exteriorPreview||!st||w?.accessEnabled===false?undefined:hudSign(zone,st.stop,world.streetPortal||undefined,isEnglish()))
   if(site)hint=tr('確認済みの出口外観・周辺（徒歩移動ではありません）','Documented entrance view, not a walking link','已核對的出口外觀，非步行連通道')+' · © OpenStreetMap contributors · ODbL'
   const facilities=facilityDirections(world)
   const held=fares.ticket??fares.riding
@@ -138,7 +144,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
     label('#foot-directions',tr('実測経路の地上ビューへ切替：','Open mapped street walk: ')+p+' → '+streetPortals[p].target)
     link.hidden=false;link.disabled=world.streetState!=='ready';link.textContent=world.streetState==='unavailable'?tr('地図データなし','Street data unavailable'):tr('地上を歩く（F）','Walk the street (F)');return
   }
-  link.hidden=!w?.nearJunction||w.options.length<2;link.textContent=tr('通路を選ぶ（F）','Select passage (F)')
+  link.hidden=!w?.accessEnabled||!w.nearJunction||w.options.length<2;link.textContent=tr('通路を選ぶ（F）','Select passage (F)')
 }
 
 const escapeHtml=(t:string)=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

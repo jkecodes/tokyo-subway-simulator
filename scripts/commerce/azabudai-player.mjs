@@ -2,15 +2,17 @@ import {followFares,checkFares} from '../commerce/fare-probe.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
+import {basename,resolve} from 'node:path'
 // Use the live menu, production game keyboard and real WebGL materials. Only frame
 // cadence and simulated time are controlled; no writes to player, ticket or train state.
 const from=process.argv[2]||'H05',to=from==='H05'?'N05':'H05'
 assert.ok(['H05','N05'].includes(from))
-const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2']})
+const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--renderer-process-limit=2','--js-flags=--max-old-space-size=768']})
 try{
- const page=await browser.newPage({viewport:{width:750,height:460},locale:'en-US'}),errors=[]
+ const page=await browser.newPage({viewport:process.env.WALK_TEXTURE_DIR?{width:610,height:400}:{width:750,height:460},locale:'en-US'}),errors=[]
  await followFares(page);page.setDefaultTimeout(150000);page.on('pageerror',e=>{console.error('Page error',e.message);errors.push(e.message)})
  await page.addInitScript(()=>{localStorage.setItem('ts:prefs:v1',JSON.stringify({quality:'low',muted:true}));localStorage.setItem('ts:language:v1','en');Date.now=()=>Date.parse('2026-12-18T09:17:00+09:00')})
+ if(process.env.WALK_TEXTURE_DIR)await page.route('**/materials/*.jpg',r=>r.fulfill({path:resolve(process.env.WALK_TEXTURE_DIR,basename(new URL(r.request().url()).pathname)),contentType:'image/jpeg'}))
  await page.route('**/api/live*',r=>r.fulfill({status:503,body:'{}'}))
  await page.route(/\/src\/game\.ts(\?|$)/,async r=>{
   const res=await r.fetch();await r.fulfill({response:res,body:await res.text()+`
@@ -69,6 +71,12 @@ try{
  for(let i=0;i<6;i++)await move('KeyW',30)
  near((await state()).at,700);await capture('destination-portal')
  await page.keyboard.press('KeyF')
+ // The screenshot runner retains the previous Game with its read-only instrumentation.
+ // Release only those references during the real scene switch on low-memory hosts.
+ if(process.env.WALK_TEXTURE_DIR){
+   await page.evaluate(origin=>{if(window.__ride?.sim.current.stop.code===origin){window.__ride=undefined;window.__step=undefined}},from)
+   const cdp=await page.context().newCDPSession(page);await cdp.send('HeapProfiler.collectGarbage');await cdp.detach()
+ }
  await page.waitForFunction(c=>window.__ride?.sim.current.stop.code===c&&window.__ride?.world.onPlatform,to,{timeout:240000})
  w=await state();assert.equal(w.st,to);assert.equal(w.paid,false);assert.equal(w.zone,'unpaid-concourse')
  await go(w.top+3);assert.equal((await state()).paid,false);near((await state()).d,w.top+4.625)

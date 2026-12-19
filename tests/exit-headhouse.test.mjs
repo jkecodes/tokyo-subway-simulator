@@ -267,37 +267,28 @@ test('tunnel boxes near exits stay under the terrain',()=>{
   assert.deepEqual([...over].sort(),[],[...over].join(' '))
 })
 
-test('in-station walker: the exit landing looks up a stair that reaches street level under a headhouse, with the sky beyond',async()=>{
+test('station gate geometry never builds an unprofiled room or a detached headhouse over a gate-only route',async()=>{
   const {AccessScene}=await import('../src/station-access/scene.ts')
-  const {Walker,endOfExit}=await import('../src/station-access/walker.ts')
+  const {Walker}=await import('../src/station-access/walker.ts')
   const {stationStairSpec}=await import('../src/station-access/geometry.ts')
   const made=new Map()
   const kit=new Proxy({tile:1,has:()=>false,sign(){},material(key){let m=made.get(key);if(!m){m=new T.MeshBasicMaterial();m.name=key;made.set(key,m)}return m},ownSign(){},releaseSign(){},dropSign(){}},{get(t,k){return k in t?t[k]:()=>{}}})
-  const seen={}
-  for(const [code,name] of [['G','銀座'],['A','浅草'],['M','銀座'],['Z','九段下'],['JY','上野']]){
-    const c=byKey.get(code+1),st=c?.stations.find(s=>s.stop.name===name);if(!st)continue
-    const s=stationStairSpec(c,st),w=new Walker(st.d,s.x,{minD:st.d-st.half,maxD:st.d+st.half,minX:-6,maxX:6},s)
-    const scene=new T.Scene(),a=new AccessScene(c,kit,scene,w,st.stop,'day',st)
-    const top=scene.children.find(o=>o.isGroup&&o.children.some(q=>q.isSpotLight)),landingY=c.place(w.top+endOfExit,s.x,0).y
-    const street=st.ground??c.surfaceLevel(w.top+endOfExit)
-    if(street<landingY+s.floor+s.rise-2){assert.equal(top,undefined,`${name} ${code}: elevated landing keeps its boundary`);a.dispose();continue}
-    assert.ok(top,`${name} ${code}: exit top drawn`)
-    const spot=top.children.find(q=>q.isSpotLight);assert.ok(spot.intensity>0&&spot.target.position.y<spot.position.y,'light falls down the stair')
-    let dome;top.traverse(o=>{if(o.isMesh&&o.material.side===T.BackSide)dome=o})
-    if(!dome){seen[name+code+' (at grade)']='sky';a.dispose();continue}
-    // The opening is at street level: the station's ground, or at most 16 m above the landing.
-    const landing=w.top+endOfExit,ground=st.ground??c.surfaceLevel(landing)
-    w.upper=true;w.paid=false;w.d=landing;w.x=s.x
-    const p=c.place(landing,s.x,w.height+1.55),from=new T.Vector3(p.x,p.y,p.z),opening=dome.position.y+.5
-    assert.ok(opening<=ground+.6&&(opening>=ground-.6||opening>=from.y+12),`${name} ${code}: opening at ${opening.toFixed(1)}, street ${ground.toFixed(1)}`)
-    // From the landing, the ray up the stair reaches the sky (no wall, slab or headhouse part in the way).
-    const objects=[];scene.traverse(o=>{if(o.isMesh)objects.push(o)})
-    // Aim at the middle of the doorway, 1.6 m above the street: the ray goes on into the sky.
-    const to=new T.Vector3(dome.position.x,opening+1.6,dome.position.z),rc=new T.Raycaster(from,to.clone().sub(from).normalize(),.3,300)
-    const hit=rc.intersectObjects(objects,false).find(h=>!h.object.material.transparent&&h.object.name!=='glass')
-    seen[name+code]=!hit||hit.object.material.side===T.BackSide?'sky':(hit.object.material.name||hit.object.geometry.type)+' y='+hit.point.y.toFixed(1)+' eye '+from.y.toFixed(1)+' at '+hit.distance.toFixed(1)+' of '+from.distanceTo(to).toFixed(1)
-    a.dispose();assert.equal(scene.children.includes(top),false,'disposed with the scene')
+  const make=(code,name,dir=1)=>{
+    const c=byKey.get(code+dir),st=c.stations.find(s=>s.stop.name===name),s=stationStairSpec(c,st)
+    return {c,st,w:new Walker(st.d,s.x,{minD:st.d-st.half,maxD:st.d+st.half,minX:-6,maxX:6},s)}
   }
-  for(const [k,v] of Object.entries(seen))assert.equal(v,'sky',`${k}: the view up the stair is blocked by ${v}`)
-  assert.ok(Object.keys(seen).filter(k=>!k.includes('at grade')).length>=3,Object.keys(seen).join(' '))
+  const empty=make('A','浅草'),platformScene=new T.Scene()
+  assert.throws(()=>new AccessScene(empty.c,kit,platformScene,empty.w,empty.st.stop,'day',empty.st),/no modeled/i)
+  assert.equal(platformScene.children.length,0)
+  const gate=make('G','銀座'),gateScene=new T.Scene(),a=new AccessScene(gate.c,kit,gateScene,gate.w,gate.st.stop,'day',gate.st)
+  assert.ok(gateScene.children.length)
+  assert.equal(gate.w.exitLandingEnabled,false)
+  assert.equal(gateScene.children.some(o=>o.isGroup&&o.children.some(q=>q.isSpotLight)),false)
+  a.dispose()
+  const portal=make('E','蔵前'),portalScene=new T.Scene(),b=new AccessScene(portal.c,kit,portalScene,portal.w,portal.st.stop,'day',portal.st)
+  assert.equal(portal.w.exitLandingEnabled,true)
+  const top=portalScene.children.find(o=>o.isGroup&&o.children.some(q=>q.isSpotLight))
+  assert.ok(top,'mapped A6 route retains its lit station-side landing')
+  const spot=top.children.find(q=>q.isSpotLight);assert.ok(spot.intensity>0&&spot.target.position.y<spot.position.y)
+  b.dispose();assert.equal(portalScene.children.includes(top),false)
 })

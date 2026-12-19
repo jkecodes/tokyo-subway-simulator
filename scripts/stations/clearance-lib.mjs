@@ -142,6 +142,7 @@ export function decks(m){
 }
 export function stairZones(m){
   const {spec}=m,hw=spec.width/2
+  if(spec.enabled===false){const nowhere={d0:Infinity,d1:Infinity,x0:Infinity,x1:Infinity};return {flight:nowhere,landing:nowhere}}
   return {
     flight:{d0:spec.d,d1:spec.d+spec.run,x0:spec.x-hw-.11,x1:spec.x+hw+.11},
     landing:{d0:spec.d-LIMITS.landing,d1:spec.d,x0:spec.x-hw,x1:spec.x+hw}
@@ -196,6 +197,7 @@ export function furnitureFindings(m){
  * clear volume: above each tread and over the landing, up to LIMITS.headroom. */
 export function stairVolumeFindings(m){
   const out=[],{spec,floor:f}=m,hw=spec.width/2-.12
+  if(spec.enabled===false||spec.rise===0)return out
   const tread=d=>f+spec.rise*Math.max(0,Math.min(1,(d-spec.d)/spec.run))
   for(const p of m.prims){
     if(p.tag==='stairs'&&p.y0<f+1)continue // its own treads, risers, side walls and handrails
@@ -415,16 +417,17 @@ export async function auditWalks({filter,limit=Infinity}={}){
  * Radius 0.1 m: the walker is a camera point and its own clamps are the collision (unchanged). */
 export async function auditAccess({filter}={}){
   const {AccessScene}=await import(new URL('src/station-access/scene.ts',root).href)
-  const {Walker,flight,endOfExit}=await import(new URL('src/station-access/walker.ts',root).href)
-  const findings=[];let runs=0
+  const {Walker,flight}=await import(new URL('src/station-access/walker.ts',root).href)
+  const findings=[];let runs=0,platformOnly=0
   for(const c of courses)for(const st of c.stations){
     if(filter&&!filter(c,st))continue
-    const s=stationStairSpec(c,st),w=new Walker(st.d,s.x,{minD:st.d-st.half,maxD:st.d+st.half,minX:-6,maxX:6},s)
+    const s=stationStairSpec(c,st);if(!s.enabled){platformOnly++;continue}
+    const w=new Walker(st.d,s.x,{minD:st.d-st.half,maxD:st.d+st.half,minX:-6,maxX:6},s)
     const prims=[];sink=prims;tag='access'
     let a;try{a=new AccessScene(c,kit,new T.Scene(),w,st.stop,'day',st)}finally{sink=null}
     a.dispose();runs++
     const m={c,st},seen=new Set()
-    for(let u=.05;u<=endOfExit-.05;u+=.1){
+    for(let u=.05;u<=w.upperLimit-.05;u+=.1){
       const gate=Math.abs(u-flight.gate)<.88,lim=gate?.47:.99
       for(let lat=-lim;lat<=lim+1e-9;lat+=lim/5){
         w.upper=true;w.d=w.top+u;w.x=s.x+lat
@@ -441,7 +444,7 @@ export async function auditAccess({filter}={}){
       }
     }
   }
-  return {runs,findings}
+  return {runs,platformOnly,findings}
 }
 
 // ---- known exceptions ------------------------------------------------------------------------

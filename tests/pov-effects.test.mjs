@@ -45,9 +45,10 @@ test('foot coordinates do not ride a departing train; street uses its own camera
  const course=new Course(line,1,tracks),camera=new PerspectiveCamera(),footStation=course.stations[2]
  camera.position.set(-5,2,9)
  const s={course,viewDistance:footStation.d,mode:'platform',camera,footStation,
-  walker:{d:123,x:2,upper:false,paid:true,positionName:'platform',stair:{d:footStation.d+30,x:4}}}
+  walker:{d:123,x:2,upper:false,paid:true,accessEnabled:true,positionName:'platform',stair:{d:footStation.d+30,x:4,rise:4}}}
  const m=currentMap(s)
  assert.deepEqual(m.center,{x:-5,z:9});assert.ok(m.marks[0].name)
+ assert.deepEqual(currentMap({...s,walker:{...s.walker,accessEnabled:false}}).marks,[])
  const streetCamera=new PerspectiveCamera();streetCamera.position.set(21,1.6,-40)
  const street=currentMap({...s,surface:{camera:streetCamera,walk:{pts:[[0,0],[20,-40],[25,-60]],start:'A4',length:70,distance:50}}})
  assert.deepEqual(street.center,{x:21,z:-40});assert.equal(street.path.length,3);assert.match(street.caption,/A4 → A6/)

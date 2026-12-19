@@ -49,7 +49,7 @@ test('JR Kanda traveller actually descends from 2F to the gate, not up to a roof
  assert(s.rise<-3&&s.stepRise<0);const w=new Walker(s.d-.01,s.x,{minX:s.x-3,maxX:s.x+3,minD:s.d-1,maxD:s.d+s.run+50},s)
  const start=w.height;w.move(s.run*.5,0);assert(w.height<start-1)
  w.move(s.run+2,0);const gate=w.height;assert.equal(w.notice,'tap');assert.equal(w.paid,true);assert(Math.abs(gate-s.floor-s.rise)<.00001)
- assert(w.tap());w.move(endOfExit,0);assert.equal(w.paid,false);assert.equal(w.height,gate);assert(w.u>flight.exit);assert.equal(w.positionName,'exit-top')
+ assert(w.tap());w.move(endOfExit,0);assert.equal(w.paid,false);assert.equal(w.height,gate);assert(Math.abs(w.u-flight.exit)<1e-6);assert.equal(w.positionName,'unpaid-concourse')
 })
 test('map reserves both its standing approach and the space directly beneath/behind its frame',()=>{
  for(const yaw of [-Math.PI/2,Math.PI/2]){

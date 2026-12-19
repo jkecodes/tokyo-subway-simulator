@@ -1,4 +1,4 @@
-import {isMusashiKosugiEastJR} from './geometry.ts'
+import {gateProfile,floorName} from './profiles.ts'
 import {publicEnd,ends} from '../azabudai/walk.ts'
 import {visualProfile} from '../station-realism/visual-profile.ts'
 import {ginzaGate} from '../station-realism/gate-architecture.ts'
@@ -30,9 +30,10 @@ export class AccessScene{
   private top?:{group:T.Group;mats:HouseMaterials;disposables:{dispose():void}[]}
   private w:Walker
   constructor(privateCourse:Course,kit:Surfaces,scene:T.Scene,w:Walker,stop?:{name:string;code:string},light:Light='day',st?:Platform){
+    if(!w.accessEnabled)throw new Error('This platform has no modeled gate approach')
     this.w=w
     w.onChoice=()=>this.update(w)
-    const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,atGrade=s.rise<0,h=s.floor+s.rise+(atGrade?0:.36)
+    const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,atGrade=s.rise<=0,h=s.floor+s.rise+(atGrade?0:.36)
     const floor=(a:number,z:number,y:number)=>b.box('base',d+(a+z)/2,x,y-.09,2.64,.18,z-a,0xc4c3b6)
     // Shared sign grammar, styled by this platform's operator; Japanese / English / zh-Hant rows
     // are fitted by size and wrap, never squeezed or cut (src/wayfinding).
@@ -44,19 +45,20 @@ export class AccessScene{
       b.ownSign(key);b.face(key,distance,x,height,width,width*sh/sw,direction)
     }
     // Exit number only where the street walk starting at this stair is verified (Kuramae A4/A6).
-    const eastJR=!!stop&&isMusashiKosugiEastJR(stop)
-    const exitRef=stop?portalAt(stop.code,privateCourse.dir):undefined
-    const jrExit=eastJR?{ja:'1F 新南改札（横須賀線口）',en:'1F New South Gate',zh:'1F 新南改札（橫須賀線口）'}:undefined
+    const profile=stop&&gateProfile(stop)
+    const exitRef=stop&&w.exitLandingEnabled?portalAt(stop.code,privateCourse.dir):undefined
+    const prefix=profile?.gate!=null?floorName(profile.gate)+' ':''
+    const named=profile&&{ja:prefix+profile.name.ja,en:prefix+profile.name.en,zh:prefix+profile.name.zh}
     // The first decision point is the platform stair mouth, before the player is committed
     // to the flight. Never put a street name on the reverse sign pointing back to the platform.
-    if(jrExit)placard({...gateExitSign(code),text:jrExit,key:{type:'arrow',arrow:'↓'}},s.d-.48,s.floor+2.24,0,2.35)
+    if(named)placard({...gateExitSign(code),text:named,key:{type:'arrow',arrow:s.rise<0?'↓':'↑'}},s.d-.48,s.floor+2.24,0,2.35)
     // Three shallow treads bring the landing above the roof slab.
     if(atGrade)floor(-.16,1.2,h);else for(let i=0;i<3;i++)floor(.4*i,.4*(i+1),h-.24+.12*i)
     floor(1.2,flight.exit,h)
     b.box('base',d+flight.exit/2,x,h+2.8,2.73,.12,flight.exit,0xe0ded4)
     for(let i=1;i<flight.exit;i+=2.4)b.box('strip',d+i,x,h+2.72,.18,.035,1.8,0xe8f1ec)
     b.box('base',d+flight.gate,x,h+2.29,2.21,.54,.14,0x18272b)
-    placard(jrExit?{...gateExitSign(code),text:jrExit}:gateExitSign(code,exitRef),d+flight.gate-.081,h+2.29,0)
+    placard(named?{...gateExitSign(code,exitRef),text:named}:gateExitSign(code,exitRef),d+flight.gate-.081,h+2.29,0)
     placard(gateEnterSign(code),d+flight.gate+.081,h+2.29,Math.PI)
     // Reviewed transfers only (station-picker evidence). Hung between two ceiling light strips,
     // above head height; it is scenery and adds nothing to the walker's collision limits.
@@ -91,21 +93,23 @@ export class AccessScene{
     }
     b.box('paint',d+flight.gate-1.1,x,h+.003,1.1,.01,.12,0xffc64d)
     b.box('paint',d+flight.gate+1.1,x,h+.003,1.1,.01,.12,0xffc64d)
-    if(atGrade)floor(flight.exit,endOfExit+.30,h)
-    else for(let i=0;i<flight.steps;i++){
+    if(w.exitLandingEnabled&&atGrade)floor(flight.exit,endOfExit+.30,h)
+    else if(w.exitLandingEnabled)for(let i=0;i<flight.steps;i++){
       const y=(i+1)*flight.riser,cd=d+flight.exit+(i+.5)*flight.tread
       b.box('base',cd,x,h+y/2,2.64,y,flight.tread+.01,0xbfb6a3)
       b.box('paint',cd-flight.tread*.43,x,h+y+.006,2.53,.012,.033,0xe9b956)
     }
-    const h2=h+(atGrade?0:flight.steps*flight.riser),start=d+flight.exit,end=start+flight.steps*flight.tread
-    for(const dir of [-1,1])b.rod('steel',b.coord(start,x+dir*1.22,h+.96),b.coord(end,x+dir*1.22,h2+.96),.04,0xc6c9c6)
-    floor(end-d,endOfExit+.30,h2)
-    b.box('steel',d+endOfExit+.20,x,h2+.48,2.66,.96,.10,0x5d716d)
-    b.box('strip',d+endOfExit+.13,x,h2+.86,2.3,.05,.029,0xffcd68)
-    placard(stairEndSign(code,atGrade,exitRef),d+endOfExit+.12,h2+.72,0,1.8)
-    const profile=stop&&visualProfile(stop)
-    if(profile?.gate&&profile.accent)ginzaGate(b,d+flight.gate,x,h,profile.gate,profile.accent)
-    if(stop)this.top=exitTop(b,scene,w,h2,stop,light,st)
+    const h2=h+(w.exitLandingEnabled&&!atGrade?flight.steps*flight.riser:0),start=d+flight.exit,end=start+flight.steps*flight.tread
+    if(w.exitLandingEnabled){
+      for(const dir of [-1,1])b.rod('steel',b.coord(start,x+dir*1.22,h+.96),b.coord(end,x+dir*1.22,h2+.96),.04,0xc6c9c6)
+      floor(end-d,endOfExit+.30,h2)
+      b.box('strip',d+endOfExit+.13,x,h2+.86,2.3,.05,.029,0xffcd68)
+      placard(stairEndSign(code,atGrade,exitRef),d+endOfExit+.12,h2+.72,0,1.8)
+      if(stop&&exitRef)this.top=exitTop(b,scene,w,h2,stop,light,st)
+    }
+    b.box('steel',d+w.upperLimit+.20,x,h2+(w.exitLandingEnabled?.48:1.35),2.66,w.exitLandingEnabled?.96:2.7,.10,0x5d716d)
+    const materials=stop&&visualProfile(stop)
+    if(materials?.gate&&materials.accent)ginzaGate(b,d+flight.gate,x,h,materials.gate,materials.accent)
     scene.add(b.finish().group)
     const p=this.paddle=new T.Mesh(new T.BoxGeometry(.99,.49,.08),new T.MeshBasicMaterial({color:0xb04c47}));scene.add(p)
     p.position.copy(b.coord(d+flight.gate,x,h+.63));p.rotation.y=b.frame(d+flight.gate).yaw

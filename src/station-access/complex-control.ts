@@ -13,6 +13,7 @@ import {ComplexTrip,type ComplexTarget} from './complex-trip.ts'
 import {carriageways,cityStreets,exitStreet,groundOf,placeHeadhouse,TrackIndex,urbanNear,cellsNear} from './exit-street.ts'
 import type {RealExit} from './exits.ts'
 import {flight,type Walker} from './walker.ts'
+import {hasKosugiGuidedAccess,kosugiExitNode,kosugiTransferLines} from './profiles.ts'
 
 /** How close (m along the platform) to the platform stair a transfer walk may start. */
 export const TRANSFER_REACH=3
@@ -28,6 +29,7 @@ export class ComplexControl{
   /** Build the complex for this stop (async: other lines' courses need the track data). */
   async prepare(net:Network,course:Course,st:Platform){
     const key=course.line.code+course.dir+':'+st.stop.code
+    if(!hasKosugiGuidedAccess(st.stop)){this.complex=undefined;this.face=undefined;this.key=key;return}
     if(this.key===key||handBuilt.has(st.stop.name)){if(handBuilt.has(st.stop.name)){this.complex=undefined;this.face=undefined;this.key=key}return}
     this.key=key;this.complex=undefined;this.face=undefined;this.net=net
     let tracks
@@ -39,6 +41,7 @@ export class ComplexControl{
     const build=(courses:{course:Course;st:Platform}[])=>{
       current=courses
       const plan=complexPlan({name:st.stop.name,centre,courses,origin:{course,st},survey,ground})
+      plan.exits=plan.exits.filter(e=>e.osm===kosugiExitNode)
       if(this.orient.size)plan.inward=Object.fromEntries(this.orient)
       this.complex=new Complex(plan);this.face=faceAt(course,st,ground).id
     }
@@ -80,24 +83,24 @@ export class ComplexControl{
   }
   get originFace(){return this.face?this.complex?.face(this.face):undefined}
   /** Other lines' departing platforms. */
-  transfers(){const f=this.originFace;return f?this.complex!.plan.faces.filter(x=>x.line!==f.line):[]}
+  transfers(){const f=this.originFace;return f?this.complex!.plan.faces.filter(x=>x.line!==f.line&&kosugiTransferLines.some(k=>x.line===k)):[]}
   exits():RealExit[]{return this.complex?.plan.exits??[]}
   /** Platform distance of the landing a transfer starts from: the platform stair foot. */
   startD(w:Walker){return w.stair.d-1}
   get eastKosugi(){const f=this.originFace;return this.complex?.plan.station==='武蔵小杉'&&(f?.line==='JS'||f?.line==='JO')}
   atPaidTransfer(w:Walker){return this.eastKosugi&&w.upper&&w.positionName==='paid-concourse'}
-  canTransfer(w:Walker|undefined){return !!w&&!this.trip&&(!w.upper||this.atPaidTransfer(w))&&w.paid&&this.transfers().length>0}
+  canTransfer(w:Walker|undefined){return !!w&&w.accessEnabled&&!this.trip&&(!w.upper||this.atPaidTransfer(w))&&w.paid&&this.transfers().length>0}
   nearTransfer(w:Walker){return this.atPaidTransfer(w)||Math.abs(this.startD(w)-w.d)<=TRANSFER_REACH}
   canExit(w:Walker|undefined){
-    return !!w&&!this.trip&&w.upper&&!w.paid&&!w.inPassage&&this.exits().length>0&&w.u>flight.gate+.9&&!w.nearJunction
+    return !!w&&w.accessEnabled&&!this.trip&&w.upper&&!w.paid&&!w.inPassage&&this.exits().length>0&&w.u>flight.gate+.9&&!w.nearJunction
   }
   begin(target:ComplexTarget,w:Walker,ctx:ConstructorParameters<typeof ComplexTrip>[3]){
     const c=this.complex,f=this.originFace;if(!c||!f||this.trip)return false
     if(target.kind==='face'){
-      if(!this.canTransfer(w)||!this.nearTransfer(w)||!c.face(target.face)||c.face(target.face)!.line===f.line)return false
+      if(!this.canTransfer(w)||!this.nearTransfer(w)||!this.transfers().some(p=>p.id===target.face))return false
       this.trip=new ComplexTrip(c,this.atPaidTransfer(w)?'K:'+f.line:'P:'+f.id,target,ctx)
     }else{
-      if(!this.canExit(w)||!c.exit(target.exit))return false
+      if(!this.canExit(w)||!this.exits().some(e=>e.key===target.exit))return false
       this.trip=new ComplexTrip(c,'U:'+f.line,target,ctx)
       void this.prepareStreet(this.trip)
     }
