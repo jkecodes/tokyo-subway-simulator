@@ -1,3 +1,4 @@
+import {kamataControls,showKamata} from '../kamata/panel.ts'
 import {kandaControls,showKanda} from '../kanda/panel.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {plateTime} from '../platform-service/dispatch.ts'
@@ -9,21 +10,21 @@ import {facilityButtons,facilityPanel,facilityDirections} from '../station-facil
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div>
-<button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}
+<button data-act="access-exterior" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${kamataControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
   const el=root.querySelector<HTMLElement>('#foot');if(!el)return
   const w=world.walker,s=world.sim,st=world.footStation
   const door=el.querySelector<HTMLButtonElement>('[data-act=access-door]')!,tap=el.querySelector<HTMLButtonElement>('[data-act=access-tap]')!,link=el.querySelector<HTMLButtonElement>('[data-act=access-link]')!
-  el.hidden=s.mode!=='ride'||(!w&&(!world.riding||s.doors<.99||s.phase!=='open'));if(el.hidden)return
+  el.hidden=s.mode!=='ride'||(!w&&(!world.riding||s.doors<.99||(s.phase!=='open'&&!(s.phase==='end'&&world.atKamataTerminal))));if(el.hidden)return
   const wait=el.querySelector<HTMLButtonElement>('[data-act=access-wait]')!
   const exhibit=el.querySelector<HTMLButtonElement>('[data-act=access-exterior]')!
   const site=world.verifiableEntrance
   exhibit.hidden=!site
   if(site)exhibit.textContent=world.exteriorPreview?tr('出口踊り場に戻る','Back to landing','回到出口平台'):tr('出口外観を見る：','View entrance: ','查看出口外觀：')+site.tag
   wait.hidden=true
-  if(showKanda(el,world))return
+  if(showKamata(el,world)||showKanda(el,world))return
   if(facilityPanel(el,world))return
   const label=(id:string,text:string)=>{const node=el.querySelector(id)!;if(node.textContent!==text)node.textContent=text}
   const street=world.surface?.walk

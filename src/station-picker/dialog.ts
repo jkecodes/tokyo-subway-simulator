@@ -8,7 +8,7 @@ import type {Line,Journey} from '../lines.ts'
 import {groupsAt,markerStop,type StationGraph,type StationMarker} from './stations.ts'
 
 export type ShowDialog=(title:string,body:string,kind:string)=>void
-export const legend=()=>`<div class="walk-key"><span>◉ ${tr('改札内乗換','Shared paid area')}</span><span>┄ ${tr('改札外乗換','Exit & re-enter')}</span><span>··· ${tr('地下の公共通路','Public underground walk')}</span></div>`
+export const legend=()=>`<div class="walk-key"><span>◉ ${tr('改札内乗換','Shared paid area')}</span><span>┄ ${tr('改札外乗換','Exit & re-enter')}</span><span>··· ${tr('地下の公共通路','Public underground walk')}</span><span>··· ${tr('地上の徒歩連絡','Public street walk','地面步行連通')}</span></div>`
 export function openStationPicker(graph:StationGraph,marker:StationMarker,show:ShowDialog,apply:(j:Journey)=>void,filter?:Line,initialHost?:Line){
   const groups=groupsAt(marker,filter)
   const at=stationName(markerStop(marker))
@@ -24,11 +24,13 @@ export function openStationPicker(graph:StationGraph,marker:StationMarker,show:S
     const walks=neighbours.map(e=>{
       const m=e.a===marker?e.b:e.a
       const lines=[...groupsAt(m).keys()].map(l=>lineName(l.code)).join(' · ')
-      return `<button class="list-row" data-walk="${e.kind}"><span aria-hidden="true">${e.kind==='exit-gates'?'┄':'···'}</span><span class="value"><strong>${escape(stationName(markerStop(m)))} · ${escape(lines)}</strong><small>${e.kind==='exit-gates'?tr('改札外乗換：出場して再入場','Transfer: exit and re-enter the gates'):tr('公共地下通路：改札外を徒歩（乗継運賃を示しません）','Public underground walk; not a fare transfer')}</small></span>${icon('ChevronRight',17)}</button>`
+      return `<button class="list-row" data-walk="${e.kind}"><span aria-hidden="true">${e.kind==='exit-gates'?'┄':'···'}</span><span class="value"><strong>${escape(stationName(markerStop(m)))} · ${escape(lines)}</strong><small>${e.kind==='exit-gates'?tr('改札外乗換：出場して再入場','Transfer: exit and re-enter the gates'):e.kind==='public-street'?tr('地上徒歩：約12分・両駅の改札を出入り／京急本線は未収録','Street walk · about 12 min · separate gates; Airport Line only in sim','地面步行約 12 分鐘，出閘再進閘；模擬器僅收錄京急機場線'):tr('公共地下通路：改札外を徒歩（乗継運賃を示しません）','Public underground walk; not a fare transfer')}</small></span>${icon('ChevronRight',17)}</button>`
     }).join('')
     const kanda=markerStop(marker).name==='神田'
     const sheet=kanda?`<button class="link-row" data-kanda-map>${icon('MapIcon',16)}${tr('駅周辺図・階層','Station area & levels','車站周邊圖與樓層')}</button>`:''
-    show(at,`${sheet}<h3>${tr('乗車する路線','Choose a line at this station')}</h3>${rows}${walks?'<h3>'+tr('徒歩でつながる駅・改札','Connected on foot')+'</h3>'+walks:''}${legend()}`,'transfer')
+    const here=markerStop(marker).name
+    const note=here==='蒲田'||here==='京急蒲田'?'<p>'+tr('東急2F：池上線と多摩川線は改札内。JRホームは1F、中央改札は2F。京急蒲田は別駅で、東口から西口デッキへ地上徒歩。','Tokyu 2F: stay inside for Ikegami ↔ Tamagawa. JR platforms 1F, Central Gate 2F. Keikyu Kamata is a separate station: walk from JR East Exit to the Keikyu west deck.','東急 2F：池上線與多摩川線站內轉乘。JR 月台在 1F、中央閘門在 2F。京急蒲田是另一站，從 JR 東口走地面道路到京急西口天橋。')+'</p>':''
+    show(at,`${sheet}${note}<h3>${tr('乗車する路線','Choose a line at this station')}</h3>${rows}${walks?'<h3>'+tr('徒歩でつながる駅・改札','Connected on foot')+'</h3>'+walks:''}${legend()}`,'transfer')
     if(kanda)hook('[data-kanda-map]',async()=>{
       show(at,`<button class="link-row" data-kanda-zoom aria-pressed="false">＋ / − ${tr('地図を拡大','Map zoom','放大地圖')}</button><div style="max-height:58vh;overflow:auto;overscroll-behavior:contain" role="region" tabindex="0" aria-label="Kanda area map"><canvas id="kanda-sheet" width="1024" height="600" style="width:100%;height:auto" aria-label="Kanda station area, numbered exits and transfer route"></canvas></div><p>${tr('銀座線：B2 ホーム・内神田方面改札 → B1 通路 → 1番出口。JR：1F 北口改札 → 2F ホーム。JR 各線間は改札内。','Ginza: B2 platform and Uchikanda gate → B1 passage → Exit 1. JR: 1F north gate → 2F platforms. Between JR services, stay inside the gates.','銀座線：B2 月台與內神田方向閘門 → B1 通道 → 1 號出口。JR：1F 北口閘門 → 2F 月台。JR 三線互轉不用出閘。')}</p><button class="link-row" data-map-back>${tr('路線に戻る','Back to lines','返回路線')}</button>`,'transfer')
       hook('[data-map-back]',list)

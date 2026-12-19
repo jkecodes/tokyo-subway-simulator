@@ -1,3 +1,4 @@
+import {services as kamataServices,type Face as KamataFace,type Landing as KamataLanding} from './kamata/walk.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
@@ -8,7 +9,7 @@ import type {Mode} from './simulation.ts'
 export interface Host {
   back:()=>void
   chart:(line:Journey['line'],d:number,dir:Journey['dir'])=>void
-  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding)=>void
+  restart:(mode:Mode,plan:Journey,landing?:{portal:StreetEnd;at:number}|KandaLanding|KamataLanding)=>void
   help:()=>void
   settings:()=>void
   message:(text:string)=>void
@@ -69,7 +70,7 @@ export class Game {
     this.audioContext=audio;this.audio=new RailAudio(audio,this.plan.line)
     this.game=$('#game')
   }
-  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding){
+  async open(landing?:{portal:StreetEnd;at:number}|KandaLanding|KamataLanding){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
     const initAudio=this.audio.init()
     const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
@@ -93,7 +94,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -125,6 +126,7 @@ export class Game {
       if(this.world.onPlatform){if(this.world.walkPlatform((n('KeyW')-n('KeyS'))*dt*2.35,(n('KeyD')-n('KeyA'))*dt*2.35))this.hud.view(this.world.mode,this.world.car)}
       else if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     }
+    this.world.kamata?.walk.tick(dt)
     this.world.kanda?.walk.tick(dt)
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
@@ -135,7 +137,7 @@ export class Game {
       this.hud.update(this.rate);showAccess(this.game,this.world);this.lastUiTime=t
       this.playAudio()
     }
-    if(this.sim.phase==='end'&&!this.world.onPlatform)this.pause(true)
+    if(this.sim.phase==='end'&&!this.world.onPlatform&&!(this.sim.mode==='ride'&&this.world.atKamataTerminal))this.pause(true)
   }
   private playAudio(){
     if(this.stage!=='on'||this.world?.onPlatform)this.pa.silence()
@@ -257,6 +259,21 @@ export class Game {
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     const world=this.world,kanda=world.kanda
+    const kw=world.kamata?.walk
+    if(kw&&k.startsWith('access-')){
+      if(k==='access-tap')kw.tap()
+      if(k==='access-link'&&kw.end&&kw.paid){
+        const dest=kamataServices[kw.to],line=this.net[kw.to],i=line?.stops.findIndex(s=>s.name===dest.station),dir=world.kamataDirection
+        if(i!==undefined&&i>=0&&line.stops[i+dir]){this.keys.clear();this.host.restart('ride',stationRun(line,i,dir),{kamata:kw.to,at:world.clockNow,dir})}
+      }else if(k==='access-link'&&kw.distance<.05){world.kamata!.dispose();world.kamata=undefined}
+      return
+    }
+    if(k==='kamata-start'||(k==='access-link'&&world.kamataFace&&!world.walker?.upper)){
+      const target=this.game.querySelector<HTMLSelectElement>('[name=kamata-platform]')?.value as KamataFace
+      const lift=this.game.querySelector<HTMLSelectElement>('[name=kamata-way]')?.value==='lift'
+      const dir=this.game.querySelector<HTMLSelectElement>('[name=kamata-direction]')?.value==='-1'?-1:1
+      world.beginKamata(target,lift,target==='JK'?dir:kamataServices[target]?.dir);return
+    }
     if(kanda&&k.startsWith('access-')){
       if(k==='access-tap')kanda.walk.tap()
       if(k==='access-link'){

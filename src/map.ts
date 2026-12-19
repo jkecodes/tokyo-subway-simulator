@@ -1,3 +1,5 @@
+import {KAMATA_STREET as kamataStreet} from './surface/kamata-street.ts'
+import {project as projectKamata} from './rail-atlas/geometry.ts'
 import {stationBadges,markOf} from './station-picker/badges.ts'
 import {containsLine,graphFor,type StationGraph,type StationMarker} from './station-picker/stations.ts'
 import {City,type Viewport} from './city.ts'
@@ -338,10 +340,14 @@ export class RailMap {
       if(!visible(e.a)||!visible(e.b))continue
       const a=this.xy(e.a),b=this.xy(e.b)
       if(!this.inView(a.x,a.y,60)&&!this.inView(b.x,b.y,60))continue
-      c.save();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)
+      c.save();c.beginPath()
+      if(e.kind==='public-street'){
+        // Draw only the measured entrance-to-entrance street; no straight centroid shortcut.
+        kamataStreet.points.forEach(([lon,lat],i)=>{const [x,y]=projectKamata(lon,lat),q=this.xy({x,y});if(i)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y)})
+      }else{c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)}
       c.lineWidth=3.4;c.strokeStyle='#111926';c.stroke()
       c.setLineDash(e.kind==='exit-gates'?[5,3]:[1.4,3]);c.lineWidth=2
-      c.strokeStyle=e.kind==='exit-gates'?'#ffe2ae':'#8adccd';c.stroke();c.restore()
+      c.strokeStyle=e.kind==='exit-gates'?'#ffe2ae':e.kind==='public-street'?'#ffb77d':'#8adccd';c.stroke();c.restore()
     }
     const candidates:Candidate[]=[]
     for(const marker of this.graph.markers){
