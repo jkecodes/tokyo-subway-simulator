@@ -309,3 +309,10 @@ Report format (one row per reproducible result):
 - **澀谷地圖：** 手造月台改用遊戲課程月台的位置、方向、長度（TQ 原差 111 m、F 75 m、DT 60 m、Z 12 m），地下節點跟著最近的月台；B3↔B5 通道長度因此是示意。TQ 月台上的「你在這裡」不再被吸到月台中央。
 - npm test 731/731、build 成功、`tests/shinjuku-west-clearance` 6/6。瀏覽器：`scripts/shinjuku-commerce/entrances-walk.mjs`（真的碰撞步行 E01→JR 西改札、→中央西改札、→エース南／北，皆到達、0 個頁面錯誤）、`scripts/station-map-game.mjs` LINE=TQ／Z 於澀谷月台。截圖在 `docs/stations/shinjuku-commerce/screens/`、`docs/station-map/shibuya-*-platform-*.webp`。
 - **未實測：** 上述入口從 JR／小田急站內的另一端往回走（只測了從 E01 出發）；エース的店面外觀（只有位置，沒有建模）；澀谷 F／DT 月台上的標記。
+
+### 整合 p17（branch `claude/p17-integrated`，基於 `claude/p16-rail-data@e10d37e`）
+- 合進 `claude/p16-shinjuku-entrances@dfd1302`（Claude Code：新宿 JR 西改札、中央西改札、小田急エース位置，澀谷地圖月台改用遊戲座標）和 `codex/station-models@5fd4fa8`（Codex：Blender 原創模型 22 款、含低細節共 44 個 GLB，844 KiB；月台設施、出口五型各 2 款、路線邊設備；載入失敗退回方塊）。兩次合併都沒有衝突。
+- p16-rail-data：湘南新宿線橫濱–戶塚改走橫須賀線軌道（＋保土ケ谷、東戶塚，快速通過）；中央快速移除信濃町、代々木（docs/next-stop-signs.md）。
+- 售票機只換外殼模型，票價與售票邏輯沒動。
+- npm test 735/735、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **待 Muse QA：** 模型外觀（月台、出口、路線邊）與碰撞仍可通過；新宿西口廣場到 JR 西改札／中央西改札／小田急エース；橫濱→保土ケ谷→東戶塚→戶塚（普通停、快速過）；中央快速四ツ谷→新宿不停信濃町、代々木；銀座出閘到一般出口與小地圖；號誌、速限牌。
