@@ -61,6 +61,7 @@ const links=(a:string,nameA:string,b:string,nameB=nameA,kind:LinkKind='exit-gate
   a.split(' ').flatMap(l=>b.split(' ').map(r=>({a:at(l,nameA),b:at(r,nameB),kind,source})))
 export const transferEdges:TransferEdge[]=[
   ...links('H','神谷町','N','六本木一丁目','public-passage',azabudai.access),
+  ...links('G Z','三越前','JF','新日本橋','public-passage','https://mitsui-shopping-park.com/urban/muromachi/'),
   ...links('G','神田','J JK JC','神田','exit-gates',metro+'kanda/yardmap/index_print.html'),
   ...links('JK','蒲田','AP','京急蒲田','public-street','https://keikyufaq.fastcloud.jp/fa/keikyucall/web/knowledge654.html'),
   ...links('TM','蒲田','JK','蒲田','exit-gates','https://www.tokyu.co.jp/railway/station_map/pdf/ik15-kamata_0.pdf'),
@@ -81,6 +82,7 @@ export const transferEdges:TransferEdge[]=[
   ...links('M','本郷三丁目','E'),...links('M','後楽園','I E','春日'),...links('N Y','飯田橋','E'),
   ...links('M','新宿','E','新宿西口'),...links('Z','清澄白河','E'),...links('Z','住吉','S'),
   ...links('Z','押上','A'),...links('F','東新宿','E'),...links('H','秋葉原','S','岩本町'),
+  ...links('C','霞ケ関','I','内幸町','public-passage','https://hibiya-fort-tower.com/access/'),
   ...links('M','東京','T','大手町','public-passage','https://visit-chiyoda.tokyo/app/spot/detail/323'),
   ...links('JE','東京','Y','有楽町','public-passage','https://www.t-i-forum.co.jp/contact/faq/'),
   ...links('G','銀座','H','東銀座','public-passage','https://ginza6.tokyo/access/'),
