@@ -31,7 +31,7 @@ export function proportions(c:Course){
 const interval=(a:number,b:number,step:number,fn:(d:number,i:number)=>void,off=0)=>{
   for(let i=Math.ceil((a-off)/step);i*step+off<b-1e-5;i++)fn(i*step+off,i)
 }
-function plate(kit:Surfaces,key:string,text:string,dark=false){
+export function plate(kit:Surfaces,key:string,text:string,dark=false){
   if(!kit.has(key))kit.sign(key,canvasMap(256,128,(ctx,w,h)=>{
     ctx.fillStyle=dark?'#121c25':'#e0dfd3';ctx.fillRect(0,0,w,h)
     ctx.fillStyle=dark?'#fcab33':'#20242b';ctx.textAlign='center';ctx.textBaseline='middle'
@@ -198,7 +198,7 @@ function tunnel(b:Batch,a:number,z:number,tube:boolean){
 }
 /** Lateral offsets (metres right of the ridden track) of mapped neighbouring
  * ways that pass within 6 m of d along the track. */
-function neighbours(c:Course,d:number){
+export function neighbours(c:Course,d:number){
   const rows=c.track.infra?.neighbors,out:number[]=[]
   if(!rows?.length)return out
   const p=c.frame(d)
@@ -213,7 +213,7 @@ function neighbours(c:Course,d:number){
 }
 /** Room beside the two running tracks at d, as [left, right] lateral limits
  * that keep 2.2 m from any other mapped way (wanted reach otherwise). */
-function room(c:Course,d:number,reach:number):[number,number]{
+export function room(c:Course,d:number,reach:number):[number,number]{
   const gap=gapAt(c,d)
   let l=-reach,r=gap+reach
   for(const x of neighbours(c,d)){
@@ -224,7 +224,7 @@ function room(c:Course,d:number,reach:number):[number,number]{
 }
 /** Approach cut walls stand 2.83 m outside each running track (outer face
  * 3.02 m); the apron of level fill behind them covers the cut's rough edge. */
-const CUT_WALL=2.83,CUT_APRON=7
+export const CUT_WALL=2.83,CUT_APRON=7
 /** Retaining walls of an open cut, every 4 m, with coping at the modelled
  * ground and level fill behind each wall. Near a tunnel portal the fill is a
  * narrow strip: the hillside there is drawn as surveyed terrain, not a pit. */
@@ -288,19 +288,8 @@ function viaduct(b:Batch,a:number,z:number){
     for(const y of [1.02,1.23])b.sweep('steel',a,z,[[edge,y-.03],[edge,y+.03],[edge+.04,y+.03]],0xbec6c6,1,2,x0)
     interval(a,z,2.4,d=>b.box('steel',d,x0(d)+edge,1.02,.05,.5,.05,0x6b7073))
   }
-  interval(a,z,30,d=>{
-    if(c.line.code==='T'&&c.track.water?.some(([u,v])=>v-u>400&&Math.abs((u+v)*.5-d)<529))return
-    const h=6.5
-    for(const x of [-2.29,gapAt(c,d)+2.29]){
-      b.box('steel',d,x,h*.5,.18,h,.18,0x737778)
-      b.box('base',d,x,.45,.33,.92,.33,0x999a91)
-    }
-    b.box('steel',d,gapAt(c,d)/2,h-.18,gapAt(c,d)+4.86,.31,.21,0x777f83)
-    for(const x of [0,gapAt(c,d)]){
-      b.box('rubber',d,x,5.42,.039,1.66,.039,0x474b47)
-      b.pole('paint',d,x,5.9,.09,.42,0xada99f)
-    }
-  },2)
+  // Catenary portal frames over open track are placed by trackside.ts (overhead
+  // lines only, curve-aware spacing, shared with every other open formation).
 }
 function portal(b:Batch,d:number,narrow:boolean){
   const c=b.course,{roof,side,tubeR,cy}=proportions(c)

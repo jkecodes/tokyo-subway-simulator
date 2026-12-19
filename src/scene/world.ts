@@ -46,6 +46,7 @@ import {Traffic} from './traffic.ts'
 import {CrossingScenery} from './crossings.ts'
 import {reflectedLight} from './reflected-light.ts'
 import {Rivers} from './rivers.ts'
+import {Trackside} from './trackside.ts'
 
 import {stationStairSpec,platformGap} from '../station-access/geometry.ts'
 import {doorAt,openAt,passageStart,Walker} from '../station-access/walker.ts'
@@ -78,6 +79,7 @@ export class RailWorld {
   course:Course
   private stations=new Map<number,Station>()
   private track=new Map<number,Batch>()
+  private trackside=new Trackside()
   private core=-999
   private nextPreparation=0
   private corridorStreet:StreetCorridor
@@ -814,6 +816,7 @@ export class RailWorld {
           this.track.set(i,b);this.scene.add(b.group)
         }
       }
+      this.trackside.update(c,this.kit,this.scene,d,prefs.quality)
       for(const [i,b] of this.stations)if(b.st.d<d-340||b.st.d>d+740){b.dispose();this.stations.delete(i);this.boardPoll.delete(i)}
       for(const s of c.stations)if(s.d>=d-290&&s.d<d+680&&!this.stations.has(s.index)){
         const run=s.index>=this.sim.calls[0].index&&s.index<=this.sim.final.index?
@@ -1066,6 +1069,7 @@ export class RailWorld {
     if(this.closed)return
     this.kamata?.dispose();this.toranomon?.dispose();this.azabudai?.dispose();this.kanda?.dispose();this.shibuya?.dispose();this.complexes.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
+    this.trackside.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
     this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();this.env?.dispose();this.skyEnv?.dispose();this.pmrem?.dispose()
