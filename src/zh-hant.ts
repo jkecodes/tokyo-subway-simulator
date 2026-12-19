@@ -266,6 +266,7 @@ export const zhHant:Readonly<Record<string,string>>={
   "Public underground walk; not a fare transfer": "可經公共地下通道步行，不代表享有轉乘票價",
   "Rail atlas. Pan with arrow keys, zoom with plus or minus.": "鐵道路網圖。使用方向鍵平移，按加號或減號縮放。",
   "Rapid": "快速",
+  "Special Rapid": "特別快速",
   "Rapid Limited Express": "快特",
   "Ready to depart": "可以發車",
   "Real rail alignments & stations": "實際鐵道路線與車站位置",

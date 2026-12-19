@@ -10,6 +10,7 @@ import {acrossLabel,acrossLines,alightHeading,alightOnly,bandTagRoom,boardHeads,
 import {latinName,operatorSignStyle,type OperatorSignStyle} from './operator-sign-style.ts'
 import {reviewedLevels} from '../station-realism/levels.ts'
 import {isEnglish,tr} from '../i18n.ts'
+import {nameBoardNeighbours} from '../next-stop.ts'
 type Ctx=CanvasRenderingContext2D
 const text=(c:Ctx,t:string,x:number,y:number,size:number,col:string,w:number,align:CanvasTextAlign='center',weight=700,en=false)=>{
   c.fillStyle=col;c.font=weight+' '+size+'px '+(en?latin:font)
@@ -57,8 +58,8 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   // Shared transfer-only station: the partner line is across the same island, not a through train.
   const across=acrossLines(stopLine,st.stop.name)
   const dark=sty.band,ivory=sty.ground
-  const next=c.stations[st.index+1]?.stop
-  const prev=c.stations[st.index-1]?.stop
+  // Physically adjacent platforms, not the next train's next call (see next-stop.ts).
+  const board=nameBoardNeighbours(c.stations,st.index),next=board.next?.stop,prev=board.prev?.stop
   const last=c.stations.at(-1)!.stop
   const links=transferLines(net,junctions,line.code,st.stop.name)
   const make=(id:string,w:number,h:number,draw:(ctx:Ctx,w:number,h:number)=>void,brightness=.97)=>{

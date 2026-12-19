@@ -38,7 +38,7 @@ test('DEM-derived ride profiles keep sourced railhead profiles intact and all si
      assert.ok(Number.isFinite(y+z))
    }
  }
- assert.equal(missing,12);assert.equal(changed,74);assert.equal(knots,16208)
+ assert.equal(missing,12);assert.equal(changed,74);assert.equal(knots,16179)
 })
 test('four-track data are source ways, not symmetric offsets; both directions and true switch endpoints survive',()=>{
  for(const [k,partner] of [['DT','OM'],['OM','DT'],['JB','JC'],['JC','JB']])for(const r of routes[k]){

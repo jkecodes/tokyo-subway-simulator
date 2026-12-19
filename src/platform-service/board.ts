@@ -4,7 +4,7 @@ import {font,latin} from '../scene/materials.ts'
 import type {Line} from '../lines.ts'
 export type BoardLang='ja'|'en'|'zh'
 export function boardLang(now:number):BoardLang{return (['ja','en','zh'] as const)[Math.floor(now/5)%3]}
-const names:Record<string,string>={'各駅停車':'普通','快速':'快速','急行':'急行','特急':'特急','通勤快速':'通勤快速','通勤急行':'通勤急行','エアポート快特':'機場快特','快特':'快特','アクセス特急':'Access 特急','準急':'準急','区間急行':'區間急行','通勤特急':'通勤特急'}
+const names:Record<string,string>={'各駅停車':'普通','快速':'快速','特別快速':'特別快速','急行':'急行','特急':'特急','通勤快速':'通勤快速','通勤急行':'通勤急行','エアポート快特':'機場快特','快特':'快特','アクセス特急':'Access 特急','準急':'準急','区間急行':'區間急行','通勤特急':'通勤特急'}
 const translations:Record<string,string>={'浅草':'淺草','渋谷':'澀谷','押上':'押上','光が丘':'光丘','都庁前':'都廳前','西馬込':'西馬込','和光市':'和光市','西高島平':'西高島平','本八幡':'本八幡','荻窪':'荻窪','池袋':'池袋','中野':'中野','西船橋':'西船橋','目黒':'目黑','南栗橋':'南栗橋','豊洲':'豐洲','新宿':'新宿','代々木上原':'代代木上原'}
 const source={ja:{timetable:'収録時刻表',pattern:'推定ダイヤ',free:'模擬ダイヤ',current:'乗車列車'},en:{timetable:'Timetable',pattern:'Modelled',free:'Free run',current:'In session'},zh:{timetable:'收錄時刻表',pattern:'推估班表',free:'模擬班表',current:'本次列車'}}
 export function boardRows(line:Line,runs:Run[],lang:BoardLang){
