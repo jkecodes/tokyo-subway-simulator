@@ -118,9 +118,11 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
         }
       })
     }else{
+      // Without a symbol frame the operator mark takes the free left-hand place, centred in it.
+      const ox=numbered?283:190,room=numbered?161:300
       if(numbered)disc(p,own,118,94,76,s.code)
-      drawOperator(p,stopLine,283,72,40)
-      face(p,sty,displayLine(stopLine).operator,283,138,22,dark,161,'center',false,sty.jaWeight-50)
+      drawOperator(p,stopLine,ox,numbered?72:80,numbered?40:52)
+      face(p,sty,displayLine(stopLine).operator,ox,numbered?138:152,numbered?22:26,dark,room,'center',false,sty.jaWeight-50)
     }
     const big=fitText([s.name],'','',measurer(p,sty,false),738,91,60,1)
     face(p,sty,s.name,w/2,75,big.size,dark,738)
@@ -147,6 +149,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
       const r=marks.length>2?46:62,step=2*r+14,top=172-(marks.length-1)*step/2
       marks.forEach((m,i)=>drawMark(p,m.stop,w/2,top+i*step,r*.96,colorOf(m.stop)))
     }else if(numbered)disc(p,own,w/2,151,89,code)
+    else drawOperator(p,stopLine,w/2,151,66)
     const size=Math.min(102,595/st.stop.name.length)
     ;[...st.stop.name].forEach((char,i)=>face(p,sty,char,w/2,548+(i-(st.stop.name.length-1)/2)*size,size*.94,sty.bandInk,183))
     const en=latinName(sty,st.stop.en)
@@ -162,6 +165,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
     p.fillStyle=own.color;p.fillRect(0,211,w,45);p.fillRect(0,0,174,h)
     text(p,number,87,120,184,'#121c26',150,'center',780,true)
     if(numbered)disc(p,line,279,107,75,line.code)
+    else drawOperator(p,stopLine,279,107,58)
     const ja=alight?fitText([alightHeading.ja],'','',measurer(p,sty,false),842,62,44,1):fitText(heads.map(s=>s.name),'・',' 方面',measurer(p,sty,false),842,62,44)
     ja.lines.forEach((t,i)=>face(p,sty,t,386,ja.lines.length>1?44+i*50:69,ja.size,sty.bandInk,842,'left'))
     const enText=alight?alightHeading.en:'For '+englishList(heads.map(s=>latinName(sty,s.en)))

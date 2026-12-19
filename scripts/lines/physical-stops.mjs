@@ -31,7 +31,9 @@ export const realignments=[
 // along, as a realignment does. 三河島 and 南千住 are then added by `missing` below.
 export const reroutes=[
   // [route, first station, last station, OSM files in order, station between them that moves onto the OSM line, [curve length at the first, at the last] (m)]
-  ['JJ','上野','北千住',['docs/stations/osm-jj-ueno-nippori.json','docs/stations/osm-jj-nippori-kitasenju.json'],'日暮里',[500,900]],
+  ['JJ','上野','北千住',['docs/stations/osm-jj-ueno-nippori.json','docs/stations/osm-jj-nippori-kitasenju.json'],[['日暮里']],[500,900]],
+  ['J','上野','田端',['docs/stations/osm-j-ueno-tabata.json'],[['鶯谷',139.7779166,35.7217035],['日暮里',139.7706579,35.7281495],['西日暮里',139.7666684,35.7322021]],[500,500]],
+  ['JK','田端','上野',['docs/stations/osm-jk-tabata-ueno.json'],[['西日暮里',139.7666684,35.7322021],['日暮里',139.7706579,35.7281495],['鶯谷',139.7779166,35.7217035]],[500,500]],
 ]
 
 // [route, station, donor route, code on this route, previous stop, next stop]
@@ -198,19 +200,36 @@ for(const [code,from,to,donor] of realignments){
   }
   done.push(`~ ${code} ${from}–${to} on ${donor}'s tracks (${(delta>=0?'+':'')+delta.toFixed(1)} m)`)
 }
-for(const [code,from,to,files,via,[BLEND0,BLEND1]] of reroutes){
-  const line=rail[code],a=line.stops.find(s=>s.name===from),b=line.stops.find(s=>s.name===to),v=via&&line.stops.find(s=>s.name===via),A=a.d,B=b.d
+// A stretch that got shorter between two stations can leave a ramp steeper than the model allows (0.053 as tests/infrastructure.test.mjs
+// checks); a free knot (flat 0) is moved towards the previous one until the ramp is at most 4 %. Station knots never move.
+function easeGrades(profile){
+  for(let pass=0;pass<8;pass++){
+    let changed=false
+    for(let j=1;j<profile.length;j++){
+      const [a,y,p]=profile[j-1],[b,z,q]=profile[j],run=b-a-p-q
+      if(run>0&&Math.abs(z-y)/run>.04&&q===0){profile[j][1]=+(y+Math.sign(z-y)*.04*run).toFixed(2);changed=true}
+      else if(run>0&&Math.abs(z-y)/run>.04&&p===0&&j>1){profile[j-1][1]=+(z-Math.sign(z-y)*.04*run).toFixed(2);changed=true}
+    }
+    if(!changed)break
+  }
+}
+for(const [code,from,to,files,viaList,[BLEND0,BLEND1]] of reroutes){
+  const line=rail[code],a=line.stops.find(s=>s.name===from),b=line.stops.find(s=>s.name===to),vs=viaList.map(([n])=>line.stops.find(s=>s.name===n)),A=a.d,B=b.d
   const R=6378137*Math.cos(35.68*Math.PI/180),Y0=Math.asinh(Math.tan(35.68*Math.PI/180))
   // The OSM lines are given in order and share their end points; `via` stands at the first join.
-  let osm=[],jv=-1
+  let osm=[],junction=-1
   for(const file of files){
     const pts=JSON.parse(readFileSync(new URL('../../'+file,import.meta.url))).points_lon_lat
       .map(([lon,lat])=>[R*(lon-139.75)*Math.PI/180,R*(Y0-Math.asinh(Math.tan(lat*Math.PI/180)))])
-    if(osm.length&&jv<0)jv=osm.length-1
+    if(osm.length&&junction<0)junction=osm.length-1
     osm=osm.concat(osm.length?pts.slice(1):pts)
   }
-  // Already drawn from OSM: the stretch has about as many vertices as the OSM line.
-  if(line.path.filter(p=>p[2]>A&&p[2]<B).length>=osm.length*.8)continue
+  // A station between the ends stands at the join of two OSM files, or (given lon/lat) at the OSM vertex nearest its OSM station node.
+  const jvs=viaList.map(([,lon,lat])=>{
+    if(lon===undefined)return junction
+    const [x,y]=[R*(lon-139.75)*Math.PI/180,R*(Y0-Math.asinh(Math.tan(lat*Math.PI/180)))]
+    let best=0;osm.forEach((p,i)=>{if(Math.hypot(p[0]-x,p[1]-y)<Math.hypot(osm[best][0]-x,osm[best][1]-y))best=i});return best
+  })
   const cut=(d)=>pointAt(line.path,d),pa=cut(A),pb=cut(B)
   const cum=[0];for(let i=1;i<osm.length;i++)cum.push(cum[i-1]+Math.hypot(osm[i][0]-osm[i-1][0],osm[i][1]-osm[i-1][1]))
   const S=cum.at(-1)
@@ -227,21 +246,23 @@ for(const [code,from,to,files,via,[BLEND0,BLEND1]] of reroutes){
     return out
   }
   const j1=cum.findIndex(c=>c>=BLEND0),j2=cum.length-1-[...cum].reverse().findIndex(c=>S-c>=BLEND1)
-  if(via&&!(j1<jv&&jv<j2))throw Error(`${code} ${via}: not on the OSM line between the curves`)
+  // Already drawn from OSM: every vertex of the straight part of the OSM line is on the route's path.
+  if(osm.slice(j1,j2+1).every(p=>project(line.path,p[0],p[1]).dist<.5))continue
+  jvs.forEach((jv,i)=>{if(!(j1<jv&&jv<j2))throw Error(`${code} ${viaList[i][0]}: not on the OSM line between the curves`)})
   const dir=(i)=>unit(osm[i+1][0]-osm[i-1][0],osm[i+1][1]-osm[i-1][1])
   const head=hermite([pa.x,pa.y],heading(A),osm[j1],dir(j1)).slice(0,-1),tail=hermite(osm[j2],dir(j2),[pb.x,pb.y],heading(B)).slice(1)
   const warped=[...head,...osm.slice(j1,j2+1),...tail]
-  const iv=head.length+(jv-j1)
+  const ivs=jvs.map(jv=>head.length+(jv-j1))
   // Distances along the new stretch.
-  const mids=[];let acc=A,prev=[pa.x,pa.y],Vn
-  warped.forEach((p,i)=>{acc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);prev=p;mids.push([r2(p[0]),r2(p[1]),r2(acc)]);if(i===iv)Vn=r2(acc)})
+  const mids=[];let acc=A,prev=[pa.x,pa.y];const Vn=[]
+  warped.forEach((p,i)=>{acc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);prev=p;mids.push([r2(p[0]),r2(p[1]),r2(acc)]);const k=ivs.indexOf(i);if(k>=0)Vn[k]=r2(acc)})
   mids[0]=[pa.x,pa.y,A]
   const B2=r2(acc),delta=r2(B2-B),L=line.stops.at(-1).d
   const path=[...line.path.filter(p=>p[2]<A),...mids,...line.path.filter(p=>p[2]>B).map(p=>[p[0],p[1],r2(p[2]+delta)])]
   line.path=path
   const length=path.at(-1)[2]
   // Old distance -> new distance, piecewise linear through the stations (direction 0); direction 1 measures from the other end.
-  const old=via?[A,v.d,B]:[A,B],now=via?[A,Vn,B2]:[A,B2]
+  const old=[A,...vs.map(v=>v.d),B],now=[A,...Vn,B2]
   const f0=d=>{
     if(d<=A)return d
     if(d>=B)return r2(d+delta)
@@ -250,7 +271,7 @@ for(const [code,from,to,files,via,[BLEND0,BLEND1]] of reroutes){
   }
   const f1=e=>r2(L+delta-f0(L-e))
   for(const s of line.stops){
-    if(s===v)continue
+    if(vs.includes(s))continue
     if(s.d>A&&s.d<B)throw Error(`${code} ${s.name}: own stop inside the rerouted stretch`)
     s.d=f0(s.d)
   }
@@ -263,12 +284,12 @@ for(const [code,from,to,files,via,[BLEND0,BLEND1]] of reroutes){
     knots(track.profile,f);spans(track.water,f);for(const z of track.zones)z[0]=f(z[0])
     for(const s of track.stops)s.d=f(s.d)
     const own=infra.routes[code]?.[dir]
-    if(own){knots(own.profile,f);spans(own.water,f);spans(own.truss??[],f)}
+    if(own){knots(own.profile,f);spans(own.water,f);spans(own.truss??[],f);easeGrades(own.profile)}
     const st=structures.routes[code]?.[dir];if(st)knots(st,f)
   }
   // The via station stands on the OSM line at its real place.
-  if(v){Object.assign(v,{d:Vn,x:r2(warped[iv][0]),y:r2(warped[iv][1])})}
-  done.push(`~ ${code} ${from}–${to} redrawn from OSM${v?' via '+via:''} (${(delta>=0?'+':'')+delta.toFixed(1)} m, ${osm.length} points)`)
+  vs.forEach((v,i)=>Object.assign(v,{d:Vn[i],x:r2(warped[ivs[i]][0]),y:r2(warped[ivs[i]][1])}))
+  done.push(`~ ${code} ${from}–${to} redrawn from OSM${vs.length?' via '+viaList.map(v=>v[0]).join('・'):''} (${(delta>=0?'+':'')+delta.toFixed(1)} m, ${osm.length} points)`)
 }
 for(const [code,name,donor,stopCode,prev,next] of additions){
   const line=rail[code]

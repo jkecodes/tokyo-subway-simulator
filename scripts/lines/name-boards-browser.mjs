@@ -10,7 +10,7 @@ const root=process.cwd(),req=createRequire(resolve(root,'package.json')),{chromi
 const {boardTestStation}=await import(pathToFileURL(resolve(root,'scripts/board-test-station.mjs')))
 const dir=resolve(process.env.CAPTURE_DIR||'station-map-game');await mkdir(dir,{recursive:true})
 
-const stops=[['JL',4,'kita-matsudo'],['JB',31,'higashi-funabashi'],['JU',7,'toro'],['JX',1,'hon-chiba'],['JE',11,'shin-narashino'],['JY',9,'moro'],['JJ',11,'tennodai'],['JJ',5,'mikawashima'],['JJ',6,'minami-senju'],['JX',20,'katsuura'],['JJ',4,'nippori'],['JU',9,'higashi-omiya']].filter(s=>!process.env.ONLY||process.env.ONLY.split(',').includes(s[2]))
+const stops=[['JL',4,'kita-matsudo'],['JB',31,'higashi-funabashi'],['JU',7,'toro'],['JX',1,'hon-chiba'],['JE',11,'shin-narashino'],['JY',9,'moro'],['JJ',11,'tennodai'],['JJ',5,'mikawashima'],['JJ',6,'minami-senju'],['JX',20,'katsuura'],['JJ',4,'nippori'],['JU',9,'higashi-omiya'],['J',5,'uguisudani'],['JZ',18,'yasuda']].filter(s=>!process.env.ONLY||process.env.ONLY.split(',').includes(s[2]))
 for(const [code,index,label] of stops){
   const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']})
   const p=await browser.newPage({locale:'ja-JP',viewport:{width:1100,height:700},deviceScaleFactor:1});p.setDefaultTimeout(120000)

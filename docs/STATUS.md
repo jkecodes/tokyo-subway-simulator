@@ -347,3 +347,11 @@ Report format (one row per reproducible result):
 - 重跑 `tunnel-cover.mjs` 與 `tunnel-over-ground.mjs`：露出地面 0.15 km、同樣 2 段（京急空港線），JJ 沒有；坡度 <5%（`tests/jj-nippori-kitasenju.test.mjs`）。測試常數：全網長度 +1604.2 m（相對 p19）。
 - 瀏覽器截圖：`docs/stations/p21/katsuura.webp`（勝浦站名牌本體，無符號框）、`nippori.webp`（日暮里月台）；`name-boards-browser.mjs` 加了 `TURN`／`TILT` 轉視角。
 - **沒做到／沒測到：** 高程沿用舊剖面按長度拉伸，沒有重取 DEM；日暮里站移動後的出口／周邊、列車實際進出站流程未實測。
+
+### 山手線／京浜東北線 上野–田端重畫＋無號碼站站名牌補營運商標誌（branch `claude/p22-jk-signs`，基於 `claude/p21-marks-ueno@d247a4f8dba1cfe62bf930abd4ea9774d0a375d0`）
+- 指令寫「JK、JY」；遊戲裡 `JY` 是八高線，山手線是路線碼 `J`，所以這裡重畫的是 `JK`（京浜東北線）與 `J`（山手線）。JK 田端→上野 +184.3 m、J 上野→田端 +159.4 m，軌道來自 OSM（`docs/stations/osm-j-ueno-tabata.json`、`osm-jk-tabata-ueno.json`），兩端 500 m Hermite 曲線接回原路；鶯谷、日暮里、西日暮里三站移到 OSM 站點位置（`physical-stops.mjs` 的 `reroutes` 支援 via 站座標）。壓縮段的坡度用 `easeGrades` 限制在 4%，沒有放寬任何碰撞／閘門測試。
+- 步行（Complex 圖距離）：日暮里 J↔JK 50–55 m、J↔JJ 97–103 m、JK↔JJ 96–107 m（p21：JK↔J 125–131、JK↔JJ 174–185）；西日暮里 C↔J 108–113 m、C↔JK 121–127 m（p21：139–145）。瀏覽器實走 JJ 月台→JK 往橫濱：閘內 2F、全長 90.7 m。
+- 鶯谷 J06 現在被宇都宮線／高崎線（JU／JP）通過（`tests/next-stop-signs.test.mjs` 的 passes 更新）。網路長度釘 2100012.27。`tunnel-over-ground.mjs` 仍是 0.15 km、2 段（京急空港線）。
+- **無號碼站：** 站名牌本體左側空位放營運商標誌（站名置中不動）；站名牌柱與方向吊牌的圓盤改成營運商標誌。有號碼站不變。`tests/unnumbered-signs.test.mjs` 擴充；新增 `tests/jk-j-ueno-tabata.test.mjs`。
+- 截圖：`docs/stations/p22/*.webp`（鶯谷月台、勝浦站名牌、保田站名牌、保田站名牌柱＋方向吊牌、日暮里 JJ→JK 轉乘途中）。npm test 758/758、build 成功。
+- **沒做到／沒測到：** 高程沿用舊剖面拉伸，沒有重取 DEM；西日暮里 C↔J 轉乘沒有在瀏覽器實走（只量圖距離）；勝浦站名牌柱沒有特寫（用保田代替）；JU／JP（上野–尾久）仍是舊路徑。

@@ -141,3 +141,5 @@ Still open:
 - JU 土呂 is 157 m from the drawn JU track (the OSM station is on the real track; the game's path is that far off there).
 - Routes in the game that are shorter than the real line (JU past 古河, JP past 深谷, JW past 飯岡, JX past 勝浦, JZ past 保田, JY past 児玉) are not extended.
 - Not seen in a browser: only seven of the new platforms (see the p18 section of STATUS.md).
+
+- p22: JU／JP 現在通過鶯谷（J06，JK／J 的月台；東北本線列車線沒有鶯谷月台）。

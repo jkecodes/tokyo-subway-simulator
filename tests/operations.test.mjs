@@ -11,7 +11,7 @@ const course=(code='G',dir=1)=>new Course(network[code],dir,tracks)
 test('network coverage, Honancho branch, double Oedo visit and Y/F overlap',()=>{
   assert.equal(lines.length,55);assert.equal(Object.keys(network).length,62)
   assert.equal(Object.values(network).flatMap(l=>l.stops).length,1190)
-  assert.ok(Math.abs(Object.values(network).reduce((x,l)=>x+l.length,0)-2099668.64)<.01) // p21: JJ 上野–日暮里 from OSM too, 日暮里 moved onto the real track (+1604.2 m in all); p20 was 2099366.56: JJ 日暮里–北千住 drawn from OSM, +1302.2 m (docs/next-stop-signs.md); before: 2098064.41 with +1308.60 m: JS 横浜–戸塚 on the 横須賀線 tracks (docs/next-stop-signs.md)
+  assert.ok(Math.abs(Object.values(network).reduce((x,l)=>x+l.length,0)-2100012.27)<.01) // p22: J and JK 上野–田端 from OSM (+343.7 m); p21 was 2099668.64: JJ 上野–日暮里 from OSM too, 日暮里 moved onto the real track (+1604.2 m in all); p20 was 2099366.56: JJ 日暮里–北千住 drawn from OSM, +1302.2 m (docs/next-stop-signs.md); before: 2098064.41 with +1308.60 m: JS 横浜–戸塚 on the 横須賀線 tracks (docs/next-stop-signs.md)
   assert.equal(network.E.stops[0].name,network.E.stops[28].name)
   assert.deepEqual(network.F.stops.slice(0,6).map(x=>x.name),network.Y.stops.slice(0,6).map(x=>x.name))
   assert.equal(network.Mb.stops.at(-1).code,'M06')
