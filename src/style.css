@@ -24,7 +24,7 @@ svg.ico{flex-shrink:0;pointer-events:none}
 nav{height:100%;gap:30px}
 nav button{gap:8px;color:#909eae;height:100%;font-size:13.5px;font-weight:600;position:relative;white-space:nowrap;padding:1px 1px 0}
 nav button:hover,nav button.current{color:#fff}
-nav button.current:after{position:absolute;content:"";height:3px;background:var(--amber);width:100%;left:0;bottom:-1px;border-radius:5px}
+nav button.current:before{position:absolute;content:"";height:3px;background:var(--amber);width:100%;left:0;bottom:-1px;border-radius:5px}
 nav button.current .ico{color:var(--amber)}
 #service-alert{width:6px;height:6px;position:absolute;right:-9px;top:30%;background:#ffc14b;border-radius:100%}
 .tools{margin-left:auto;gap:20px}
@@ -157,7 +157,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px
 @media (max-height:662px) and (min-width:740px){:root{--top:53px;--pad:12px;--panel-w:295px;--side:13px}#panel-anchor{gap:7px}#search{height:34px}.card-heading{height:58px}.choose{height:37px}#choose-line strong{font-size:18px}#choose-line .badge{--size:36px}.art{height:clamp(90px,20vh,145px)}.choices{padding-top:3px}.journey-source{height:28px}.art-label strong{font-size:17px}.btn{min-height:35px;font-size:13px}.actions .btn{height:37px}.art-label span{font-size:11px}.switch-model{right:8px;font-size:10px}.actions,.journey{gap:6px;row-gap:0}.line-buttons button{height:30px;width:30px}.line-buttons button .badge{--size:26px}#railbar{height:48px;bottom:27px}.journey{margin-bottom:6px}#map-key{font-size:10px}#card{max-height:calc(100dvh - 193px);overflow:auto}}
 @media (max-width:739px){
   :root{--pad:12px;--top:56px;--panel-w:100%;--side:14px}
-  #topbar{gap:8px;padding:0 13px}.brand{gap:8px}.brand img{width:31px;height:31px}.brand b{font-size:12px;letter-spacing:.02em;width:69px}.tools{gap:6px}.toolset .ib{width:32px}.toolset .full,.toolset button[data-do=help],nav button.current,nav span,nav button.current:after,.tokyo-time>span{display:none}.tokyo-time{font-size:14px}.tokyo-time small{display:none}
+  #topbar{gap:8px;padding:0 13px}.brand{gap:8px}.brand img{width:31px;height:31px}.brand b{font-size:12px;letter-spacing:.02em;width:69px}.tools{gap:6px}.toolset .ib{width:32px}.toolset .full,.toolset button[data-do=help],nav button.current,nav span,nav button.current:before,.tokyo-time>span{display:none}.tokyo-time{font-size:14px}.tokyo-time small{display:none}
   nav{gap:4px;margin-left:auto}.tools{margin:0}nav button{padding:0 5px}#online{gap:5px}#online span{font-size:9px}#online i{width:5px;height:5px}
   #panel-anchor{inset:0;pointer-events:none;width:100%;display:block}
   #search{position:absolute;top:var(--pad);left:var(--pad);width:calc(100vw - 166px);height:40px;gap:7px;font-size:12px;padding:0 11px}

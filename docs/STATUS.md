@@ -1,5 +1,9 @@
 # Tokyo simulator: integration and independent player QA
 
+## P10 整合：快捷鍵、售票機與點選面板
+
+在已合併 P8 與 P10 廣播的版本另開 `codex/tokyo-integrated-p10-controls`。605／605 測試通過，正式建置通過；JR 東京三台機組各 78 種操作／停用狀態已用桌面、觸控模擬驗過，澀谷出口／轉乘面板、地圖、售票機也實測游標釋放與回到 POV。未新增可搭乘的新幹線班次，未測實體手機。[日／英／繁中完整快捷鍵](controls.md) · [瀏覽器證據與邊界](qa/p10-controls/README.md) · [本輪完整差異路徑](qa/p10-controls/changed-files.txt)。
+
 ## 商業票務 × p8 整合：請看本輪驗收
 
 分支 `codex/tokyo-integrated-p8`，雙親合併 `cdf3e76e7b11a2745a83ad54bec2ff14c45ff08d`。兩邊原測試均保留；新增 4 項跨功能回歸後，**576/576 通過**，正式建置通過。[本輪逐項玩家實跑、截圖與限制](qa/p8/README.md)。下方各段為來源版本的歷史紀錄，不能當作本輪截圖或獨立簽核。

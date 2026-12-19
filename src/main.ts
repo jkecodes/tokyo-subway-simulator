@@ -473,7 +473,7 @@ async function init(){
     if(document.hidden)active?.autoPause()
     else if(Date.now()-lastRequest>15000)void poll()
   })
-  enablePanelKeys(()=>!$('#loading').hidden?'loading':active?.onMap?'chart':active?.bindingContext()??'map',()=>active?.pausePointerForPanel()??(()=>{}))
+  enablePanelKeys(()=>!$('#loading').hidden?'loading':active?.onMap?'chart':active?.bindingContext(document.activeElement as HTMLElement|null)??'map',()=>active?.pausePointerForPanel()??(()=>{}))
   clock();setInterval(clock,500)
   renderCard();tools();void poll()
 }

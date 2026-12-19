@@ -202,8 +202,16 @@ try{
       const locked=()=>page.waitForFunction(()=>document.pointerLockElement?.id==='view',null,{timeout:6000})
       const unlocked=()=>page.waitForFunction(()=>!document.pointerLockElement,null,{timeout:6000})
       if(verifyLock){
-        await page.locator('#view').click({position:{x:140,y:155}})
-        await locked()
+        const openPoint=await page.locator('#view').evaluate(canvas=>{
+          const r=canvas.getBoundingClientRect()
+          for(const [x,y] of [[.75,.45],[.9,.5],[.7,.7],[.46,.46],[.49,.2]]){
+            const a=r.left+x*r.width,b=r.top+y*r.height
+            if(document.elementFromPoint(a,b)===canvas)return {x:a,y:b}
+          }
+          return null
+        })
+        assert(openPoint,'an uncovered part of the game canvas must remain clickable')
+        await page.mouse.click(openPoint.x,openPoint.y);await locked()
         await page.keyboard.press('KeyQ');await tick(.04);await unlocked()
         assert((await wallet()).open)
       }else await press('fare-machine')
@@ -222,6 +230,9 @@ try{
         assert(!(await wallet()).open);await locked()
         if(process.env.CAPTURE_DIR)await page.screenshot({path:resolve(process.env.CAPTURE_DIR,'machine-closed.png')})
         console.log('PASS locked POV → Q unlock → click IC top-up → Esc relock → Q unlock → click paper purchase → automatic relock')
+        // Layout clicks under test can change mouse yaw; reorient to the reader
+        // with the same public shortcut a player uses before the old fare path.
+        if(Math.abs((await snap()).rot)>.015)await page.keyboard.press('KeyR')
       }
       assert.equal((await wallet()).cash,820)
       assert.match(await page.locator('#foot').innerText(),/Insert ticket/)

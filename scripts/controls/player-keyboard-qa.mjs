@@ -30,9 +30,9 @@ try{
    const response=await r.fetch()
    await r.fulfill({response,body:(await response.text())+`
     const qaBegin=Game.prototype.begin
-    Game.prototype.begin=function(){const game=this,tick=this.frame;if(${stationCase})this.frame=()=>{};qaBegin.call(this);
+    Game.prototype.begin=function(){const game=this,tick=this.frame;this.frame=()=>{};qaBegin.call(this);
       Object.defineProperty(window,'__keyState',{configurable:true,get(){return {mode:game.sim.mode,phase:game.sim.phase,notch:game.sim.notch,sit:game.world.sitting,stage:game.stage,view:game.world.mode,side:game.sim.current.side,zone:game.world.walker?.positionName}}})
-      if(${stationCase}){window.__stepQA=seconds=>{const raf=window.requestAnimationFrame,draw=game.world.render;try{window.requestAnimationFrame=()=>0;game.world.render=()=>{};for(let i=0;i<Math.ceil(30*seconds);i++)tick(game.last+1000/30)}finally{window.requestAnimationFrame=raf;game.world.render=draw}draw.call(game.world,performance.now())}}
+      {window.__stepQA=seconds=>{const raf=window.requestAnimationFrame,draw=game.world.render;try{window.requestAnimationFrame=()=>0;game.world.render=()=>{};for(let i=0;i<Math.ceil(30*seconds);i++)tick(game.last+1000/30)}finally{window.requestAnimationFrame=raf;game.world.render=draw}draw.call(game.world,performance.now())}}
     };`})
  })
  await page.goto('http://127.0.0.1:'+Number(process.env.PORT||5243)+'/?photo=0',{waitUntil:'domcontentloaded'})
@@ -58,18 +58,27 @@ try{
  assert(await active('#view').evaluate(el=>el.getContext('webgl2')?.drawingBufferWidth>0))
  const snap=()=>page.evaluate(()=>window.__keyState)
  const locked=()=>page.evaluate(()=>document.pointerLockElement?.id==='view')
- if(!stationCase){await active('#view').click({position:{x:140,y:155}})
- await page.waitForFunction(()=>document.pointerLockElement?.id==='view',null,{timeout:5000})}
+ async function grab(){
+   const point=await active('#view').evaluate(el=>{
+     const r=el.getBoundingClientRect()
+     for(const y of [.52,.38,.62,.23,.73,.83])for(const x of [.72,.83,.64,.50,.40,.31,.17,.90]){
+       const left=r.left+r.width*x,top=r.top+r.height*y
+       if(document.elementFromPoint(left,top)===el)return [left,top]
+     }
+   })
+   assert(point,'uncovered canvas point')
+   await page.mouse.click(...point)
+   await page.waitForFunction(()=>document.pointerLockElement?.id==='view',null,{timeout:5000})
+ }
+
+ if(!stationCase)await grab()
  if(stationCase){
    const out=(await snap()).side>0?'KeyD':'KeyA';console.log('before moving',await snap())
    await page.keyboard.down(out)
    await page.evaluate(()=>window.__stepQA(1.95))
    await page.keyboard.up(out)
-   assert.equal((await snap()).zone,'platform',JSON.stringify(await snap()))
-   if(!(await locked())){
-     await active('#view').click({position:{x:135,y:155}})
-     await page.waitForFunction(()=>document.pointerLockElement?.id==='view',null,{timeout:5000})
-   }
+   assert.equal((await snap()).zone,'platform',JSON.stringify(await snap()));console.log('Alighted at Shibuya')
+   if(!(await locked()))await grab()
    await key('u')
    const stationDialog=active('dialog.access-options-dialog[open]')
    await stationDialog.waitFor()
@@ -90,10 +99,7 @@ try{
  }
  await key('b');await shot('keyboard-passenger-B-E-seat');await key('b')
  console.log('PASS ride B and E')
- if(!(await locked())){
-   await active('#view').click({position:{x:140,y:155}})
-   await page.waitForFunction(()=>document.pointerLockElement?.id==='view',null,{timeout:5000})
- }
+ if(!(await locked()))await grab()
  await key('Semicolon')
  await active('#hub').waitFor()
  await page.waitForFunction(()=>!document.pointerLockElement)
@@ -103,9 +109,18 @@ try{
  await page.waitForFunction(()=>document.pointerLockElement?.id==='view',null,{timeout:5000})
  await shot('keyboard-map-relocked')
  console.log('PASS map releases/restores pointer lock via keyboard')
+ await key('p')
+ await active('#pause-layer').waitFor({timeout:5000})
+ await page.waitForFunction(()=>!document.pointerLockElement,null,{timeout:5000})
+ await key('p')
+ await active('#pause-layer').waitFor({state:'hidden',timeout:5000})
+ await page.waitForFunction(()=>document.pointerLockElement?.id==='view',null,{timeout:5000})
+ await shot('keyboard-manual-pause-relocked')
+ console.log('PASS P pause releases/restores pointer lock')
+
  await key('c')
  s=await snap();assert.equal(s.mode,'drive')
- if(s.phase==='open')await key('Space')
+ if(s.phase==='open'){await key('Space');await page.evaluate(()=>window.__stepQA(4))}
  await page.waitForFunction(()=>['closed','driving'].includes(window.__keyState.phase),null,{timeout:10000})
  s=await snap()
  await key('b')

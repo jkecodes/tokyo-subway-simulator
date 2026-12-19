@@ -260,6 +260,8 @@ export class Game {
     this.hud.update(this.rate)
   }
   pausePointerForPanel(){
+    // A shortcut may open during asset loading, before a RailWorld even exists.
+    if(this.stage!=='on'||!this.world)return ()=>{}
     this.clearInput()
     const restore=this.world.suspendPov()
     return ()=>{if(this.stage==='on')restore()}
@@ -569,9 +571,13 @@ export class Game {
     if(/^view-[1-5]$/.test(action)){this.view(views[Number(action.slice(-1))-1][0]);return}
     this.action(action==='game-map'?'chart':action)
   }
-  private pause(end=false){
+  private pause(end=false,restoreOnResume=false){
     if(this.hud.hidden)this.hud.toggle()
-    this.closePracticeFare(false);this.world.releasePov();this.stage=end?'finish':'pause'
+    const fareRestore=this.restoreFarePov
+    this.closePracticeFare(false)
+    if(restoreOnResume&&!end)this.restorePanelPov=fareRestore??this.world.suspendPov()
+    else{this.restorePanelPov=undefined;this.world.releasePov()}
+    this.stage=end?'finish':'pause'
     this.clearInput();this.playAudio()
     this.hud.pause(end)
   }
@@ -594,7 +600,7 @@ export class Game {
     this.resume()
   }
   private togglePause(){
-    if(this.stage==='on')this.pause()
+    if(this.stage==='on')this.pause(false,true)
     else if(this.stage==='pause'||this.stage==='route')this.resume()
   }
   private route(){

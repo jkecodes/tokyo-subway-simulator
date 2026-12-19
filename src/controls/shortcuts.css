@@ -6,7 +6,7 @@ button[data-key-label]::after, a[data-key-label]::after,.control-field-key{
  margin-inline-start:.25em;vertical-align:middle;pointer-events:none;white-space:nowrap
 }
 button.ib[data-key-label],#map-zoom button[data-key-label]{position:relative}
-button.ib[data-key-label]::after,#map-zoom button[data-key-label]::after{position:absolute;bottom:0;right:0;font-size:8px;background:#18222c;color:#fff}
+.line-buttons button[data-key-label]::after,button.ib[data-key-label]::after,#map-zoom button[data-key-label]::after{position:absolute;bottom:0;right:0;font-size:8px;background:#18222c;color:#fff}
 .ticket-machine-dialog button[data-ticket-key]::after{display:none}
 canvas+.control-field-key{display:none}
 .control-keyboard{color:#e8f0f8;background:#14222f;border:1px solid #527184;border-radius:12px;padding:16px 18px;width:min(90vw,40rem);max-height:85dvh;overflow:auto;margin:auto}

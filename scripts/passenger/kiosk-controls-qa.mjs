@@ -29,7 +29,13 @@ export async function verifyKioskControls({page,go,tick,snap,touch=false,dir='qa
   }
   const done=()=>dlg.getByRole('button',{name:/Leave machine/i})
   const enter=async offset=>{
-    const w=await snap();await go(w.top+offset);await tick(.13);await button.waitFor({state:'visible',timeout:5000})
+    const w=await snap()
+    // A pointer-lock return can carry the pointer's previous orientation. Reset the
+    // camera via its public action before walking along the bank's center lane.
+    if(fullGame)await page.keyboard.press('KeyR')
+    await go(w.top+offset,fullGame?w.stair.x:undefined);await tick(.13)
+    if(fullGame)console.log('kiosk approach',kind,JSON.stringify(await snap()),'HUD visible',await button.isVisible())
+    await button.waitFor({state:'visible',timeout:5000})
     if(!touch){
       const owned=await page.evaluate(()=>!!document.pointerLockElement)
       if(!owned){
@@ -83,15 +89,19 @@ export async function verifyKioskControls({page,go,tick,snap,touch=false,dir='qa
   const counterCount=await walkOffers()
   await invoke('change');await invoke(await first('t:'));await invoke(await first('o:',1));await invoke('p:ordinary');await invoke('commit');await show('Completed');await invoke('home')
   await invoke('refund');await invoke(await first('t:'));await invoke('commit');await show('Completed');assert.match(await view.locator('footer').innerText(),/4,500/);await shot('actual-refund-receipt');await invoke('home');await invoke('refund',{disabled:true});await invoke('change',{disabled:true});await close(false)
+  const saveLedgerProof=async()=>writeFile(join(out,'transaction-proof.json'),JSON.stringify({mode:touch?'touch':'mouse',fullGame,notes,localCount,counterCount,checked:[...checked],controls:result,screenshots:pictures,events:await page.evaluate(()=>window.__ctrlEvidence)},null,2))
+  await saveLedgerProof()
   if(!touch&&fullGame){
+    await page.evaluate(()=>window.__ride.world.render(performance.now()))
+    await shot('left-physical-counter')
     // Aim the real camera with its public look keys. Inspect mesh positions to
     // choose directions, but never set camera/Walker or invoke a game action.
     for(let n=0;n<36;n++){
-      const a=await page.evaluate(()=>{const w=window.__ride.world,c=w.camera,s=w.ticketBank.nearest.view.screen,v=s.getWorldPosition(c.position.clone()).sub(c.position),yaw=Math.atan2(-v.x,-v.z)-c.rotation.y,pitch=Math.atan2(v.y,Math.hypot(v.x,v.z))-c.rotation.x;return {dx:Math.atan2(Math.sin(yaw),Math.cos(yaw)),dy:pitch,hit:w.ticketMachineAt(0,0)}})
+      const a=await page.evaluate(()=>{const w=window.__ride.world;w.camera.updateWorldMatrix(true,false);const c=w.camera,s=w.ticketBank.nearest.view.screen,v=s.getWorldPosition(c.position.clone()).sub(c.position),yaw=Math.atan2(-v.x,-v.z)-c.rotation.y,pitch=Math.atan2(v.y,Math.hypot(v.x,v.z))-c.rotation.x;return {dx:Math.atan2(Math.sin(yaw),Math.cos(yaw)),dy:pitch,hit:w.ticketMachineAt(0,0)}})
       if(a.hit)break
       await page.keyboard.press('Shift+'+(Math.abs(a.dx)>.125?(a.dx>0?'ArrowLeft':'ArrowRight'):(a.dy>0?'ArrowUp':'ArrowDown')));await tick(.035)
     }
-    const ready=await page.evaluate(()=>window.__ride.world.ticketMachineAt(0,0));assert(ready,'aimed at the physical ticket counter')
+    const ready=await page.evaluate(()=>{const w=window.__ride.world;w.render(performance.now());return w.ticketMachineAt(0,0)});if(!ready)await shot('failure-targeting-3d-counter');assert(ready,'aimed at the physical ticket counter')
     await page.mouse.down();await page.mouse.up();await dlg.waitFor({state:'visible',timeout:5000});await locked(false)
     await shot('clicked-3d-counter');await close(false);notes.push('Clicked the actual 3D counter mesh from locked POV, used visible cursor, closed to locked POV')
   }
