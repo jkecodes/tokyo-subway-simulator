@@ -1,5 +1,13 @@
 # Tokyo simulator: integration and independent player QA
 
+## Codex · 車站模型包（codex/station-models）
+
+從 claude/p15-shinjuku 的 01775dfbf5d45aaf0f1c5380897754c370ebf390 開出。Blender MCP 自製 22 款、一般及低細節合計 44 個 GLB，合計 864,536 bytes。含 8 件設施、5 類出口各 2 款、4 件路旁設備。[尺寸、預算、重建及檢查方法](stations/model-pack.md) · [自製授權](../public/models/LICENSE.md)。保留原碰撞、閘門、車票及動態標牌，個別載入失敗時使用原建構方式。
+
+- npm test 731 通過、0 失敗，npm run build 成功。station-clearance-audit 和 platform-collision 在方塊、一般 GLB、低細節 GLB 各 10 項通過。正式版 Worker 讀取 44 檔成功。
+- Chrome 檢查淡路町、銀座、神田、新宿西口等月台／設施，五種出口標準測試輪廓、東西線路旁、滑門、低細節與損壞回退。正式版 smoke 已跑銀座上車、切換語言、行駛與退出。乘客地圖測試改用現行分號鍵，G 仍為車門操作。
+- 未測實體手機幀率及每個實際出口。轉轍器箱只沿用原有路旁設備箱位置。保留既有特殊柱、屋頂與玻璃。尚未獨立驗收、未合併。
+
 ## P10 整合：快捷鍵、售票機與點選面板
 
 在已合併 P8 與 P10 廣播的版本另開 `codex/tokyo-integrated-p10-controls`。605／605 測試通過，正式建置通過；JR 東京三台機組各 78 種操作／停用狀態已用桌面、觸控模擬驗過，澀谷出口／轉乘面板、地圖、售票機也實測游標釋放與回到 POV。未新增可搭乘的新幹線班次，未測實體手機。[日／英／繁中完整快捷鍵](controls.md) · [瀏覽器證據與邊界](qa/p10-controls/README.md) · [本輪完整差異路徑](qa/p10-controls/changed-files.txt)。

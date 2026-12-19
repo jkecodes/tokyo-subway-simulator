@@ -1,3 +1,4 @@
+import {prepareStationModels} from './scene/station-models.ts'
 import {resolveBinding,type BindingContext} from './controls/bindings.ts'
 import {ends,type AzabudaiLanding} from './azabudai/walk.ts'
 import {endpoints,type ToranomonLanding} from './toranomon/walk.ts'
@@ -86,7 +87,7 @@ export class Game {
   async open(landing?:Landing){
     this.host.message(tr('線路を読み込み中','Loading tracks'))
     const initAudio=this.audio.init()
-    const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load()])
+    const [tracks,dispatch]=await Promise.all([loadTracks(),Dispatch.load(),prepareStationModels(prefs.quality==='low'||matchMedia('(pointer:coarse)').matches)])
     if(this.abort.signal.aborted)return
     if(this.mode==='ride'&&!landing)virtualWallet.scenarioRide()
     this.sim=new Simulation(new Course(this.plan.line,this.plan.dir,tracks),this.plan,this.mode)

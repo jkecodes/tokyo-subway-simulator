@@ -1,3 +1,4 @@
+import {stationMesh} from '../scene/station-models.ts'
 import * as T from 'three'
 import {ticketButtonKeys} from '../controls/scopes.ts'
 import type {MachineKind} from './types.ts'
@@ -69,9 +70,20 @@ export function createMachineModel(kind:MachineKind){
   }else{
     const wide=kind==='reserved'?1.02:.88
     box('plinth',[wide-.035,.14,.64],[0,.07,0],charcoal)
-    box('ticket-kiosk-housing',[wide,1.48,.66],[0,.87,0],shell)
-    box('service-fascia',[wide-.035,.80,.06],[0,1.21,.326],charcoal)
-    box('lower-service-panel',[wide-.1,.38,.022],[0,.44,.337],trim)
+    const body=stationMesh('ticket')
+    if(body){
+      const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.55})
+      mats.push(material)
+      // Local ownership: this view disposes all its geometry on exit.
+      const housing=new T.Mesh(body.clone(),material)
+      housing.name='ticket-kiosk-housing'
+      housing.scale.set(wide,1.48,.686);housing.position.set(0,.87,.013)
+      group.add(housing)
+    }else{
+      box('ticket-kiosk-housing',[wide,1.48,.66],[0,.87,0],shell)
+      box('service-fascia',[wide-.035,.80,.06],[0,1.21,.326],charcoal)
+      box('lower-service-panel',[wide-.1,.38,.022],[0,.44,.337],trim)
+    }
     box('illuminated-category',[wide+.01,.22,.71],[0,1.73,0],stripe)
     box('low-access-shelf',[wide+.02,.07,.25],[0,.87,.39],trim)
     box('ticket-delivery-recess',[.27,.08,.029],[.13,.74,.348],charcoal)

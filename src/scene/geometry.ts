@@ -1,3 +1,4 @@
+import {stationMesh,type Fixture} from './station-models.ts'
 import * as T from 'three'
 import type {Course,Frame} from '../course.ts'
 import type {Surfaces} from './materials.ts'
@@ -60,13 +61,19 @@ export class Batch{
     const hash=shape.id+'-'+key
     let col=this.collections.get(hash)
     if(!col){
-      col={shape,material:this.kit.material(key),matrices:[],colors:[]}
+      col={shape,material:this.kit.material(key,!!shape.getAttribute('color')),matrices:[],colors:[]}
       this.collections.set(hash,col)
     }
     // Pack values immediately. Track fittings otherwise keep thousands of
     // short-lived Matrix4 / Color objects alive until the batch is finished.
     matrix.toArray(col.matrices,col.matrices.length)
     instanceColor.set(color).toArray(col.colors,col.colors.length)
+  }
+  model(name:Fixture,d:number,x:number,y:number,w:number,h:number,l:number,yaw=0){
+    const shape=stationMesh(name)
+    if(!shape)return false
+    this.place(shape,'paint',d,x,y,w,h,l,white,yaw)
+    return true
   }
   box(key:string,d:number,x:number,y:number,w:number,h:number,l:number,c:Shade=white,ry=0,rx=0,rz=0){
     this.place(unitBox,key,d,x,y,w,h,l,c,ry,rx,rz)

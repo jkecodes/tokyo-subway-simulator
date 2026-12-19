@@ -90,8 +90,10 @@ export class AccessScene{
         b.pipe('steel',d+a,d+z,xx,h+1.04,.035,0x979b98)
       }
       if(dir<0||(!w.hub&&!az&&!cp))b.box('porcelain',d+flight.branch,xx,h+1.34,.12,2.68,2.2,0xc5c7bf)
-      b.box('steel',d+flight.gate,x+dir*.83,h+.47,.50,.94,1.68,0xc1c5c7)
-      b.box('rubber',d+flight.gate,x+dir*.83,h+.98,.49,.11,1.62,0x273333)
+      if(!b.model('gate',d+flight.gate,x+dir*.83,h+.5175,.50,1.035,1.68)){
+        b.box('steel',d+flight.gate,x+dir*.83,h+.47,.50,.94,1.68,0xc1c5c7)
+        b.box('rubber',d+flight.gate,x+dir*.83,h+.98,.49,.11,1.62,0x273333)
+      }
       for(const side of [-1,1]){
         b.box('light',d+flight.gate+side*.56,x+dir*.83,h+1.043,.32,.018,.28,0x309ec4)
         b.box('paint',d+flight.gate+side*.56,x+dir*.83,h+1.056,.16,.015,.10,0xf5f8fb)
