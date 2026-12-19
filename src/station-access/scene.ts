@@ -1,3 +1,4 @@
+import {isMusashiKosugiEastJR} from './geometry.ts'
 import {publicEnd,ends} from '../azabudai/walk.ts'
 import {visualProfile} from '../station-realism/visual-profile.ts'
 import {ginzaGate} from '../station-realism/gate-architecture.ts'
@@ -43,14 +44,16 @@ export class AccessScene{
       b.ownSign(key);b.face(key,distance,x,height,width,width*sh/sw,direction)
     }
     // Exit number only where the street walk starting at this stair is verified (Kuramae A4/A6).
+    const eastJR=!!stop&&isMusashiKosugiEastJR(stop)
     const exitRef=stop?portalAt(stop.code,privateCourse.dir):undefined
+    const jrExit=eastJR?{ja:'1F 新南改札（横須賀線口）',en:'1F New South Gate',zh:'1F 新南改札（橫須賀線口）'}:undefined
     // Three shallow treads bring the landing above the roof slab.
     if(atGrade)floor(-.16,1.2,h);else for(let i=0;i<3;i++)floor(.4*i,.4*(i+1),h-.24+.12*i)
     floor(1.2,flight.exit,h)
     b.box('base',d+flight.exit/2,x,h+2.8,2.73,.12,flight.exit,0xe0ded4)
     for(let i=1;i<flight.exit;i+=2.4)b.box('strip',d+i,x,h+2.72,.18,.035,1.8,0xe8f1ec)
     b.box('base',d+flight.gate,x,h+2.29,2.21,.54,.14,0x18272b)
-    placard(gateExitSign(code,exitRef),d+flight.gate-.081,h+2.29,0)
+    placard(jrExit?{...gateExitSign(code),text:jrExit}:gateExitSign(code,exitRef),d+flight.gate-.081,h+2.29,0)
     placard(gateEnterSign(code),d+flight.gate+.081,h+2.29,Math.PI)
     // Reviewed transfers only (station-picker evidence). Hung between two ceiling light strips,
     // above head height; it is scenery and adds nothing to the walker's collision limits.

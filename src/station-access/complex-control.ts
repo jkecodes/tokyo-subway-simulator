@@ -84,8 +84,10 @@ export class ComplexControl{
   exits():RealExit[]{return this.complex?.plan.exits??[]}
   /** Platform distance of the landing a transfer starts from: the platform stair foot. */
   startD(w:Walker){return w.stair.d-1}
-  canTransfer(w:Walker|undefined){return !!w&&!this.trip&&!w.upper&&w.paid&&this.transfers().length>0}
-  nearTransfer(w:Walker){return Math.abs(this.startD(w)-w.d)<=TRANSFER_REACH}
+  get eastKosugi(){const f=this.originFace;return this.complex?.plan.station==='武蔵小杉'&&(f?.line==='JS'||f?.line==='JO')}
+  atPaidTransfer(w:Walker){return this.eastKosugi&&w.upper&&w.positionName==='paid-concourse'}
+  canTransfer(w:Walker|undefined){return !!w&&!this.trip&&(!w.upper||this.atPaidTransfer(w))&&w.paid&&this.transfers().length>0}
+  nearTransfer(w:Walker){return this.atPaidTransfer(w)||Math.abs(this.startD(w)-w.d)<=TRANSFER_REACH}
   canExit(w:Walker|undefined){
     return !!w&&!this.trip&&w.upper&&!w.paid&&!w.inPassage&&this.exits().length>0&&w.u>flight.gate+.9&&!w.nearJunction
   }
@@ -93,7 +95,7 @@ export class ComplexControl{
     const c=this.complex,f=this.originFace;if(!c||!f||this.trip)return false
     if(target.kind==='face'){
       if(!this.canTransfer(w)||!this.nearTransfer(w)||!c.face(target.face)||c.face(target.face)!.line===f.line)return false
-      this.trip=new ComplexTrip(c,'P:'+f.id,target,ctx)
+      this.trip=new ComplexTrip(c,this.atPaidTransfer(w)?'K:'+f.line:'P:'+f.id,target,ctx)
     }else{
       if(!this.canExit(w)||!c.exit(target.exit))return false
       this.trip=new ComplexTrip(c,'U:'+f.line,target,ctx)

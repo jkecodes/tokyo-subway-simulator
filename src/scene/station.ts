@@ -182,9 +182,23 @@ export class Station {
       const sideLight=.35+.5*pool
       return (.91+sideLight*.39)*(['G09','G10','E28'].includes(st.stop.code)?1.25:1)*this.body.light.intensity
     }
+    const spec=stationStairSpec(this.c,st),opening=stairOpening(spec)
     const apron=(left:number,right:number)=>{
-      b.sweep('cement',a,z,[[left,-.39,.17],[left,.37,.38],[left+.135,f-.15,.54],[right-.135,f-.15,.54],[right,.37,.38],[right,-.39,.17]],0xa4a39d,2)
-      b.sweep('granite',a,z,[[left,f-.16,.55],[left,f],[left+.31,f,.9],[left+1.05,f,1.28],[(left+right)/2,f,1.1],[right-.45,f],[right,f],[right,f-.16,.38]],0xffffff,2.12,1.55,undefined,luminous)
+      const cuts=spec.rise<0&&opening.left>left&&opening.right<right
+      const sweep=(key:string,profile:ProfilePoint[],tint:number,tile:number,span?:number,light?:(d:number)=>number)=>{
+        for(const [lo,hi,section] of cuts?coveredRoof(a,z,profile,opening):[[a,z,profile] as [number,number,ProfilePoint[]]])
+          b.sweep(key,lo,hi,section,tint,tile,span,undefined,light)
+      }
+      sweep('cement',[[left,-.39,.17],[left,.37,.38],[left+.135,f-.15,.54],[right-.135,f-.15,.54],[right,.37,.38],[right,-.39,.17]],0xa4a39d,2)
+      sweep('granite',[[left,f-.16,.55],[left,f],[left+.31,f,.9],[left+1.05,f,1.28],[(left+right)/2,f,1.1],[right-.45,f],[right,f],[right,f-.16,.38]],0xffffff,2.12,1.55,luminous)
+      if(cuts){
+        const bottom=f+spec.rise,d=(opening.a+opening.z)/2
+        for(const x of [opening.left-.05,opening.right+.05]){
+          b.box('cement',d,x,(f+bottom)/2,.10,f-bottom,opening.z-opening.a,0xbfbbb0)
+          for(let step=opening.a+.35;step<opening.z;step+=1.3)b.pole('steel',step,x,f+.51,.028,1.02,0x777f7f)
+          b.pipe('steel',opening.a+.18,opening.z,x,f+1.02,.04,0xb9bdbc)
+        }
+      }
       for(const x of [left+.3,right-.3]){
         b.sweep('floor-line',a,z,[[x-.025,f+.003],[x+.025,f+.003]],0xebe7d6)
       }

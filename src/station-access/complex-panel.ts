@@ -1,3 +1,4 @@
+import {complexPaidNode} from './complex.ts'
 import {lineName,tr} from '../i18n.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {targetValue,type ComplexTarget} from './complex-trip.ts'
@@ -45,7 +46,7 @@ export function showComplex(el:HTMLElement,w:RailWorld){
     const dest=trip.phase==='return'?tr('元の場所へ','back where you started','回到原處'):trip.target.kind==='face'?faceTitle(c,trip.target.face):exitTitle(c,trip.target.exit)
     label('#foot-zone',station+' · '+walk.floor+' · '+(walk.paid?tr('改札内','Inside gates','付費區'):tr('改札外','Outside gates','非付費區'))+' → '+dest)
     const m=Math.round(walk.distance)+' / '+Math.round(walk.length)+' m'
-    const goal=trip.phase==='return'?walk.paid===trip.origin.startsWith('P:'):trip.target.kind==='face'?walk.paid:!walk.paid
+    const goal=trip.phase==='return'?walk.paid===complexPaidNode(trip.origin):trip.target.kind==='face'?walk.paid:!walk.paid
     const arrived=walk.end&&goal
     const exitEnd=trip.phase==='inside'&&trip.target.kind==='exit'
     const waiting=walk.end&&exitEnd&&!trip.sealed&&!trip.streetReady
@@ -72,7 +73,7 @@ export function showComplex(el:HTMLElement,w:RailWorld){
   if(exits){start.disabled=false;start.textContent=tr('出口へ歩く（F）','Walk to exit (F)','走向出口 (F)')}
   else{
     const delta=ctl.startD(walker)-walker.d
-    start.disabled=Math.abs(delta)>3
+    start.disabled=!ctl.nearTransfer(walker)
     start.textContent=start.disabled?tr('乗換通路','Transfer walk','轉乘通道')+' '+(delta>0?'↑':'↓')+' '+Math.round(Math.abs(delta))+' m':tr('乗換へ（F）','Walk transfer (F)','走轉乘通道 (F)')
   }
   return false

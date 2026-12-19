@@ -231,3 +231,26 @@ test('a full exit trip: concourse → exit → street → another exit → back 
   assert.ok(trip.inside instanceof GuidedView)
   trip.dispose()
 })
+
+test('Musashi-Kosugi east JR access descends to 1F and preserves the JR/Tokyu paid boundary',async()=>{
+  const {stationStairSpec}=await import('../src/station-access/geometry.ts')
+  const c=complexAt('武蔵小杉')
+  const e=c.plan.exits.find(e=>e.osm===9903823696)
+  assert.ok(e?.label.startsWith('New South Gate')&&e.connects==='street')
+  for(const code of ['JS','JO'])for(const dir of [1,-1]){
+    const course=byKey.get(code+dir),st=course.stations.find(p=>p.stop.name==='武蔵小杉')
+    const stair=stationStairSpec(course,st)
+    assert.ok(stair.rise<0&&stair.stepRise<0&&stair.run>0)
+    const face=c.plan.faces.find(p=>p.code===code&&p.dir===dir)
+    assert.equal(face.floor,1);assert.equal(face.concourse,0)
+    assert.equal(new ComplexWalk(c,'U:'+code,'E:'+e.key).readers.length,0)
+    for(const [line,count] of [['JN',0],['TQ',2],['MG',2]])for(const dest of c.plan.faces.filter(p=>p.line===line)){
+      const w=new ComplexWalk(c,'K:'+code,'P:'+dest.id),crosses=[];w.onCross=enter=>crosses.push(enter)
+      assert.equal(w.paid,true)
+      assert.equal(w.readers.length,count)
+      assert.equal(walkAll(w),count)
+      assert.deepEqual(crosses,count?[false,true]:[])
+      assert.ok(w.end&&w.paid)
+    }
+  }
+})

@@ -1,3 +1,4 @@
+import {isMusashiKosugiEastJR} from './geometry.ts'
 import type {Course,Platform} from '../course.ts'
 import type {Network} from '../lines.ts'
 import {isThrough} from '../through.ts'
@@ -25,7 +26,7 @@ export function headingAt(course:Course,st:Platform):1|-1{
 export function faceAt(course:Course,st:Platform,ground:(x:number,z:number)=>number|null):Face{
   const f=course.frame(st.d),line=lineOf(st.stop.code),heading=headingAt(course,st)
   const g=ground(f.x,f.z)??st.ground??f.y
-  const {floor,concourse}=floorsFor(f.y+course.line.train.floor-g)
+  const {floor,concourse}=isMusashiKosugiEastJR(st.stop)?{floor:1,concourse:0}:floorsFor(f.y+course.line.train.floor-g)
   // Platform centre: beside the track on the platform side, at the stop's centre.
   const lateral=st.side*(st.edge+1.6)
   return {id:line+(heading>0?'+':'-'),line,code:course.line.code,dir:course.dir,heading,

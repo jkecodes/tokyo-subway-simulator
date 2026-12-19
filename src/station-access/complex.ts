@@ -140,7 +140,7 @@ export class Complex{
     if(from===to)throw Error('Already here')
     const ends=new Set(Object.keys(this.net.nodes).filter(k=>k.startsWith('P:')||k.startsWith('E:')))
     let allowed=(_:string)=>true
-    if(from.startsWith('P:')&&to.startsWith('P:')){
+    if(complexPaidNode(from)&&to.startsWith('P:')){
       const pair=new Set([...this.linesOf(from)??[],...this.linesOf(to)??[]])
       allowed=id=>this.linesOf(id)?.every(l=>pair.has(l))??false
     }
@@ -159,13 +159,14 @@ export class Complex{
 /** A walk inside a generic complex. From a platform it starts paid; from a concourse or exit unpaid.
  * Reader count must match the fare zones joined: platform↔platform even, platform↔exit one,
  * concourse↔exit none. */
+export const complexPaidNode=(id:string)=>id.startsWith('P:')||id.startsWith('K:')
 export class ComplexWalk extends GuidedWalk{
   readonly from:string;readonly to:string;readonly complex:Complex
   constructor(complex:Complex,from:string,to:string){
-    const paid=from.startsWith('P:')
+    const paid=complexPaidNode(from)
     super(complex.net,complex.graph,complex.route(from,to),paid)
     this.complex=complex;this.from=from;this.to=to
-    const toPaid=to.startsWith('P:')
+    const toPaid=complexPaidNode(to)
     const parity=this.readers.length%2
     if(paid===toPaid?parity!==0:parity!==1)throw Error('Unverified gate sequence')
     if(this.readers.length>2)throw Error('Too many readers on one walk')

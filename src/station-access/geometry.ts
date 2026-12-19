@@ -29,9 +29,11 @@ export function stationCeiling(c:Course,st:Platform){
 }
 /** Physical contract for the original procedural access flight. Does NOT identify a real street exit.
  * d and run increase along this directional course, x is signed track-right, height above railhead. */
+export const isMusashiKosugiEastJR=(stop:{name:string;code:string})=>stop.name==='武蔵小杉'&&['JS15','JO15'].includes(stop.code)
+
 export function stationStairSpec(c:Course,st:Platform){
   const floor=c.line.train.floor-.026,stepRise=.157,stepRun=.292
-  if(kandaFace(st.stop.code,c.dir)?.jr){
+  if(kandaFace(st.stop.code,c.dir)?.jr || isMusashiKosugiEastJR(st.stop)){
     // 2F -> 1F. Absolute roof/floor heights are gameplay approximations, not survey values.
     const drop=clamp(c.frame(st.d).y+floor-c.surfaceLevel(st.d),3.3,9),count=Math.ceil(drop/stepRise)
     const width=st.side>0?platformGap(c,st)-st.edge*2:clamp(st.width||5.3,4.1,7.7)

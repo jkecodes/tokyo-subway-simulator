@@ -1,4 +1,4 @@
-import {ComplexWalk,staysBelow,type Complex} from './complex.ts'
+import {ComplexWalk,complexPaidNode,staysBelow,type Complex} from './complex.ts'
 import {GuidedView,type Sign,type Slab} from './guided-view.ts'
 import {ExitStreetView} from './exit-street-view.ts'
 import {provisionalHouse,styleFor,type ExitStreet,type Ground,type Headhouse} from './exit-street.ts'
@@ -94,7 +94,7 @@ export class ComplexTrip{
     return false
   }
   /** Back where the trip began, in the same fare zone. */
-  get home(){return this.phase==='return'&&!!this.back?.walk.end&&this.back.walk.paid===this.origin.startsWith('P:')}
+  get home(){return this.phase==='return'&&!!this.back?.walk.end&&this.back.walk.paid===complexPaidNode(this.origin)}
   /** Arrived on the other line's platform, inside the gates. */
   get transferred(){return this.phase==='inside'&&this.target.kind==='face'&&this.inside.walk.end&&this.inside.walk.paid}
   private get guided(){return this.phase==='inside'?this.inside.walk:this.phase==='return'?this.back!.walk:undefined}

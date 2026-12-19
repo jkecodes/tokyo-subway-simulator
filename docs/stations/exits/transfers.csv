@@ -242,9 +242,9 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 取手,JL32 JJ10,JL32 JJ10,yes,JR East lines (常磐線各停/常磐線快速) share one paid area; change inside the gates,,rule: one JR East station,medium
 蘇我,JE17 JX03 JZ03,JE17 JX03 JZ03,yes,JR East lines (京葉線/外房線/内房線) share one paid area; change inside the gates,,rule: one JR East station,medium
 府中本町,JM35 JN20,JM35 JN20,yes,JR East lines (武蔵野線/南武線) share one paid area; change inside the gates,,rule: one JR East station,medium
-武蔵小杉,JN07 JO15 JS15,JN07 JO15 JS15,yes,南武線 ↔ 横須賀線・湘南新宿ライン: 250 m connecting passage with moving walkway under 綱島街道 and the 新幹線 (the fetched summary labelled it 改札外; verify),250,https://ja.wikipedia.org/wiki/武蔵小杉駅,low
-武蔵小杉,JN07 JO15 JS15,MG11,no,leave the gates: JR concourse → connecting passage → 東急 正面口1,,https://ja.wikipedia.org/wiki/武蔵小杉駅,medium
-武蔵小杉,JN07 JO15 JS15,TQ11,no,leave the gates: JR concourse → connecting passage → 東急 正面口1,,https://ja.wikipedia.org/wiki/武蔵小杉駅,medium
+武蔵小杉,JN07 JO15 JS15,JN07 JO15 JS15,yes,JR shared paid area: Nambu ↔ Yokosuka and Shonan-Shinjuku via the approximately 500 m passage; Yokosuka/Shonan-Shinjuku share the same platform pair,500,https://www.jred.co.jp/projects/p158.html,high
+武蔵小杉,JN07 JO15 JS15,MG11,no,Exit the JR gates and re-enter Tokyu. Kawasaki documents a public pedestrian link between the JR Tsunashima-kaido gate and the Tokyu JR Lines gate (JR transfer gate 07:00–23:00); in-game corridor is schematic,,https://www.city.kawasaki.jp/500/cmsfiles/contents/0000082/82006/joukyouannai.pdf#page=2,high
+武蔵小杉,JN07 JO15 JS15,TQ11,no,Exit the JR gates and re-enter Tokyu. Kawasaki documents a public pedestrian link between the JR Tsunashima-kaido gate and the Tokyu JR Lines gate (JR transfer gate 07:00–23:00); in-game corridor is schematic,,https://www.city.kawasaki.jp/500/cmsfiles/contents/0000082/82006/joukyouannai.pdf#page=2,high
 武蔵小杉,MG11,TQ11,yes,"same island platforms (東横線 outer, 目黒線 inner)",,https://ja.wikipedia.org/wiki/武蔵小杉駅,medium
 菊名,JH15,TQ16,no,"the JR-managed 連絡改札 (1994) has been abolished; change via the 東西自由通路 (東急 east end, JR west end)",,https://ja.wikipedia.org/wiki/菊名駅,medium
 新横浜,JH16,SH01,no,"different operators; 東急・相鉄 station under 環状2号線, reached via the 市営地下鉄 exits (route not described)",,https://ja.wikipedia.org/wiki/新横浜駅,low
