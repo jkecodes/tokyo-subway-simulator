@@ -204,7 +204,7 @@ export class RailWorld {
   beginKamata(target:KamataFace,lift:boolean,dir:1|-1=1){
     const from=this.kamataFace,w=this.walker
     if(!this.onPlatform||!from||!w||w.upper||!w.paid||this.kamata||Math.abs(this.kamataOffset)>2.1||!kamataTargets(from).includes(target))return false
-    this.kamataDirection=dir;this.kamata=new KamataView(from,target,lift);return true
+    this.kamataDirection=dir;this.kamata=new KamataView(from,target,lift,this.day);return true
   }
   enterKamata(face:KamataFace){
     const st=this.sim.current,c=this.course

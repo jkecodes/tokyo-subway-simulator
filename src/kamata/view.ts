@@ -27,13 +27,25 @@ export class KamataView{
    box(x,y+3.65,z,4.7,.17,len+.2,yaw,slope,0xe0dfda);box(x,y+3.51,z,.11,.06,len*.9,yaw,slope,0xfff6d6)
    for(const side of [-1,1])box(x+side*2.25*Math.cos(yaw),y+1.45,z-side*2.25*Math.sin(yaw),.14,3.2,len+.1,yaw,slope,0xb5bdba)
   }
-  for(const d of w.readers){const v=w.sample(d)
+  for(const [index,d] of w.readers.entries()){const v=w.sample(d),ahead=w.sample(Math.min(w.length,d+3))
+   // A readable board on the far side of each reader gives a first-person destination
+   // cue even at a change of direction. Original artwork, not operator assets.
+   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=160
+   const ctx=canvas.getContext('2d')!;ctx.fillStyle='#202c39';ctx.fillRect(0,0,768,160);ctx.fillStyle=index===0?'#f3c34c':'#71d5b9';ctx.fillRect(0,0,15,160)
+   ctx.fillStyle='white';ctx.font='bold 48px sans-serif';ctx.fillText(index===0?'↑ 出場 · のりかえ':'↑ 入場 · ホーム',32,62,700)
+   const name=w.to==='AP'?'Keikyu Kamata':w.to==='JK'?'JR Kamata':'Tokyu Kamata'
+   ctx.font='34px sans-serif';ctx.fillText((index===0?'Exit / transfer':'Enter / platform')+'  ·  '+name,32,123,700)
+   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const geo=new T.PlaneGeometry(3.1,.65)
+   const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),sign=new T.Mesh(geo,mat);sign.position.set(ahead.x,ahead.y+2.50,ahead.z)
+   sign.rotation.y=Math.atan2(v.x-ahead.x,v.z-ahead.z);this.scene.add(sign);this.resources.push(tex,geo,mat)
    for(const s of [-1,1]){const x=v.x+s*Math.cos(v.yaw)*.75,z=v.z-s*Math.sin(v.yaw)*.75
     box(x,v.y+.48,z,.48,.96,1.6,v.yaw,0,0x898f90);box(x,v.y+.99,z,.36,.08,.49,v.yaw,0,0x478d9e)}}
   for(const [color,ts] of buckets){const mat=new T.MeshStandardMaterial({color}),mesh=new T.InstancedMesh(this.box,mat,ts.length);ts.forEach((t,i)=>mesh.setMatrixAt(i,t));this.scene.add(mesh);this.resources.push(mat,mesh)}
  }
  render(r:T.WebGLRenderer,aspect:number){const w=this.walk,p=w.sample(),a=w.sample(w.distance-.4),b=w.sample(w.distance+.4),ang=Math.hypot(b.x-a.x,b.z-a.z)>.02?Math.atan2(a.x-b.x,a.z-b.z):p.yaw
   if(this.liftFloor&&w.lift!==undefined){const a=w.pts[w.lift],b=w.pts[w.lift+1];this.liftFloor.position.y=Math.max(Math.min(a.y,b.y),Math.min(Math.max(a.y,b.y),p.y))-.07}
+  // Exterior shells are context only: never draw a closed shop wall across a modeled indoor passage.
+  if(this.street)this.street.visible=w.pts[p.segment].out===true&&w.pts[p.segment+1].out===true
   this.camera.position.set(p.x,p.y+1.62,p.z);this.camera.rotation.set(this.pitch,ang+this.look,0,'YXZ');this.camera.aspect=aspect;this.camera.updateProjectionMatrix();r.setRenderTarget(null);r.render(this.scene,this.camera)}
  dispose(){this.street?.userData.dispose();for(const r of this.resources)r.dispose();this.scene.clear()}
 }

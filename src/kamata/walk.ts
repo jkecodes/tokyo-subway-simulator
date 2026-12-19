@@ -24,8 +24,8 @@ const nodes:Record<string,Node>=Object.fromEntries([
  p('jr-gate',139.715967,35.562413,5,'2F',true),p('jr-top',139.715865,35.56249,5,'2F'),
  p('JK',139.715887,35.562595,0,'1F'),p('east-top',139.71641,35.56248,5,'2F'),
  p('east-foot',139.71656,35.56254,0,'1F'),
- p('kk-hall',139.72383,35.56087,4.55,'M2F'),p('kk-gate',139.72390,35.56092,4.55,'M2F',true),
- p('kk-stair',139.72399,35.56099,4.55,'M2F'),p('AP',139.724055,35.56114,9.55,'2F')
+ p('kk-hall',139.72383,35.56087,4.55,'改札階'),p('kk-gate',139.72390,35.56092,4.55,'改札階',true),
+ p('kk-stair',139.72399,35.56099,4.55,'改札階'),p('AP',139.724055,35.56114,9.55,'2F')
 ].map(n=>[n.id,n]))
 export const sourceLinks={
  jr:'https://www.jreast.co.jp/estation/stations/478.html',tokyu:'https://www.tokyu.co.jp/area/kamata/station/',

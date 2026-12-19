@@ -19,7 +19,7 @@ export function reviewedLevels(code:string):LevelProfile|undefined{
  if(code==='AP11')return {platform:'2F / 3F',rows:[
  {level:'3F',ja:'京急1–3番線',en:'Keikyu tracks 1–3',zh:'京急 1–3 號月台'},
  {level:'2F',ja:'京急4–6番線・西口デッキ',en:'Keikyu tracks 4–6 / west access deck',zh:'京急 4–6 號月台／西側行人天橋'},
- {level:'M2F',ja:'改札階',en:'Fare-gate mezzanine',zh:'閘門夾層'},
+ {level:'改札階',ja:'西口改札',en:'Fare-gate mezzanine',zh:'閘門夾層'},
  {level:'1F',ja:'地上広場',en:'Street-level plaza',zh:'地面廣場'}]}
  if(['J02','JK27','JC02','G13'].includes(code))return {platform:code==='G13'?'B2F':'2F',rows:kanda}
  const level=({M19:'B1F',C12:'B2F',S07:'B4F'} as Record<string,string>)[code]
