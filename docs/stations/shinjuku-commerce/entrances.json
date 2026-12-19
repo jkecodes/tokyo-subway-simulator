@@ -1,0 +1,728 @@
+{
+ "schema": "docs/stations/shinjuku-commerce/connections.md",
+ "game_frame": "+X east, +Z south, metres, origin 139.75E 35.68N; local = game - (-4600,-1250)",
+ "entries": [
+  {
+   "id": "jr-west",
+   "ja": "JR 西改札（JR西口）",
+   "en": "JR West Gate",
+   "request": "JR 西改札",
+   "kind": "fare-gate-row",
+   "lat": 35.6913046,
+   "lon": 139.6997193,
+   "x": -4546.6,
+   "z": -1258.5,
+   "local": [
+    53.4,
+    -8.5
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1759788,
+     "geometry": 28993975,
+     "name": "JR西口",
+     "en": "JR West Exit",
+     "feature": "gate"
+    }
+   },
+   "extent": {
+    "x": [
+     51.9,
+     55.3
+    ],
+    "z": [
+     -15.8,
+     -1.3
+    ]
+   },
+   "placed": "end",
+   "how": "JR gate row 14.5 m long on B1; an arrival end (code JC05) at the east end of a new schematic corridor from the plaza"
+  },
+  {
+   "id": "jr-west-osm",
+   "ja": "JR西口（OSM）",
+   "en": "JR West Gate (OSM node)",
+   "request": "JR 西改札",
+   "kind": "entrance-node",
+   "lat": 35.6911995,
+   "lon": 139.7000926,
+   "x": -4512.8,
+   "z": -1246.8,
+   "local": [
+    87.2,
+    3.2
+   ],
+   "level": "-1",
+   "source": {
+    "osm": {
+     "type": "node",
+     "id": 11200889196,
+     "name": "JR西口",
+     "tags": {
+      "entrance": "yes",
+      "level": "-1",
+      "name": "JR西口",
+      "name:en": "JR West Gate",
+      "ref": "西口"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "kept as a cross-check: the OSM node is 34 m east of the TMG gate row, on the JR side of it"
+  },
+  {
+   "id": "jr-central-west-keio",
+   "ja": "JR 中央西口（京王口）",
+   "en": "JR Central West Exit (Keio side)",
+   "request": "中央西改札",
+   "kind": "fare-gate-row",
+   "lat": 35.690146,
+   "lon": 139.6991785,
+   "x": -4595.5,
+   "z": -1129.5,
+   "local": [
+    4.5,
+    120.5
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1759782,
+     "geometry": 28993978,
+     "name": "JR中央西口（京王口）",
+     "en": "JR Central West Exit (Keio Exit)",
+     "feature": "gate"
+    }
+   },
+   "extent": {
+    "x": [
+     1.7,
+     7.2
+    ],
+    "z": [
+     117.6,
+     123.6
+    ]
+   },
+   "placed": "end",
+   "how": "diagonal gate row at the corner where the plaza walk turns east to the Odakyu gate; arrival end (code J17)"
+  },
+  {
+   "id": "jr-central-west-exit-only",
+   "ja": "JR 中央西口（出口専用）",
+   "en": "JR Central West Exit (exit only)",
+   "request": "中央西改札",
+   "kind": "fare-gate-row",
+   "lat": 35.6904083,
+   "lon": 139.6998263,
+   "x": -4536.9,
+   "z": -1158.7,
+   "local": [
+    63.1,
+    91.3
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1759777,
+     "geometry": 28993986,
+     "name": "JR 中央西口（出口専用）",
+     "en": "JR Central West Exit (Exit only)",
+     "feature": "gate"
+    }
+   },
+   "extent": {
+    "x": [
+     62.4,
+     63.6
+    ],
+    "z": [
+     89.0,
+     93.6
+    ]
+   },
+   "placed": "no",
+   "reason": "exit-only gate (cannot be entered), 27 m north of the Odakyu corridor, with no mapped public passage to the plaza in the repo sources"
+  },
+  {
+   "id": "jr-odakyu-central",
+   "ja": "JR/小田急線 中央地下連絡口",
+   "en": "JR / Odakyu central underground passage",
+   "request": "中央西改札 ↔ 小田急",
+   "kind": "fare-gate-row",
+   "lat": 35.690146,
+   "lon": 139.69978,
+   "x": -4541.1,
+   "z": -1129.5,
+   "local": [
+    58.9,
+    120.5
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1759773,
+     "geometry": 29087940,
+     "name": "JR /小田急線　中央地下連絡口",
+     "en": "JR/Odakyu Central Underground Passage",
+     "feature": "gate"
+    }
+   },
+   "extent": {
+    "x": [
+     57.9,
+     59.7
+    ],
+    "z": [
+     118.2,
+     122.9
+    ]
+   },
+   "placed": "verification",
+   "reason": "within 3 m of the existing Odakyu west-underground anchor of west-plaza.py (atlas-derived), which therefore marks this passage; the TMG row named 小田急線 西口地下改札口 is 37 m west of it"
+  },
+  {
+   "id": "odakyu-west-underground",
+   "ja": "小田急線 西口地下改札口",
+   "en": "Odakyu west underground gate",
+   "request": "小田急エース／小田急",
+   "kind": "fare-gate-row",
+   "lat": 35.6904545,
+   "lon": 139.6995907,
+   "x": -4558.2,
+   "z": -1163.9,
+   "local": [
+    41.8,
+    86.1
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1759377,
+     "geometry": 28993982,
+     "name": "小田急線　西口地下改札口",
+     "en": "Odakyu Line West Underground Exit",
+     "feature": "gate"
+    }
+   },
+   "extent": {
+    "x": [
+     36.9,
+     46.6
+    ],
+    "z": [
+     84.9,
+     87.2
+    ]
+   },
+   "placed": "verification",
+   "reason": "position cross-check only: the existing anchor is the atlas platform end, not this row"
+  },
+  {
+   "id": "ace-south",
+   "ja": "小田急エース 南館 B1（J・マーケット エース南店）",
+   "en": "Odakyu Ace south wing B1 (J Market south shop)",
+   "request": "小田急エース",
+   "kind": "shop-in-building",
+   "lat": 35.6903915,
+   "lon": 139.6984482,
+   "x": -4661.5,
+   "z": -1156.9,
+   "local": [
+    -61.5,
+    93.1
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1759791,
+     "geometry": 28993754,
+     "name": "J・マーケット　エース南店",
+     "en": "J Market",
+     "feature": ""
+    }
+   },
+   "extent": {
+    "x": [
+     -63.1,
+     -59.1
+    ],
+    "z": [
+     91.3,
+     95.9
+    ]
+   },
+   "placed": "place",
+   "reason": "TMG records the shop, not the building entrance: the place marks where the Ace south wing B1 is, inside the plaza floor"
+  },
+  {
+   "id": "ace-north",
+   "ja": "小田急エース 北館 B1（J・マーケット エース北店）",
+   "en": "Odakyu Ace north wing B1 (J Market north shop)",
+   "request": "小田急エース",
+   "kind": "shop-in-building",
+   "lat": 35.6918597,
+   "lon": 139.6982552,
+   "x": -4678.9,
+   "z": -1320.3,
+   "local": [
+    -78.9,
+    -70.3
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1759790,
+     "geometry": 28993849,
+     "name": "J・マーケット　エース北店",
+     "en": "J Market",
+     "feature": ""
+    }
+   },
+   "extent": {
+    "x": [
+     -82.1,
+     -75.8
+    ],
+    "z": [
+     -72.9,
+     -66.6
+    ]
+   },
+   "placed": "place",
+   "reason": "as above, north wing"
+  },
+  {
+   "id": "ace-osm",
+   "ja": "小田急エース（OSM room）",
+   "en": "Odakyu Ace (OSM room)",
+   "request": "小田急エース",
+   "kind": "facility-centre",
+   "lat": 35.691875,
+   "lon": 139.6987572,
+   "x": -4633.5,
+   "z": -1322.0,
+   "local": [
+    -33.5,
+    -72.0
+   ],
+   "level": "-1",
+   "source": {
+    "osm": {
+     "type": "way",
+     "id": 673575577,
+     "name": "小田急エース",
+     "tags": {
+      "indoor": "room",
+      "level": "-1",
+      "name": "小田急エース",
+      "name:en": "Odakyu Ace",
+      "shop": "department_store"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "room centroid, no entrance node; kept as a cross-check of the two shop positions"
+  },
+  {
+   "id": "lumine1-entrance",
+   "ja": "ルミネ口（ルミネ1）",
+   "en": "Lumine 1 entrance",
+   "request": "ルミネ入口",
+   "kind": "entrance-node",
+   "lat": 35.6891672,
+   "lon": 139.6995044,
+   "x": -4566.0,
+   "z": -1020.5,
+   "local": [
+    34.0,
+    229.5
+   ],
+   "level": null,
+   "source": {
+    "osm": {
+     "type": "node",
+     "id": 13623129577,
+     "name": "ルミネ口",
+     "tags": {
+      "entrance": "yes",
+      "name": "ルミネ口"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "coordinate exists (OSM entrance=yes) but no source in the repo says which public passage reaches it from the west plaza; placing it would invent the link"
+  },
+  {
+   "id": "lumine1-keio-gate",
+   "ja": "京王線 ルミネ口",
+   "en": "Keio Line Lumine gate",
+   "request": "ルミネ入口",
+   "kind": "fare-gate-row",
+   "lat": 35.6893325,
+   "lon": 139.6994557,
+   "x": -4570.4,
+   "z": -1039.0,
+   "local": [
+    29.6,
+    211.0
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1760628,
+     "geometry": 29070276,
+     "name": "京王線　ルミネ口",
+     "en": "Keio-line Lumine gate",
+     "feature": "gate"
+    }
+   },
+   "extent": {
+    "x": [
+     28.8,
+     30.6
+    ],
+    "z": [
+     208.7,
+     213.2
+    ]
+   },
+   "placed": "no",
+   "reason": "a Keio fare gate (paid side), not a public entrance"
+  },
+  {
+   "id": "lumine1-building",
+   "ja": "ルミネ１",
+   "en": "Lumine 1",
+   "request": "ルミネ",
+   "kind": "facility-centre",
+   "lat": 35.689038,
+   "lon": 139.6992032,
+   "x": -4593.2,
+   "z": -1006.2,
+   "local": [
+    6.8,
+    243.8
+   ],
+   "level": "B1F",
+   "source": {
+    "tmg": {
+     "entity": 1759570,
+     "geometry": 28994005,
+     "name": "ルミネ１",
+     "en": "Lumine1",
+     "feature": ""
+    }
+   },
+   "extent": {
+    "x": [
+     -15.1,
+     31.8
+    ],
+    "z": [
+     210.1,
+     257.6
+    ]
+   },
+   "placed": "no",
+   "reason": "building centroid only"
+  },
+  {
+   "id": "eato-lumine-1",
+   "ja": "イイトルミネ入口",
+   "en": "EATo LUMINE entrance",
+   "request": "ルミネ入口",
+   "kind": "entrance-node",
+   "lat": 35.6907259,
+   "lon": 139.7001165,
+   "x": -4510.6,
+   "z": -1194.1,
+   "local": [
+    89.4,
+    55.9
+   ],
+   "level": "-1",
+   "source": {
+    "osm": {
+     "type": "node",
+     "id": 11963437865,
+     "name": "イイトルミネ",
+     "tags": {
+      "access": "customers",
+      "entrance": "yes",
+      "level": "-1",
+      "name": "イイトルミネ",
+      "name:en": "EATo LUMINE"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "OSM entrance (customers only); same missing public link as Lumine 1"
+  },
+  {
+   "id": "eato-lumine-2",
+   "ja": "イイトルミネ入口",
+   "en": "EATo LUMINE entrance",
+   "request": "ルミネ入口",
+   "kind": "entrance-node",
+   "lat": 35.6909608,
+   "lon": 139.700084,
+   "x": -4513.6,
+   "z": -1220.2,
+   "local": [
+    86.4,
+    29.8
+   ],
+   "level": "-1",
+   "source": {
+    "osm": {
+     "type": "node",
+     "id": 11964628083,
+     "name": "イイトルミネ",
+     "tags": {
+      "access": "customers",
+      "entrance": "yes",
+      "level": "-1",
+      "name": "イイトルミネ",
+      "name:en": "EATo LUMINE"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "OSM entrance (customers only); same missing public link as Lumine 1"
+  },
+  {
+   "id": "eato-lumine-3",
+   "ja": "イイトルミネ入口",
+   "en": "EATo LUMINE entrance",
+   "request": "ルミネ入口",
+   "kind": "entrance-node",
+   "lat": 35.6906487,
+   "lon": 139.7004076,
+   "x": -4484.3,
+   "z": -1185.5,
+   "local": [
+    115.7,
+    64.5
+   ],
+   "level": "-1",
+   "source": {
+    "osm": {
+     "type": "node",
+     "id": 11965084508,
+     "name": "イイトルミネ",
+     "tags": {
+      "access": "customers",
+      "entrance": "yes",
+      "level": "-1",
+      "name": "イイトルミネ",
+      "name:en": "EATo LUMINE"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "OSM entrance (customers only); same missing public link as Lumine 1"
+  },
+  {
+   "id": "eato-lumine-4",
+   "ja": "イイトルミネ入口",
+   "en": "EATo LUMINE entrance",
+   "request": "ルミネ入口",
+   "kind": "entrance-node",
+   "lat": 35.690974,
+   "lon": 139.7001791,
+   "x": -4505.0,
+   "z": -1221.7,
+   "local": [
+    95.0,
+    28.3
+   ],
+   "level": "-1",
+   "source": {
+    "osm": {
+     "type": "node",
+     "id": 12022971361,
+     "name": "イイトルミネ",
+     "tags": {
+      "access": "customers",
+      "entrance": "yes",
+      "level": "-1",
+      "name": "イイトルミネ",
+      "name:en": "EATo LUMINE"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "OSM entrance (customers only); same missing public link as Lumine 1"
+  },
+  {
+   "id": "lumine-est",
+   "ja": "ルミネエスト",
+   "en": "Lumine Est",
+   "request": "ルミネエスト入口",
+   "kind": "facility-centre",
+   "lat": 35.6912616,
+   "lon": 139.7010924,
+   "x": -4422.4,
+   "z": -1253.7,
+   "local": [
+    177.6,
+    -3.7
+   ],
+   "level": null,
+   "source": {
+    "osm": {
+     "type": "relation",
+     "id": 16502754,
+     "name": "ルミネエスト新宿",
+     "tags": {
+      "building": "retail",
+      "name": "ルミネエスト新宿",
+      "name:en": "Lumine EST Shinjuku",
+      "shop": "mall"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "OSM building relation and TMG polygon only; the entrances are not mapped in either source (only interior footways), and it lies on the east side, outside the west plaza"
+  },
+  {
+   "id": "lumine-est-tmg",
+   "ja": "ルミネエスト（TMG 1F）",
+   "en": "Lumine Est (TMG 1F polygon)",
+   "request": "ルミネエスト入口",
+   "kind": "facility-centre",
+   "lat": 35.6912271,
+   "lon": 139.7011761,
+   "x": -4414.8,
+   "z": -1249.9,
+   "local": [
+    185.2,
+    0.1
+   ],
+   "level": "1F",
+   "source": {
+    "tmg": {
+     "entity": 1759800,
+     "geometry": 29010549,
+     "name": "ルミネエスト",
+     "en": "Lumine Est",
+     "feature": ""
+    }
+   },
+   "extent": {
+    "x": [
+     151.3,
+     202.1
+    ],
+    "z": [
+     -64.7,
+     57.2
+    ]
+   },
+   "placed": "no",
+   "reason": "1F polygon centroid, no entrance"
+  },
+  {
+   "id": "newoman",
+   "ja": "NEWoMan",
+   "en": "NEWoMan",
+   "request": "NEWoMan入口",
+   "kind": "facility-centre",
+   "lat": 35.6884494,
+   "lon": 139.7003988,
+   "x": -4485.1,
+   "z": -940.6,
+   "local": [
+    114.9,
+    309.4
+   ],
+   "level": "1",
+   "source": {
+    "osm": {
+     "type": "way",
+     "id": 541888594,
+     "name": "NEWoMan",
+     "tags": {
+      "amenity": "restaurant",
+      "indoor": "room",
+      "level": "1",
+      "name": "NEWoMan"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "OSM room (level 1) only, no entrance node; sits on the south side by the JR New South gates, outside the west plaza"
+  },
+  {
+   "id": "jr-new-south",
+   "ja": "JR 新南口",
+   "en": "JR New South gate",
+   "request": "NEWoMan／バスタ新宿",
+   "kind": "fare-gate-row",
+   "lat": 35.6883926,
+   "lon": 139.7009319,
+   "x": -4436.9,
+   "z": -934.3,
+   "local": [
+    163.1,
+    315.7
+   ],
+   "level": "2F",
+   "source": {
+    "tmg": {
+     "entity": 1759778,
+     "geometry": 29008228,
+     "name": "JR 新南口",
+     "en": "JR NEW South Exit",
+     "feature": "gate"
+    }
+   },
+   "extent": {
+    "x": [
+     159.5,
+     166.7
+    ],
+    "z": [
+     313.7,
+     317.2
+    ]
+   },
+   "placed": "no",
+   "reason": "context for NEWoMan and Busta: both are reached from the 2F gates; the repo already has the J17 deck walk (south site)"
+  },
+  {
+   "id": "busta-station",
+   "ja": "バスタ新宿",
+   "en": "Busta Shinjuku (bus terminal)",
+   "request": "バスタ新宿入口",
+   "kind": "facility-centre",
+   "lat": 35.6885224,
+   "lon": 139.700912,
+   "x": -4438.7,
+   "z": -948.8,
+   "local": [
+    161.3,
+    301.2
+   ],
+   "level": "2",
+   "source": {
+    "osm": {
+     "type": "way",
+     "id": 137189956,
+     "name": "バスタ新宿",
+     "tags": {
+      "amenity": "bus_station",
+      "level": "2",
+      "name": "バスタ新宿",
+      "name:en": "Shinjuku Expressway Bus Terminal",
+      "public_transport": "station"
+     }
+    }
+   },
+   "placed": "no",
+   "reason": "OSM bus_station area (level 2) and bus stops (level 3), not an entrance; on the deck south of Koshu-kaido above the JR New South gates (Wikipedia), outside the west plaza"
+  }
+ ]
+}

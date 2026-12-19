@@ -50,3 +50,31 @@ test('inside a commerce walk the fare reader and practice machine stay off (no g
  assert.match(game,/world\.complexTrip\|\|world\.commerce\)return/)
  assert.match(world,/enterCommerce[\s\S]{0,700}w\.paid=false/)
 })
+
+test('JR west gates: TMG gate rows are the anchors, arrival-only ends, walkable both ways from the plaza',()=>{
+ const reg=JSON.parse(readFileSync(new URL('../docs/stations/shinjuku-commerce/entrances.json',import.meta.url),'utf8')).entries
+ const by=id=>reg.find(e=>e.id===id)
+ const west=by('jr-west'),central=by('jr-central-west-keio')
+ for(const [e,code,anchor] of [[west,'JC05',W.anchors.jrw],[central,'J17',W.anchors.jrcw]]){
+  assert.deepEqual(anchor,e.local,'anchor = register value');assert.equal(e.placed,'end');assert.ok(e.source.tmg.entity&&e.source.tmg.geometry,'TMG ids kept')
+  assert(anchor[0]>=e.extent.x[0]-3&&anchor[0]<=e.extent.x[1]+3&&anchor[1]>=e.extent.z[0]-3&&anchor[1]<=e.extent.z[1]+3,code+' anchor is on its gate row')
+  const end=byCode(code);assert.deepEqual(end.point,anchor);assert(canStand(westSite,...end.point))
+ }
+ // Arrival only: starting from a JR platform still enters the east walk (first site wins) and no fare gate is added or skipped.
+ assert.equal(entrance('JC05').site.id,'subnade');assert.notEqual(entrance('J17').site,westSite)
+ for(const k of ['plaza:jrw','plaza:jrcw']){const w=new CommerceWalk(westSite,westSite.ends[0]);[w.x,w.z]=W.paths[k][0];walk(w,W.paths[k].slice(1));assert(canStand(westSite,w.x,w.z),k)}
+})
+test('the entrance register places only what has a source coordinate; every other row says why not',()=>{
+ const reg=JSON.parse(readFileSync(new URL('../docs/stations/shinjuku-commerce/entrances.json',import.meta.url),'utf8')).entries
+ const ids=['jr-west','jr-central-west-keio','ace-south','ace-north','lumine1-entrance','lumine-est','newoman','busta-station']
+ for(const id of ids)assert(reg.some(e=>e.id===id),id)
+ for(const e of reg){
+  assert(Number.isFinite(e.lat)&&Number.isFinite(e.lon)&&e.local.length===2,e.id)
+  assert(e.source.tmg||e.source.osm,e.id+' has a source')
+  if(!['end','place'].includes(e.placed))assert.ok(e.reason,e.id+' without a reason')
+ }
+ // Place rows are inside the plaza floor.
+ for(const id of ['ace-south','ace-north'])assert(within(westSite,...reg.find(e=>e.id===id).local),id)
+ // Nothing is placed that the register could not place: Lumine, Lumine Est, NEWoMan, Busta are all "no".
+ for(const id of ['lumine1-entrance','lumine-est','newoman','busta-station'])assert.equal(reg.find(e=>e.id===id).placed,'no',id)
+})

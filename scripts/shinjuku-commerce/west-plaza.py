@@ -9,10 +9,11 @@ Topology (which gate opens onto which public passage) follows ja.wikipedia 新�
 see docs/stations/shinjuku-commerce/connections.md. Corridor outlines, widths and the single
 B1 level are SCHEMATIC: the TMG indoor survey used for Subnade could not be fetched here.
 Local metres: x east, z south, origin at atlas (-4600,-1250).
+The JR gates and the Odakyu Ace places come from scripts/shinjuku-commerce/entrances.py (TMG gate rows), see entrances.json.
 """
 import json,math
 from pathlib import Path
-from shapely.geometry import box,LineString
+from shapely.geometry import box,LineString,Point
 from shapely.ops import unary_union
 root=Path(__file__).resolve().parents[2]
 atlas=json.loads((root/'public/data/stations/passenger-atlas.json').read_text())
@@ -42,6 +43,8 @@ A={
  's01':loc(((sx0+sx1)/2,sy0+22)),
  'e27':loc(((ex0+ex1)/2,ey0+22)),
 }
+ent={e['id']:e for e in json.loads((root/'docs/stations/shinjuku-commerce/entrances.json').read_text(encoding='utf8'))['entries']}
+A.update({'jrw':ent['jr-west']['local'],'jrcw':ent['jr-central-west-keio']['local'],'ace-s':ent['ace-south']['local'],'ace-n':ent['ace-north']['local']})
 X={k:exit_(n) for k,n in {'8':6283267069,'9':6307824564,'11':6283474658,'15':6283474644,'20':6283520293,
    'B16':6447449468,'B17':2389061855,'B18':6184963257,'D2':6283614193,'keio-a':2449165898,'keio-e':2449165902}.items()}
 # Plaza: the rectangle spanned by its own street openings (exits 8, 9, 11, 15-17, 20), reaching
@@ -57,7 +60,8 @@ parts=[box(px0,pz0,px1,pz1),
  spur([(px1-6,pz1-6),(px1-6,A['odakyu'][1]),A['odakyu']],7),           # → Odakyu west underground gate
  spur([(A['e01'][0],pz0+6),A['e01']],5),                               # B16/B17 side → Oedo E01
  LineString([(kmx,pz1-6),(kmx,(A['s01'][1]+A['e27'][1])/2)]).buffer(6,cap_style=2),  # Keio Mall
- spur([A['e27'],A['s01']],6),spur([A['s01'],A['e27']],6)]             # Keio New Line gate ↔ Oedo gate B
+ spur([A['e27'],A['s01']],6),spur([A['s01'],A['e27']],6),
+ spur([(px1-6,A['jrw'][1]),A['jrw']],7)]                               # → JR west gate row (14.5 m long, z -15.8…-1.3)             # Keio New Line gate ↔ Oedo gate B
 floor=unary_union(parts).simplify(.05)
 assert floor.geom_type=='Polygon' and not floor.interiors
 def guide(*pts):return [[round(a,1),round(b,1)] for a,b in pts]
@@ -69,7 +73,10 @@ paths={
  'plaza:keio':guide(mid(0),(A['keio'][0],A['keio'][1]-4)),
  'plaza:s01':guide(mid(0),(kmx,pz1-8),(kmx,A['s01'][1]),A['s01']),
  's01:e27':guide(A['s01'],A['e27']),
+ 'plaza:jrw':guide(mid(0),(px1-6,A['jrw'][1]),A['jrw']),
+ 'plaza:jrcw':guide(mid(0),(px1-6,pz1-6),A['jrcw']),
 }
+for k in ('ace-s','ace-n'):assert floor.buffer(-.6).contains(Point(A[k])),k
 for k,p in paths.items():
   line=LineString(p);assert floor.buffer(-.6).contains(line),k
 out={'floor':[[[list(map(lambda v:round(v,1),c)) for c in floor.exterior.coords]]],'anchors':{**A,**{'exit-'+k:v for k,v in X.items()}},'paths':paths,

@@ -48,6 +48,18 @@ test("Shibuya keeps its hand-built plan and overlays the rest unlinked",()=>{
   for(const t of m.transfers){assert.ok(m.platforms.some(p=>p.id===t.a)&&m.platforms.some(p=>p.id===t.b),`${t.a} ↔ ${t.b}`)}
   assert.ok(m.transfers.some(t=>t.a==='G+'||t.b==='G+'))
 })
+test("Shibuya's hand-built platforms stand where the game's course platforms are, and their nodes follow",()=>{
+  const generic=fromComplex(new Complex({station:'渋谷',faces:[face('Z+','Z',-3,-1,500,300),face('TQ+','TQ',-5,-1,-900,700)],exits:[],links:[]}))
+  const m=mergeShibuya(generic)
+  const at=id=>m.platforms.find(p=>p.id===id)
+  assert.deepEqual([at('H:B3E').x,at('H:B3E').z],[500,300],'B3E is the Z course platform')
+  assert.deepEqual([at('H:B5S').x,at('H:B5S').z],[-900,700],'B5S is the TQ course platform')
+  assert.equal(at('H:B3E').half,generic.platforms.find(p=>p.id==='Z+').half)
+  // A hand-built face without a course platform (DT, F here) keeps its own position, and a node on its floor stays put.
+  assert.equal(at('H:B3W').measured,false)
+  const near=m.nodes.filter(n=>n.floor<=-4&&Math.hypot(n.x-(-900),n.z-700)<300)
+  assert.ok(near.length>0,'the B4 passage nodes moved with the platforms (they were ~3.4 km away before)')
+})
 test('the entry point stays out of the files that are being merged elsewhere',()=>{
   const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8')
   assert.match(read('index.html'),/stationmap/)

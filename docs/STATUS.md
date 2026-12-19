@@ -293,3 +293,11 @@ Report format (one row per reproducible result):
 - npm test 728/728、build 成功；**本環境沒有瀏覽器，未實玩**。
 - **待 Muse／Gemini QA：** 新宿西口地下廣場與 Subnade 實走；首頁地圖站名；F2 清單開關時的按鍵標籤；手機英文卡片。
 - **仍未接：** JR 西改札／中央西改札 ↔ 廣場、小田急エース、ルミネ／NEWoMan／バスタ新宿入口（repo 沒有位置資料；都整備局室內資料的網站被這個環境擋住）。
+
+### 新宿入口與澀谷地圖月台（branch `claude/p16-shinjuku-entrances`，基於 `claude/p15-shinjuku@01775dfbf5d45aaf0f1c5380897754c370ebf390`）
+- 程式 SHA `d7c99d189189e4b5452d068bb81c63a095e2c4f4`。來源：都整備局「新宿駅周辺」室內 GeoJSON（這邊下載得到，SHA-256 同 sources.md）＋ OSM（19 個元素，`osm-entrances.json`）；結果與理由全在 `docs/stations/shinjuku-commerce/entrances.json`。
+- **新接上：** JR 西改札（JC05 登錄碼）、JR 中央西改札・京王口（J17 登錄碼）＝西口地下廣場的「只能到達」端；小田急エース南／北店＝地點（TMG 的店舖位置，不是入口門）。走法與閘門規則同 M08：`entrance('JC05'/'J17')` 仍回 Subnade，沒有改動既有路線。JC05／J17 只是登錄碼的挑選，不代表 JR 這樣編號。
+- **沒放（查不到可靠的公開連通座標，不猜）：** ルミネ口與 EATo LUMINE（OSM 有門但無公開連通說明）、ルミネエスト、NEWoMan、バスタ新宿（只有面或站牌，不是入口）、JR 中央西口出口專用門。TMG「小田急西口地下改札口」離現有錨點 37 m，只記錄不移動；TMG「JR/小田急 中央地下連絡口」與現有小田急錨點只差 3 m（兩個獨立來源互相印證）。
+- **澀谷地圖：** 手造月台改用遊戲課程月台的位置、方向、長度（TQ 原差 111 m、F 75 m、DT 60 m、Z 12 m），地下節點跟著最近的月台；B3↔B5 通道長度因此是示意。TQ 月台上的「你在這裡」不再被吸到月台中央。
+- npm test 731/731、build 成功、`tests/shinjuku-west-clearance` 6/6。瀏覽器：`scripts/shinjuku-commerce/entrances-walk.mjs`（真的碰撞步行 E01→JR 西改札、→中央西改札、→エース南／北，皆到達、0 個頁面錯誤）、`scripts/station-map-game.mjs` LINE=TQ／Z 於澀谷月台。截圖在 `docs/stations/shinjuku-commerce/screens/`、`docs/station-map/shibuya-*-platform-*.webp`。
+- **未實測：** 上述入口從 JR／小田急站內的另一端往回走（只測了從 E01 出發）；エース的店面外觀（只有位置，沒有建模）；澀谷 F／DT 月台上的標記。
