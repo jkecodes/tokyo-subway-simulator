@@ -39,3 +39,11 @@ test('individual facility hours use JST whole minutes and overnight rollover, no
  const s={...sites[0],jstHours:[420,1410]};assert(!isSiteOpen(s,at('06:59')));assert(isSiteOpen(s,at('07:00')));assert(isSiteOpen(s,at('10:17')));assert(isSiteOpen(s,at('23:29')));assert(!isSiteOpen(s,at('23:30')))
  assert(isSiteOpen(s,at('07:00')+86400));assert(isSiteOpen({...s,jstHours:[1380,240]},at('02:00')));assert(isSiteOpen(sites[0],at('02:00')))
 })
+
+test('OAZO and COREDO wayfinding has independent Japanese, English and Traditional Chinese labels',()=>{
+ for(const id of ['oazo','coredo']){
+  const s=sites.find(s=>s.id===id);assert(s.en&&s.zh)
+  for(const p of s.points)assert(p.ja&&p.en&&p.zh)
+  for(const e of s.ends)assert(e.gate&&e.gateEn&&e.gateZh&&e.zh)
+ }
+})

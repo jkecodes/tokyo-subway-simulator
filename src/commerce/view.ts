@@ -105,6 +105,13 @@ export class CommerceView{
    for(const side of [-1,1]){box(0x4d5e5c,gx+Math.cos(f)*side*width/2,oy+1.24,gz-Math.sin(f)*side*width/2,.10,2.48,.18,f)}
    box(0x364845,gx,oy+2.52,gz,width+.25,.46,.22,f)
    plaque(gx-Math.sin(f)*.13,gz-Math.cos(f)*.13,oy+2.51,f+Math.PI,e.name+'駅　'+e.gate,e.en+' · '+e.code,width)
+   // A second, eye-level sign fixed to the right jamb is visible at the F trigger;
+   // the overhead sign remains legible as one approaches down the passage.
+   if(site.id==='oazo'||site.id==='coredo'){
+    const jx=gx+Math.cos(f)*width*.37,jz=gz-Math.sin(f)*width*.37
+    box(0x364845,jx,oy+1.54,jz,.60,.14,.17,f)
+    plaque(jx-Math.sin(f)*.12,jz-Math.cos(f)*.12,oy+1.54,f+Math.PI,e.name+'駅',e.en+' · '+e.code,.58)
+   }
   }
   if(oazo)for(let j=0;j<=19;j++){const z=76-j*15/19,x=241.1+(76-z)*.255
    box(0xa69b82,x,site.elevation(x,z)+.04,z,1.6,.09,.20,-.25)
