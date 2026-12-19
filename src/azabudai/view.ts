@@ -17,7 +17,7 @@ export class AzabudaiView {
     const materials=new Map<number,T.MeshStandardMaterial>()
     const material=(color:number)=>{let m=materials.get(color);if(!m){m=new T.MeshStandardMaterial({color,roughness:.73,side:T.DoubleSide});materials.set(color,m);this.mats.push(m)}return m}
     const instances=new Map<number,T.Matrix4[]>(),dummy=new T.Object3D()
-    const frame=(d:number,lat:number,h:number)=>{const s=sample(d);return {x:s.x-s.dz*lat,z:s.z+s.dx*lat,y:h,theta:Math.atan2(s.dx,s.dz)}}
+    const frame=(d:number,lat:number,h:number)=>{const s=sample(d),extra=d-Math.max(0,Math.min(length,d));return {x:s.x+s.dx*extra-s.dz*lat,z:s.z+s.dz*extra+s.dx*lat,y:h,theta:Math.atan2(s.dx,s.dz)}}
     const box=(c:number,d:number,lat:number,h:number,w:number,y:number,depth:number)=>{
       const f=frame(d,lat,h);dummy.position.set(f.x,h,f.z);dummy.rotation.set(0,f.theta,0);dummy.scale.set(w,y,depth);dummy.updateMatrix()
       if(!instances.has(c))instances.set(c,[]);instances.get(c)!.push(dummy.matrix.clone())
@@ -54,6 +54,30 @@ export class AzabudaiView {
       }
       if((s-1)%9===0)box(0xfff1d1,s,0,h-.04,.62,.05,1.51)
     }
+    // Extend the setting beyond each interactive seam: at the final metre the passenger
+    // sees the next signed public lobby, not a hard cutoff or an empty fog-coloured screen.
+    for(const [s,sign] of [[0,-1],[length,1]]){
+      const centre=s+sign*4.15
+      box(0xc9c1ad,centre,0,-.10,6.8,.2,8.55);box(0xece3d2,centre,0,3.78,6.8,.18,8.55)
+      for(const side of [-1,1]){
+        box(0xd7d0bd,centre,side*3.33,1.86,.13,3.75,8.55)
+        for(const k of [1.8,5.2])box(0x806f59,s+sign*k,side*2.64,1.76,.18,3.53,.20)
+        box(0xe3b55e,centre,side*2.98,.86,.065,.08,7.95)
+      }
+      box(0x697b79,s+sign*8.3,0,1.85,6.72,3.72,.13)
+      box(0x334747,s+sign*7.98,0,1.42,2.72,2.83,.15)
+      for(const side of [-1,1])box(0x929a8d,s+sign*7.76,side*.71,1.17,1.3,2.35,.12)
+      for(const k of [1.8,5.2]){box(0x817460,s+sign*k,0,3.53,5.44,.18,.2);box(0xfff2ce,s+sign*k,0,3.416,4.39,.044,.16)}
+    }
+    // Original non-commercial botanical reliefs in the public gallery; marks are
+    // procedural visual waypoints, not reproductions of actual tenant signs or art.
+    for(let d=114;d<484;d+=15){
+      const side=(d%2)?1:-1,w=extent(d)
+      box(0xcfba90,d,side*(w-.20),1.65,.09,1.52,2.19)
+      box(0x384e46,d,side*(w-.26),1.65,.045,1.38,2.05)
+      for(let i=-6;i<=6;i++){const center=d+i*.136,n=Math.cos(i*.33),shift=.15*Math.sin(i*.58+d)
+        box(i%3?0x98ad8c:0xbc9a68,center,side*(w-.31),1.6+shift,.066,.24+.65*Math.abs(n),.074)}
+    }
     const g=new T.BoxGeometry();this.geometry.push(g)
     for(const [col,list] of instances){const m=new T.InstancedMesh(g,material(col),list.length);list.forEach((v,i)=>m.setMatrixAt(i,v));m.computeBoundingSphere();scene.add(m);this.inst.push(m)}
     // Two physically separate faces. Text facing a returning passenger must not be mirrored.
@@ -68,7 +92,8 @@ export class AzabudaiView {
       const p=frame(s,0,2.85),f=sample(s);const m=new T.Mesh(geo,mat);m.rotation.y=p.theta+(end==='N05'?Math.PI:0)
       const off=end==='N05'?-.035:.035;m.position.set(p.x+f.dx*off,p.y,p.z+f.dz*off);scene.add(m)
     }
-    for(const d of [4,62,128,210,301,385,458,530,606,683,696])for(const e of ['H05','N05'] as const)sign(d,e,section(d))
+    sign(-5.5,'H05','Station concourse');sign(length+5.5,'N05','Station concourse')
+    for(const d of [4,32,62,98,128,167,210,253,301,347,385,421,458,489,530,572,606,647,683,696])for(const e of ['H05','N05'] as const)sign(d,e,section(d))
   }
   move(forward:number,across:number){this.walk.move(forward*Math.cos(this.look)+across*Math.sin(this.look),across*Math.cos(this.look)-forward*Math.sin(this.look))}
   render(renderer:T.WebGLRenderer,aspect:number){const e=this.walk.eye,c=this.camera;c.aspect=aspect;c.updateProjectionMatrix();c.position.set(e.x,1.62,e.z);c.rotation.set(this.pitch,e.yaw+this.look,0,'YXZ');renderer.setRenderTarget(null);renderer.render(this.scene,c)}

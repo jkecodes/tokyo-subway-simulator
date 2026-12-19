@@ -4,6 +4,9 @@
 export const evidence = {
   access: 'https://www.azabudai-hills.com/access/',
   opening: 'https://www.azabudai-hills.com/assets/files/topics/20251022_notice.pdf',
+  kamiyacho: 'https://www.tokyometro.jp/station/kamiyacho/yardmap/index_print.html',
+  roppongi: 'https://www.tokyometro.jp/station/roppongi-itchome/yardmap/index_print.html',
+  residenceB: 'https://www.azabudai-hills.com/floor_map/residence-b_b1.html',
   completed: 'https://www.mori.co.jp/press/release/20251029_1/',
   length: 'https://www.mori.co.jp/_mori_assets/files/assets/3f2dbd9a710d4daaaa8451a27e512959/9c3a2fc03b694c7799ec64f51dc6bd1f/230808_2.pdf#page=61',
 } as const

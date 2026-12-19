@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
-import {boardTestStation} from '../board-test-station.mjs'
 // Use the live menu, production game keyboard and real WebGL materials. Only frame
 // cadence and simulated time are controlled; no writes to player, ticket or train state.
 const from=process.argv[2]||'H05',to=from==='H05'?'N05':'H05'
@@ -24,7 +23,15 @@ try{
  })
  await page.goto('http://127.0.0.1:'+Number(process.env.PORT||5667)+'/?photo=0',{waitUntil:'domcontentloaded'})
  await page.locator('[data-do=search]:visible').first().click()
- await boardTestStation(page,from[0],4,1);await page.locator('[data-do=ride]:visible').first().click()
+ await page.locator('#query').fill(from)
+ await page.locator('#matches button[data-board-stop]').first().click()
+ const walkButton=page.locator('#modal button[data-walk=public-passage]')
+ assert.match(await walkButton.innerText(),/Public underground walk; not a fare transfer/)
+ await walkButton.click();assert.equal(await page.locator('#modal button[data-board-line="'+to[0]+'"]').count(),1)
+ await page.locator('#modal button[data-walk=public-passage]').click()
+ await page.locator('#modal button[data-board-line="'+from[0]+'"]').click()
+ await page.locator('#modal button[data-board-route="'+from[0]+'"][data-board-dir="1"][data-board-service="local"]').click()
+ await page.locator('[data-do=ride]:visible').first().click()
  const ready=()=>page.waitForFunction(code=>window.__ride?.stage==='on'&&window.__ride.sim.current.stop.code===code,from,{timeout:240000})
  await ready()
  const step=s=>page.evaluate(n=>window.__step(n),s)
@@ -33,7 +40,11 @@ try{
    return {st:st.stop.code,mode:k.mode,side:st.side,edge:st.edge,d:w?.d,x:w?.x,stair:w?.stair,apron:w?.apron,top:w?.top,zone:w?.positionName,paid:w?.paid,
     phase:s.phase,doors:s.doors,clock:k.clockNow,wait:k.upcoming,run:k.timedRun,rot:k.rot.x,at:a?.distance,section:!!a,
     berth:st.d,half:k.course.halfTrain,trainLength:k.train.length,doorZ:k.train.doorPositions(0)[0],speed:s.speed}})
- const capture=async name=>{const data=await page.evaluate(()=>{const k=window.__ride.world;k.render(performance.now());return k.canvas.toDataURL('image/png').split(',')[1]})
+ const capture=async name=>{const data=await page.evaluate(()=>{const k=window.__ride.world;k.render(performance.now());
+   const probe=document.createElement('canvas');probe.width=90;probe.height=48;const ctx=probe.getContext('2d');ctx.drawImage(k.canvas,0,0,90,48)
+   const rgba=ctx.getImageData(0,0,90,48).data,colors=new Set();for(let i=0;i<rgba.length;i+=4)colors.add((rgba[i]>>3)*1024+(rgba[i+1]>>3)*32+(rgba[i+2]>>3))
+   if(colors.size<12)throw Error('Viewport lacks scene content: '+colors.size+' colours')
+   return k.canvas.toDataURL('image/png').split(',')[1]})
   assert(data.length>3000);if(process.env.CAPTURE_DIR){await mkdir(process.env.CAPTURE_DIR,{recursive:true});await writeFile(process.env.CAPTURE_DIR+'/'+from+'-'+name+'.png',Buffer.from(data,'base64'))}}
  const go=async(d,x)=>{let w=await state(),rev=Math.cos(w.rot)<0
    if(x!=null)await move((x>w.x)!==rev?'KeyD':'KeyA',Math.abs(x-w.x)/2.35)

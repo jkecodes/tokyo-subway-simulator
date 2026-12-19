@@ -1,5 +1,8 @@
 # Tokyo simulator: integration and independent player QA
 
+### Separate candidate: Azabudai Hills public walk
+On `codex/tokyo-azabudai-hills-link` only: [sources, player directions, validation and screenshots](station-commerce/azabudai.md). H05 exit 5 ↔ N05 exit 4 via the public district route; distinct rail stations, no fare-transfer implication. Developer tested 367/367, production build and both actual walks/reboardings. **Muse:** independently try both directions with separate gate taps and waiting, view the destination concourse with HUD hidden, and distinguish the illustrative gallery/grade from surveyed building interiors. Not released to main; not an independent acceptance.
+
 **This is the simulator, not a release or an instruction to merge.** Current candidate for the next independent Muse retest: `codex/tokyo-muse-retest-integrated`. The previous visual candidate was `codex/tokyo-visual-fidelity@a150cdc0814586188bfae75ad94d02d8716476fb`. Its preserved base is `codex/tokyo-followup-integrated@c8a24a830f1060f4bae84efa14b67b3729f27c93`. Preserved baseline: `codex/tokyo-nightly-integrated@6aa8d33632082c3c8df70dc8929658d9461c1a84`, originally from `feature/train-vision@340b39458d930a064b3f78cde7c6e2efbfcbdfa2`. For every result record the exact checked-out commit (`git rev-parse HEAD`). Do not verify a moving branch name or infer a pass from the existence of code. “Integrated” means a change is present; it does not mean Muse has independently verified it.
 
 ## Independent Muse findings vs. the new candidate
