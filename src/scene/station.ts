@@ -1,3 +1,4 @@
+import {stationMesh} from './station-models.ts'
 import {visualProfile,awajichoWallRuns} from '../station-realism/visual-profile.ts'
 import {StationFurniture,boxAt,intersects,type Bounds} from '../station-realism/furniture.ts'
 import {kandaFace,jrDecks} from '../station-realism/kanda.ts'
@@ -411,9 +412,10 @@ export class Station {
         if(active&&j%5===2&&this.freeFloor(boxAt(d+2.5,m,1.76,.075),spec)){
           const dd=d+2.5,xx=m,h=f+1.59,face=-side
           this.placement.solid('sign-stand',boxAt(dd,xx,1.76,.075))
-          b.box('paint',dd,xx,h,.11,.78,3.5,0x394548)
+          const stand=b.model('sign-stand',dd,xx,f+.99,3.52,1.98,.146,face*HALF)
+          if(!stand)b.box('paint',dd,xx,h,.11,.78,3.5,0x394548)
           this.protectedFace('name',this.labels.name,dd,xx+face*.064,h,3.44,.72,face*HALF)
-          for(const off of [-1.22,1.22])b.box('steel',dd+off,xx,f+.62,.072,1.24,.08,0x697270)
+          if(!stand)for(const off of [-1.22,1.22])b.box('steel',dd+off,xx,f+.62,.072,1.24,.08,0x697270)
         }
         if(active&&j%7===3&&this.labels.area&&this.freeFloor(boxAt(d+2.7,m,1.61,.08),spec)){
           const dd=d+2.7,h=f+1.58
@@ -493,11 +495,13 @@ export class Station {
           const xx=x+s*.086
           const span=width*.5-.017
           leaf.box('glass',center,xx,f+(top-f)*.57,.033,(top-f)*.78,span,0x8ebed6)
-          leaf.box('paint',center,xx,f+.16,.055,.31,span,0x9ba3ab)
+          if(!leaf.model('platform-door',center,xx,(top+f)/2,.067,top-f-.06,span)){
+            leaf.box('paint',center,xx,f+.16,.055,.31,span,0x9ba3ab)
+            leaf.box('steel',center,xx,top-.074,.067,.069,span,0x9da5a9)
+            leaf.box('rubber',d+o*.015,xx,f+(top-f)*.49,.045,top-f-.06,.026,0x34383a)
+            leaf.box('steel',d+o*(width*.5-.026),xx,f+(top-f)*.49,.057,top-f-.07,.058,0x798393)
+          }
           leaf.box('paint',center,xx,f+.72,.055,.06,span,strip)
-          leaf.box('steel',center,xx,top-.074,.067,.069,span,0x9da5a9)
-          leaf.box('rubber',d+o*.015,xx,f+(top-f)*.49,.045,top-f-.06,.026,0x34383a)
-          leaf.box('steel',d+o*(width*.5-.026),xx,f+(top-f)*.49,.057,top-f-.07,.058,0x798393)
           leaf.box('light',center,xx,f+.92,.04,.043,.122,0xd9ddcf)
           b.box('paint',d+o*(width*.5+.19),edgeX+s*1.28,f+.015,.61,.01,.066,strip)
         }
@@ -549,7 +553,9 @@ export class Station {
           if(round)b.pole(mat,d,x,h,radius+extra,thick,color)
           else b.box(mat,d,x,h,(radius+extra)*2,thick,(radius+extra)*2,color)
         }
-        pole(f+height/2,height,0,this.luxury?'steel':'base',paint)
+        const modeled=round&&!this.kanda&&!ginza&&!kyobashi&&!tochomae&&
+          b.model('column',d,x,f+height/2,2*(radius+.045),height,2*(radius+.045))
+        if(!modeled)pole(f+height/2,height,0,this.luxury?'steel':'base',paint)
         if(this.kanda&&!this.kanda.jr){
           // Metro specifies glass-clad platform columns for Kanda's Showa office district design.
           // Original pale backing, four glazed faces and fine metal returns (not copied photos).
@@ -580,7 +586,7 @@ export class Station {
           pole(f+.09,.18,.008,'steel',0x717473)
           for(let dy=1.02;dy<height-.12;dy+=1.04)pole(f+dy,.014,.004,'paint',0x545a5d)
           pole(y-.19,.38,.041,'steel',0x525656)
-        }else{
+        }else if(!modeled){
           // Cladding around the unchanged structure: split into finish-sized courses so the pattern keeps its scale.
           const tone=this.lit(st.stop.code==='E23'?0x2c2b30:this.historic?mixColor(clad.tint,0x963d2b,.6):
             this.luxury&&this.body.scope==='group'?mixColor(clad.tint,0xc1bab1,.5):
@@ -677,6 +683,10 @@ export class Station {
     this.placement.reserve('bench',boxAt(d,x,1.35,.55))
     this.placement.solid('bench',{d0:d-1.25,d1:d+1.25,x0:Math.min(x-s*.225,x+s*.275),x1:Math.max(x-s*.225,x+s*.275)})
     const {batch:b,floor:f}=this
+    if(b.model('bench',d,x+s*.025,f+.44125,2.5,.8825,.5,-s*HALF)){
+      b.face('shadow',d,x,f+.03,1.58,4.4,0,0xffffff,-HALF)
+      return
+    }
     for(let j=0;j<5;j++){
       const dz=d+(j-2)*.485
       b.box('paint',dz,x,f+.432,.446,.095,.45,this.historic?0x975138:0x737f88)
@@ -694,6 +704,12 @@ export class Station {
     const {batch:b,floor:f}=this
     const front=x-s*.384
     this.placement.solid('vending',{d0:d-.59,d1:d+.59,x0:Math.min(x+s*.37,x-s*.465),x1:Math.max(x+s*.37,x-s*.465)})
+    // The recycling bin shares the existing 1.18 × .835 vending solid.
+    if(stationMesh('bin')&&stationMesh('vending')){
+      b.model('vending',d-.16,x-s*.0475,f+.93,.86,1.86,.835,-s*HALF)
+      b.model('bin',d+.43,x-s*.18,f+.4665,.32,.933,.56,-s*HALF)
+      return
+    }
     b.box('paint',d,x,f+.939,.73,1.86,1.15,0xf1efe9)
     b.box('rubber',d,x,f+.091,.736,.16,1.17,0x292f34)
     b.box('light',d,front,f+1.376,.038,.82,1.053,0xa9bdc9)

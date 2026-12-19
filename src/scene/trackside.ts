@@ -1,3 +1,4 @@
+import {stationMesh} from './station-models.ts'
 import * as T from 'three'
 import type {Course} from '../course.ts'
 import {Batch,random,type Shade} from './geometry.ts'
@@ -299,7 +300,7 @@ function portalFrame(b:Batch,d:number,f:Formation){
   for(const x of [-m,gap+m]){
     const g=f==='deck'?null:groundAt(c,d,x)
     const base=f==='deck'?-.36:Math.min(-.45,clamp(g??-.45,-4,0))
-    b.box('steel',d,x,(base+top)/2,.2,top-base,.2,0x737778)
+    if(!b.model('mast',d,x,(base+top)/2,.2,top-base,.2))b.box('steel',d,x,(base+top)/2,.2,top-base,.2,0x737778)
     b.box('base',d,x,base+.28,.36,.6,.36,0x999a91)
   }
   b.box('steel',d,gap/2,top-.18,gap+2*m+.3,.3,.22,0x777f83)
@@ -316,7 +317,7 @@ function mappedMast(b:Batch,d:number){
   const top=6.5
   for(const x of [frame.l,frame.r]){
     const base=Math.min(-.45,clamp(groundAt(b.course,d,x)??-.45,-4,0))
-    b.box('steel',d,x,(base+top)/2,.2,top-base,.2,0x737778)
+    if(!b.model('mast',d,x,(base+top)/2,.2,top-base,.2))b.box('steel',d,x,(base+top)/2,.2,top-base,.2,0x737778)
     b.box('base',d,x,base+.28,.36,.6,.36,0x999a91)
   }
   b.box('steel',d,(frame.l+frame.r)/2,top-.18,frame.r-frame.l+.3,.3,.22,0x777f83)
@@ -358,8 +359,10 @@ function wireClear(c:Course,d:number,a:number[],b:number[]){
 function signal(b:Batch,s:Signal,x:number){
   const d=s.d
   b.pole('steel',d,x,1.75,.07,4.1,0x6a6e70)
-  b.box('rubber',d,x,3.45,.36,1.1,.2,0x15171a)
-  b.box('rubber',d-.12,x,3.45,.5,1.24,.025,0x1d2024)
+  if(!b.model('signal',d-.016,x,3.45,.50,1.24,.232)){
+    b.box('rubber',d,x,3.45,.36,1.1,.2,0x15171a)
+    b.box('rubber',d-.12,x,3.45,.5,1.24,.025,0x1d2024)
+  }
   const lamps:[number,'G'|'Y'|'R'][]=[[3.83,'G'],[3.58,'Y'],[3.33,'R'],[3.08,'Y']]
   for(const [y,colour] of lamps){
     const lit=(s.aspect==='G'&&y===3.83)||(s.aspect==='Y'&&y===3.58)
@@ -391,13 +394,24 @@ export function tracksideSection(c:Course,kit:Surfaces,a:number,z:number,level:L
       const x=side*2.6
       main.sweep('glass',l,r,[[x,.86],[x,2.16]],0xcfe3df,1,2,shift)
       main.sweep('steel',l,r,[[x-.05,2.14],[x-.05,2.22],[x+.05,2.22],[x+.05,2.14]],0x8d9496,1,2,shift)
-      grid(l,r,2,d=>main.box('steel',d,(shift?shift(d):0)+x,1.53,.07,1.4,.12,0x7c8386))
+      // Fit each short bay to both ends of the parapet; keep the swept glass on curves.
+      if(stationMesh('noise-wall')){
+        for(let d=l;d<r;d+=2){
+          const end=Math.min(d+2,r),mid=(d+end)/2
+          const offset=(u:number)=>x+(shift?shift(u):0)
+          const diff=main.coord(end,offset(end),0).sub(main.coord(d,offset(d),0))
+          const yaw=Math.atan2(-diff.x,-diff.z)-main.frame(mid).yaw
+          main.model('noise-wall',mid,offset(mid),1.53,.07,1.4,Math.hypot(diff.x,diff.z),yaw)
+        }
+      }else grid(l,r,2,d=>main.box('steel',d,(shift?shift(d):0)+x,1.53,.07,1.4,.12,0x7c8386))
     }
   }
   for(const s of plan.signals)if(s.d>=a&&s.d<z){
     const f=formationAt(c,s.d)
     signal(main,s,f==='deck'?-2.3:-2.45)
-    if(detail)detail.box('paint',s.d+2.2,f==='deck'?-2.33:-3.05,.15,.3,.9,.62,0x9fa5a6)
+    // Use only existing schematic cabinet sites; this does not imply a mapped turnout.
+    if(detail&&!detail.model('switch-box',s.d+2.2,f==='deck'?-2.33:-3.05,.15,.3,.9,.62))
+      detail.box('paint',s.d+2.2,f==='deck'?-2.33:-3.05,.15,.3,.9,.62,0x9fa5a6)
   }
   for(const p of plan.boards)if(p.d>=a&&p.d<z){
     const key=board(kit,p.kmh,p.rise)

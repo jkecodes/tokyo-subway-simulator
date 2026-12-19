@@ -36,6 +36,15 @@ const {clamp}=await import(new URL('src/lines.ts',root).href)
 const groundModule=await import(new URL('src/infrastructure/ground.ts',root).href)
 export const network=networkFrom(JSON.parse(readPublic('/data/rail.json')))
 export const tracks=await loadTracks()
+if(process.env.STATION_MODELS){
+  const {prepareStationModels,stationAssets,stationMesh}=await import('../../src/scene/station-models.ts')
+  await prepareStationModels(process.env.STATION_MODELS==='low')
+  for(const name of stationAssets)if(!stationMesh(name))throw Error('Missing audit model '+name)
+  // Record the GLB's fitted envelope through the same transform as ordinary boxes.
+  Batch.prototype.place=function(shape,key,d,x,y,w,h,l,c,ry,rx,rz){
+    placed(this,key,'box',d,x,y,w,h,l,ry,rx,rz)
+  }
+}
 globalThis.fetch=realFetch
 
 /** Thresholds (metres). Game design clearances, not a published standard. */

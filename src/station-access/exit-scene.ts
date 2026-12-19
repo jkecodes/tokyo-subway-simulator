@@ -1,3 +1,4 @@
+import {stationMesh} from '../scene/station-models.ts'
 import * as T from 'three'
 import type {XY,Way,Footprint} from '../shibuya/footways.ts'
 import {terrainGrid,wellContains,WELL_DEPTH,type Ground,type Headhouse} from './exit-street.ts'
@@ -85,10 +86,35 @@ export interface HouseInput{exit:{x:number;z:number};house:Headhouse;style:House
 export function addHouse(target:T.Object3D,h:HouseInput,ground:Ground,mats:HouseMaterials,opts:{where:'outside'|'inside';skip?:(p:Part)=>boolean},disposables:Disposable[]):HouseGeometry{
   const geo=headhouseGeometry(h.exit,h.house,h.style,ground)
   const bySlot=new Map<Slot,Part[]>()
+  const fitted=new Map<T.BufferGeometry,Part[]>()
+  const kind=h.style.archetype,asset=kind+'-'+(1+h.style.variant%2)
   for(const p of geo.parts){
     if(p.where&&p.where!==opts.where)continue
     if(opts.skip?.(p))continue
+    // Only replace solid pieces. Preserve the surveyed polygon, glazing, sign and the opening.
+    const part=kind==='glazed-canopy'
+      ? p.slot==='accent'?'header':p.slot==='frame'&&p.h>p.d?'post':null
+      : kind==='facade-portal'&&p.slot==='frame'&&p.w<p.h?'wall'
+      : p.slot==='wall'&&!p.where?'wall':p.slot==='frame'&&p.h<p.w?'header':null
+    const shape=part&&stationMesh(asset,part)
+    if(shape){
+      const list=fitted.get(shape)??[];list.push(p);fitted.set(shape,list)
+      continue
+    }
     const l=bySlot.get(p.slot)??[];l.push(p);bySlot.set(p.slot,l)
+  }
+  for(const [shape,list] of fitted){
+    const mat=new T.MeshLambertMaterial({vertexColors:true,fog:mats.opts.fog})
+    const mesh=new T.InstancedMesh(shape,mat,list.length)
+    const pose=new T.Object3D()
+    list.forEach((p,i)=>{
+      pose.position.set(p.x,p.y,p.z)
+      const along=shape.name.endsWith('/header')&&p.d>p.w
+      pose.rotation.y=p.yaw+(along?Math.PI/2:0)
+      pose.scale.set(along?p.d:p.w,p.h,along?p.w:p.d)
+      pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix)
+    })
+    target.add(mesh);disposables.push(mesh,mat)
   }
   for(const [slot,list] of bySlot){const g=boxesGeometry(list);disposables.push(g);target.add(new T.Mesh(g,mats.get(h.style.materials[slot],slot)))}
   for(const r of geo.roofs){
