@@ -1,3 +1,4 @@
+import {configureLighting,prepareLighting} from './station-lighting.ts'
 import {PassageView} from '../toranomon/view.ts'
 import {endAt,endpoints as toraEndpoints,type End} from '../toranomon/walk.ts'
 import {TicketBank,ticketLanguage} from '../fares/station.ts'
@@ -790,7 +791,8 @@ export class RailWorld extends ServiceStage {
     this.day=lightingMode(prefs.light)
     if(this.env&&this.course.track.zones.some(([,tunnel])=>!tunnel))this.prepareSky(this.day==='day'?this.kit.sky:this.kit.darkSky)
     this.reflectionAt=-1
-    this.renderer.shadowMap.enabled=prefs.quality!=='low'
+    void prepareLighting(prefs.quality)
+    configureLighting(prefs.quality,this.kit,this.renderer,this.direct,this.lamp)
     this.resolution.reset()
     this.resize()
   }

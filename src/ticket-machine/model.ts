@@ -76,6 +76,8 @@ export function createMachineModel(kind:MachineKind){
       mats.push(material)
       // Local ownership: this view disposes all its geometry on exit.
       const housing=new T.Mesh(body.clone(),material)
+      // Share colour updates when the player's quality setting changes.
+      housing.geometry.setAttribute('color',body.getAttribute('color'))
       housing.name='ticket-kiosk-housing'
       housing.scale.set(wide,1.48,.686);housing.position.set(0,.87,.013)
       group.add(housing)

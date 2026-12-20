@@ -1,3 +1,4 @@
+import {bindModelAO} from './station-lighting.ts'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -28,6 +29,7 @@ export async function decodeStationAsset(bytes:ArrayBuffer,name:string){
     // Turn the leaf geometry here so its instance axes stay aligned with the glass.
     if(name==='platform-door'||name==='platform-door-low')g.rotateY(Math.PI/2)
     g.name=name+'/'+o.name
+    bindModelAO(g)
     parts.set(o.name,g)
     o.material.dispose()
   })

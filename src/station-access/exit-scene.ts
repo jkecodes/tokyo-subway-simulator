@@ -1,4 +1,5 @@
 import {stationMesh} from '../scene/station-models.ts'
+import {bindWell} from '../scene/station-lighting.ts'
 import * as T from 'three'
 import {drawFronts,streetFront,type Shop,type WallUse} from './shopfronts.ts'
 import {finishMetres,finishTexture,worldUV,type PassageFinish} from '../scene/passage-finishes.ts'
@@ -166,7 +167,14 @@ export function wellParts(h:Pick<HouseInput,'exit'|'house'>,ground:Ground){
 }
 export function addWell(target:T.Object3D,h:HouseInput,ground:Ground,mats:HouseMaterials,disposables:Disposable[]){
   const {walls,treads,paving}=wellParts(h,ground);if(!walls.length)return
-  for(const [list,slot] of [[paving,'floor'],[walls,'frame'],[treads,'tread']] as const){const g=boxesGeometry(list);disposables.push(g);target.add(new T.Mesh(g,mats.get(h.style.materials[slot],slot)))}
+  for(const [list,slot] of [[paving,'floor'],[walls,'frame'],[treads,'tread']] as const){
+    const g=boxesGeometry(list)
+    const mat=mats.get(h.style.materials[slot],slot).clone()
+    bindWell(g,h.exit,h.house,slot!=='floor')
+    mat.vertexColors=true
+    disposables.push(g,mat)
+    target.add(new T.Mesh(g,mat))
+  }
 }
 /** A sky hemisphere that ignores fog (seen through an exit opening, or as the street's sky). */
 export function skyDome(light:Light,centre:{x:number;y:number;z:number},radius:number,disposables:Disposable[]){

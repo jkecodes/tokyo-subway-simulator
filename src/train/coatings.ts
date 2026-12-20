@@ -1,3 +1,4 @@
+import {reflectionStrength} from '../scene/station-lighting.ts'
 import {
   DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshDepthMaterial, MeshStandardMaterial,
   Color, RepeatWrapping, Vector2, Vector4, type Texture
@@ -156,6 +157,12 @@ const textureLayer=`
   }
   float roughnessFactor=clamp(vRail.x+micro, .07, 1.0);
   float metalnessFactor=vRail.y;
+  // Clearer reflections on exterior paint and brushed alloy only. Reuse
+  // MeshStandardMaterial's filtered environment, without a new texture read.
+  if(lumen<.13 && coat>.5 && coat<2.5){
+    roughnessFactor=max(.07,roughnessFactor*(1.0-.37*railPolish));
+    metalnessFactor+=railPolish*(coat<1.5 ? .13 : .07);
+  }
 `
 const shading=`
   vec3 localEye=normalize(vCarEye);
@@ -254,6 +261,8 @@ const shading=`
       outgoingLight*=.89+.055*sin(10.0*vCar.y+1.9*vCar.z);
     }
     if(coat>.5 && coat<2.5){
+      // Preserve the coloured paint beneath the sky highlight at grazing angles.
+      outgoingLight+=railPolish*.68*reflectedLight.indirectSpecular;
       // Large soft reflections of the station light channels on the enamel and
       // aluminium. Their parallax follows the car's longitudinal displacement.
       float ph=abs(bounce.x)+.19;
@@ -428,6 +437,7 @@ export function makeCoatings(spec:TrainSpec,atlas:Texture,display:Texture) {
     m.customProgramCacheKey=()=> 'rail-v3-'+key
     m.onBeforeCompile=shader=>{
       shader.uniforms.railDoors={value:doors}
+      shader.uniforms.railPolish=reflectionStrength
       shader.uniforms.railReflected={value:reflected}
       shader.uniforms.railNoise={value:grain}
       shader.uniforms.railSize={value:size}
@@ -458,6 +468,7 @@ export function makeCoatings(spec:TrainSpec,atlas:Texture,display:Texture) {
         }
       `)
       shader.fragmentShader=`
+        uniform float railPolish;
         uniform vec2 railReflected;
         uniform vec4 railSize;
         uniform vec4 railBays;

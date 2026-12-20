@@ -3,6 +3,12 @@
 ## Codex P34 · 29 站番線資料
 
 分支 `codex/p34-tracks`，由 `claude/p31-urban-exits@aa034bfb27ee4951485da49326a3f0b15e727a31` 開出；番線資料提交 `1a8024228f8792c672a1650947d0d6e6b0215a49`（本段 STATUS 為後續文件提交）。[資料、逐站來源、授權與缺口](stations/tracks/README.md)。29 站、361 筆番號及 17 筆通過／引上等配線紀錄；34 筆地理順序可核對，327 筆為「查無」。已核對站名、JSON 欄位、逐筆來源和遊戲路線代號，未修改程式、測試、閘門或票價。無瀏覽器遊玩或截圖驗證。
+## Codex · 車站光影（codex/station-lighting）
+
+- 基底 `claude/p17-integrated@42885821f502ace8a2e439bde222aafe512e8dbf`。Blender 5.3 為 44 個 GLB 烘焙頂點 AO，另有地下側式、島式月台光照和出口牆腳遮蔽。共 9,855 bytes，失敗時保留原色。
+- 花崗岩地板及車身使用現有環境貼圖，沿用 PCF。Low 關閉增強且不下載光照檔，Auto 日光／頭燈 1024／512，High 2048／1024。固定鏡位各檔無新增繪製呼叫。
+- npm test 739 通過、0 失敗，npm run build 成功。Chrome 離線上車、加速、切換鏡位、駕駛、離開均通過。[四組改前改後截圖與各檔數據](qa/station-lighting/README.md)。
+- RTX 5070 模擬 844×390 觸控視窗，銀座停車 Low／Auto／High 均 60.0 FPS，P95 16.8 ms。未測實機手機及長途熱降頻。地下月台採共用斷面，出口及車外用固定測試場景。
 
 ## Codex · 車站模型包（codex/station-models）
 
@@ -519,3 +525,10 @@ Report format (one row per reproducible result):
 - JS 快速實際通過西大井不停：已確認。
 - 未測／未確認：本千葉停車、內房線沿海段（竹岡↔保田）、JP 上野→尾久單獨搭乘（上車點擊逾時，測試工具問題）；路旁速限牌數字（解析度看不清）；硬體 GPU、真手機、PA 實際聲音。
 - p26–p38 尚未有人實玩。
+
+### p39：Codex 車站光影接進 p38（branch `claude/p39-lighting`，基於 `claude/p38-props@0787de5d3dae95008e455486eac8589810e3d8e1`，合入 `codex/station-lighting@8f8081d52bba0fcddfd233491682a1e17a26a212`）
+- Codex 的光影分支原本基於 p17，合到 p38 只有 STATUS 衝突（兩邊都保留），程式自動合併，型別檢查通過。
+- 內容：Blender 烘焙的頂點遮蔽（44 個站體 GLB）、地下月台花崗岩地板光照表（側式／島式共用斷面）、出口樓梯牆腳接觸陰影、車身漆面反光加強；Low 不下載烘焙檔、不開陰影，Auto 陰影圖 1024/512，High 2048/1024。烘焙檔載入失敗時保留原本顏色。
+- p36 之後的新 GLB（站內道具 28 個）沒有烘焙資料，維持原色；p31 以後新增的出口站房、p32 的材質照樣顯示，樓梯牆腳陰影疊在上面。
+- 不影響碰撞、閘門、票價。npm test 810/811（剩 p31 那 1 個車道衝突紅燈，等 Claude Code p32 路寬）、build 成功；**本環境沒有瀏覽器，未實玩**。Codex 在 p17 基底上的實測：RTX 5070、844×390 觸控視窗，Low/Auto/High 都 60 FPS，未測真手機。
+- **待 QA：** 地下月台牆腳、販賣機凹處、長椅下方有柔和陰影；出口樓梯牆腳有接觸陰影但不全黑；畫質切 Low ↔ High 顏色可以來回切換；手機 Auto 不掉幀。

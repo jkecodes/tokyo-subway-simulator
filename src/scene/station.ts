@@ -188,7 +188,9 @@ export class Station {
       const cuts=spec.rise<0&&opening.left>left&&opening.right<right
       const sweep=(key:string,profile:ProfilePoint[],tint:number,tile:number,span?:number,light?:(d:number)=>number)=>{
         for(const [lo,hi,section] of cuts?coveredRoof(a,z,profile,opening):[[a,z,profile] as [number,number,ProfilePoint[]]])
-          b.sweep(key,lo,hi,section,tint,tile,span,undefined,light)
+          b.sweep(key,lo,hi,section,tint,tile,span,undefined,light,
+            key==='granite'&&!this.elevated?{left,right,wall:side>0?'island':left===wall?'left':'right',
+              origin:st.d,pitch:['G09','G10'].includes(st.stop.code)?2.8:this.body.light.spacing}:undefined)
       }
       sweep('cement',[[left,-.39,.17],[left,.37,.38],[left+.135,f-.15,.54],[right-.135,f-.15,.54],[right,.37,.38],[right,-.39,.17]],0xa4a39d,2)
       sweep('granite',[[left,f-.16,.55],[left,f],[left+.31,f,.9],[left+1.05,f,1.28],[(left+right)/2,f,1.1],[right-.45,f],[right,f],[right,f-.16,.38]],0xffffff,2.12,1.55,luminous)
