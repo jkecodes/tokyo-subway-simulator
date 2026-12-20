@@ -12,7 +12,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||undefine
 try{
  const page=await browser.newPage({viewport:{width:750,height:460},locale:'en-US'}),errors=[]
  page.setDefaultTimeout(150000);page.on('pageerror',e=>{console.error('Page error',e.message);errors.push(e.message)})
- await page.addInitScript(()=>{localStorage.setItem('ts:prefs:v1',JSON.stringify({quality:'low',muted:true}));localStorage.setItem('ts:language:v1','en');Date.now=()=>Date.parse('2026-12-18T09:17:00+09:00')})
+ await page.addInitScript(()=>{localStorage.setItem('ts:prefs:v1',JSON.stringify({quality:'low',muted:true}));localStorage.setItem('ts:language:v1','en');Date.now=()=>Date.parse('2026-12-19T09:17:00+09:00')})
  if(process.env.WALK_TEXTURE_DIR)await page.route('**/materials/*.jpg',r=>r.fulfill({path:resolve(process.env.WALK_TEXTURE_DIR,basename(new URL(r.request().url()).pathname)),contentType:'image/jpeg'}))
  await page.route('**/api/live*',r=>r.fulfill({status:503,body:'{}'}))
  await page.route(/\/src\/game\.ts(\?|$)/,async r=>{
