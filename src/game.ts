@@ -154,6 +154,7 @@ export class Game {
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
     this.world.stepService(dt*this.rate)
+    this.world.tickPublicLift()
     this.world.render(t)
     this.inset.update(t,this.world,prefs.povMap)
     if(t-this.lastUiTime>40||dt===0){

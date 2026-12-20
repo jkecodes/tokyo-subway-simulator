@@ -176,6 +176,13 @@ export class RailWorld extends ServiceStage {
     if(c.liftSeconds>0){this.ridingPublicLift={choice:c,arrive:this.clockNow+c.liftSeconds};return true}
     return this.completePublicLink(c)
   }
+  tickPublicLift(){
+    const ride=this.ridingPublicLift
+    if(ride&&this.clockNow>=ride.arrive){
+      this.ridingPublicLift=undefined
+      this.completePublicLink(ride.choice)
+    }
+  }
   private completePublicLink(c:PublicChoice){
     const old=this.commerce,w=old?.walk,s=sites.find(s=>s.id===c.target.site)
     if(!s||!w||!old)return false
@@ -616,7 +623,7 @@ export class RailWorld extends ServiceStage {
     if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=across*.48;return false}
     if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=across*.48;return false}
     if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=across*.48;return false}
-    if(this.commerce){if(this.ridingPublicLift){if(this.clockNow>=this.ridingPublicLift.arrive){this.completePublicLink(this.ridingPublicLift.choice);this.ridingPublicLift=undefined}return false}
+    if(this.commerce){if(this.ridingPublicLift)return false
       this.commerce.walk.clock=this.clockNow;this.commerce.walk.move(forward,across);return false}
     if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
