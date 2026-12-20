@@ -106,6 +106,12 @@ export interface Headhouse{
   height:number
   /** OSM way the outline comes from, when kind is 'osm'. */
   osm?:number
+  /** A procedural surround standing in for the small mapped structure the entrance node lies on (too small
+   * for the stair, or not a stair well): the street scene draws the surround instead of that outline. */
+  replaces?:XY[]
+  /** kind 'none' because the entrance is a doorway in a larger mapped building (set whether or not the outline
+   * carries an OSM id: the p28 station packs keep no ids). */
+  doorway?:boolean
   /** Why no structure stands here, when kind is 'none'. */
   reason?:string
   /** Every clear orientation enters an estimated carriageway (or the exit point lies in one). */
@@ -150,7 +156,8 @@ export function placeHeadhouse(exit:{x:number;z:number},inward:[number,number],r
   const p:XY=[exit.x,exit.z],top=ground(exit.x,exit.z)
   const span=(ring:XY[],depth:number,height:number)=>{const hs=ring.map(([x,z])=>ground(x,z));return {bottom:Math.min(...hs)-depth,top:Math.max(...hs)+height}}
   // 1. The small mapped structure whose outline the entrance node lies on (OSM building way).
-  const shelter=buildings.find(b=>b.ring.length>=3&&area(b.ring)<400&&area(b.ring)>4&&b.ring.some((a,i)=>edgeDistance(p,a,b.ring[(i+1)%b.ring.length])<.6))
+  // On its outline, or inside it (上野 OSM 5002532910 lies 1.4 m inside a 9 m² outline).
+  const shelter=buildings.find(b=>b.ring.length>=3&&area(b.ring)<400&&area(b.ring)>4&&(inside(p,b.ring)||b.ring.some((a,i)=>edgeDistance(p,a,b.ring[(i+1)%b.ring.length])<.6)))
   if(shelter&&rises){
     const w=wellIn(p,shelter.ring)
     if(w){
@@ -159,12 +166,21 @@ export function placeHeadhouse(exit:{x:number;z:number},inward:[number,number],r
     }
   }
   // 1b. The entrance node lies in the wall of a larger mapped building: the stair is inside it.
-  const host=buildings.find(b=>b.ring.length>=3&&area(b.ring)>=400&&b.ring.some((a,i)=>edgeDistance(p,a,b.ring[(i+1)%b.ring.length])<.6))
+  // Also when the node lies just inside the outline (within 2 m of its wall): mapped entrance nodes and
+  // building outlines disagree by a metre or so (九段下 3b is 0.76 m inside a 26-storey tower).
+  const host=buildings.find(b=>{
+    if(b.ring.length<3||area(b.ring)<400)return false
+    const d=Math.min(...b.ring.map((a,i)=>edgeDistance(p,a,b.ring[(i+1)%b.ring.length])))
+    return d<1||(d<2&&inside(p,b.ring))
+  })
   if(host){
     const r=host.ring,k=r.map((a,i)=>edgeDistance(p,a,r[(i+1)%r.length])).reduce((b,d,i,all)=>d<all[b]?i:b,0),a=r[k],b=r[(k+1)%r.length],el=Math.hypot(b[0]-a[0],b[1]-a[1])||1
     let ux=-(b[1]-a[1])/el,uz=(b[0]-a[0])/el
-    if(!inside([p[0]+ux*.8,p[1]+uz*.8],r)){ux=-ux;uz=-uz}
-    return {kind:'none',ux,uz,ring:[],length:0,width:0,height:0,bottom:top,top,osm:(host as Footprint&{osm?:number}).osm,reason:'the entrance is a doorway in a mapped building; its stair is inside that building'}
+    // Inward = into the building past the wall: step the node's own distance from the wall plus 0.8 m, so a node
+    // that already lies inside the outline does not read both directions as inside.
+    const dw=edgeDistance(p,a,b)+.8
+    if(!inside([p[0]+ux*dw,p[1]+uz*dw],r)){ux=-ux;uz=-uz}
+    return {kind:'none',ux,uz,ring:[],length:0,width:0,height:0,bottom:top,top,osm:(host as Footprint&{osm?:number}).osm,doorway:true,reason:'the entrance is a doorway in a mapped building; its stair is inside that building'}
   }
   // 2. A procedural surround: try the preferred direction first, then turned. It stays clear of
   // mapped buildings, train envelopes and avenue carriageways (a structure stands on the pavement).
@@ -173,14 +189,17 @@ export function placeHeadhouse(exit:{x:number;z:number},inward:[number,number],r
   const [ix,iz]=inward,others=buildings.filter(b=>b!==shelter&&b.ring.length>=3)
   const length=rises?7.4:1.6,width=rises?2.8:3,height=rises?2.9:3.1
   const conflict=roads.some(r=>inside(p,r))
-  for(const useRoads of conflict?[false]:[true,false])for(const turn of [0,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4,Math.PI]){
+  // The doorway should open onto the street, not 1 m from a wall (銀座 A11): an orientation whose 2 m in front
+  // of the door is clear of mapped buildings is preferred, within each road pass.
+  for(const useRoads of conflict?[false]:[true,false])for(const front of [true,false])for(const turn of [0,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4,Math.PI]){
     const c=Math.cos(turn),s=Math.sin(turn),ux=ix*c-iz*s,uz=ix*s+iz*c
     const ring=rect(exit.x,exit.z,ux,uz,-.15,length+.35,width+.5)
     if(others.some(b=>ringsOverlap(ring,b.ring)))continue
+    if(front){const apron=rect(exit.x,exit.z,ux,uz,-2.2,-.15,width);if(others.some(b=>ringsOverlap(apron,b.ring)))continue}
     if(useRoads&&onCarriageway(ring,roads))continue
     const v=span(ring,rises?WELL_DEPTH+.6:.4,height+.3)
     if(hitsTrack(ring,v.bottom,v.top,tracks))continue
-    return {kind:'procedural',ux,uz,ring,length:rises?length:0,width:rises?width:0,height,...v,...(useRoads?{}:{roadConflict:true})}
+    return {kind:'procedural',ux,uz,ring,length:rises?length:0,width:rises?width:0,height,...v,...(useRoads?{}:{roadConflict:true}),...(shelter?{replaces:shelter.ring}:{})}
   }
   return {kind:'none',ux:ix,uz:iz,ring:[],length:0,width:0,height:0,bottom:top,top,reason:'every orientation meets a train envelope or a mapped building'}
 }

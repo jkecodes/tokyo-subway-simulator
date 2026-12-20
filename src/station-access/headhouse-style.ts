@@ -56,13 +56,13 @@ export interface StyleInput{
   code:string
   /** The walk climbs a stair to reach the exit (underground concourse). */
   rises:boolean
-  house?:Pick<Headhouse,'kind'|'osm'|'reason'>
+  house?:Pick<Headhouse,'kind'|'osm'|'reason'|'doorway'>
   /** Widest mapped way within 10 m of the exit (metres), when street data is loaded. */
   street?:number
 }
 export function chooseArchetype(i:StyleInput):Archetype{
   const {group}=operatorOf(i.code)
-  if(i.exit.connects==='building'||(i.house?.kind==='none'&&i.house.osm!==undefined))return 'facade-portal'
+  if(i.exit.connects==='building'||(i.house?.kind==='none'&&(i.house.osm!==undefined||i.house.doorway)))return 'facade-portal'
   if(!i.rises)return 'station-gate'
   // A mapped small structure (OSM building outline) is roofed, whatever the street.
   if(i.street!==undefined&&i.street<=4&&i.house?.kind!=='osm')return 'open-stair'

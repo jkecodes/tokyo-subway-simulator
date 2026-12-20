@@ -72,7 +72,7 @@ function station(name){
     if(staysBelow(e))continue
     const d=dataFor(e.x,e.z,260),h=S.placeHeadhouse(e,raw.inward.get(e.key),rises(raw,e),d.buildings,tracksIndex,ground,S.carriageways(d.ways))
     houses.set(e.key,{h,d})
-    if(h.kind!=='none'||h.osm!==undefined)orient[e.key]=[h.ux,h.uz]
+    if(h.kind!=='none'||h.osm!==undefined||h.doorway)orient[e.key]=[h.ux,h.uz]
   }
   const plan=make();plan.inward=orient
   return {c:new Complex(plan),raw,houses}
@@ -135,8 +135,9 @@ test('headhouses stay off avenue carriageways and out of other buildings, and st
     for(const p of outside){
       const ring=partCorners(p),label=`${c.plan.station} ${e.label} ${st.archetype} ${p.slot}`
       // A mapped structure stands where the map has it; estimated road widths do not move it.
-      if(h.kind!=='osm'&&S.onCarriageway(ring,roads)){bad.push(label+' on a carriageway');break}
-      const other=d.buildings.find(b=>b.ring.length>=3&&b.osm!==h.osm&&b.ring!==h.ring&&S.ringsOverlap(ring,b.ring))
+      // So does a doorway portal on a mapped building's wall (kind 'none', doorway).
+      if(h.kind!=='osm'&&!h.doorway&&S.onCarriageway(ring,roads)){bad.push(label+' on a carriageway');break}
+      const other=d.buildings.find(b=>b.ring.length>=3&&b.osm!==h.osm&&b.ring!==h.ring&&b.ring!==h.replaces&&S.ringsOverlap(ring,b.ring))
       if(other&&p.y+p.h/2>ground(p.x,p.z)+.3){bad.push(label+' in building '+other.osm);break}
       // Founded: a part standing on the floor reaches below the ground at each of its corners.
       if(p.y-p.h/2<=g.floor+.05&&partCorners(p).some(([x,z])=>p.y-p.h/2>ground(x,z)+1e-6)){bad.push(label+' floats');break}

@@ -221,7 +221,7 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
   const facade=[0xd5c9b8,0xc0c4bb,0xaabac1,0xd9cec6].map(lambert)
   input.buildings.forEach((b,n)=>{
     const osm=(b as {osm?:number}).osm
-    if(b.ring.length<3||(osm!==undefined&&shelters.has(osm))||input.houses.some(h=>h.house.kind==='osm'&&h.house.ring===b.ring))return
+    if(b.ring.length<3||(osm!==undefined&&shelters.has(osm))||input.houses.some(h=>(h.house.kind==='osm'&&h.house.ring===b.ring)||h.house.replaces===b.ring))return
     const bx=b.ring.reduce((s,p)=>s+p[0],0)/b.ring.length,bz=b.ring.reduce((s,p)=>s+p[1],0)/b.ring.length
     if(Math.abs(bx-cx)>grid.nx*grid.step/2+40||Math.abs(bz-cz)>grid.nz*grid.step/2+40)return
     const hs=b.ring.map(([x,z])=>ground(x,z)),low=Math.min(...hs)-.5,high=Math.max(...hs)+Math.max(3,b.height)

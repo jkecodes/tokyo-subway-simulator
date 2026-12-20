@@ -74,7 +74,7 @@ export class ComplexControl{
       const now=this.complex!,inward=now.inward.get(e.key)??[1,0],rises=(now.net.nodes['F:'+e.key]?.[2]??0)<0
       const tracks=new TrackIndex(courses().map(q=>q.course),{x:e.x,z:e.z,r:60})
       const h=placeHeadhouse(e,inward,rises,data.buildings,tracks,ground,carriageways(data.ways))
-      if(h.kind!=='none'||h.osm!==undefined)this.orient.set(e.key,[h.ux,h.uz])
+      if(h.kind!=='none'||h.osm!==undefined||h.doorway)this.orient.set(e.key,[h.ux,h.uz])
     }
     if(this.orient.size&&!this.dead&&this.key===key)build(courses().slice(1))
   }
