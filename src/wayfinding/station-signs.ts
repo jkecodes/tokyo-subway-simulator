@@ -4,6 +4,7 @@
  * the tests use the very same specs, so what is fit-checked is what is drawn.
  */
 import {englishPlace} from '../i18n.ts'
+import {trackLabel} from '../station-access/tracks.ts'
 import {displayText} from '../identity.ts'
 import {meta} from '../lines.ts'
 import {passageSign,transferHeading,transfersAt,type TransferTarget} from './labels.ts'
@@ -30,8 +31,10 @@ export function stairEndSign(code:string,atGrade:boolean,exitRef?:string):SignSp
     key:exitRef?{type:'exit',ref:exitLabel(exitRef)}:{type:'arrow',arrow:atGrade?'↑':'●'}}
 }
 /** Back face of the transfer board, seen walking down to the platform. */
-export function platformSign(code:string):SignSpec{
-  return {kind:'direction',style:operatorSignStyle(code),text:signWords.platforms,key:{type:'arrow',arrow:'↑'},marks:ownMark(code)}
+export function platformSign(code:string,tracks:readonly string[]=[]):SignSpec{
+  // With the real 番線 known (station-access/tracks.ts): "14番線 のりば".
+  const text=tracks.length?{ja:trackLabel(tracks,'ja')+'　'+signWords.platforms.ja,en:trackLabel(tracks,'en'),zh:trackLabel(tracks,'zh')}:signWords.platforms
+  return {kind:'direction',style:operatorSignStyle(code),text,key:{type:'arrow',arrow:'↑'},marks:ownMark(code)}
 }
 /** Station names on the other lines that differ from this one, in sign order. */
 export function otherStations(targets:readonly TransferTarget[]){

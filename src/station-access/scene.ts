@@ -1,4 +1,5 @@
 import {isMusashiKosugiEastJR} from './geometry.ts'
+import {tracksFor} from './tracks.ts'
 import {publicEnd,ends} from '../azabudai/walk.ts'
 import {entrance} from '../commerce/registry.ts'
 import {operatorSignStyle} from '../wayfinding/sign-system.ts'
@@ -68,7 +69,7 @@ export class AccessScene{
       b.box('base',at,x,hy,2.21,.52,.14,0x18272b)
       for(const dx of [-.8,.8])b.box('steel',at,x+dx,(hy+.26+h+2.74)/2,.03,h+2.74-hy-.26,.03,0x8a8f8d)
       placard(transfer,at-.081,hy,0)
-      placard(platformSign(code),at+.081,hy,Math.PI)
+      placard(platformSign(code,st?tracksFor(privateCourse.line,st.index,privateCourse.dir):[]),at+.081,hy,Math.PI)
     }
     // Low rails, bright handrails and tactile guidance lead to the same gate plane used by collision.
     const az=publicEnd(stop?.code),cp=entrance(stop?.code)

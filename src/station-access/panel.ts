@@ -16,6 +16,7 @@ import {hudSign,passageName,type HudSign} from '../wayfinding/hud.ts'
 import {streetPortals} from '../surface-transfer/corridor.ts'
 import {facilityButtons,facilityPanel,facilityDirections} from '../station-facilities/panel.ts'
 import {destination,charge,icFare,paperFare} from './fares.ts'
+import {trackLabel,tracksFor} from './tracks.ts'
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div id="foot-sign" class="foot-sign" hidden></div><div>
@@ -110,7 +111,9 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   link.disabled=false
   const zone=w?.positionName??'car';el.dataset.zone=zone
   const names:Record<string,string>={car:tr('車内','On board'),platform:tr('ホーム','Platform'),'platform-stairs':tr('ホーム階段','Platform stairs'),'paid-concourse':tr('改札内','Inside gates'),'unpaid-concourse':tr('改札外','Outside gates'),'exit-stairs':tr('出口階段','Exit stairs'),'exit-top':tr('出口・歩行範囲の終点','Exit landing · walk boundary'),'public-passage':tr('地下連絡通路（模式）','Public passage · schematic')}
-  label('#foot-zone',(st?stationName(st.stop)+' · ':'')+names[zone])
+  // The real 番線 of this route and direction at the surveyed stations (station-access/tracks.ts).
+  const tracks=st&&(zone==='platform'||zone==='platform-stairs'||zone==='car')?tracksFor(world.course.line,st.index,world.course.dir):[]
+  label('#foot-zone',(st?stationName(st.stop)+' · ':'')+names[zone]+(tracks.length?' · '+tr(trackLabel(tracks,'ja'),trackLabel(tracks,'en'),trackLabel(tracks,'zh')):''))
   const diff=w?w.stair.d-w.d:0,dx=w?w.stair.x-w.x:0
   let hint=tr('開いたドアに向かって歩く（WASD）','Walk through the open doorway (WASD)')
   if(w){
