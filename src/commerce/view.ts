@@ -89,7 +89,7 @@ export class CommerceView{
   for(let s=2;s<len.at(-1)!-.1;s+=4){
    const p=chain(s),q=chain(s+.015),a=Math.atan2(q[0]-p[0],q[1]-p[1]),y=site.elevation(p[0],p[1])
    if(!site.openAir)box(0xfff1d8,p[0],y+height-.08,p[1],.30,.08,1.75,a)
-   if((s-2)%32===0){
+   if((s-2)%32===0&&sorted.length){
     const dest=sorted.find(d=>d.s>s+2)??sorted.at(-1)!,back=sorted.filter(d=>d.s<s-2).at(-1)??sorted[0]
     const leaf=site.ends.length===1?site.points.find(p=>p.kind==='shop'):undefined
     plaque(p[0],p[1],y+height-.53,a+Math.PI,leaf?'↑ '+leaf.ja:'↑ '+dest.e.name+'　'+dest.e.gate,leaf?leaf.en:dest.e.en+' · '+site.en)
@@ -97,7 +97,7 @@ export class CommerceView{
    }
   }
   for(const place of site.points){const [x,z]=place.at,y=site.elevation(x,z)+height-.92
-   if(place.kind==='shop'||place.kind==='stairs'){plaque(x,z,y,0,place.ja,place.en,2.5);plaque(x,z,y,Math.PI,place.ja,place.en,2.5)}
+   if(place.kind==='shop'||place.kind==='stairs'||(!sorted.length&&place.kind==='hall')){plaque(x,z,y,0,place.ja,place.en,2.5);plaque(x,z,y,Math.PI,place.ja,place.en,2.5)}
   }
   for(const e of site.ends){
    const [x,z]=e.point,f=e.facing,oy=site.elevation(x,z),width=1.98

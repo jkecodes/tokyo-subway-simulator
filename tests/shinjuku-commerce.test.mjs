@@ -4,11 +4,12 @@ import {readFileSync} from 'node:fs'
 import {entrance} from '../src/commerce/registry.ts'
 import {CommerceWalk,within,canStand} from '../src/commerce/walk.ts'
 import {shinjukuSites,arcadeSideWalk} from '../src/shinjuku-commerce/sites.ts'
+import {publicSites} from '../src/shinjuku-commerce/network.ts'
 import {footprints as F} from '../src/shinjuku-commerce/footprints.ts'
 const rail=JSON.parse(readFileSync('public/data/rail.json'))
 const walk=(w,points)=>{for(const p of points){const len=w.dist(p);w.look=Math.atan2(w.x-p[0],w.z-p[1]);w.move(len,0);assert(w.dist(p)<.10,JSON.stringify({p,x:w.x,z:w.z,err:w.dist(p)}))}}
 for(const [i,d] of Object.values(F).entries()){
- const s=shinjukuSites[i]
+ const s=publicSites.find(s=>s.id===shinjukuSites[i].id)
  test(s.id+' official gate/retail floor paths are independently walkable in both directions',()=>{
   for(const e of s.ends){assert(rail[e.line].stops.some(st=>st.code===e.code&&e.name===st.name));assert(canStand(s,...e.point));assert.equal(entrance(e.code).site,s)}
   for(const path of Object.values(d.paths))for(const pts of [path,[...path].reverse()]){

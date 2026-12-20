@@ -2,6 +2,7 @@ import {ends,other,length,section} from '../azabudai/walk.ts'
 import {toraControls,showTora} from '../toranomon/panel.ts'
 import {kamataControls,showKamata} from '../kamata/panel.ts'
 import {stationMachineLabel} from '../fares/station.ts'
+import {gateName,siteName,type Name3} from '../commerce/public-links.ts'
 import {isSiteOpen} from '../commerce/registry.ts'
 import {kandaControls,showKanda} from '../kanda/panel.ts'
 import {shibuyaControls,showShibuya} from '../shibuya/panel.ts'
@@ -18,7 +19,7 @@ import {destination,charge,icFare,paperFare} from './fares.ts'
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div id="foot-sign" class="foot-sign" hidden></div><div>
-<button data-act="access-options" hidden></button><button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="station-map" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${shibuyaControls}${complexControls}${toraControls}${kamataControls}
+<label id="foot-commerce-choice" hidden><span></span><select name="commerce-choice"></select></label><button data-act="access-options" hidden></button><button data-act="ticket-machine" hidden></button><label id="fare-medium" hidden><span></span><select></select></label><button data-act="fare-adjust" hidden></button><button data-act="access-exterior" hidden></button><button data-act="station-map" hidden></button><button data-act="access-wait" hidden></button><button data-act="access-door"></button><button data-act="access-tap"></button><button data-act="fare-machine" hidden></button><button data-act="fare-paper" hidden></button><button data-act="fare-charge" hidden></button><button data-act="access-link"></button>${facilityButtons}${kandaControls}${shibuyaControls}${complexControls}${toraControls}${kamataControls}
 </div><div class="foot-pad">${[['KeyA','←'],['KeyW','↑'],['KeyS','↓'],['KeyD','→']].map(([k,label])=>`<button data-foot="${k}" aria-label="${k.slice(-1)}">${label}</button>`).join('')}</div></section>`}
 export function showAccess(root:HTMLElement,world:RailWorld){
   root.dataset.walking=String(world.onPlatform)
@@ -26,6 +27,8 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const choices=el.querySelector<HTMLButtonElement>('[data-act=access-options]')!
   choices.textContent=tr('駅の選択肢（U）','Station choices (U)','車站選項（U）')
   queueMicrotask(()=>{choices.hidden=!Array.from(el.querySelectorAll<HTMLSelectElement>('label:not([hidden]) select:not([hidden])')).some(select=>!select.disabled&&select.options.length>0)})
+  const routeLabel=el.querySelector<HTMLLabelElement>('#foot-commerce-choice')!,routeSelect=routeLabel.querySelector('select')!
+  routeLabel.hidden=true
   const w=world.walker,s=world.sim,st=world.footStation
   const door=el.querySelector<HTMLButtonElement>('[data-act=access-door]')!,tap=el.querySelector<HTMLButtonElement>('[data-act=access-tap]')!,link=el.querySelector<HTMLButtonElement>('[data-act=access-link]')!
   el.hidden=s.mode!=='ride'||(!w&&(!world.riding||s.doors<.99||(s.phase!=='open'&&!(s.phase==='end'&&world.atKamataTerminal))));if(el.hidden)return
@@ -40,7 +43,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   exhibit.hidden=!site
   if(site)exhibit.textContent=world.exteriorPreview?tr('出口踊り場に戻る','Back to landing','回到出口平台'):tr('出口外観を見る：','View entrance: ','查看出口外觀：')+site.tag
   const kiosk=el.querySelector<HTMLButtonElement>('[data-act=ticket-machine]')!,near=world.ticketBank?.nearest
-  kiosk.hidden=!near||!!world.kanda||!!world.surface||!!world.facilities.active;if(near)kiosk.textContent=stationMachineLabel(near.kind)+' (Y)'
+  kiosk.hidden=!!world.commerce||!near||!!world.kanda||!!world.surface||!!world.facilities.active;if(near)kiosk.textContent=stationMachineLabel(near.kind)+' (Y)'
   const chooser=el.querySelector<HTMLLabelElement>('#fare-medium')!,sel=chooser.querySelector('select')!,options=world.fareOptions
   chooser.hidden=!options.length
   const key=document.documentElement.lang+':'+options.map(q=>q.id).join('/')
@@ -50,7 +53,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const paper=el.querySelector<HTMLButtonElement>('[data-act=fare-paper]')!
   const topUp=el.querySelector<HTMLButtonElement>('[data-act=fare-charge]')!
   const fares=world.fares
-  const available=w?.atReader&&!w.paid&&!w.permit&&st&&!world.kanda&&!world.shibuya&&!world.complexTrip&&!world.surface&&!world.facilities.active
+  const available=!world.commerce&&w?.atReader&&!w.paid&&!w.permit&&st&&!world.kanda&&!world.shibuya&&!world.complexTrip&&!world.surface&&!world.facilities.active
     ?destination(st.stop.code,world.course.dir):undefined
   if(!available)fares.open=false
   machine.hidden=!available
@@ -75,12 +78,22 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const cw=world.commerce?.walk,cp=world.commerceEntrance
   if(cw||cp){
     const site=cw?.site??cp!.site,end=cw?.near
+    const local=(n:Name3)=>tr(n.ja,n.en,n.zh)
+    const place=cw?.place,open=isSiteOpen(site,world.clockNow),lift=world.commerceLift
+    const opts:{key:string;name:string}[]=[]
+    if(cw&&end)opts.push({key:'station',name:local(gateName(end))})
+    for(const target of world.commercialChoices)opts.push({key:target.key,name:local(target.name)})
+    const choiceKey=document.documentElement.lang+':'+opts.map(o=>o.key).join('/')
+    if(routeSelect.dataset.key!==choiceKey){routeSelect.dataset.key=choiceKey;routeSelect.replaceChildren(...opts.map(o=>new Option(o.name,o.key)))}
+    routeLabel.hidden=!!lift||opts.length<2;routeLabel.querySelector('span')!.textContent=tr('行き先（U）','Destination (U)','目的地（U）')
     el.dataset.zone=cw?'commerce-public-walk':'unpaid-concourse'
-    label('#foot-zone',site.title+' · '+(cw?cw.place.ja:cp!.end.gate))
-    label('#foot-directions',tr('改札外の公共通路','Public walk outside the gates','閘外公共步道')+' · '+site.ends.map(e=>e.name+' '+e.code).join(' ↔ ')+(cw?' · '+Math.round(cw.travel)+' m':''))
-    door.hidden=true;tap.hidden=true;link.hidden=!!cw&&!end;link.disabled=!cw&&!isSiteOpen(site,world.clockNow)
-    link.textContent=cw?(end?end.name+'　'+end.gate+' (F)':''):tr('公共通路へ（F）','Enter public passage (F)','進入公共通道（F）')
-    if(link.disabled)link.textContent=tr('通行時間外','Passage closed','目前非開放時段')
+    const streetName=local(siteName(site))
+    label('#foot-zone',streetName+' · '+(place?tr(place.ja,place.en,place.zh??place.ja):local(gateName(cp!.end))))
+    const names=site.ends.map(e=>local(gateName(e))).join(' ↔ ')
+    label('#foot-directions',(lift?tr('エレベーター移動中','Elevator in motion','電梯運行中')+' → '+local(lift.name):tr('改札外の公共通路','Public walk outside the gates','閘外公共步道')+(names?' · '+names:''))+(cw?' · '+Math.round(cw.travel)+' m':''))
+    door.hidden=true;tap.hidden=true;link.hidden=!!cw&&!opts.length;link.disabled=!!lift||(!cw&&!open)
+    link.textContent=cw?(routeSelect.selectedOptions[0]?.text??'')+' (F)':tr('公共通路へ（F）','Enter public passage (F)','進入公共通道（F）')
+    if(!cw&&!open)link.textContent=tr('通行時間外','Passage closed','目前非開放時段')
     return
   }
   const street=world.surface?.walk

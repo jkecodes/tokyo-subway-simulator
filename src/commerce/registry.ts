@@ -1,4 +1,4 @@
-import {shinjukuSites} from '../shinjuku-commerce/sites.ts'
+import {publicSites} from '../shinjuku-commerce/network.ts'
 import {oazoFloor,oazoGuide} from './oazo-footprint.ts'
 export interface CommerceEnd{zh?:string;gateZh?:string;gateEn?:string;code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
 export interface Place{zh?:string;at:number[];ja:string;en:string;kind:'shop'|'junction'|'stairs'|'hall'}
@@ -29,7 +29,7 @@ const coredo:CommerceSite={id:'coredo',title:'コレド室町1',en:'COREDO Murom
  pin([24,-137],'コレド室町1　B1入口','COREDO Muromachi 1 · B1 entrance','shop'),pin([0,-202],'室町三丁目方面改札','Muromachi 3-chome gate','hall'),
  pin([0,-252],'室町テラス方面','For COREDO Muromachi Terrace','junction'),pin([0,-311],'JR新日本橋駅 →','JR Shin-Nihombashi','junction')],
  elevation:()=>0}
-export const sites:readonly CommerceSite[]=[oazo,coredo,...shinjukuSites]
+export const sites:readonly CommerceSite[]=[oazo,coredo,...publicSites]
 export function entrance(code:string|undefined){if(!code)return;for(const site of sites){const end=site.ends.find(e=>e.code===code);if(end)return {site,end}}}
 export const entranceOffset=8.2
 export const atEntrance=(w?:{paid:boolean;positionName:string;u:number;lateral:number})=>!!w&&!w.paid&&w.positionName==='unpaid-concourse'&&Math.abs(w.u-entranceOffset)<1.4&&Math.abs(w.lateral)<1.06

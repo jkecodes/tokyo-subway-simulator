@@ -54,10 +54,11 @@ try{
  const near=(a,b)=>assert(Math.abs(a-b)<.085,a+' not near '+b)
  let w=await state();console.log('started',from,w.side)
  await move(w.side>0?'KeyD':'KeyA',1.95);w=await state();assert.equal(w.zone,'platform');assert.equal(w.st,from)
- const stair=w.stair,apron=w.apron
+ await page.keyboard.press('KeyR');await step(.04);w=await state();console.log('platform',w);await capture('origin-platform'); const stair=w.stair,apron=w.apron
+ const solidLane=await page.evaluate(({to})=>{const w=window.__ride.world.walker,s=w.stair,a=w.apron;const lo=Math.min(w.d,to),hi=Math.max(w.d,to); const clear=(d,x)=>!w.solids.some(z=>d>z.d0-.28&&d<z.d1+.28&&x>z.x0-.28&&x<z.x1+.28);const candidates=Array.from({length:96},(_,i)=>a.minX+.08+i*(a.maxX-a.minX-.16)/95).filter(x=>Math.abs(x-s.x)>=s.width/2+.18);return candidates.find(x=>{for(let d=lo;d<=hi+.12;d+=.12)if(!clear(d,x))return false;for(let a=Math.min(x,w.x);a<=Math.max(x,w.x);a+=.08)if(!clear(w.d,a))return false;if(w.d>=s.d&&w.d<=w.top+.12&&(x-s.x)*(w.x-s.x)<0)return false;return true})},{to:stair.d-.9})
  const lanes=[[apron.minX,stair.x-stair.width/2-.23],[stair.x+stair.width/2+.23,apron.maxX]].filter(([a,b])=>b-a>.18).filter(([a,b])=>w.d<stair.d||w.d>w.top+.12||(w.x-stair.x)*((a+b)/2-stair.x)>0).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))
- assert(lanes.length);await go(null,(lanes[0][0]+lanes[0][1])/2);await go(stair.d-.9);near((await state()).d,stair.d-.9);await go(null,stair.x);await go(w.top+5.1)
- assert((await state()).paid);await page.keyboard.press('KeyE');await go(w.top+8.2);assert.equal((await state()).paid,false)
+ assert(lanes.length);const lane=solidLane??(lanes[0][0]+lanes[0][1])/2;await go(null,lane);console.log('origin stair aisle',await state());near((await state()).x,lane);await go(stair.d-.9);console.log('origin stair foot',await state());near((await state()).d,stair.d-.9);await go(null,stair.x);await go(w.top+5.1)
+ assert((await state()).paid);await page.keyboard.press('KeyX');await go(w.top+8.2);assert.equal((await state()).paid,false)
  console.log('walked from origin platform through gate')
  await page.keyboard.press('KeyF');assert((await state()).section)
  await page.locator('#game canvas:visible').first().click({position:{x:100,y:100}})
@@ -77,6 +78,22 @@ try{
      if(Math.hypot(w.x-x,w.z-z)>.32)throw Error('Physical collision at '+[x,z]+'; reached '+[w.x,w.z])
    }
  },points)}
+ if(process.argv.includes('--busta')){
+  const {levels:L}=await import('../../src/shinjuku-busta/levels.ts'),deck=L.deck
+  const pick=async(key,id,wait=0)=>{
+    await step(.05)
+    await page.locator('[name=commerce-choice]').selectOption(key)
+    await page.keyboard.press('KeyF');await step(wait+.05)
+    assert.equal(await page.evaluate(()=>window.__ride.world.commerce?.walk.site.id),id)
+  }
+  await follow(deck.paths['jr:lift']);await pick('busta-lift-d-2-3:out','busta-3f',4.2);await follow(L.arrivals.paths['lift:info']);await capture('busta-3f-arrivals')
+  await follow([...L.arrivals.paths['lift:info']].reverse());await pick('busta-lift-d-3-4:out','busta-4f',4.2)
+  await follow(L.departures.paths['lift:escalator']);await follow(L.departures.paths['escalator:hall']);await follow(L.departures.paths['hall:wait']);await capture('busta-4f-waiting')
+  await follow([...L.departures.paths['hall:wait']].reverse());await follow([...L.departures.paths['escalator:hall']].reverse());await follow([...L.departures.paths['lift:escalator']].reverse())
+  await pick('busta-lift-d-3-4:back','busta-3f',4.2);await pick('busta-lift-d-2-3:back','takashimaya-deck',4.2)
+  await capture('busta-2f-back');assert.deepEqual(errors,[])
+  console.log('PASS',from,'public Busta D lift 2F→3F→4F→3F→2F, no new fare portal');process.exitCode=0
+ }else{
  const m=Math.floor(targets.length/2)
  if(via){
   const turn=targets.findIndex(p=>Math.hypot(p[0]-F.subnade.anchors.b10[0],p[1]-F.subnade.anchors.b10[1])<.01);assert(turn>=0)
@@ -94,7 +111,7 @@ try{
  await page.waitForFunction(c=>window.__ride?.world.footStation?.stop.code===c&&window.__ride?.world.onPlatform&&!window.__ride?.world.commerce,to,{timeout:240000})
  w=await state();assert.equal(w.st,to);assert.equal(w.paid,false);assert.equal(w.zone,'unpaid-concourse')
  await go(w.top+3);assert.equal((await state()).paid,false);near((await state()).d,w.top+4.625)
- await page.keyboard.press('KeyE');await go(w.stair.d-1);w=await state();assert(w.paid&&w.zone==='platform')
+ await page.keyboard.press('KeyX');await go(w.stair.d-1);w=await state();assert(w.paid&&w.zone==='platform')
  // Select a nearby door bay on the safe side of the stairs (never cross stair enclosure).
  const door=await page.evaluate(()=>{const k=window.__ride.world,st=k.footStation,t=k.train,w=k.walker;
   const candidates=t.cars.flatMap((_,i)=>t.doorPositions(i).map(z=>st.d+k.course.halfTrain-t.length*(i+.5)-z))
@@ -114,4 +131,5 @@ try{
  await move(toward,.55);assert.equal((await state()).mode,'passenger')
  await step(Math.max(.1,run.dep-(await state()).clock+2));assert.equal((await state()).phase,'driving')
  assert.deepEqual(errors,[]);console.log('PASS',from,to,'public walk and gate control; waited, boarded and departed on',run.id)
+ }
 }finally{await browser.close()}

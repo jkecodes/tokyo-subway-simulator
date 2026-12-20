@@ -2,8 +2,11 @@ import {PassageView} from '../toranomon/view.ts'
 import {endAt,endpoints as toraEndpoints,type End} from '../toranomon/walk.ts'
 import {TicketBank,ticketLanguage} from '../fares/station.ts'
 import {errors,virtualWallet,fareStop} from '../fares/adapter.ts'
+import {publicChoices,type PublicChoice} from '../commerce/public-links.ts'
+import {publicLinks} from '../shinjuku-commerce/network.ts'
+import {canStand} from '../commerce/walk.ts'
 import {CommerceView} from '../commerce/view.ts'
-import {atEntrance as atCommerceEntrance,entrance,entranceOffset as commerceOffset,isSiteOpen} from '../commerce/registry.ts'
+import {atEntrance as atCommerceEntrance,entrance,entranceOffset as commerceOffset,isSiteOpen,sites} from '../commerce/registry.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -163,6 +166,23 @@ export class RailWorld extends ServiceStage {
   commerce?:CommerceView
   get commerceEntrance(){return this.onPlatform&&atCommerceEntrance(this.walker)?entrance(this.footStation?.stop.code):undefined}
   beginCommerce(){const p=this.commerceEntrance;if(!p||this.commerce||!isSiteOpen(p.site,this.clockNow))return false;this.commerce=new CommerceView(p.site,p.end);return true}
+  private ridingPublicLift?:{choice:PublicChoice;arrive:number}
+  get commerceLift(){return this.ridingPublicLift?.choice}
+  get commercialChoices(){const w=this.commerce?.walk;return w?publicChoices(publicLinks,w.site.id,w.x,w.z):[]}
+  usePublicLink(key:string){
+    const w=this.commerce?.walk,c=this.commercialChoices.find(p=>p.key===key)
+    if(!w||!c||this.ridingPublicLift||this.walker?.paid!==false)return false
+    const s=sites.find(s=>s.id===c.target.site);if(!s||!isSiteOpen(s,this.clockNow)||!canStand(s,c.target.at[0],c.target.at[1]))return false
+    if(c.liftSeconds>0){this.ridingPublicLift={choice:c,arrive:this.clockNow+c.liftSeconds};return true}
+    return this.completePublicLink(c)
+  }
+  private completePublicLink(c:PublicChoice){
+    const old=this.commerce,w=old?.walk,s=sites.find(s=>s.id===c.target.site)
+    if(!s||!w||!old)return false
+    const next=new CommerceView(s,w.origin),n=next.walk
+    ;[n.x,n.z]=c.target.at;n.look=w.look;n.pitch=w.pitch;n.travel=w.travel;n.clock=this.clockNow
+    this.commerce=next;old.dispose();return true
+  }
   leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined;return true}
   enterCommerce(code:string){
     const st=this.sim.current
@@ -368,6 +388,7 @@ export class RailWorld extends ServiceStage {
   releasePov(){this.pov?.release()}
   suspendPov(){return this.pov?.suspend()??(()=>{})}
   ticketMachineAt(x:number,y:number){
+    if(this.commerce)return false
     const rect=this.canvas.getBoundingClientRect()
     if(!rect.width||!rect.height)return false
     const hit=this.pov?.owns()?new T.Vector2():new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height)
@@ -595,7 +616,8 @@ export class RailWorld extends ServiceStage {
     if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=across*.48;return false}
     if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=across*.48;return false}
     if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=across*.48;return false}
-    if(this.commerce){this.commerce.walk.clock=this.clockNow;this.commerce.walk.move(forward,across);return false}
+    if(this.commerce){if(this.ridingPublicLift){if(this.clockNow>=this.ridingPublicLift.arrive){this.completePublicLink(this.ridingPublicLift.choice);this.ridingPublicLift=undefined}return false}
+      this.commerce.walk.clock=this.clockNow;this.commerce.walk.move(forward,across);return false}
     if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
