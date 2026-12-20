@@ -1,5 +1,6 @@
 import {GuidedWalk,walkGraph,type Graph,type WalkNet,type WalkNode} from './guided-walk.ts'
 import type {RealExit} from './exits.ts'
+import {concourseSurveys,type ConcourseSurvey} from './concourse-surveys.generated.ts'
 
 /** A generic station complex: the platforms ("faces") of every line that stops at one named
  * station, its real exits, and the walks between them. Shared by every station that has no
@@ -19,6 +20,8 @@ export interface Face{
   /** +1 when the train runs toward higher station numbers of its own line. */
   heading:1|-1
   towards:string;x:number;z:number
+  /** A loop line (first and last stop are the same station): both directions end at the same name. */
+  loop?:boolean
   /** Platform side of the track (the stop's own `side`): the track lies at side × (az, −ax) from (x, z). */
   side:1|-1
   /** Unit vector along the track in the direction of travel. */
@@ -40,6 +43,32 @@ export function floorsFor(relative:number){
 /** Stair or escalator run for a change of `floors` (4 m each), metres. */
 const runFor=(floors:number)=>Math.max(6,Math.abs(floors)*4*1.8)
 const unit=(x:number,z:number):[number,number]=>{const l=Math.hypot(x,z);return l>1e-6?[x/l,z/l]:[1,0]}
+/** Shortest walk over the surveyed network from near `a` to near `b`, both within SNAP of it;
+ * undefined when either end is off the network or the two ends are not connected. Collinear
+ * vertices (within 0.4 m) are dropped so the corridor is drawn in straight runs. */
+const SNAP=30
+export function surveyRoute(s:ConcourseSurvey,a:[number,number],b:[number,number]):[number,number][]|undefined{
+  const {pts,edges}=s.net;if(!pts.length)return
+  const nearest=(p:[number,number])=>{let bi=-1,bd=SNAP;pts.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;bi=i}});return bi}
+  const from=nearest(a),to=nearest(b);if(from<0||to<0)return
+  const adj=pts.map(()=>[] as number[]);for(const [p,q] of edges){adj[p].push(q);adj[q].push(p)}
+  const dist=pts.map(()=>Infinity),prev=pts.map(()=>-1),done=pts.map(()=>false);dist[from]=0
+  for(;;){
+    let v=-1;for(let i=0;i<pts.length;i++)if(!done[i]&&dist[i]<Infinity&&(v<0||dist[i]<dist[v]))v=i
+    if(v<0||v===to)break;done[v]=true
+    for(const w of adj[v]){const d=dist[v]+Math.hypot(pts[w][0]-pts[v][0],pts[w][1]-pts[v][1]);if(d<dist[w]){dist[w]=d;prev[w]=v}}
+  }
+  if(dist[to]===Infinity)return
+  const path:[number,number][]=[];for(let v=to;v>=0;v=prev[v])path.unshift(pts[v])
+  const out:[number,number][]=[]
+  for(const p of path){
+    const n=out.length
+    if(n>=2){const [ax,az]=out[n-2],[bx,bz]=out[n-1],l=Math.hypot(p[0]-ax,p[1]-az)||1;if(Math.abs((bx-ax)*(p[1]-az)-(bz-az)*(p[0]-ax))/l<.4){out[n-1]=p;continue}}
+    if(n&&Math.hypot(p[0]-out[n-1][0],p[1]-out[n-1][1])<1)continue
+    out.push(p)
+  }
+  return out
+}
 /** Exit levels: these connections stay at concourse level; all others come up to the street. */
 export const staysBelow=(e:RealExit)=>e.connects==='underground_mall'||e.connects==='station_concourse'
 /** Straight-line reach from a line's unpaid concourse to the exits it offers (metres). */
@@ -53,6 +82,12 @@ export class Complex{
   readonly exitLine=new Map<string,string>()
   /** Line → its schematic concourse floor. An exit that stays below ground ends at this floor of its `exitLine`. */
   readonly concourse=new Map<string,number>()
+  /** Surveyed concourse data for this station, if any (docs/stations/concourse). */
+  readonly survey?:ConcourseSurvey
+  /** Line → name of the real gate its walk passes (surveyed stations only). */
+  readonly realGate=new Map<string,string>()
+  /** Exits whose corridor follows surveyed walkways. */
+  readonly realRoute=new Set<string>()
   constructor(plan:ComplexPlan){
     this.plan=plan
     const nodes:Record<string,WalkNode>={},edges:WalkNet['edges']=[],gates:string[]=[]
@@ -77,11 +112,23 @@ export class Complex{
       N('S:'+f.id,f.x+g.ax*run,f.z+g.az*run,g.concourse)
       E('P:'+f.id,'S:'+f.id);E('S:'+f.id,'K:'+f.line)
     }
+    const survey=this.survey=concourseSurveys[plan.station]
     for(const [line,g] of group){
       const reach=Math.max(...plan.faces.filter(f=>f.line===line).map(f=>runFor(f.concourse-f.floor)))
-      N('K:'+line,g.x+g.ax*(reach+4),g.z+g.az*(reach+4),g.concourse)
-      gates.push(N('G:'+line,g.x+g.ax*(reach+9),g.z+g.az*(reach+9),g.concourse))
-      N('U:'+line,g.x+g.ax*(reach+13),g.z+g.az*(reach+13),g.concourse)
+      const real=survey?.gates[line]
+      if(real){
+        // Surveyed gate (docs/stations/concourse): the paid side faces the line's platforms.
+        const fs=plan.faces.filter(f=>f.line===line),cx=fs.reduce((s,f)=>s+f.x,0)/fs.length,cz=fs.reduce((s,f)=>s+f.z,0)/fs.length
+        const [dx,dz]=unit(real.x-cx,real.z-cz)
+        N('K:'+line,real.x-dx*4,real.z-dz*4,g.concourse)
+        gates.push(N('G:'+line,real.x,real.z,g.concourse))
+        N('U:'+line,real.x+dx*4,real.z+dz*4,g.concourse)
+        this.realGate.set(line,real.name)
+      }else{
+        N('K:'+line,g.x+g.ax*(reach+4),g.z+g.az*(reach+4),g.concourse)
+        gates.push(N('G:'+line,g.x+g.ax*(reach+9),g.z+g.az*(reach+9),g.concourse))
+        N('U:'+line,g.x+g.ax*(reach+13),g.z+g.az*(reach+13),g.concourse)
+      }
       E('K:'+line,'G:'+line);E('G:'+line,'U:'+line)
     }
     // Unpaid public concourse passage between every pair of lines (schematic).
@@ -112,7 +159,14 @@ export class Complex{
       const fx=e.x+ux*run,fz=e.z+uz*run
       N('E:'+e.key,e.x,e.z,floor);N('F:'+e.key,fx,fz,C)
       const u='U:'+best
-      if(Math.hypot(ax-nodes[u][0],az-nodes[u][1])>1&&Math.hypot(ax-fx,az-fz)>1){N('A:'+e.key,ax,az,C);E(u,'A:'+e.key);E('A:'+e.key,'F:'+e.key)}
+      const route=survey&&C<0?surveyRoute(survey,[nodes[u][0],nodes[u][1]],[fx,fz]):undefined
+      if(route){
+        // Along the surveyed underground walkways (MLIT centre lines), not a straight schematic corridor.
+        let prev=u
+        route.forEach(([x,z],i)=>{const id=N(`A:${e.key}:${i}`,x,z,C);E(prev,id);prev=id})
+        E(prev,'F:'+e.key);this.realRoute.add(e.key)
+      }
+      else if(Math.hypot(ax-nodes[u][0],az-nodes[u][1])>1&&Math.hypot(ax-fx,az-fz)>1){N('A:'+e.key,ax,az,C);E(u,'A:'+e.key);E('A:'+e.key,'F:'+e.key)}
       else E(u,'F:'+e.key)
       E('F:'+e.key,'E:'+e.key)
     }

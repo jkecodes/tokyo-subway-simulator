@@ -1,5 +1,5 @@
 import {complexPaidNode} from './complex.ts'
-import {lineName,tr} from '../i18n.ts'
+import {isEnglish,lineName,tr} from '../i18n.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {targetValue,type ComplexTarget} from './complex-trip.ts'
 import {unverified,type Complex} from './complex.ts'
@@ -11,13 +11,15 @@ const exitTitle=(c:Complex,key:string)=>{
 }
 const faceTitle=(c:Complex,id:string)=>{
   const f=c.face(id)!
+  // 山手線: both directions end at 東京. Numbers rise 東京→神田→秋葉原, which is 内回り (counter-clockwise).
+  if(f.loop)return lineName(f.code)+' · '+(f.heading>0?tr('内回り','inner loop (anticlockwise)','內回り'):tr('外回り','outer loop (clockwise)','外回り'))
   return lineName(f.code)+' · '+tr(f.towards+'方面','for '+f.towards,f.towards+'方向')
 }
 const linkNote=(c:Complex,from:string,to:string,detail=true)=>{
   const l=c.linkFor(from,to)
   if(!l)return tr('乗換経路は模式（改札外経由）','schematic transfer, via the unpaid concourse','轉乘路線為示意（經非付費區）')
   const unsure=unverified(l)
-  return (l.paid?tr('改札内乗換','inside the gates','付費區內轉乘'):tr('改札外乗換','via the unpaid concourse','經非付費區轉乘'))+(l.schematic?tr('・模式','· schematic','・示意'):'')+(unsure?tr('・要確認','· unverified','・待確認'):'')+(detail&&l.summary?' · '+l.summary:'')
+  return (l.paid?tr('改札内乗換','inside the gates','付費區內轉乘'):tr('改札外乗換','via the unpaid concourse','經非付費區轉乘'))+(l.schematic?tr('・模式','· schematic','・示意'):'')+(unsure?tr('・要確認','· unverified','・待確認'):'')+(detail&&l.summary&&isEnglish()?' · '+l.summary:'')
 }
 /** HUD for generic exits and transfers. Returns true while a walk has the screen. */
 export function showComplex(el:HTMLElement,w:RailWorld){

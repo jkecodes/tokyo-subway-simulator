@@ -277,3 +277,30 @@ test('each line offers only exits near its own concourse (no 600 m schematic cor
  assert(after<before*.8,'offers far fewer exits: '+after+' of '+before)
  console.log('# line-exit pairs offered',after,'of',before,'; lines falling back to 3 nearest',far,'; worst within reach',worst.toFixed(0),'m')
 })
+
+test('秋葉原 uses its surveyed gates and walks Hibiya-line exits along the surveyed underground walkways',async()=>{
+ const {concourseSurveys}=await import('../src/station-access/concourse-surveys.generated.ts')
+ const c=complexAt('秋葉原'),s=concourseSurveys['秋葉原']
+ assert.ok(c&&s)
+ for(const line of ['J','JK','JB','H']){
+  if(!c.lines.includes(line))continue
+  const g=c.net.nodes['G:'+line],real=s.gates[line]
+  assert.ok(Math.hypot(g[0]-real.x,g[1]-real.z)<.01,line+' gate at '+real.name)
+  assert.equal(c.realGate.get(line),real.name)
+ }
+ const routed=[...c.realRoute]
+ assert.ok(routed.length>0,'at least one exit follows the MLIT walkways')
+ for(const key of routed){
+  assert.equal(c.exitLine.get(key),'H','only the underground line uses the underground network')
+  const w=new ComplexWalk(c,'U:H','E:'+key);walkAll(w);assert.ok(w.end,key+' reachable')
+ }
+ console.log('# 秋葉原 exits routed along MLIT walkways:',routed.length,'of',c.plan.exits.filter(e=>c.exitLine.get(e.key)==='H').length,'H exits')
+})
+
+test('山手線 faces are marked as a loop, so the two directions are not both labelled 東京方面',()=>{
+ const c=complexAt('秋葉原'),j=c.plan.faces.filter(f=>f.line==='J')
+ assert.equal(j.length,2);assert.ok(j.every(f=>f.loop));assert.notEqual(j[0].heading,j[1].heading)
+ assert.ok(c.plan.faces.filter(f=>f.line==='H').every(f=>!f.loop))
+ const panel=readFileSync(new URL('../src/station-access/complex-panel.ts',import.meta.url),'utf8')
+ assert.match(panel,/f\.loop\)return/);assert.match(panel,/l\.summary&&isEnglish\(\)/)
+})

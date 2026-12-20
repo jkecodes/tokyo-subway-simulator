@@ -35,7 +35,7 @@ export function faceAt(course:Course,st:Platform,ground:(x:number,z:number)=>num
   // Platform centre: beside the track on the platform side, at the stop's centre.
   const lateral=st.side*(st.edge+1.6)
   return {id:line+(heading>0?'+':'-'),line,code:course.line.code,dir:course.dir,heading,
-    towards:course.stations.at(-1)!.stop.name,side:st.side>0?1:-1,x:f.x-f.dz*lateral,z:f.z+f.dx*lateral,ax:f.dx,az:f.dz,floor,concourse}
+    towards:course.stations.at(-1)!.stop.name,loop:course.line.stops[0]?.code===course.line.stops.at(-1)?.code,side:st.side>0?1:-1,x:f.x-f.dz*lateral,z:f.z+f.dx*lateral,ax:f.dx,az:f.dz,floor,concourse}
 }
 type Pair={a:string;b:string;kind:Link['kind'];paid:boolean;summary:string}
 /** Complex routes taken from the platform-layout survey (docs/stations/layouts/*.csv, from
