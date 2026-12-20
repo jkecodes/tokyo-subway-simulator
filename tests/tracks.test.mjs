@@ -36,3 +36,16 @@ test('labels and the platform sign carry the number in each language',()=>{
  const s=platformSign('J17',['14']);assert.match(s.text.ja,/^14番線/);assert.equal(s.text.en,'Track 14')
  assert.notEqual(platformSign('J17').text.ja.slice(0,2),'14')
 })
+test('issue #9: a reversed course reads each platform by its line stop, so 新宿 山手線内回り is 15番線, not 高田馬場 2番線',async()=>{
+ const {Course}=await import('../src/course.ts')
+ const courses=JSON.parse(readFileSync(new URL('../public/data/courses.json',import.meta.url)))
+ for(const dir of [1,-1]){
+  const c=new Course(net.J,dir,courses),st=c.stations.find(s=>s.stop.name==='新宿')
+  const ahead=net.J.stops[st.i+dir].name
+  assert.deepEqual(tracksFor(c.line,st.i,dir),ahead==='代々木'?['14']:['15'],'dir '+dir+' toward '+ahead)
+  if(dir<0)assert.notEqual(st.index,st.i,'a reversed course numbers its stations the other way')
+ }
+ // Every caller passes Platform.i.
+ for(const f of ['panel.ts','scene.ts']){const s=readFileSync(new URL('../src/station-access/'+f,import.meta.url),'utf8')
+  for(const m of s.matchAll(/tracksFor\([^,]+,([^,]+),/g))assert.match(m[1],/\.i$/,f+': '+m[1])}
+})

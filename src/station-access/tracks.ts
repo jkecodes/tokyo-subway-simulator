@@ -12,7 +12,8 @@ function dirToward(line:Line,index:number,name:string):Dir|undefined{
   if(!loop)return j>index?1:-1
   const ahead=((j-index)%n+n)%n;return ahead<=n-ahead?1:-1
 }
-/** The 番線 numbers this route's trains use at this stop in this direction (empty when unknown). */
+/** The 番線 numbers this route's trains use at this stop in this direction (empty when unknown).
+ * `index` is the stop's place in line.stops (Platform.i), not its order along a reversed course (Platform.index). */
 export function tracksFor(line:Line,index:number,dir:Dir):string[]{
   const stop=line.stops[index];if(!stop)return []
   // A through route (FT, ZD, TB …) is listed under the route whose stop this is (Z09 → Z).
