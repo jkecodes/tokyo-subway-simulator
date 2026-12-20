@@ -57,3 +57,10 @@ export async function prepareStationModels(low:boolean){
 }
 
 export function stationMesh(name:string,part='body'){return active.get(name)?.get(part)}
+
+/** One model by file name (no '.glb'), loaded once; undefined when missing or malformed. */
+export function loadStationAsset(file:string){
+  let job=cache.get(file)
+  if(!job){job=readAsset(file);cache.set(file,job)}
+  return job
+}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {drawProps,placeProps} from './concourse-props.ts'
 import {concourseFront,drawFronts,type Shop} from './shopfronts.ts'
 import {corridorFinish,finishMetres,finishTexture,tiledBoxes} from '../scene/passage-finishes.ts'
 import {WalkClearance} from './walk-clearance.ts'
@@ -59,6 +60,9 @@ export class GuidedView{
   private mats=new Map<number,T.MeshStandardMaterial>();private inst:T.InstancedMesh[]=[]
   private extra:{g?:T.BufferGeometry;m?:T.Material;t?:T.Texture}[]=[]
   private clear?:WalkClearance;private shopped=false
+  private disposed=false
+  /** Number of concourse props placed on this walk's walls (drawn once their models load). */
+  props=0
   /** Real shops in the station (inStation, public/data/shops/) on the walls of the level corridors this walk
    * passes within 12 m; parts that would stand in the walk are left out (walk-clearance.ts). Once per view. */
   addShops(shops:readonly Shop[]){
@@ -105,6 +109,7 @@ export class GuidedView{
     scene.add(new T.HemisphereLight(0xfff8ec,0x6e6a64,2.1))
     // Nothing of the scenery stands in the walk itself (walk-clearance.ts).
     const buckets=new Map<number,T.Matrix4[]>(),clear=this.clear=new WalkClearance(walk)
+    const propRuns:{a:{x:number;y:number;z:number};b:{x:number;y:number;z:number};width:number}[]=[]
     const box=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,yaw=0,pitch=0)=>{
       const q=buckets.get(col)??[];q.push(...clear.pieces(x,y,z,w,h,d,yaw,pitch));buckets.set(col,q)
     }
@@ -166,6 +171,7 @@ export class GuidedView{
         continue
       }
       if(onPlatform)continue
+      if(run>=6)propRuns.push({a,b,width})
       box(x,y-.1,z,width,.2,run+.2,0xcac7bc,yaw)
       box(x,y+3.1,z,width+.2,.16,run+.2,0xe4e1d8,yaw)
       for(const side of [-1,1]){
@@ -242,6 +248,10 @@ export class GuidedView{
     // stair and daylight (or the street light) coming down it; exitTop() replaces it with the
     // real street, terrain and headhouse.
     for(const c of this.climbs)this.exitTop([c.b.x,c.b.z],{houses:[],ways:[],buildings:[],path:[[c.b.x,c.b.z]]},()=>0)
+    // Posters, hydrant and AED cabinets, departure frames on the corridor walls (concourse-props.ts, Codex p36 models).
+    const places=placeProps(propRuns,walk.readers.map(r=>walk.sample(r)),(x,y,z,w,h,d,yaw)=>clear.blocks(x,y,z,w,h,d,yaw))
+    this.props=places.length
+    void drawProps(scene,places).then(d=>{if(this.disposed)d.forEach(x=>x.dispose());else this.extra.push(...d.map(m=>({m:m as T.Material})))})
     // Corridor floors, walls, ceilings and stairs get metre-scaled finishes (passage-finishes.ts) on one merged
     // mesh per finish; `userData.boxes` keeps the solid boxes for the clearance audit. Other parts stay plain.
     for(const [c,arr] of buckets){const kind=corridorFinish[c];if(!kind)continue;buckets.delete(c)
@@ -280,5 +290,5 @@ export class GuidedView{
     this.camera.rotation.set(this.pitch*.75+Math.atan2(b.y-a.y,Math.hypot(a.x-b.x,a.z-b.z))*.35,Math.atan2(a.x-b.x,a.z-b.z)+this.look,0,'YXZ')
     r.setRenderTarget(null);r.render(this.scene,this.camera)
   }
-  dispose(){this.tops.forEach(t=>{t.disposables.forEach(d=>d.dispose());t.mats.dispose()});this.tops.clear();this.extra.forEach(e=>{e.t?.dispose();e.m?.dispose();e.g?.dispose()});this.inst.forEach(m=>m.dispose());this.mats.forEach(m=>m.dispose());this.geom.dispose();this.scene.clear()}
+  dispose(){this.disposed=true;this.tops.forEach(t=>{t.disposables.forEach(d=>d.dispose());t.mats.dispose()});this.tops.clear();this.extra.forEach(e=>{e.t?.dispose();e.m?.dispose();e.g?.dispose()});this.inst.forEach(m=>m.dispose());this.mats.forEach(m=>m.dispose());this.geom.dispose();this.scene.clear()}
 }

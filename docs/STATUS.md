@@ -499,3 +499,16 @@ Report format (one row per reproducible result):
 - **東京／品川自由通道（dot）：** 東京站 1F 北自由通道（丸の内北口 ↔ 八重洲北口）、品川站 2F 東西自由通道（高輪 ↔ 港南），只能從閘外進入，沒有新增進閘捷徑。dot 的瀏覽器在選站時崩潰，沒實走到。
 - npm test 804/805（剩 p31 那 1 個車道衝突紅燈，等 Claude Code p32 路寬）、build 成功；**本環境沒有瀏覽器，未實玩**。
 - **待 QA：** 新宿、渋谷、池袋走出任一出口，一樓有店面與店名、雨遮不擋路、同一面牆不重疊；站內通道牆上的店不擋路；東京站北自由通道、品川東西自由通道兩頭來回走。
+
+### p38：Codex 站內通道道具放進導覽走道（branch `claude/p38-props`，基於 `claude/p37-shops@599a456171f9e8da1988d11df79e72cb3e2654c2`，合入 `codex/p36-concourse-props@fb2920beca69d872522552638b4c7331ccac8919`）
+- Codex 的 14 件道具（28 個 GLB，`public/models/concourse/`、清單 `public/models/concourse-props.json`）合入；格式和現有站體模型相同（頂點色、`body` 部件），用同一個 loader（新增 `loadStationAsset`）。
+- 新檔 `src/station-access/concourse-props.ts`，在每段 6 m 以上的平地走道（月台除外）擺：
+  - 廣告海報：每 6.2 m 一張，左右牆交錯，中心高 1.5 m。
+  - AED：8 m 以上的走道一台，中心高 1.25 m。
+  - 消防栓箱：約每 45 m 一個，貼地。
+  - 資訊螢幕：每個閘門前 3 m 牆上一台，中心高 2.0 m。
+  - 道具貼牆、面向走道中心；會擋到走路範圍、或那段牆被開口切掉的地方就不放。
+- 依 Codex 的擺放規則（`docs/stations/concourse-props.md`），柱子、長椅、自動販賣機、垃圾桶、販賣亭不放進 4.4 m 寬的導覽走道（會擋路，碰撞也沒放寬）；要等真的大廳空間（多於一條走道寬）才放。
+- 未合入：`codex/station-lighting@8f8081d52bba0fcddfd233491682a1e17a26a212` 還沒審。
+- 測試新增 `tests/concourse-props.test.mjs`（直走道兩側都有海報、貼牆面向中心、閘門前有螢幕、被擋就不放、尺寸和 Codex 清單一致）。npm test 806/807（剩 p31 那 1 個車道衝突紅燈，等 Claude Code p32 路寬）、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **待 QA：** 走任一站導覽通道，牆上有海報、AED、消防栓，閘門前上方有螢幕；道具不擋路、不浮空、不穿牆、面向走道。
