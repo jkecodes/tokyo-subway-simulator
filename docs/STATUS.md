@@ -448,3 +448,9 @@ Report format (one row per reproducible result):
 - npm test 785/786（剩上面那 1 個）、build 成功；**本環境沒有瀏覽器，未實玩。**
 - 目前出口種類（2,011 個）：程序式小屋 1,737（其中 121 個壓到估計車道）、大樓門口 115、測繪小屋 78、沒有小屋 81。
 - **需要決定：** (1) 請 Claude Code 用 OSM 的 width／lanes／sidewalk 標籤重估路寬再產生資料（我建議這個，修資料本身）；(2) 把測試上限從 5% 改 7%；(3) 先維持紅燈。
+
+### 30 站周邊與站內的真實店家（branch `claude/p33-shops`，基於 `claude/p31-urban-exits@aa034bfb27ee4951485da49326a3f0b15e727a31`）
+- 實作 commit `IMPL_SHA`。
+- **做了什麼：** `scripts/streets/station-shops.py` 用 Overpass（ODbL）抓 p27 三十站「每個真實出口 250 m 內，或在站內（railway=station／building=train_station 區域、indoor 標籤、出口 150 m 內 level<0）」的 shop=* 與 amenity=cafe／restaurant／fast_food／bank／atm／pharmacy，不收自動販賣機、辦公室、vacant、沒名字又沒種類的。輸出 `public/data/shops/<站名>.json`＋`index.json`＋`README.md`（欄位與規則、ODbL 出處、Overpass 時間）。座標與 `public/data/urban` 同一套（`station-urban.py` 的 `to_xy`）；輪廓給中心點＋最近街道邊緣點 `front`。
+- **數字：** 9,713 筆（9,349 個不重複 OSM 物件；兩站範圍重疊的店會在兩個檔都出現），站內 629，有名字 9492，檔案 1,846,261 bytes（約 1.8 MB）。各站明細在 `public/data/shops/README.md`。
+- **沒做到／沒測到：** 沒接進遊戲、沒改 `src/`／測試；沒有 logo／圖片；站區輪廓若超出出口 400 m 的查詢範圍會被截掉；`front` 只給輪廓（way／relation），點狀店家沒有；`level` 缺的店無法判斷是不是在站內；已歇業但 OSM 還留著的店無法排除；沒有人工抽查店名正確性。
