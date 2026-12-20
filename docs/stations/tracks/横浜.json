@@ -1,0 +1,283 @@
+{
+  "station": "横浜",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-A",
+      "lines": [
+        "JK",
+        "JI"
+      ],
+      "direction": "桜木町・大船方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1638.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-A",
+      "lines": [
+        "JK",
+        "JI"
+      ],
+      "direction": "川崎・大宮・八王子方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1638.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "5",
+      "face": "JR-B",
+      "lines": [
+        "JT"
+      ],
+      "direction": "小田原・熱海方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1638.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "6",
+      "face": "JR-B",
+      "lines": [
+        "JT"
+      ],
+      "direction": "小田原・熱海方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1638.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "7",
+      "face": "JR-C",
+      "lines": [
+        "JT"
+      ],
+      "direction": "川崎・東京・上野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1638.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "8",
+      "face": "JR-C",
+      "lines": [
+        "JT"
+      ],
+      "direction": "川崎・東京・上野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1638.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "9",
+      "face": "JR-D",
+      "lines": [
+        "JO",
+        "JS"
+      ],
+      "direction": "久里浜・小田原方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1638.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "10",
+      "face": "JR-D",
+      "lines": [
+        "JO",
+        "JS"
+      ],
+      "direction": "東京・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1638.html"
+      ]
+    },
+    {
+      "operator": "京浜急行電鉄",
+      "number": "1",
+      "face": "查無",
+      "lines": [],
+      "direction": "上大岡・浦賀・三崎口方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keikyu/main/",
+        "https://www.keikyu.co.jp/ride/kakueki/KK37.html",
+        "https://www.keikyu.co.jp/assets/pdf/20251015HP_25125RK.pdf#page=6"
+      ]
+    },
+    {
+      "operator": "京浜急行電鉄",
+      "number": "2",
+      "face": "查無",
+      "lines": [],
+      "direction": "品川・羽田空港方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keikyu/main/",
+        "https://www.keikyu.co.jp/ride/kakueki/KK37.html",
+        "https://www.keikyu.co.jp/assets/pdf/20251015HP_25125RK.pdf#page=6"
+      ]
+    },
+    {
+      "operator": "東急電鉄",
+      "number": "1",
+      "face": "東急-A",
+      "lines": [
+        "TQ"
+      ],
+      "direction": "元町・中華街方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/tokyu/toyoko/",
+        "https://www.tokyu.co.jp/railway/station_map/pdf/ty21-yokohama.pdf"
+      ]
+    },
+    {
+      "operator": "東急電鉄",
+      "number": "2",
+      "face": "東急-A",
+      "lines": [
+        "TQ"
+      ],
+      "direction": "渋谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/tokyu/toyoko/",
+        "https://www.tokyu.co.jp/railway/station_map/pdf/ty21-yokohama.pdf"
+      ]
+    },
+    {
+      "operator": "相模鉄道",
+      "number": "1",
+      "face": "查無",
+      "lines": [],
+      "direction": "二俣川・海老名・湘南台方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/sagami/main/",
+        "https://cdn.sotetsu.co.jp/media/2021/train/stations/yokohama_01.pdf"
+      ]
+    },
+    {
+      "operator": "相模鉄道",
+      "number": "2",
+      "face": "查無",
+      "lines": [],
+      "direction": "二俣川・海老名・湘南台方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/sagami/main/",
+        "https://cdn.sotetsu.co.jp/media/2021/train/stations/yokohama_01.pdf"
+      ]
+    },
+    {
+      "operator": "相模鉄道",
+      "number": "3",
+      "face": "查無",
+      "lines": [],
+      "direction": "二俣川・海老名・湘南台方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/sagami/main/",
+        "https://cdn.sotetsu.co.jp/media/2021/train/stations/yokohama_01.pdf"
+      ]
+    },
+    {
+      "operator": "横浜市交通局",
+      "number": "1",
+      "face": "市営-A",
+      "lines": [],
+      "direction": "湘南台方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/tetsudo/saku-seibi/yokoturo.html",
+        "https://www.city.yokohama.lg.jp/kotsu/kigyo/gaiyou/subway.html",
+        "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/tetsudo/saku-seibi/yokoturo.files/0022_20250122.pdf"
+      ]
+    },
+    {
+      "operator": "横浜市交通局",
+      "number": "2",
+      "face": "市営-A",
+      "lines": [],
+      "direction": "あざみ野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/tetsudo/saku-seibi/yokoturo.html",
+        "https://www.city.yokohama.lg.jp/kotsu/kigyo/gaiyou/subway.html",
+        "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/tetsudo/saku-seibi/yokoturo.files/0022_20250122.pdf"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "京浜急行電鉄": "查無",
+    "東急電鉄": "查無",
+    "相模鉄道": "查無",
+    "横浜市交通局": "查無"
+  },
+  "checkedSources": [
+    "https://cdn.sotetsu.co.jp/media/2021/train/stations/yokohama_01.pdf",
+    "https://www.city.yokohama.lg.jp/kotsu/kigyo/gaiyou/subway.html",
+    "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/tetsudo/saku-seibi/yokoturo.html",
+    "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+    "https://www.haisenryakuzu.net/documents/pr/keikyu/main/",
+    "https://www.haisenryakuzu.net/documents/pr/sagami/main/",
+    "https://www.haisenryakuzu.net/documents/pr/tokyu/toyoko/",
+    "https://www.jreast.co.jp/estation/stations/1638.html",
+    "https://www.keikyu.co.jp/assets/pdf/20251015HP_25125RK.pdf#page=6",
+    "https://www.keikyu.co.jp/ride/kakueki/KK37.html",
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ty21-yokohama.pdf",
+    "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/tetsudo/saku-seibi/yokoturo.files/0022_20250122.pdf"
+  ],
+  "notes": [
+    "東急、横浜高速鉄道共同使用 B5 同一月台；路線資料 route 欄僅 TQ，未將 MM 備註寫入 lines。東急所標 1/2 為常態，早間暫時兩線皆上行依官方註記，不固定為單向。",
+    "JR 4 現行站圖另列横浜線；路線資料 route 欄此站沒有 JH，未寫入 lines。相鉄另有供下車側，主乘車區共用並非把相鄰降車月台一起編號。",
+    "相鉄同一乘車區含 1／2／3 番線，但有獨立下車側；不把同一售票區當成同一島式，逐線共用月台配對為查無。",
+    "空 lines 為基底資料未對應該班次／路線；同一 face 只在來源顯示共用同座月台時使用。",
+    "不停車通過線／引上線：查無可獨立記錄的資料；不代表不存在。"
+  ]
+}

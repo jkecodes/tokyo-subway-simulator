@@ -1,0 +1,160 @@
+{
+  "station": "立川",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JV"
+      ],
+      "direction": "青梅方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+        "https://www.jreast.co.jp/estation/stations/958.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "JV"
+      ],
+      "direction": "青梅方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+        "https://www.jreast.co.jp/estation/stations/958.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "JC"
+      ],
+      "direction": "新宿・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+        "https://www.jreast.co.jp/estation/stations/958.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JC",
+        "JV"
+      ],
+      "direction": "新宿・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+        "https://www.jreast.co.jp/estation/stations/958.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "5",
+      "face": "JR-C",
+      "lines": [
+        "JC",
+        "JV"
+      ],
+      "direction": "高尾・青梅方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+        "https://www.jreast.co.jp/estation/stations/958.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "6",
+      "face": "JR-C",
+      "lines": [
+        "JC",
+        "JV"
+      ],
+      "direction": "高尾・青梅方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+        "https://www.jreast.co.jp/estation/stations/958.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "7",
+      "face": "JR-D",
+      "lines": [
+        "JN"
+      ],
+      "direction": "川崎方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+        "https://www.jreast.co.jp/estation/stations/958.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "8",
+      "face": "JR-D",
+      "lines": [
+        "JN"
+      ],
+      "direction": "川崎方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+        "https://www.jreast.co.jp/estation/stations/958.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "JR東日本",
+      "kind": "留置線",
+      "description": "南武線月台外側有南側側線，不作旅客番線。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/nambu/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+    "https://www.haisenryakuzu.net/documents/jr/east/nambu/",
+    "https://www.jreast.co.jp/estation/stations/958.html",
+    "https://www.tama-monorail.co.jp/monorail/tachikawa-kita/",
+    "https://www.tama-monorail.co.jp/monorail/tachikawa-minami/"
+  ],
+  "notes": [
+    "未核實方位與由北至南／西至東的實際排列，不以番線號碼代替。未對應基底布局資料或僅供非遊戲營運班別者 lines 留空。通過線／引上線除下列已核對者外查無，不表示確定不存在。",
+    "多摩都市モノレール的立川北與立川南各自是獨立車站，未將其番線合入 JR 立川。"
+  ]
+}

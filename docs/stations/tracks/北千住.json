@@ -1,0 +1,234 @@
+{
+  "station": "北千住",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JJ"
+      ],
+      "direction": "松戸・取手方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/571.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-B",
+      "lines": [
+        "JJ"
+      ],
+      "direction": "両方向",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/571.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "JJ"
+      ],
+      "direction": "日暮里・上野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/571.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "C-A",
+      "lines": [
+        "C"
+      ],
+      "direction": "大手町・代々木上原方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/kita-senju/index.html",
+        "https://www.tokyometro.jp/station/toppdf/kita-senju.pdf"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "C-A",
+      "lines": [
+        "C"
+      ],
+      "direction": "綾瀬・我孫子方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/kita-senju/index.html",
+        "https://www.tokyometro.jp/station/toppdf/kita-senju.pdf"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "1",
+      "face": "TS-A",
+      "lines": [],
+      "direction": "春日部方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tobu.co.jp/railway/guide/station/info/1204.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "2",
+      "face": "TS-A",
+      "lines": [],
+      "direction": "北越谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tobu.co.jp/railway/guide/station/info/1204.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "3",
+      "face": "TS-B",
+      "lines": [],
+      "direction": "浅草方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tobu.co.jp/railway/guide/station/info/1204.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "4",
+      "face": "TS-B",
+      "lines": [],
+      "direction": "押上・浅草方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tobu.co.jp/railway/guide/station/info/1204.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "5",
+      "face": "查無",
+      "lines": [
+        "H"
+      ],
+      "direction": "北越谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tobu.co.jp/railway/guide/station/info/1204.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "6",
+      "face": "TS-D",
+      "lines": [
+        "H"
+      ],
+      "direction": "中目黒方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tobu.co.jp/railway/guide/station/info/1204.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "7",
+      "face": "TS-D",
+      "lines": [
+        "H"
+      ],
+      "direction": "中目黒方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tobu.co.jp/railway/guide/station/info/1204.html"
+      ]
+    },
+    {
+      "operator": "首都圏新都市鉄道",
+      "number": "1",
+      "face": "TX-A",
+      "lines": [],
+      "direction": "つくば方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.mir.co.jp/route_map/kita-senju/",
+        "https://www.mir.co.jp/route_map/assets/pdf/2022_05_jp.pdf"
+      ]
+    },
+    {
+      "operator": "首都圏新都市鉄道",
+      "number": "2",
+      "face": "TX-A",
+      "lines": [],
+      "direction": "秋葉原方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.mir.co.jp/route_map/kita-senju/",
+        "https://www.mir.co.jp/route_map/assets/pdf/2022_05_jp.pdf"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "東武鉄道",
+      "kind": "引上線",
+      "description": "日比谷線・東武共用部の小菅方の留置・折返し用線。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tobu.co.jp/railway/guide/station/info/1204.html"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無",
+    "東武鉄道": "查無",
+    "首都圏新都市鉄道": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+    "https://www.jreast.co.jp/estation/stations/571.html",
+    "https://www.mir.co.jp/route_map/assets/pdf/2022_05_jp.pdf",
+    "https://www.mir.co.jp/route_map/kita-senju/",
+    "https://www.tobu.co.jp/railway/guide/station/info/1204.html",
+    "https://www.tokyometro.jp/station/kita-senju/index.html",
+    "https://www.tokyometro.jp/station/toppdf/kita-senju.pdf"
+  ],
+  "notes": [
+    "日比谷線直通の高架部は東武鉄道の番線として一度だけ記載。5番線の乗降面には制約があり、番線と島式面の対応を断定しない。",
+    "空の lines は、この版の layouts CSV で当駅・当該系統の対応を確認できなかった記録。番線と島の対応、方向、方位順の資料が不十分な項目は「查無」。複数高さをまたぐ一意な方位順は推定しない。"
+  ]
+}

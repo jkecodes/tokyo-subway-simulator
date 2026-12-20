@@ -1,0 +1,112 @@
+{
+  "station": "九段下",
+  "tracks": [
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "T1",
+      "lines": [
+        "T"
+      ],
+      "direction": "西船橋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.tokyometro.jp/station/kudanshita/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "T2",
+      "lines": [
+        "T"
+      ],
+      "direction": "中野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.tokyometro.jp/station/kudanshita/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "3",
+      "face": "Z3",
+      "lines": [
+        "Z"
+      ],
+      "direction": "渋谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/kudanshita/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "4",
+      "face": "ZS45",
+      "lines": [
+        "Z"
+      ],
+      "direction": "押上方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/kudanshita/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "5",
+      "face": "ZS45",
+      "lines": [
+        "S"
+      ],
+      "direction": "新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/kudanshita.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "6",
+      "face": "S6",
+      "lines": [
+        "S"
+      ],
+      "direction": "本八幡方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/kudanshita.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "東京地下鉄": "查無",
+    "東京都交通局": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+    "https://www.tokyometro.jp/station/kudanshita/yardmap/index_print.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+    "https://www.kotsu.metro.tokyo.jp/subway/stations/kudanshita.html"
+  ],
+  "notes": [
+    "同一 face 是資料內部代號，不是現場編號。未確證跨樓層、異軸或總體北南／西東順序，order 為「查無」，陣列順序不能用於建模。",
+    "半藏門線4與都營新宿線5為同一座島式月台，face 共有 ZS45，事業者不合併。",
+    "通過線／引上線：查無可單列線路；已查 checkedSources，空陣列不代表現地確定不存在。"
+  ]
+}

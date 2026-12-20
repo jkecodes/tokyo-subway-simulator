@@ -1,0 +1,161 @@
+{
+  "station": "市ケ谷",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JB",
+      "lines": [
+        "JB"
+      ],
+      "direction": "三鷹方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/135.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JB",
+      "lines": [
+        "JB"
+      ],
+      "direction": "千葉方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/135.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "Y",
+      "lines": [
+        "Y"
+      ],
+      "direction": "新木場方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/ichigaya/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "Y",
+      "lines": [
+        "Y"
+      ],
+      "direction": "和光市方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/ichigaya/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "3",
+      "face": "N",
+      "lines": [
+        "N"
+      ],
+      "direction": "赤羽岩淵方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/",
+        "https://www.tokyometro.jp/station/ichigaya/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "4",
+      "face": "N",
+      "lines": [
+        "N"
+      ],
+      "direction": "目黒方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/",
+        "https://www.tokyometro.jp/station/ichigaya/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "1",
+      "face": "S1",
+      "lines": [
+        "S"
+      ],
+      "direction": "新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/ichigaya.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "2",
+      "face": "S2",
+      "lines": [
+        "S"
+      ],
+      "direction": "本八幡方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/ichigaya.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "東京地下鉄",
+      "kind": "連絡線",
+      "description": "有楽町線と南北線の回送用連絡線",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "kind": "引上線",
+      "description": "有楽町線和光市方留置線",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無",
+    "東京都交通局": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+    "https://www.jreast.co.jp/estation/stations/135.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+    "https://www.tokyometro.jp/station/ichigaya/yardmap/index_print.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+    "https://www.kotsu.metro.tokyo.jp/subway/stations/ichigaya.html"
+  ],
+  "notes": [
+    "同一 face 是資料內部代號，不是現場編號。未確證跨樓層、異軸或總體北南／西東順序，order 為「查無」，陣列順序不能用於建模。"
+  ]
+}

@@ -1,5 +1,9 @@
 # Tokyo simulator: integration and independent player QA
 
+## Codex P34 · 29 站番線資料
+
+分支 `codex/p34-tracks`，由 `claude/p31-urban-exits@aa034bfb27ee4951485da49326a3f0b15e727a31` 開出；番線資料提交 `1a8024228f8792c672a1650947d0d6e6b0215a49`（本段 STATUS 為後續文件提交）。[資料、逐站來源、授權與缺口](stations/tracks/README.md)。29 站、361 筆番號及 17 筆通過／引上等配線紀錄；34 筆地理順序可核對，327 筆為「查無」。已核對站名、JSON 欄位、逐筆來源和遊戲路線代號，未修改程式、測試、閘門或票價。無瀏覽器遊玩或截圖驗證。
+
 ## Codex · 車站模型包（codex/station-models）
 
 從 claude/p15-shinjuku 的 01775dfbf5d45aaf0f1c5380897754c370ebf390 開出。Blender MCP 自製 22 款、一般及低細節合計 44 個 GLB，合計 864,536 bytes。含 8 件設施、5 類出口各 2 款、4 件路旁設備。[尺寸、預算、重建及檢查方法](stations/model-pack.md) · [自製授權](../public/models/LICENSE.md)。保留原碰撞、閘門、車票及動態標牌，個別載入失敗時使用原建構方式。

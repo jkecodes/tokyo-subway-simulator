@@ -1,0 +1,148 @@
+{
+  "station": "西日暮里",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JK"
+      ],
+      "direction": "上野・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.jreast.co.jp/estation/stations/1167.html",
+        "https://www.ecomo-rakuraku.jp/static/stationmap/pdf/22880.pdf"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "上野・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.jreast.co.jp/estation/stations/1167.html",
+        "https://www.ecomo-rakuraku.jp/static/stationmap/pdf/22880.pdf"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "J"
+      ],
+      "direction": "池袋・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.jreast.co.jp/estation/stations/1167.html",
+        "https://www.ecomo-rakuraku.jp/static/stationmap/pdf/22880.pdf"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JK"
+      ],
+      "direction": "赤羽・大宮方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.jreast.co.jp/estation/stations/1167.html",
+        "https://www.ecomo-rakuraku.jp/static/stationmap/pdf/22880.pdf"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "C-B2",
+      "lines": [
+        "C"
+      ],
+      "direction": "代々木上原方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/nishi-nippori/index.html",
+        "https://www.ecomo-rakuraku.jp/static/stationmap/pdf/22880.pdf"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "C-B3",
+      "lines": [
+        "C"
+      ],
+      "direction": "綾瀬方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/nishi-nippori/index.html",
+        "https://www.ecomo-rakuraku.jp/static/stationmap/pdf/22880.pdf"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "1",
+      "face": "NT-A",
+      "lines": [],
+      "direction": "見沼代親水公園方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.kotsu.metro.tokyo.jp/nippori_toneri/stations/nishi_nippori/"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "2",
+      "face": "NT-A",
+      "lines": [],
+      "direction": "日暮里方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.kotsu.metro.tokyo.jp/nippori_toneri/stations/nishi_nippori/"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "JR東日本",
+      "kind": "通過線",
+      "description": "東北本線の中長距離列車は旅客月台のない線路を通過する。番線番号・内訳：查無。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無",
+    "東京都交通局": "查無"
+  },
+  "checkedSources": [
+    "https://www.ecomo-rakuraku.jp/static/stationmap/pdf/22880.pdf",
+    "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+    "https://www.jreast.co.jp/estation/stations/1167.html",
+    "https://www.kotsu.metro.tokyo.jp/nippori_toneri/stations/nishi_nippori/",
+    "https://www.tokyometro.jp/station/nishi-nippori/index.html"
+  ],
+  "notes": [
+    "空の lines は、この版の layouts CSV で当駅・当該系統の対応を確認できなかった記録。番線と島の対応、方向、方位順の資料が不十分な項目は「查無」。複数高さをまたぐ一意な方位順は推定しない。"
+  ]
+}

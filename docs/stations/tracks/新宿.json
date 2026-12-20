@@ -1,0 +1,582 @@
+{
+  "station": "新宿",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JA",
+        "JS"
+      ],
+      "direction": "大崎・横浜方面",
+      "use": "一般",
+      "order": 16,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "JA"
+      ],
+      "direction": "查無",
+      "use": "折返",
+      "order": 15,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "JA"
+      ],
+      "direction": "查無",
+      "use": "折返",
+      "order": 14,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JA",
+        "JS"
+      ],
+      "direction": "池袋・大宮方面",
+      "use": "一般",
+      "order": 13,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "5",
+      "face": "JR-C",
+      "lines": [],
+      "direction": "成田空港・東武線方面（列車による）",
+      "use": "特急專用",
+      "order": 12,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "6",
+      "face": "JR-C",
+      "lines": [],
+      "direction": "成田空港・東武線方面（列車による）",
+      "use": "特急專用",
+      "order": 11,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "7",
+      "face": "JR-D",
+      "lines": [
+        "JC"
+      ],
+      "direction": "四ツ谷・東京方面",
+      "use": "一般",
+      "order": 10,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "8",
+      "face": "JR-D",
+      "lines": [
+        "JC"
+      ],
+      "direction": "四ツ谷・東京方面",
+      "use": "一般",
+      "order": 9,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "9",
+      "face": "JR-E",
+      "lines": [],
+      "direction": "甲府・松本方面",
+      "use": "特急專用",
+      "order": 8,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "10",
+      "face": "JR-E",
+      "lines": [],
+      "direction": "甲府・松本方面",
+      "use": "特急專用",
+      "order": 7,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "11",
+      "face": "JR-F",
+      "lines": [
+        "JC"
+      ],
+      "direction": "立川・高尾方面",
+      "use": "一般",
+      "order": 6,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "12",
+      "face": "JR-F",
+      "lines": [
+        "JC"
+      ],
+      "direction": "立川・高尾方面",
+      "use": "一般",
+      "order": 5,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "13",
+      "face": "JR-G",
+      "lines": [
+        "JB"
+      ],
+      "direction": "御茶ノ水・千葉方面",
+      "use": "一般",
+      "order": 4,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "14",
+      "face": "JR-G",
+      "lines": [
+        "J"
+      ],
+      "direction": "渋谷・品川方面",
+      "use": "一般",
+      "order": 3,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "15",
+      "face": "JR-H",
+      "lines": [
+        "J"
+      ],
+      "direction": "池袋・上野方面",
+      "use": "一般",
+      "order": 2,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "16",
+      "face": "JR-H",
+      "lines": [
+        "JB"
+      ],
+      "direction": "中野・三鷹方面",
+      "use": "一般",
+      "order": 1,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/866.html",
+        "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "M-A",
+      "lines": [
+        "M"
+      ],
+      "direction": "荻窪方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/shinjuku/yardmap/index.html",
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "M-A",
+      "lines": [
+        "M"
+      ],
+      "direction": "池袋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/shinjuku/yardmap/index.html",
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "6",
+      "face": "E-A",
+      "lines": [
+        "E"
+      ],
+      "direction": "六本木・大門方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "7",
+      "face": "E-A",
+      "lines": [
+        "E"
+      ],
+      "direction": "都庁前・光が丘方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html"
+      ]
+    },
+    {
+      "operator": "京王電鉄",
+      "number": "1",
+      "face": "查無",
+      "lines": [],
+      "direction": "明大前・調布方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.keio.co.jp/global/routes/stations/shinjuku/",
+        "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html",
+        "https://www.haisenryakuzu.net/documents/pr/keio/keio/"
+      ]
+    },
+    {
+      "operator": "京王電鉄",
+      "number": "2",
+      "face": "查無",
+      "lines": [],
+      "direction": "明大前・調布方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.keio.co.jp/global/routes/stations/shinjuku/",
+        "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html",
+        "https://www.haisenryakuzu.net/documents/pr/keio/keio/"
+      ]
+    },
+    {
+      "operator": "京王電鉄",
+      "number": "3",
+      "face": "查無",
+      "lines": [],
+      "direction": "明大前・調布方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.keio.co.jp/global/routes/stations/shinjuku/",
+        "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html",
+        "https://www.haisenryakuzu.net/documents/pr/keio/keio/"
+      ]
+    },
+    {
+      "operator": "京王電鉄",
+      "number": "4",
+      "face": "KO-S",
+      "lines": [
+        "S"
+      ],
+      "direction": "笹塚方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.keio.co.jp/global/routes/stations/shinjuku/",
+        "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html",
+        "https://www.haisenryakuzu.net/documents/pr/keio/keio/"
+      ]
+    },
+    {
+      "operator": "京王電鉄",
+      "number": "5",
+      "face": "KO-S",
+      "lines": [
+        "S"
+      ],
+      "direction": "本八幡方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.keio.co.jp/global/routes/stations/shinjuku/",
+        "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html",
+        "https://www.haisenryakuzu.net/documents/pr/keio/keio/"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "1",
+      "face": "OH-1",
+      "lines": [],
+      "direction": "查無",
+      "use": "查無",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/",
+        "https://www.odakyu.jp/program/info/data.info/6354_5460781_.pdf"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "2",
+      "face": "OH-23",
+      "lines": [],
+      "direction": "小田原・片瀬江ノ島方面",
+      "use": "特急專用",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/",
+        "https://www.odakyu.jp/program/info/data.info/6354_5460781_.pdf"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "3",
+      "face": "OH-23",
+      "lines": [],
+      "direction": "小田原・片瀬江ノ島方面",
+      "use": "特急專用",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/",
+        "https://www.odakyu.jp/program/info/data.info/6354_5460781_.pdf"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "4",
+      "face": "OH-45",
+      "lines": [],
+      "direction": "小田原・片瀬江ノ島方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/",
+        "https://www.odakyu.jp/program/info/data.info/6354_5460781_.pdf"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "5",
+      "face": "OH-45",
+      "lines": [],
+      "direction": "小田原・片瀬江ノ島方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/",
+        "https://www.odakyu.jp/program/info/data.info/6354_5460781_.pdf"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "6",
+      "face": "OH-6",
+      "lines": [],
+      "direction": "降車専用",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/",
+        "https://www.odakyu.jp/program/info/data.info/6354_5460781_.pdf"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "7",
+      "face": "OH-7",
+      "lines": [],
+      "direction": "降車専用",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "8",
+      "face": "OH-89",
+      "lines": [],
+      "direction": "小田原・片瀬江ノ島方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "9",
+      "face": "OH-89",
+      "lines": [],
+      "direction": "小田原・片瀬江ノ島方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/"
+      ]
+    },
+    {
+      "operator": "小田急電鉄",
+      "number": "10",
+      "face": "OH-10",
+      "lines": [],
+      "direction": "降車専用",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.odakyu.jp/station/shinjuku/homeview/",
+        "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "京王電鉄",
+      "kind": "引上線",
+      "description": "都營新宿線當站折返可從4番線經引上線至5番線，並非旅客停靠番線。",
+      "sources": [
+        "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf",
+        "https://www.haisenryakuzu.net/documents/pr/keio/keio/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "西→東",
+    "東京地下鉄": "查無",
+    "東京都交通局": "查無",
+    "京王電鉄": "查無",
+    "小田急電鉄": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+    "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+    "https://www.jreast.co.jp/estation/stations/866.html",
+    "https://www.tokyometro.jp/station/shinjuku/yardmap/index.html",
+    "https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html",
+    "https://www.keio.co.jp/global/routes/stations/shinjuku/",
+    "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf",
+    "https://www.odakyu.jp/station/shinjuku/homeview/",
+    "https://www.haisenryakuzu.net/documents/pr/odakyu/odawara/",
+    "https://www.odakyu.jp/program/info/data.info/6354_5460781_.pdf",
+    "https://www.jreast.co.jp/press/2020/tokyo/20200602_to01.pdf#page=4",
+    "https://www.haisenryakuzu.net/documents/pr/keio/keio/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/"
+  ],
+  "notes": [
+    "未核實方位與由北至南／西至東的實際排列，不以番線號碼代替。未對應基底布局資料或僅供非遊戲營運班別者 lines 留空。通過線／引上線除下列已核對者外查無，不表示確定不存在。",
+    "西武新宿站為另一站。小田急依旅客現場標示列1–10號月台，不等於10條物理股道：地上1–6號4面3線、B1的7–10號3面2線；同一股道兩側的乘降月台不等於同島。1號官方舊公告為未使用，現況查無，不沿用舊值當成現況。6／7／10號降車專用，use 仍表示在用。",
+    "JR官方案內將1–4一併列為埼京線／湘南新宿ライン；基底布局指2、3以埼京線折返為主，依常用用途只配JA，不表示湘南新宿絕不使用。5、6特急未對應該站遊戲CSV代碼。"
+  ]
+}

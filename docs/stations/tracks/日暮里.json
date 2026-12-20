@@ -1,0 +1,201 @@
+{
+  "station": "日暮里",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-JJ",
+      "lines": [
+        "JJ"
+      ],
+      "direction": "上野・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/1184.html",
+        "https://timetables.jreast.co.jp/timetable/list1184.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-JJ",
+      "lines": [
+        "JJ"
+      ],
+      "direction": "松戸・取手方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/1184.html",
+        "https://timetables.jreast.co.jp/timetable/list1184.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "9",
+      "face": "JR-A",
+      "lines": [
+        "JK"
+      ],
+      "direction": "上野・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/1184.html",
+        "https://timetables.jreast.co.jp/timetable/list1184.html",
+        "https://www.jreast.co.jp/press/2022/tokyo/20221018_to01.pdf#page=1"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "10",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "上野・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/1184.html",
+        "https://timetables.jreast.co.jp/timetable/list1184.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "11",
+      "face": "JR-B",
+      "lines": [
+        "J"
+      ],
+      "direction": "池袋・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/1184.html",
+        "https://timetables.jreast.co.jp/timetable/list1184.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "12",
+      "face": "JR-B",
+      "lines": [
+        "JK"
+      ],
+      "direction": "赤羽・大宮方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+        "https://www.jreast.co.jp/estation/stations/1184.html",
+        "https://timetables.jreast.co.jp/timetable/list1184.html",
+        "https://www.jreast.co.jp/press/2022/tokyo/20221018_to01.pdf#page=1"
+      ]
+    },
+    {
+      "operator": "京成電鉄",
+      "number": "0",
+      "face": "KS-A",
+      "lines": [],
+      "direction": "京成上野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keisei/main/",
+        "https://www.keisei.co.jp/information/files/info/20181225_153855514291.pdf#page=2"
+      ]
+    },
+    {
+      "operator": "京成電鉄",
+      "number": "1",
+      "face": "查無",
+      "lines": [],
+      "direction": "成田空港方面",
+      "use": "特急專用",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keisei/main/",
+        "https://www.keisei.co.jp/information/files/info/20181225_153855514291.pdf#page=2"
+      ]
+    },
+    {
+      "operator": "京成電鉄",
+      "number": "2",
+      "face": "查無",
+      "lines": [],
+      "direction": "青砥・京成高砂方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keisei/main/",
+        "https://www.keisei.co.jp/information/files/info/20181225_153855514291.pdf#page=2"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "1",
+      "face": "NT-A",
+      "lines": [],
+      "direction": "見沼代親水公園方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.kotsu.metro.tokyo.jp/nippori_toneri/stations/nippori/"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "2",
+      "face": "NT-A",
+      "lines": [],
+      "direction": "見沼代親水公園方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.kotsu.metro.tokyo.jp/nippori_toneri/stations/nippori/"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "JR東日本",
+      "kind": "通過線",
+      "description": "宇都宮線・高崎線等の通過線。旅客案内に現れない個々の番号は查無。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/joban_1/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "京成電鉄": "查無",
+    "東京都交通局": "查無"
+  },
+  "checkedSources": [
+    "https://timetables.jreast.co.jp/timetable/list1184.html",
+    "https://www.haisenryakuzu.net/documents/jr/east/joban_1/",
+    "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+    "https://www.haisenryakuzu.net/documents/pr/keisei/main/",
+    "https://www.jreast.co.jp/estation/stations/1184.html",
+    "https://www.keisei.co.jp/information/files/info/20181225_153855514291.pdf#page=2",
+    "https://www.kotsu.metro.tokyo.jp/nippori_toneri/stations/nippori/",
+    "https://www.jreast.co.jp/press/2022/tokyo/20221018_to01.pdf#page=1"
+  ],
+  "notes": [
+    "空の lines は、この版の layouts CSV で当駅・当該系統の対応を確認できなかった記録。番線と島の対応、方向、方位順の資料が不十分な項目は「查無」。複数高さをまたぐ一意な方位順は推定しない。"
+  ]
+}

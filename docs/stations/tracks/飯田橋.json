@@ -1,0 +1,175 @@
+{
+  "station": "飯田橋",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JB",
+      "lines": [
+        "JB"
+      ],
+      "direction": "三鷹方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/99.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JB",
+      "lines": [
+        "JB"
+      ],
+      "direction": "千葉方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/99.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "T1",
+      "lines": [
+        "T"
+      ],
+      "direction": "西船橋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.tokyometro.jp/station/iidabashi/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "T2",
+      "lines": [
+        "T"
+      ],
+      "direction": "中野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.tokyometro.jp/station/iidabashi/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "3",
+      "face": "Y",
+      "lines": [
+        "Y"
+      ],
+      "direction": "新木場方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/iidabashi/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "4",
+      "face": "Y",
+      "lines": [
+        "Y"
+      ],
+      "direction": "和光市方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/iidabashi/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "5",
+      "face": "N",
+      "lines": [
+        "N"
+      ],
+      "direction": "赤羽岩淵方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/",
+        "https://www.tokyometro.jp/station/iidabashi/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "6",
+      "face": "N",
+      "lines": [
+        "N"
+      ],
+      "direction": "目黒方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/",
+        "https://www.tokyometro.jp/station/iidabashi/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "1",
+      "face": "E",
+      "lines": [
+        "E"
+      ],
+      "direction": "都庁前・光が丘方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/iidabashi.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "2",
+      "face": "E",
+      "lines": [
+        "E"
+      ],
+      "direction": "両国・大門方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/iidabashi.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無",
+    "東京都交通局": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+    "https://www.jreast.co.jp/estation/stations/99.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+    "https://www.tokyometro.jp/station/iidabashi/yardmap/index_print.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyotoei/",
+    "https://www.kotsu.metro.tokyo.jp/subway/stations/iidabashi.html"
+  ],
+  "notes": [
+    "同一 face 是資料內部代號，不是現場編號。未確證跨樓層、異軸或總體北南／西東順序，order 為「查無」，陣列順序不能用於建模。",
+    "通過線／引上線：查無可單列線路；已查 checkedSources，空陣列不代表現地確定不存在。"
+  ]
+}

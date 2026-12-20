@@ -1,0 +1,249 @@
+{
+  "station": "渋谷",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "新宿・池袋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/808.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "品川・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/808.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "JA",
+        "JS"
+      ],
+      "direction": "新宿・大宮方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/808.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JA",
+        "JS"
+      ],
+      "direction": "大崎・横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/808.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "G-A",
+      "lines": [
+        "G"
+      ],
+      "direction": "銀座・浅草方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/shibuya/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "G-A",
+      "lines": [
+        "G"
+      ],
+      "direction": "銀座・浅草方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/shibuya/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "東急電鉄",
+      "number": "1",
+      "face": "DT-A",
+      "lines": [
+        "DT",
+        "Z"
+      ],
+      "direction": "中央林間方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/shibuya/yardmap/index.html",
+        "https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_1.pdf"
+      ]
+    },
+    {
+      "operator": "東急電鉄",
+      "number": "2",
+      "face": "DT-A",
+      "lines": [
+        "DT",
+        "Z"
+      ],
+      "direction": "押上方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/shibuya/yardmap/index.html",
+        "https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_1.pdf"
+      ]
+    },
+    {
+      "operator": "東急電鉄",
+      "number": "3",
+      "face": "TY-A",
+      "lines": [
+        "TQ",
+        "F"
+      ],
+      "direction": "横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/shibuya/yardmap/index.html",
+        "https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_1.pdf"
+      ]
+    },
+    {
+      "operator": "東急電鉄",
+      "number": "4",
+      "face": "TY-A",
+      "lines": [
+        "TQ",
+        "F"
+      ],
+      "direction": "横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/shibuya/yardmap/index.html",
+        "https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_1.pdf"
+      ]
+    },
+    {
+      "operator": "東急電鉄",
+      "number": "5",
+      "face": "TY-B",
+      "lines": [
+        "TQ",
+        "F"
+      ],
+      "direction": "池袋・和光市方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/shibuya/yardmap/index.html",
+        "https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_1.pdf"
+      ]
+    },
+    {
+      "operator": "東急電鉄",
+      "number": "6",
+      "face": "TY-B",
+      "lines": [
+        "TQ",
+        "F"
+      ],
+      "direction": "池袋・和光市方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/shibuya/yardmap/index.html",
+        "https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_1.pdf"
+      ]
+    },
+    {
+      "operator": "京王電鉄",
+      "number": "1",
+      "face": "IN-A",
+      "lines": [
+        "IN"
+      ],
+      "direction": "明大前・吉祥寺方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.keio.co.jp/train/station/in01_shibuya/"
+      ]
+    },
+    {
+      "operator": "京王電鉄",
+      "number": "2",
+      "face": "IN-A",
+      "lines": [
+        "IN"
+      ],
+      "direction": "明大前・吉祥寺方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.keio.co.jp/train/station/in01_shibuya/"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無",
+    "東急電鉄": "查無",
+    "京王電鉄": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+    "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+    "https://www.jreast.co.jp/estation/stations/808.html",
+    "https://www.tokyometro.jp/station/shibuya/yardmap/index.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+    "https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_1.pdf",
+    "https://www.keio.co.jp/train/station/in01_shibuya/"
+  ],
+  "notes": [
+    "未核實方位與由北至南／西至東的實際排列，不以番線號碼代替。未對應基底布局資料或僅供非遊戲營運班別者 lines 留空。通過線／引上線除下列已核對者外查無，不表示確定不存在。",
+    "東京地下鐵 G 與東急管理的 Z／DT 和 F／TQ 為不同設備；共用番線逐筆只列一次。"
+  ]
+}

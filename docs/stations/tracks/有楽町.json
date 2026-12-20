@@ -1,0 +1,128 @@
+{
+  "station": "有楽町",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JK"
+      ],
+      "direction": "品川・横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1617.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "品川・渋谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1617.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "J"
+      ],
+      "direction": "東京・上野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1617.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JK"
+      ],
+      "direction": "東京・大宮方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1617.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "メトロ-A",
+      "lines": [
+        "Y"
+      ],
+      "direction": "新木場方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/toppdf/yurakucho.pdf#page=3"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "メトロ-A",
+      "lines": [
+        "Y"
+      ],
+      "direction": "池袋・和光市方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/toppdf/yurakucho.pdf#page=3"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "JR東日本",
+      "kind": "通過線",
+      "description": "東海道線本線，本站無其旅客月台。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/"
+      ]
+    },
+    {
+      "operator": "JR東海",
+      "kind": "通過線",
+      "description": "東海道新幹線，本站無其旅客月台。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tokaido/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/tokaido/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+    "https://www.jreast.co.jp/estation/stations/1617.html",
+    "https://www.tokyometro.jp/station/toppdf/yurakucho.pdf#page=3"
+  ],
+  "notes": [
+    "日比谷站各線與有楽町站可轉乘，但不併入同名站番線。京浜東北線快速通過時使用既有有月台番線，不假設另有專用通過線。",
+    "未把線形略圖之紙面相對方位直接當作地理北南／西東順序。缺可核對方位者為查無。",
+    "空 lines 為基底資料未對應該班次／路線；同一 face 只在來源顯示共用同座月台時使用。"
+  ]
+}

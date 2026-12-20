@@ -1,0 +1,147 @@
+{
+  "station": "中野",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JB"
+      ],
+      "direction": "三鷹方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1104.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "JB"
+      ],
+      "direction": "新宿・千葉方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1104.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "T",
+        "JB"
+      ],
+      "direction": "三鷹方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1104.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "T"
+      ],
+      "direction": "西船橋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1104.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "5",
+      "face": "JR-C",
+      "lines": [
+        "JB",
+        "T"
+      ],
+      "direction": "新宿・西船橋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1104.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "6",
+      "face": "JR-C",
+      "lines": [
+        "JC"
+      ],
+      "direction": "立川・高尾方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1104.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "7",
+      "face": "JR-D",
+      "lines": [
+        "JC"
+      ],
+      "direction": "新宿・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1104.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "8",
+      "face": "JR-D",
+      "lines": [
+        "JC"
+      ],
+      "direction": "新宿・東京方面（臨時使用）",
+      "use": "查無",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1104.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "JR東日本": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+    "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+    "https://www.jreast.co.jp/estation/stations/1104.html"
+  ],
+  "notes": [
+    "未核實方位與由北至南／西至東的實際排列，不以番線號碼代替。未對應基底布局資料或僅供非遊戲營運班別者 lines 留空。通過線／引上線除下列已核對者外查無，不表示確定不存在。"
+  ]
+}

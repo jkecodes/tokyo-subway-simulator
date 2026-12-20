@@ -1,0 +1,370 @@
+{
+  "station": "大宮",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JK"
+      ],
+      "direction": "浦和・東京方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "JK"
+      ],
+      "direction": "浦和・東京方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "JU",
+        "JS"
+      ],
+      "direction": "上野・東京／新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JU",
+        "JS"
+      ],
+      "direction": "上野・東京／新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "6",
+      "face": "查無",
+      "lines": [
+        "JP",
+        "JS"
+      ],
+      "direction": "上野・東京／新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "7",
+      "face": "JR-D",
+      "lines": [
+        "JU",
+        "JP",
+        "JS"
+      ],
+      "direction": "上下両方向",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "8",
+      "face": "JR-D",
+      "lines": [
+        "JP"
+      ],
+      "direction": "高崎方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "9",
+      "face": "JR-E",
+      "lines": [
+        "JU"
+      ],
+      "direction": "宇都宮方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "11",
+      "face": "查無",
+      "lines": [
+        "JU",
+        "JP",
+        "JS"
+      ],
+      "direction": "宇都宮・高崎方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "13",
+      "face": "查無",
+      "lines": [],
+      "direction": "東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "14",
+      "face": "查無",
+      "lines": [],
+      "direction": "東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "15",
+      "face": "查無",
+      "lines": [],
+      "direction": "東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "16",
+      "face": "查無",
+      "lines": [],
+      "direction": "東北方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "17",
+      "face": "查無",
+      "lines": [],
+      "direction": "東北方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "18",
+      "face": "查無",
+      "lines": [],
+      "direction": "上越・北陸方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "19",
+      "face": "JR-B1-A",
+      "lines": [
+        "JA"
+      ],
+      "direction": "池袋・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "20",
+      "face": "JR-B1-A",
+      "lines": [
+        "JA"
+      ],
+      "direction": "池袋・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "21",
+      "face": "JR-B1-B",
+      "lines": [
+        "JA",
+        "JD"
+      ],
+      "direction": "川越・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "22",
+      "face": "JR-B1-B",
+      "lines": [
+        "JA",
+        "JD"
+      ],
+      "direction": "川越・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.jreast.co.jp/estation/stations/350.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "1",
+      "face": "TD-A",
+      "lines": [],
+      "direction": "岩槻・春日部方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.tobu.co.jp/railway/guide/station/info/6102.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "2",
+      "face": "TD-A",
+      "lines": [],
+      "direction": "岩槻・春日部方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.tobu.co.jp/railway/guide/station/info/6102.html"
+      ]
+    },
+    {
+      "operator": "埼玉新都市交通",
+      "number": "查無",
+      "face": "NS-A",
+      "lines": [],
+      "direction": "内宿方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.new-shuttle.jp/station/omiya/",
+        "https://www.new-shuttle.jp/station/files/pdf/p_stationmap_01_omiya.pdf"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "JR東日本",
+      "kind": "通過線",
+      "description": "旅客案内から除外される中線・留置／入出庫線がある。個別番号・用途の現行照合は查無。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東武鉄道": "查無",
+    "埼玉新都市交通": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+    "https://www.haisenryakuzu.net/documents/jr/east/tohoku_1/",
+    "https://www.jreast.co.jp/estation/stations/350.html",
+    "https://www.new-shuttle.jp/station/files/pdf/p_stationmap_01_omiya.pdf",
+    "https://www.new-shuttle.jp/station/omiya/",
+    "https://www.tobu.co.jp/railway/guide/station/info/6102.html"
+  ],
+  "notes": [
+    "空の lines は、この版の layouts CSV で当駅・当該系統の対応を確認できなかった記録。番線と島の対応、方向、方位順の資料が不十分な項目は「查無」。複数高さをまたぐ一意な方位順は推定しない。",
+    "JR公式案内に5・10・12番線はなく、旅客使用番線として補わない。"
+  ]
+}

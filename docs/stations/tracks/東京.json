@@ -1,0 +1,469 @@
+{
+  "station": "東京",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JC",
+      "lines": [
+        "JC"
+      ],
+      "direction": "新宿・立川方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JC",
+      "lines": [
+        "JC"
+      ],
+      "direction": "新宿・立川方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "M",
+      "lines": [
+        "M"
+      ],
+      "direction": "荻窪方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/",
+        "https://www.tokyometro.jp/station/tokyo/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "M",
+      "lines": [
+        "M"
+      ],
+      "direction": "池袋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/",
+        "https://www.tokyometro.jp/station/tokyo/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-A",
+      "lines": [
+        "JK"
+      ],
+      "direction": "上野・大宮方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "上野・池袋（内回り）方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "5",
+      "face": "JR-B",
+      "lines": [
+        "J"
+      ],
+      "direction": "品川・渋谷（外回り）方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "6",
+      "face": "JR-B",
+      "lines": [
+        "JK"
+      ],
+      "direction": "品川・横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "7",
+      "face": "JR-C",
+      "lines": [
+        "JU",
+        "JP",
+        "JJ"
+      ],
+      "direction": "上野・大宮・水戸方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039",
+        "https://media.jreast.co.jp/articles/498"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "8",
+      "face": "JR-C",
+      "lines": [
+        "JU",
+        "JP",
+        "JJ"
+      ],
+      "direction": "上野・大宮・水戸方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039",
+        "https://media.jreast.co.jp/articles/498"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "9",
+      "face": "JR-D",
+      "lines": [
+        "JT"
+      ],
+      "direction": "品川・横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039",
+        "https://media.jreast.co.jp/articles/498"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "10",
+      "face": "JR-D",
+      "lines": [
+        "JT"
+      ],
+      "direction": "品川・横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039",
+        "https://media.jreast.co.jp/articles/498"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JE-B4-1",
+      "lines": [
+        "JE"
+      ],
+      "direction": "舞浜・蘇我方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/keiyo/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JO-B5-1",
+      "lines": [
+        "JO",
+        "JF"
+      ],
+      "direction": "查無",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JE-B4-1",
+      "lines": [
+        "JE"
+      ],
+      "direction": "舞浜・蘇我方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/keiyo/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JO-B5-1",
+      "lines": [
+        "JO",
+        "JF"
+      ],
+      "direction": "查無",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JE-B4-2",
+      "lines": [
+        "JE"
+      ],
+      "direction": "舞浜・蘇我方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/keiyo/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JO-B5-2",
+      "lines": [
+        "JO",
+        "JF"
+      ],
+      "direction": "查無",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JE-B4-2",
+      "lines": [
+        "JE"
+      ],
+      "direction": "舞浜・蘇我方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/keiyo/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JO-B5-2",
+      "lines": [
+        "JO",
+        "JF"
+      ],
+      "direction": "查無",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.jreast.co.jp/estation/stations/1039.html",
+        "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039"
+      ]
+    },
+    {
+      "operator": "JR東海",
+      "number": "14",
+      "face": "東海道-7",
+      "lines": [],
+      "direction": "名古屋・新大阪方面",
+      "use": "特急專用",
+      "order": 1,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東海",
+      "number": "15",
+      "face": "東海道-7",
+      "lines": [],
+      "direction": "名古屋・新大阪方面",
+      "use": "特急專用",
+      "order": 2,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東海",
+      "number": "16",
+      "face": "東海道-8",
+      "lines": [],
+      "direction": "名古屋・新大阪方面",
+      "use": "特急專用",
+      "order": 3,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東海",
+      "number": "17",
+      "face": "東海道-8",
+      "lines": [],
+      "direction": "名古屋・新大阪方面",
+      "use": "特急專用",
+      "order": 4,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東海",
+      "number": "18",
+      "face": "東海道-9",
+      "lines": [],
+      "direction": "名古屋・新大阪方面",
+      "use": "特急專用",
+      "order": 5,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東海",
+      "number": "19",
+      "face": "東海道-9",
+      "lines": [],
+      "direction": "名古屋・新大阪方面",
+      "use": "特急專用",
+      "order": 6,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tokaido/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "20",
+      "face": "東北-10",
+      "lines": [],
+      "direction": "仙台・新潟・金沢方面",
+      "use": "特急專用",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tohoku/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "21",
+      "face": "東北-10",
+      "lines": [],
+      "direction": "仙台・新潟・金沢方面",
+      "use": "特急專用",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tohoku/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "22",
+      "face": "東北-11",
+      "lines": [],
+      "direction": "仙台・新潟・金沢方面",
+      "use": "特急專用",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tohoku/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "23",
+      "face": "東北-11",
+      "lines": [],
+      "direction": "仙台・新潟・金沢方面",
+      "use": "特急專用",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/shinkansen/tohoku/",
+        "https://www.jreast.co.jp/estation/stations/1039.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無",
+    "JR東海": "西→東"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+    "https://www.jreast.co.jp/estation/stations/1039.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/",
+    "https://www.tokyometro.jp/station/tokyo/yardmap/index_print.html",
+    "https://www.jreast.co.jp/estation/station/info.aspx?stationcd=1039",
+    "https://www.haisenryakuzu.net/documents/jr/east/keiyo/",
+    "https://www.haisenryakuzu.net/documents/jr/shinkansen/tokaido/",
+    "https://www.haisenryakuzu.net/documents/jr/shinkansen/tohoku/",
+    "https://media.jreast.co.jp/articles/498"
+  ],
+  "notes": [
+    "同一 face 是資料內部代號，不是現場編號。未確證跨樓層、異軸或總體北南／西東順序，order 為「查無」，陣列順序不能用於建模。",
+    "地上、京葉B4、總武B5獨立編號；number 保留原標示，靠 face 區分。總武地下ホーム各番線通常使用方向查無（已查JR東京構內圖與駅資訊，不用奇偶推定）。新幹線未對應本基底 CSV 的東京站 route；武蔵野線雖使用京葉地下ホーム，JM 無本站 CSV 行，不寫入 lines。JR東日本逐番線のりば案內明列7、8各自服務常磐、宇都宮及高崎方向，9、10各自標東海道線；南行直通車不據此再為每一番線擴填 JU/JP/JJ，臨時番線與個別班次未建。JR東海 14–19 由西往東；JR東日本整體含異層獨立站場，order 查無。",
+    "通過線／引上線：查無可單列線路；已查 checkedSources，空陣列不代表現地確定不存在。"
+  ]
+}

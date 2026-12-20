@@ -1,0 +1,141 @@
+{
+  "station": "四ツ谷",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JC",
+      "lines": [
+        "JC"
+      ],
+      "direction": "東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1647.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JC",
+      "lines": [
+        "JC"
+      ],
+      "direction": "新宿・立川方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1647.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JB",
+      "lines": [
+        "JB"
+      ],
+      "direction": "千葉方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1647.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JB",
+      "lines": [
+        "JB"
+      ],
+      "direction": "三鷹方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+        "https://www.jreast.co.jp/estation/stations/1647.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "M1",
+      "lines": [
+        "M"
+      ],
+      "direction": "荻窪方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/",
+        "https://www.tokyometro.jp/station/yotsuya/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "M2",
+      "lines": [
+        "M"
+      ],
+      "direction": "池袋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/",
+        "https://www.tokyometro.jp/station/yotsuya/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "3",
+      "face": "N",
+      "lines": [
+        "N"
+      ],
+      "direction": "赤羽岩淵方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/",
+        "https://www.tokyometro.jp/station/yotsuya/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "4",
+      "face": "N",
+      "lines": [
+        "N"
+      ],
+      "direction": "目黒方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/",
+        "https://www.tokyometro.jp/station/yotsuya/yardmap/index_print.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/chuo/",
+    "https://www.jreast.co.jp/estation/stations/1647.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/marunouchi/",
+    "https://www.tokyometro.jp/station/yotsuya/yardmap/index_print.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/namboku/"
+  ],
+  "notes": [
+    "同一 face 是資料內部代號，不是現場編號。未確證跨樓層、異軸或總體北南／西東順序，order 為「查無」，陣列順序不能用於建模。",
+    "通過線／引上線：查無可單列線路；已查 checkedSources，空陣列不代表現地確定不存在。"
+  ]
+}

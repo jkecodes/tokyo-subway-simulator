@@ -1,0 +1,113 @@
+{
+  "station": "恵比寿",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "渋谷・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.jreast.co.jp/estation/stations/290.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "品川・東京方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.jreast.co.jp/estation/stations/290.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "JA",
+        "JS"
+      ],
+      "direction": "新宿・大宮方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.jreast.co.jp/estation/stations/290.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JA",
+        "JS"
+      ],
+      "direction": "大崎・横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.jreast.co.jp/estation/stations/290.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "メトロ-A",
+      "lines": [
+        "H"
+      ],
+      "direction": "中目黒方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tokyometro.jp/station/ebisu/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "メトロ-B",
+      "lines": [
+        "H"
+      ],
+      "direction": "北千住方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/",
+        "https://www.tokyometro.jp/station/ebisu/yardmap/index_print.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+    "https://www.jreast.co.jp/estation/stations/290.html",
+    "https://www.tokyometro.jp/station/ebisu/yardmap/index_print.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/hibiya/"
+  ],
+  "notes": [
+    "未把線形略圖之紙面相對方位直接當作地理北南／西東順序。缺可核對方位者為查無。",
+    "空 lines 為基底資料未對應該班次／路線；同一 face 只在來源顯示共用同座月台時使用。",
+    "不停車通過線／引上線：查無可獨立記錄的資料；不代表不存在。"
+  ]
+}
