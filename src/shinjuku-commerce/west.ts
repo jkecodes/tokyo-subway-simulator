@@ -25,6 +25,10 @@ export const westSite:CommerceSite&{zh:string}={id:'shinjuku-west',title:'新宿
   end('J17','J','新宿','Shinjuku','JR 中央西改札（京王口）',a.jrcw,0,{zh:'新宿',gateEn:'JR Central West gate (Keio side)',gateZh:'JR 中央西口（京王口）閘口'})],
  points:[
   mark([-44,0],'新宿駅西口地下広場','West Underground Plaza','新宿站西口地下廣場','hall'),
+  // 2026-12-19 works: the JR-side passage from the Marunouchi / Oedo side to the plaza centre is closed for the time
+  // being; the temporary passage just west of it is the way through (see scripts/shinjuku-commerce/west-plaza.py).
+  mark(W.temporary[2],'仮設通路（12月19日から）丸ノ内線・大江戸線方面','Temporary passage (from Dec 19) · Marunouchi / Oedo lines','臨時通道（12 月 19 日起）・往丸之內線、大江戶線'),
+  mark([-30,-14],'工事中・JR側の通路は閉鎖（12月19日から）','Works · JR-side passage closed from Dec 19','施工中・JR 側通道自 12 月 19 日起封閉'),
   mark(a.odakyu,'小田急線 西口地下改札','Odakyu west underground gate · no playable Odakyu train','小田急線西口地下閘口（不可搭車）','hall'),
   mark(a.keio,'京王線 広場口改札（出場専用）','Keio plaza gate · exit only · no playable Keio train','京王線廣場口閘口（僅出站，不可搭車）','hall'),
   mark([-31,190],'京王モール','Keio Mall · public passage','京王 Mall 公共通道','shop'),

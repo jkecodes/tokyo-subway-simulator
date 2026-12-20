@@ -112,7 +112,7 @@ test('Keio Mall exit 3: the stair, the Koshu-kaido sidewalk and the Busta deck c
  // The stair foot is on the plaza's own Keio Mall corridor, near the mall's street exits, not a jump across Shinjuku.
  assert(canStand(westSite,...westMallStair))
  assert(Math.hypot(westMallStair[0]-W.anchors['exit-keio-e'][0],westMallStair[1]-W.anchors['exit-keio-e'][1])<60)
- const w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=W.spine[2];walk(w,[W.spine[3],[-31,250],westMallStair])
+ const w=new CommerceWalk(westSite,byCode('E01'));const toMall=W.paths['plaza:s01'];[w.x,w.z]=toMall[0];walk(w,[toMall[1],[-31,250],westMallStair])
  for(const l of westLinks){
   for(const t of [l.from,l.to])assert(canStand(publicSites.find(s=>s.id===t.site),...t.at),l.id+' '+t.site)
   assert(publicChoices(westLinks,l.from.site,...l.from.at).some(c=>c.target.site===l.to.site))
@@ -129,4 +129,18 @@ test('frame.ts: the TMG and atlas frames agree on the Shinjuku exits they share'
   const p=tmgToWest([(e.lon-139.7)*90486,(35.692-e.lat)*110956])
   assert(Math.hypot(p[0]-(e.xy[0]-O[0]),p[1]-(e.xy[1]-O[1]))<.3,String(e.node))
  }
+})
+
+test('2026-12-19 works: the JR-side passage to the plaza centre is closed; Marunouchi and Oedo reach it by the temporary passage',()=>{
+ // A point on the old direct line from the Marunouchi / Oedo side to the plaza centre is no longer floor.
+ for(const p of [[-20,-50],[0,-80],[-40,-30]])assert(!within(westSite,...p),String(p))
+ assert(W.closed.length>0)
+ for(const k of ['e01:plaza','m8w:plaza']){
+  const pts=W.paths[k],w=new CommerceWalk(westSite,byCode(k==='e01:plaza'?'E01':'M08'));walk(w,pts.slice(1))
+  // The detour goes west to the temporary passage before turning north.
+  assert(pts.some(p=>p[0]<-60&&p[1]<-50),k);assert(w.travel>150,k)
+ }
+ assert(westSite.points.some(p=>p.ja.startsWith('仮設通路'))&&westSite.points.some(p=>p.ja.startsWith('工事中')))
+ // The west strip of the plaza, its street exits and the Odakyu Ace places stay open.
+ for(const k of ['ace-s','ace-n'])assert(within(westSite,...W.anchors[k]),k)
 })
