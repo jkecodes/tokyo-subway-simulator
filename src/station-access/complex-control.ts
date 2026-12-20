@@ -1,3 +1,4 @@
+import {loadShops} from './shopfronts.ts'
 import {Course,loadTracks,type Platform} from '../course.ts'
 import type {Network} from '../lines.ts'
 import {lineName} from '../i18n.ts'
@@ -108,7 +109,9 @@ export class ComplexControl{
   private async prepareStreet(trip:ComplexTrip){
     const e=trip.exit,c=trip.complex;if(!e||trip.sealed)return
     try{
-      const [tracks,data]=await Promise.all([loadTracks(),this.streetData(e.x,e.z)])
+      const [tracks,data,shops]=await Promise.all([loadTracks(),this.streetData(e.x,e.z),loadShops(c.plan.station)])
+      if(this.dead||this.trip!==trip)return
+      trip.inside.addShops(shops)
       if(this.dead||this.trip!==trip)return
       // Every course with a stop within 2 km: its envelope near the exit must stay clear.
       const near:Course[]=[]
@@ -119,7 +122,7 @@ export class ComplexControl{
       }
       const index=new TrackIndex(near,{x:e.x,z:e.z,r:600})
       const ground=groundOf((x,z)=>terrain?.at(x,z)??null,0)
-      trip.model=exitStreet({exit:e,others:c.plan.exits,ways:data.ways,buildings:data.buildings,data:data.data,tracks:index,ground,
+      trip.model=exitStreet({exit:e,others:c.plan.exits,ways:data.ways,buildings:data.buildings,data:data.data,tracks:index,ground,shops,
         inward:q=>c.inward.get(q.key)??[1,0],rises:q=>!staysBelow(q)&&(c.net.nodes['F:'+q.key]?.[2]??0)<0,
         code:q=>c.plan.faces.find(f=>f.line===c.exitLine.get(q.key))?.code??'G'})
     }catch{/* the panel keeps reporting that the street is loading */}

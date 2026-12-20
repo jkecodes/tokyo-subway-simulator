@@ -28,7 +28,7 @@ export class ExitStreetView{
     const sun=new T.DirectionalLight(0xfff1d2,lit.sun);sun.position.set(-80,130,-32);scene.add(sun)
     const mats=this.mats=new HouseMaterials({light,fog:true})
     const houses:HouseInput[]=[{exit:model.exit,house:model.house,style:model.style,label:label(model.exit)},...(model.target?[{exit:model.target.exit,house:model.target.house,style:model.target.style,label:label(model.target.exit)}]:[])]
-    const built=addStreet(scene,{houses,ways:model.ways,buildings:model.buildings,path:model.path},ground,mats,{where:'outside'},this.disposables)
+    const built=addStreet(scene,{houses,ways:model.ways,buildings:model.buildings,path:model.path,shops:model.shops},ground,mats,{where:'outside'},this.disposables)
     this.grid=built.grid;this.houses=built.houses
     // An exit with no structure (inside a mapped building, or nothing fits): a sign at the doorway.
     for(const h of houses){

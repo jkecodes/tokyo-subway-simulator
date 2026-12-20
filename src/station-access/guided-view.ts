@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {concourseFront,drawFronts,type Shop} from './shopfronts.ts'
 import {corridorFinish,finishMetres,finishTexture,tiledBoxes} from '../scene/passage-finishes.ts'
 import {WalkClearance} from './walk-clearance.ts'
 import type {GuidedWalk} from './guided-walk.ts'
@@ -57,6 +58,21 @@ export class GuidedView{
   readonly scene=new T.Scene();private geom=new T.BoxGeometry()
   private mats=new Map<number,T.MeshStandardMaterial>();private inst:T.InstancedMesh[]=[]
   private extra:{g?:T.BufferGeometry;m?:T.Material;t?:T.Texture}[]=[]
+  private clear?:WalkClearance;private shopped=false
+  /** Real shops in the station (inStation, public/data/shops/) on the walls of the level corridors this walk
+   * passes within 12 m; parts that would stand in the walk are left out (walk-clearance.ts). Once per view. */
+  addShops(shops:readonly Shop[]){
+    if(this.shopped||!shops.length)return 0;this.shopped=true
+    const w=this.walk,segments:{a:{x:number;y:number;z:number};b:{x:number;y:number;z:number};width:number}[]=[]
+    for(let i=1;i<w.metres.length;i++){const a=w.sample(w.metres[i-1]),b=w.sample(w.metres[i]);if(Math.abs(b.y-a.y)<.12)segments.push({a,b,width:4.4})}
+    const fronts=shops.map(q=>concourseFront(q,segments)).filter(f=>!!f)
+    const clear=this.clear
+    const blocked=(b:{x:number;y:number;z:number;w:number;h:number;d:number;yaw:number})=>!!clear&&clear.blocks(b.x,b.y,b.z,b.w,b.h,b.d,b.yaw)
+    const group=new T.Group();group.name='concourse-shops'
+    for(const d of drawFronts(group,fronts,{fog:true,skip:blocked}))this.extra.push({g:d instanceof T.BufferGeometry?d:undefined,m:d instanceof T.Material?d:undefined,t:d instanceof T.Texture?d:undefined})
+    this.scene.add(group)
+    return fronts.length
+  }
   look=0;pitch=0
   /** Exit tops of this walk: what each street opening shows (sky, headhouse, street). */
   private tops=new Map<string,{group:T.Group;mats:HouseMaterials;disposables:{dispose():void}[]}>()
@@ -88,7 +104,7 @@ export class GuidedView{
     scene.background=new T.Color(0x2e3134);scene.fog=new T.Fog(0x2e3134,40,140)
     scene.add(new T.HemisphereLight(0xfff8ec,0x6e6a64,2.1))
     // Nothing of the scenery stands in the walk itself (walk-clearance.ts).
-    const buckets=new Map<number,T.Matrix4[]>(),clear=new WalkClearance(walk)
+    const buckets=new Map<number,T.Matrix4[]>(),clear=this.clear=new WalkClearance(walk)
     const box=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,yaw=0,pitch=0)=>{
       const q=buckets.get(col)??[];q.push(...clear.pieces(x,y,z,w,h,d,yaw,pitch));buckets.set(col,q)
     }

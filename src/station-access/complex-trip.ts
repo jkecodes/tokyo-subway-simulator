@@ -58,7 +58,7 @@ export class ComplexTrip{
     // The other headhouse of the street walk, if it stands near enough to be seen.
     if(m?.target&&m.target.exit.key!==e.key&&Math.hypot(m.target.exit.x-e.x,m.target.exit.z-e.z)<70)houses.push({exit:m.target.exit,house:m.target.house,style:m.target.style,label:this.ctx.exitLabel(m.target.exit)})
     if(m?.exit&&m.exit.key!==e.key&&Math.hypot(m.exit.x-e.x,m.exit.z-e.z)<70)houses.push({exit:m.exit,house:m.house,style:m.style,label:this.ctx.exitLabel(m.exit)})
-    view.exitTop([e.x,e.z],{houses,ways:m?.ways??[],buildings:m?.buildings??[],path:[[e.x,e.z]]},m?rel:()=>0)
+    view.exitTop([e.x,e.z],{houses,ways:m?.ways??[],buildings:m?.buildings??[],path:[[e.x,e.z]],shops:m?.shops},m?rel:()=>0)
   }
   private view(from:string,to:string,toward:ComplexTarget){
     const walk=new ComplexWalk(this.complex,from,to)

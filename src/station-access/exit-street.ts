@@ -1,3 +1,4 @@
+import type {Shop} from './shopfronts.ts'
 import type {StreetTile} from '../streets/geometry.ts'
 import {unpackCells,footwayGraph,footwayPath,type XY,type Way,type Footprint} from '../shibuya/footways.ts'
 import type {RealExit} from './exits.ts'
@@ -243,6 +244,8 @@ export interface ExitStreet{
   data:'urban'|'basemap'|'none'
   mapped:boolean
   ways:Way[];buildings:Footprint[]
+  /** Real shops near the exit (OSM, public/data/shops/), drawn as ground-floor shopfronts. */
+  shops:Shop[]
 }
 type Side={inward:(e:RealExit)=>[number,number];rises:(e:RealExit)=>boolean
   /** Station or line code of the line the exit's corridor leaves from (operator of the headhouse). */
@@ -252,13 +255,13 @@ export function styleFor(e:RealExit,house:Headhouse,rises:boolean,code:string,wa
   return exitStyle({exit:e,code,rises,house,street:ways&&ways.length?widestNear(ways,e.x,e.z):undefined})
 }
 /** The street model at one exit. `others` are the station's other exits. */
-export function exitStreet(o:Side&{exit:RealExit;others:RealExit[];ways:Way[];buildings:Footprint[];data:ExitStreet['data'];tracks:TrackIndex;ground:Ground}):ExitStreet{
+export function exitStreet(o:Side&{exit:RealExit;others:RealExit[];ways:Way[];buildings:Footprint[];data:ExitStreet['data'];tracks:TrackIndex;ground:Ground;shops?:Shop[]}):ExitStreet{
   const roads=carriageways(o.ways),code=o.code??(()=>'G')
   const place=(e:RealExit)=>placeHeadhouse(e,o.inward(e),o.rises(e),o.buildings,o.tracks,o.ground,roads)
   const {exit}=o,house=place(exit),style=styleFor(exit,house,o.rises(exit),code(exit),o.ways)
   const spawn=spawnOf(exit,house),out:XY=[spawn[0]-house.ux*1.5,spawn[1]-house.uz*1.5]
   const graph=footwayGraph(sidewalks(o.ways),Infinity,1.6)
-  const base={exit,house,style,spawn,data:o.data,ways:o.ways,buildings:o.buildings}
+  const base={exit,house,style,spawn,data:o.data,ways:o.ways,buildings:o.buildings,shops:(o.shops??[]).filter(q=>!q.inStation&&Math.hypot(q.x-exit.x,q.z-exit.z)<260)}
   if(graph.nodes.size>1){
     const near=o.others.filter(t=>t.key!==exit.key&&t.connects==='street').map(t=>({t,d:Math.hypot(t.x-exit.x,t.z-exit.z)})).filter(q=>q.d>25&&q.d<450).sort((a,b)=>a.d-b.d)
     for(const {t} of near){

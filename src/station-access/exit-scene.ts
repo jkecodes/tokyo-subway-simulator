@@ -1,5 +1,6 @@
 import {stationMesh} from '../scene/station-models.ts'
 import * as T from 'three'
+import {drawFronts,streetFront,type Shop} from './shopfronts.ts'
 import {finishMetres,finishTexture,worldUV,type PassageFinish} from '../scene/passage-finishes.ts'
 import type {XY,Way,Footprint} from '../shibuya/footways.ts'
 import {terrainGrid,wellContains,WELL_DEPTH,type Ground,type Headhouse} from './exit-street.ts'
@@ -172,7 +173,7 @@ export function skyDome(light:Light,centre:{x:number;y:number;z:number},radius:n
   const g=new T.SphereGeometry(radius,24,10,0,Math.PI*2,0,Math.PI/2),m=new T.MeshBasicMaterial({color:outdoorLight(light).sky,side:T.BackSide,fog:false,depthWrite:false})
   disposables.push(g,m);const s=new T.Mesh(g,m);s.position.set(centre.x,centre.y-.5,centre.z);s.renderOrder=-1;return s
 }
-export interface StreetInput{houses:HouseInput[];ways:Way[];buildings:Footprint[];path:XY[]}
+export interface StreetInput{houses:HouseInput[];ways:Way[];buildings:Footprint[];path:XY[];shops?:Shop[]}
 /** Terrain, mapped ways, buildings, headhouses and street lamps around an exit walk. `radius`
  * limits the terrain apron; `cut` opens extra terrain cells (the stair's own footprint). */
 export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats:HouseMaterials,opts:{where:'outside'|'inside';radius?:number;step?:number;cut?:(x:number,z:number)=>boolean;skip?:(p:Part)=>boolean},disposables:Disposable[]){
@@ -232,6 +233,11 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
     const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:high-low,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,low,0);worldUV(g,finishMetres.facade)
     disposables.push(g);target.add(new T.Mesh(g,facade[n%4]))
   })
+  // Real shops: ground-floor fronts on the walls of the mapped buildings they are in (shopfronts.ts).
+  if(input.shops?.length&&input.buildings.length){
+    const fronts=input.shops.filter(q=>inGrid(q.x,q.z)).map(q=>streetFront(q,input.buildings,ground)).filter(f=>!!f)
+    disposables.push(...drawFronts(target,fronts,{fog,skip:b=>!!opts.skip?.({...b,slot:'frame'})}))
+  }
   const houses=input.houses.map(h=>addHouse(target,h,ground,mats,{where:opts.where,skip:opts.skip},disposables))
   if(opts.where==='outside')for(const h of input.houses)addWell(target,h,ground,mats,disposables)
   return {grid,houses}
