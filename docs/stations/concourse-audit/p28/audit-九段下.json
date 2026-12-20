@@ -1,7 +1,7 @@
 {
  "station": "九段下",
  "rank": 27,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
  "problems": [
   {
    "station": "九段下",
@@ -45,8 +45,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 992,
-    "buildings": 480,
+    "ways": 504,
+    "buildings": 479,
     "house": "procedural",
     "pathPoints": 17,
     "target": "2",
@@ -69,8 +69,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 992,
-    "buildings": 480,
+    "ways": 504,
+    "buildings": 479,
     "house": "procedural",
     "pathPoints": 17,
     "target": "1",
@@ -93,8 +93,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 992,
-    "buildings": 480,
+    "ways": 504,
+    "buildings": 479,
     "house": "procedural",
     "pathPoints": 14,
     "target": "4",
@@ -117,8 +117,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 992,
-    "buildings": 480,
+    "ways": 504,
+    "buildings": 479,
     "house": "none",
     "houseReason": "every orientation meets a train envelope or a mapped building",
     "pathPoints": 19,
@@ -144,8 +144,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 992,
-    "buildings": 480,
+    "ways": 504,
+    "buildings": 479,
     "house": "procedural",
     "pathPoints": 14,
     "target": "3a",
@@ -168,8 +168,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 992,
-    "buildings": 480,
+    "ways": 504,
+    "buildings": 479,
     "house": "procedural",
     "pathPoints": 20,
     "target": "6",
@@ -192,8 +192,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 992,
-    "buildings": 480,
+    "ways": 504,
+    "buildings": 479,
     "house": "procedural",
     "pathPoints": 17,
     "target": "5",
@@ -216,8 +216,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1203,
-    "buildings": 895,
+    "ways": 590,
+    "buildings": 894,
     "house": "procedural",
     "pathPoints": 19,
     "target": "3b",

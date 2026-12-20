@@ -1,7 +1,7 @@
 {
  "station": "大宮",
  "rank": 12,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
  "problems": [],
  "trips": 6,
  "exits": 1,
@@ -42,7 +42,7 @@
     "data": "urban",
     "mapped": true,
     "ways": 305,
-    "buildings": 685,
+    "buildings": 683,
     "house": "procedural",
     "pathPoints": 10,
     "target": null,

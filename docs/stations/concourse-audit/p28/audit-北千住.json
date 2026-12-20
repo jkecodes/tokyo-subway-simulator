@@ -1,81 +1,8 @@
 {
  "station": "北千住",
  "rank": 7,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
- "problems": [
-  {
-   "station": "北千住",
-   "line": "H",
-   "exit": "OSM 2193681570",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "北千住-1.png"
-  },
-  {
-   "station": "北千住",
-   "line": "H",
-   "exit": "OSM 2193683545",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "北千住-2.png"
-  },
-  {
-   "station": "北千住",
-   "line": "H",
-   "exit": "OSM 4742747165",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "北千住-3.png"
-  },
-  {
-   "station": "北千住",
-   "line": "H",
-   "exit": "OSM 5614541172",
-   "kind": "no-headhouse",
-   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
-   "connects": "street",
-   "screenshot": "北千住-4.png"
-  },
-  {
-   "station": "北千住",
-   "line": "H",
-   "exit": "OSM 5614541173",
-   "kind": "no-headhouse",
-   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
-   "connects": "street",
-   "screenshot": "北千住-5.png"
-  },
-  {
-   "station": "北千住",
-   "line": "H",
-   "exit": "OSM 6237955643",
-   "kind": "no-headhouse",
-   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
-   "connects": "street",
-   "screenshot": "北千住-6.png"
-  },
-  {
-   "station": "北千住",
-   "line": "H",
-   "exit": "OSM 6238290984",
-   "kind": "no-headhouse",
-   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
-   "connects": "street",
-   "screenshot": "北千住-7.png"
-  },
-  {
-   "station": "北千住",
-   "line": "JJ",
-   "exit": "OSM 5614541173",
-   "kind": "steep",
-   "detail": "slope 1.32 (rise/run) on the walk",
-   "connects": "street",
-   "screenshot": ""
-  }
- ],
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
+ "problems": [],
  "trips": 27,
  "exits": 9,
  "lines": [
@@ -108,11 +35,11 @@
     "data": "urban",
     "mapped": true,
     "ways": 487,
-    "buildings": 2702,
+    "buildings": 2697,
     "house": "osm",
     "pathPoints": 17,
     "target": "OSM 5614541173",
-    "buildingsNear80": 86
+    "buildingsNear80": 84
    },
    "issues": []
   },
@@ -132,11 +59,11 @@
     "data": "urban",
     "mapped": true,
     "ways": 487,
-    "buildings": 2702,
+    "buildings": 2697,
     "house": "procedural",
     "pathPoints": 26,
     "target": "OSM 2193680261",
-    "buildingsNear80": 73
+    "buildingsNear80": 71
    },
    "issues": []
   },
@@ -156,16 +83,13 @@
     "data": "urban",
     "mapped": false,
     "ways": 487,
-    "buildings": 2702,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "buildings": 2697,
+    "house": "procedural",
     "pathPoints": 3,
     "target": null,
-    "buildingsNear80": 19
+    "buildingsNear80": 16
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "H",
@@ -183,16 +107,13 @@
     "data": "urban",
     "mapped": true,
     "ways": 487,
-    "buildings": 2702,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "buildings": 2697,
+    "house": "procedural",
     "pathPoints": 8,
     "target": "OSM 4742747165",
-    "buildingsNear80": 3
+    "buildingsNear80": 0
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "H",
@@ -210,16 +131,13 @@
     "data": "urban",
     "mapped": true,
     "ways": 487,
-    "buildings": 2702,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "buildings": 2697,
+    "house": "procedural",
     "pathPoints": 16,
     "target": "OSM 6237955643",
-    "buildingsNear80": 27
+    "buildingsNear80": 25
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "H",
@@ -236,25 +154,22 @@
     "data": "urban",
     "mapped": true,
     "ways": 487,
-    "buildings": 2702,
-    "house": "none",
-    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "buildings": 2697,
+    "house": "procedural",
     "pathPoints": 7,
     "target": "OSM 6238290984",
-    "buildingsNear80": 72
+    "buildingsNear80": 71
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "H",
    "exit": "OSM 5614541173",
    "key": "s:#5614541173:5614541173",
    "connects": "street",
-   "length": 132.3,
+   "length": 140,
    "maxStep": 0.5,
-   "maxSlope": 0.72,
+   "maxSlope": 0.77,
    "floors": [
     0,
     -1
@@ -263,16 +178,13 @@
     "data": "urban",
     "mapped": true,
     "ways": 487,
-    "buildings": 2702,
-    "house": "none",
-    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
-    "pathPoints": 5,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 14,
     "target": "OSM 6237955643",
-    "buildingsNear80": 36
+    "buildingsNear80": 33
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "H",
@@ -290,16 +202,13 @@
     "data": "urban",
     "mapped": true,
     "ways": 487,
-    "buildings": 2702,
-    "house": "none",
-    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "buildings": 2697,
+    "house": "procedural",
     "pathPoints": 14,
     "target": "OSM 5614541173",
-    "buildingsNear80": 17
+    "buildingsNear80": 14
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "H",
@@ -316,16 +225,13 @@
     "data": "urban",
     "mapped": true,
     "ways": 487,
-    "buildings": 2702,
-    "house": "none",
-    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "buildings": 2697,
+    "house": "procedural",
     "pathPoints": 7,
     "target": "OSM 5614541172",
-    "buildingsNear80": 86
+    "buildingsNear80": 84
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "C",
@@ -419,9 +325,9 @@
    "exit": "OSM 5614541173",
    "key": "s:#5614541173:5614541173",
    "connects": "street",
-   "length": 28.8,
+   "length": 36.5,
    "maxStep": 0.5,
-   "maxSlope": 0.73,
+   "maxSlope": 0.74,
    "floors": [
     -1,
     0
@@ -548,17 +454,15 @@
    "exit": "OSM 5614541173",
    "key": "s:#5614541173:5614541173",
    "connects": "street",
-   "length": 56,
+   "length": 63.6,
    "maxStep": 0.5,
-   "maxSlope": 1.32,
+   "maxSlope": 0.56,
    "floors": [
     1,
     0,
     -1
    ],
-   "issues": [
-    "steep"
-   ]
+   "issues": []
   },
   {
    "line": "JJ",

@@ -16,14 +16,3 @@ The prior street database remains intact. Existing road data takes precedence in
 
 
 **Sparse presentation hints:** `facade-colours.json` is an ODbL adaptation from the same attributed, dated and SHA-256-verified source tiles listed in `index.json`. Regenerate it from that exact cache with `python scripts/streets/skin-colours.py --cache /path/to/cache` (same requirements as dense.py plus Pillow). No downloads. Cell-local keys index the original street rows followed by that cell's additional dense rows. 1,222 complete footprint matches retain a parseable source colour. 2,904 footprints fall fully within one unambiguous class of mapped land-use polygon (1 residential, 2 commercial, 3 retail, 4 industrial). Missing keys carry no known colour/zone. A land-use polygon is not a verified use or material for an individual building.
-
-
-## Station-surroundings extension (p28)
-
-The cells listed in `index.json` under `stationExtension` were added by `scripts/streets/station-urban.py` (OpenStreetMap, queried through the Overpass API; © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)). They cover every 256 m cell that touches a 400 m circle around a real exit (OSM entrance nodes in `public/data/stations/passenger-atlas.json` and `docs/stations/exits/exits.csv`) of the 30 busiest stations audited in p27, wherever no cell was present yet. Existing cells are never overwritten.
-
-* Buildings: OSM `building=*` ways and multipolygon relations (courtyards kept as holes). Height = the `height` tag, else `building:levels` × 3.1 m, else 0 (the renderer's fallback). Skipped: `building=no|roof`, underground (`location=underground`, negative `layer`), anything with a `min_height` or `building:min_level` (hanging parts), area < 5 m². A building belongs to the cell its bounding-box centre lies in, as in `dense.py`.
-* Streets: OSM `highway=*` ways except bridges, tunnels, indoor ways and anything with a non-zero `layer` or `level`, with the same class → width table as `compile.py` (residential and unclassified 4.5 m, tertiary 7 … motorway 17; `footway`, `path`, `cycleway` 1.5 m, `pedestrian` 3 m, `service` 3.2 m, `living_street` 4 m) cut at the cell edges.
-* Same pack format (8×8 cells per `.bin`, gzip JSON, integer decimetres local to the cell, closed rings). `index.json` records the Overpass base timestamp (`stationExtension.osmBase`).
-* Rebuild: `python scripts/streets/station-urban.py fetch --cache DIR && python scripts/streets/station-urban.py build --cache DIR` (Python with requests and shapely 2; the Overpass servers are often at capacity, `fetch` retries across two mirrors and skips stations already cached). Per-station sizes: `python scripts/streets/station-urban-sizes.py` → `docs/stations/urban-extension.csv`.
-* Not a claim of complete coverage: OSM footprints are as complete as the mapping, heights are tags or storey counts, not surveys.

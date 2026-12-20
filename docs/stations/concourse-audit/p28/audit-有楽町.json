@@ -1,7 +1,7 @@
 {
  "station": "有楽町",
  "rank": 14,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
  "problems": [
   {
    "station": "有楽町",
@@ -15,29 +15,11 @@
   {
    "station": "有楽町",
    "line": "Y",
-   "exit": "D4",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "有楽町-2.png"
-  },
-  {
-   "station": "有楽町",
-   "line": "Y",
-   "exit": "D6",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "有楽町-3.png"
-  },
-  {
-   "station": "有楽町",
-   "line": "Y",
    "exit": "D8",
    "kind": "no-headhouse",
    "detail": "every orientation meets a train envelope or a mapped building",
    "connects": "street",
-   "screenshot": "有楽町-4.png"
+   "screenshot": "有楽町-2.png"
   }
  ],
  "trips": 42,
@@ -71,12 +53,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1719,
-    "buildings": 520,
+    "ways": 1010,
+    "buildings": 517,
     "house": "procedural",
     "pathPoints": 10,
     "target": "D7",
-    "buildingsNear80": 5
+    "buildingsNear80": 4
    },
    "issues": []
   },
@@ -95,12 +77,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1719,
-    "buildings": 520,
+    "ways": 1010,
+    "buildings": 517,
     "house": "procedural",
     "pathPoints": 32,
     "target": "OSM 12568519049",
-    "buildingsNear80": 16
+    "buildingsNear80": 15
    },
    "issues": []
   },
@@ -119,12 +101,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1719,
-    "buildings": 520,
+    "ways": 1010,
+    "buildings": 517,
     "house": "procedural",
     "pathPoints": 23,
     "target": "OSM 13196564068",
-    "buildingsNear80": 16
+    "buildingsNear80": 15
    },
    "issues": []
   },
@@ -143,12 +125,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1790,
-    "buildings": 208,
+    "ways": 809,
+    "buildings": 205,
     "house": "procedural",
     "pathPoints": 13,
     "target": "D7",
-    "buildingsNear80": 5
+    "buildingsNear80": 4
    },
    "issues": []
   },
@@ -167,12 +149,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1719,
-    "buildings": 520,
+    "ways": 1010,
+    "buildings": 517,
     "house": "procedural",
     "pathPoints": 31,
     "target": "OSM 13196564068",
-    "buildingsNear80": 18
+    "buildingsNear80": 17
    },
    "issues": []
   },
@@ -191,12 +173,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1719,
-    "buildings": 520,
+    "ways": 1010,
+    "buildings": 517,
     "house": "procedural",
     "pathPoints": 25,
     "target": "OSM 9942182150",
-    "buildingsNear80": 12
+    "buildingsNear80": 11
    },
    "issues": []
   },
@@ -215,8 +197,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1790,
-    "buildings": 208,
+    "ways": 809,
+    "buildings": 205,
     "house": "procedural",
     "pathPoints": 14,
     "target": "D3",
@@ -239,13 +221,13 @@
    "street": {
     "data": "urban",
     "mapped": false,
-    "ways": 1790,
-    "buildings": 208,
+    "ways": 809,
+    "buildings": 205,
     "house": "none",
     "houseReason": "every orientation meets a train envelope or a mapped building",
     "pathPoints": 3,
     "target": null,
-    "buildingsNear80": 5
+    "buildingsNear80": 4
    },
    "issues": [
     "no-headhouse"
@@ -266,17 +248,14 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1790,
-    "buildings": 208,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "ways": 809,
+    "buildings": 205,
+    "house": "procedural",
     "pathPoints": 8,
     "target": "D6",
-    "buildingsNear80": 4
+    "buildingsNear80": 3
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "Y",
@@ -307,17 +286,14 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1790,
-    "buildings": 208,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "ways": 809,
+    "buildings": 205,
+    "house": "procedural",
     "pathPoints": 7,
     "target": "D4",
-    "buildingsNear80": 5
+    "buildingsNear80": 4
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "Y",
@@ -334,12 +310,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1719,
-    "buildings": 520,
+    "ways": 1010,
+    "buildings": 517,
     "house": "procedural",
     "pathPoints": 10,
     "target": "OSM 6284573851",
-    "buildingsNear80": 5
+    "buildingsNear80": 4
    },
    "issues": []
   },
@@ -358,8 +334,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1767,
-    "buildings": 763,
+    "ways": 1097,
+    "buildings": 761,
     "house": "none",
     "houseReason": "every orientation meets a train envelope or a mapped building",
     "pathPoints": 15,
@@ -385,8 +361,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1991,
-    "buildings": 347,
+    "ways": 861,
+    "buildings": 345,
     "house": "procedural",
     "pathPoints": 15,
     "target": "D8",

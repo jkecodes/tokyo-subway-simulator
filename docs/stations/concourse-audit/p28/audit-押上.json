@@ -1,7 +1,7 @@
 {
  "station": "押上",
  "rank": 15,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
  "problems": [
   {
    "station": "押上",
@@ -59,11 +59,11 @@
     "data": "urban",
     "mapped": false,
     "ways": 537,
-    "buildings": 2452,
+    "buildings": 2449,
     "house": "procedural",
     "pathPoints": 3,
     "target": null,
-    "buildingsNear80": 7
+    "buildingsNear80": 5
    },
    "issues": [
     "steep"
@@ -85,11 +85,11 @@
     "data": "urban",
     "mapped": true,
     "ways": 537,
-    "buildings": 2452,
+    "buildings": 2449,
     "house": "procedural",
     "pathPoints": 34,
     "target": "A3",
-    "buildingsNear80": 61
+    "buildingsNear80": 60
    },
    "issues": []
   },
@@ -109,7 +109,7 @@
     "data": "urban",
     "mapped": true,
     "ways": 543,
-    "buildings": 2263,
+    "buildings": 2260,
     "house": "osm",
     "pathPoints": 25,
     "target": "B2",
@@ -133,7 +133,7 @@
     "data": "urban",
     "mapped": true,
     "ways": 537,
-    "buildings": 2452,
+    "buildings": 2449,
     "house": "osm",
     "pathPoints": 33,
     "target": "A1",
@@ -157,7 +157,7 @@
     "data": "urban",
     "mapped": true,
     "ways": 537,
-    "buildings": 2452,
+    "buildings": 2449,
     "house": "osm",
     "pathPoints": 34,
     "target": "A1",
@@ -183,7 +183,7 @@
     "data": "urban",
     "mapped": true,
     "ways": 543,
-    "buildings": 2263,
+    "buildings": 2260,
     "house": "osm",
     "pathPoints": 23,
     "target": "B2",
@@ -207,7 +207,7 @@
     "data": "urban",
     "mapped": true,
     "ways": 543,
-    "buildings": 2263,
+    "buildings": 2260,
     "house": "none",
     "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
     "pathPoints": 23,

@@ -1,7 +1,7 @@
 {
  "station": "西日暮里",
  "rank": 19,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
  "problems": [
   {
    "station": "西日暮里",
@@ -45,8 +45,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 674,
-    "buildings": 2073,
+    "ways": 484,
+    "buildings": 2071,
     "house": "procedural",
     "pathPoints": 22,
     "target": "OSM 6365256092",
@@ -69,13 +69,13 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 809,
-    "buildings": 1590,
+    "ways": 475,
+    "buildings": 1587,
     "house": "none",
     "houseReason": "every orientation meets a train envelope or a mapped building",
     "pathPoints": 17,
     "target": "2",
-    "buildingsNear80": 67
+    "buildingsNear80": 66
    },
    "issues": [
     "no-headhouse"
@@ -96,8 +96,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 809,
-    "buildings": 1590,
+    "ways": 475,
+    "buildings": 1587,
     "house": "procedural",
     "pathPoints": 18,
     "target": "OSM 5477811024",
@@ -120,12 +120,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 586,
-    "buildings": 1251,
+    "ways": 422,
+    "buildings": 1250,
     "house": "procedural",
     "pathPoints": 31,
     "target": "OSM 6365256094",
-    "buildingsNear80": 36
+    "buildingsNear80": 35
    },
    "issues": []
   },
@@ -144,12 +144,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 586,
-    "buildings": 1251,
+    "ways": 422,
+    "buildings": 1250,
     "house": "procedural",
     "pathPoints": 31,
     "target": "OSM 6365256093",
-    "buildingsNear80": 47
+    "buildingsNear80": 46
    },
    "issues": []
   },
@@ -168,12 +168,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 926,
-    "buildings": 1943,
+    "ways": 592,
+    "buildings": 1940,
     "house": "procedural",
     "pathPoints": 17,
     "target": "OSM 5477811024",
-    "buildingsNear80": 58
+    "buildingsNear80": 57
    },
    "issues": []
   },

@@ -1,26 +1,8 @@
 {
  "station": "川崎",
  "rank": 18,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
  "problems": [
-  {
-   "station": "川崎",
-   "line": "JK",
-   "exit": "OSM 7039655512",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "川崎-1.png"
-  },
-  {
-   "station": "川崎",
-   "line": "JK",
-   "exit": "OSM 7039655513",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "川崎-2.png"
-  },
   {
    "station": "川崎",
    "line": "JN",
@@ -73,16 +55,13 @@
     "data": "urban",
     "mapped": false,
     "ways": 722,
-    "buildings": 563,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "buildings": 557,
+    "house": "procedural",
     "pathPoints": 3,
     "target": null,
-    "buildingsNear80": 6
+    "buildingsNear80": 3
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "JK",
@@ -101,16 +80,13 @@
     "data": "urban",
     "mapped": true,
     "ways": 722,
-    "buildings": 563,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "buildings": 557,
+    "house": "procedural",
     "pathPoints": 5,
     "target": null,
-    "buildingsNear80": 8
+    "buildingsNear80": 5
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "JN",

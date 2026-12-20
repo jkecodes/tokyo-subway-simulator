@@ -20,7 +20,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 28,
    "new_cells": 27,
-   "gzip_bytes": 151210
+   "gzip_bytes": 150257
   },
   {
    "station": "中野",
@@ -40,9 +40,9 @@
    "steep_after": 0,
    "street_exits_checked": 2,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 51,
+   "median_buildings_within_80m_after": 50,
    "new_cells": 15,
-   "gzip_bytes": 121759
+   "gzip_bytes": 121308
   },
   {
    "station": "九段下",
@@ -64,7 +64,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 18,
    "new_cells": 4,
-   "gzip_bytes": 7035
+   "gzip_bytes": 6930
   },
   {
    "station": "五反田",
@@ -86,7 +86,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 28,
    "new_cells": 4,
-   "gzip_bytes": 18541
+   "gzip_bytes": 18506
   },
   {
    "station": "北千住",
@@ -99,16 +99,16 @@
     "urban": 9
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 7,
-   "after_doorway_in_building": 4,
-   "after_blocked": 3,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
+   "after_blocked": 0,
    "steep_before": 1,
-   "steep_after": 1,
+   "steep_after": 0,
    "street_exits_checked": 9,
-   "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 36,
+   "exits_with_no_building_within_80m_after": 1,
+   "median_buildings_within_80m_after": 33,
    "new_cells": 21,
-   "gzip_bytes": 195415
+   "gzip_bytes": 194866
   },
   {
    "station": "品川",
@@ -130,7 +130,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 14,
    "new_cells": 6,
-   "gzip_bytes": 13064
+   "gzip_bytes": 13041
   },
   {
    "station": "四ツ谷",
@@ -143,16 +143,16 @@
     "urban": 5
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 3,
-   "after_doorway_in_building": 3,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
    "after_blocked": 0,
    "steep_before": 0,
    "steep_after": 0,
    "street_exits_checked": 5,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 10,
+   "median_buildings_within_80m_after": 9,
    "new_cells": 14,
-   "gzip_bytes": 56458
+   "gzip_bytes": 56020
   },
   {
    "station": "大宮",
@@ -174,7 +174,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 3,
    "new_cells": 16,
-   "gzip_bytes": 49876
+   "gzip_bytes": 49715
   },
   {
    "station": "大手町",
@@ -196,7 +196,7 @@
    "exits_with_no_building_within_80m_after": 1,
    "median_buildings_within_80m_after": 4,
    "new_cells": 15,
-   "gzip_bytes": 53100
+   "gzip_bytes": 52300
   },
   {
    "station": "川崎",
@@ -209,16 +209,16 @@
     "urban": 2
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 2,
+   "no_headhouse_after": 0,
    "after_doorway_in_building": 0,
-   "after_blocked": 2,
+   "after_blocked": 0,
    "steep_before": 2,
    "steep_after": 2,
    "street_exits_checked": 2,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 8,
+   "median_buildings_within_80m_after": 5,
    "new_cells": 19,
-   "gzip_bytes": 76394
+   "gzip_bytes": 75592
   },
   {
    "station": "市ケ谷",
@@ -238,9 +238,9 @@
    "steep_after": 0,
    "street_exits_checked": 14,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 22,
+   "median_buildings_within_80m_after": 21,
    "new_cells": 23,
-   "gzip_bytes": 61170
+   "gzip_bytes": 60831
   },
   {
    "station": "恵比寿",
@@ -253,16 +253,16 @@
     "urban": 11
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 7,
-   "after_doorway_in_building": 6,
-   "after_blocked": 1,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
+   "after_blocked": 0,
    "steep_before": 1,
-   "steep_after": 1,
+   "steep_after": 0,
    "street_exits_checked": 11,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 33,
+   "median_buildings_within_80m_after": 30,
    "new_cells": 17,
-   "gzip_bytes": 86742
+   "gzip_bytes": 86340
   },
   {
    "station": "押上",
@@ -282,9 +282,9 @@
    "steep_after": 2,
    "street_exits_checked": 7,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 61,
+   "median_buildings_within_80m_after": 60,
    "new_cells": 19,
-   "gzip_bytes": 127689
+   "gzip_bytes": 127317
   },
   {
    "station": "新宿",
@@ -297,16 +297,16 @@
     "urban": 80
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 23,
-   "after_doorway_in_building": 9,
-   "after_blocked": 14,
+   "no_headhouse_after": 12,
+   "after_doorway_in_building": 6,
+   "after_blocked": 6,
    "steep_before": 4,
-   "steep_after": 9,
+   "steep_after": 6,
    "street_exits_checked": 80,
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 36,
    "new_cells": 52,
-   "gzip_bytes": 207115
+   "gzip_bytes": 203809
   },
   {
    "station": "新橋",
@@ -319,16 +319,16 @@
     "urban": 26
    },
    "no_headhouse_before": 1,
-   "no_headhouse_after": 16,
-   "after_doorway_in_building": 10,
+   "no_headhouse_after": 14,
+   "after_doorway_in_building": 8,
    "after_blocked": 6,
    "steep_before": 0,
    "steep_after": 1,
    "street_exits_checked": 26,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 18,
+   "median_buildings_within_80m_after": 17,
    "new_cells": 26,
-   "gzip_bytes": 97595
+   "gzip_bytes": 96782
   },
   {
    "station": "日暮里",
@@ -341,16 +341,16 @@
     "urban": 5
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 4,
-   "after_doorway_in_building": 3,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 0,
    "after_blocked": 1,
    "steep_before": 0,
    "steep_after": 0,
    "street_exits_checked": 5,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 25,
+   "median_buildings_within_80m_after": 24,
    "new_cells": 12,
-   "gzip_bytes": 81093
+   "gzip_bytes": 80779
   },
   {
    "station": "日本橋",
@@ -363,16 +363,16 @@
     "urban": 18
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 9,
-   "after_doorway_in_building": 7,
-   "after_blocked": 2,
+   "no_headhouse_after": 4,
+   "after_doorway_in_building": 4,
+   "after_blocked": 0,
    "steep_before": 1,
    "steep_after": 0,
    "street_exits_checked": 18,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 21,
+   "median_buildings_within_80m_after": 20,
    "new_cells": 6,
-   "gzip_bytes": 23008
+   "gzip_bytes": 22967
   },
   {
    "station": "有楽町",
@@ -385,16 +385,16 @@
     "urban": 13
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 4,
+   "no_headhouse_after": 2,
    "after_doorway_in_building": 0,
-   "after_blocked": 4,
+   "after_blocked": 2,
    "steep_before": 0,
    "steep_after": 0,
    "street_exits_checked": 13,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 5,
+   "median_buildings_within_80m_after": 4,
    "new_cells": 6,
-   "gzip_bytes": 20160
+   "gzip_bytes": 20038
   },
   {
    "station": "東京",
@@ -407,16 +407,16 @@
     "urban": 32
    },
    "no_headhouse_before": 2,
-   "no_headhouse_after": 7,
+   "no_headhouse_after": 6,
    "after_doorway_in_building": 0,
-   "after_blocked": 7,
+   "after_blocked": 6,
    "steep_before": 12,
    "steep_after": 10,
    "street_exits_checked": 32,
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 5,
    "new_cells": 39,
-   "gzip_bytes": 92666
+   "gzip_bytes": 84885
   },
   {
    "station": "横浜",
@@ -429,16 +429,16 @@
     "urban": 40
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 18,
+   "no_headhouse_after": 10,
    "after_doorway_in_building": 0,
-   "after_blocked": 18,
+   "after_blocked": 10,
    "steep_before": 0,
    "steep_after": 0,
    "street_exits_checked": 40,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 14,
+   "median_buildings_within_80m_after": 12,
    "new_cells": 29,
-   "gzip_bytes": 84537
+   "gzip_bytes": 82883
   },
   {
    "station": "池袋",
@@ -451,16 +451,16 @@
     "urban": 46
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 9,
+   "no_headhouse_after": 8,
    "after_doorway_in_building": 3,
-   "after_blocked": 6,
+   "after_blocked": 5,
    "steep_before": 11,
    "steep_after": 8,
    "street_exits_checked": 46,
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 30,
    "new_cells": 32,
-   "gzip_bytes": 191566
+   "gzip_bytes": 190964
   },
   {
    "station": "渋谷",
@@ -478,7 +478,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": null,
    "new_cells": 16,
-   "gzip_bytes": 80123
+   "gzip_bytes": 79892
   },
   {
    "station": "目黒",
@@ -500,7 +500,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 20,
    "new_cells": 3,
-   "gzip_bytes": 10683
+   "gzip_bytes": 10694
   },
   {
    "station": "神保町",
@@ -513,16 +513,16 @@
     "urban": 9
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 5,
+   "no_headhouse_after": 4,
    "after_doorway_in_building": 0,
-   "after_blocked": 5,
+   "after_blocked": 4,
    "steep_before": 0,
    "steep_after": 0,
    "street_exits_checked": 9,
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 59,
    "new_cells": 19,
-   "gzip_bytes": 72127
+   "gzip_bytes": 70355
   },
   {
    "station": "秋葉原",
@@ -535,16 +535,16 @@
     "urban": 12
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 7,
-   "after_doorway_in_building": 3,
-   "after_blocked": 4,
+   "no_headhouse_after": 2,
+   "after_doorway_in_building": 1,
+   "after_blocked": 1,
    "steep_before": 0,
    "steep_after": 0,
    "street_exits_checked": 12,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 33,
+   "median_buildings_within_80m_after": 30,
    "new_cells": 22,
-   "gzip_bytes": 127641
+   "gzip_bytes": 126526
   },
   {
    "station": "立川",
@@ -557,16 +557,16 @@
     "urban": 2
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 2,
-   "after_doorway_in_building": 1,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 0,
    "after_blocked": 1,
    "steep_before": 0,
    "steep_after": 0,
    "street_exits_checked": 2,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 21,
+   "median_buildings_within_80m_after": 19,
    "new_cells": 18,
-   "gzip_bytes": 71678
+   "gzip_bytes": 70944
   },
   {
    "station": "西日暮里",
@@ -588,7 +588,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 56,
    "new_cells": 18,
-   "gzip_bytes": 98651
+   "gzip_bytes": 97392
   },
   {
    "station": "錦糸町",
@@ -610,7 +610,7 @@
    "exits_with_no_building_within_80m_after": 0,
    "median_buildings_within_80m_after": 27,
    "new_cells": 8,
-   "gzip_bytes": 48671
+   "gzip_bytes": 48575
   },
   {
    "station": "飯田橋",
@@ -624,15 +624,15 @@
    },
    "no_headhouse_before": 2,
    "no_headhouse_after": 8,
-   "after_doorway_in_building": 2,
-   "after_blocked": 6,
+   "after_doorway_in_building": 1,
+   "after_blocked": 7,
    "steep_before": 1,
    "steep_after": 1,
    "street_exits_checked": 19,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 31,
+   "median_buildings_within_80m_after": 30,
    "new_cells": 25,
-   "gzip_bytes": 98942
+   "gzip_bytes": 98183
   },
   {
    "station": "高田馬場",
@@ -645,27 +645,27 @@
     "urban": 10
    },
    "no_headhouse_before": 0,
-   "no_headhouse_after": 5,
-   "after_doorway_in_building": 3,
-   "after_blocked": 2,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 0,
+   "after_blocked": 1,
    "steep_before": 0,
    "steep_after": 0,
    "street_exits_checked": 10,
    "exits_with_no_building_within_80m_after": 0,
-   "median_buildings_within_80m_after": 36,
+   "median_buildings_within_80m_after": 34,
    "new_cells": 21,
-   "gzip_bytes": 137657
+   "gzip_bytes": 136955
   }
  ],
  "total": {
   "empty_before": 431,
   "empty_after": 0,
   "no_headhouse_before": 18,
-  "no_headhouse_after": 175,
-  "after_doorway_in_building": 71,
-  "after_blocked": 104,
+  "no_headhouse_after": 112,
+  "after_doorway_in_building": 40,
+  "after_blocked": 72,
   "steep_before": 36,
-  "steep_after": 37
+  "steep_after": 32
  },
  "tripsBefore": 2626,
  "tripsAfter": 2626

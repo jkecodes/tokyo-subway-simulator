@@ -1,7 +1,7 @@
 {
  "station": "日本橋",
  "rank": 29,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
  "problems": [
   {
    "station": "日本橋",
@@ -24,7 +24,7 @@
   {
    "station": "日本橋",
    "line": "G",
-   "exit": "B0",
+   "exit": "C5",
    "kind": "no-headhouse",
    "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
    "connects": "street",
@@ -33,56 +33,11 @@
   {
    "station": "日本橋",
    "line": "G",
-   "exit": "B3",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "日本橋-4.png"
-  },
-  {
-   "station": "日本橋",
-   "line": "G",
-   "exit": "B12",
-   "kind": "no-headhouse",
-   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
-   "connects": "street",
-   "screenshot": "日本橋-5.png"
-  },
-  {
-   "station": "日本橋",
-   "line": "G",
-   "exit": "C1",
-   "kind": "no-headhouse",
-   "detail": "every orientation meets a train envelope or a mapped building",
-   "connects": "street",
-   "screenshot": "日本橋-6.png"
-  },
-  {
-   "station": "日本橋",
-   "line": "G",
-   "exit": "C2",
-   "kind": "no-headhouse",
-   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
-   "connects": "street",
-   "screenshot": "日本橋-7.png"
-  },
-  {
-   "station": "日本橋",
-   "line": "G",
-   "exit": "C5",
-   "kind": "no-headhouse",
-   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
-   "connects": "street",
-   "screenshot": "日本橋-8.png"
-  },
-  {
-   "station": "日本橋",
-   "line": "G",
    "exit": "D3",
    "kind": "no-headhouse",
    "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
    "connects": "street",
-   "screenshot": "日本橋-9.png"
+   "screenshot": "日本橋-4.png"
   }
  ],
  "trips": 57,
@@ -117,13 +72,13 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1812,
-    "buildings": 678,
+    "ways": 734,
+    "buildings": 673,
     "house": "none",
     "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
     "pathPoints": 15,
     "target": "B7",
-    "buildingsNear80": 21
+    "buildingsNear80": 20
    },
    "issues": [
     "no-headhouse"
@@ -144,8 +99,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2135,
-    "buildings": 398,
+    "ways": 737,
+    "buildings": 393,
     "house": "procedural",
     "pathPoints": 21,
     "target": "OSM 6478314054",
@@ -168,8 +123,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2135,
-    "buildings": 398,
+    "ways": 737,
+    "buildings": 393,
     "house": "none",
     "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
     "pathPoints": 20,
@@ -185,9 +140,9 @@
    "exit": "B0",
    "key": "s:B0:3789921353",
    "connects": "street",
-   "length": 81.1,
+   "length": 89.8,
    "maxStep": 0.5,
-   "maxSlope": 0.56,
+   "maxSlope": 0.6,
    "floors": [
     -1,
     0
@@ -195,17 +150,14 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2074,
-    "buildings": 708,
-    "house": "none",
-    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "ways": 830,
+    "buildings": 704,
+    "house": "procedural",
     "pathPoints": 16,
     "target": "B3",
-    "buildingsNear80": 28
+    "buildingsNear80": 26
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "G",
@@ -222,12 +174,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2074,
-    "buildings": 708,
+    "ways": 830,
+    "buildings": 704,
     "house": "procedural",
     "pathPoints": 16,
     "target": "B3",
-    "buildingsNear80": 11
+    "buildingsNear80": 9
    },
    "issues": []
   },
@@ -236,9 +188,9 @@
    "exit": "B3",
    "key": "s:B3:3789921340",
    "connects": "street",
-   "length": 136.1,
+   "length": 144.3,
    "maxStep": 0.5,
-   "maxSlope": 0.56,
+   "maxSlope": 0.58,
    "floors": [
     -1,
     0
@@ -246,17 +198,14 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2074,
-    "buildings": 708,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
-    "pathPoints": 17,
+    "ways": 830,
+    "buildings": 704,
+    "house": "procedural",
+    "pathPoints": 16,
     "target": "B1",
-    "buildingsNear80": 18
+    "buildingsNear80": 16
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "G",
@@ -287,12 +236,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1812,
-    "buildings": 678,
+    "ways": 734,
+    "buildings": 673,
     "house": "procedural",
     "pathPoints": 16,
     "target": "OSM 6478314054",
-    "buildingsNear80": 24
+    "buildingsNear80": 23
    },
    "issues": []
   },
@@ -311,12 +260,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1812,
-    "buildings": 678,
+    "ways": 734,
+    "buildings": 673,
     "house": "procedural",
     "pathPoints": 17,
     "target": "B10",
-    "buildingsNear80": 9
+    "buildingsNear80": 8
    },
    "issues": []
   },
@@ -335,12 +284,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1812,
-    "buildings": 678,
+    "ways": 734,
+    "buildings": 673,
     "house": "procedural",
     "pathPoints": 17,
     "target": "B8",
-    "buildingsNear80": 10
+    "buildingsNear80": 9
    },
    "issues": []
   },
@@ -359,17 +308,14 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1812,
-    "buildings": 678,
-    "house": "none",
-    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
-    "pathPoints": 11,
+    "ways": 734,
+    "buildings": 673,
+    "house": "procedural",
+    "pathPoints": 12,
     "target": "C1",
-    "buildingsNear80": 12
+    "buildingsNear80": 11
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "G",
@@ -386,17 +332,14 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1812,
-    "buildings": 678,
-    "house": "none",
-    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "ways": 734,
+    "buildings": 673,
+    "house": "procedural",
     "pathPoints": 7,
     "target": "B10",
-    "buildingsNear80": 6
+    "buildingsNear80": 5
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "G",
@@ -413,17 +356,14 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2074,
-    "buildings": 708,
-    "house": "none",
-    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
-    "pathPoints": 12,
+    "ways": 830,
+    "buildings": 704,
+    "house": "procedural",
+    "pathPoints": 13,
     "target": "C5",
-    "buildingsNear80": 5
+    "buildingsNear80": 4
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "G",
@@ -440,12 +380,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2074,
-    "buildings": 708,
+    "ways": 830,
+    "buildings": 704,
     "house": "procedural",
     "pathPoints": 16,
     "target": "C2",
-    "buildingsNear80": 10
+    "buildingsNear80": 9
    },
    "issues": []
   },
@@ -464,13 +404,13 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2074,
-    "buildings": 708,
+    "ways": 830,
+    "buildings": 704,
     "house": "none",
     "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
     "pathPoints": 12,
     "target": "C2",
-    "buildingsNear80": 7
+    "buildingsNear80": 6
    },
    "issues": [
     "no-headhouse"
@@ -491,8 +431,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1522,
-    "buildings": 808,
+    "ways": 760,
+    "buildings": 806,
     "house": "procedural",
     "pathPoints": 17,
     "target": "D3",
@@ -515,8 +455,8 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1522,
-    "buildings": 808,
+    "ways": 760,
+    "buildings": 806,
     "house": "procedural",
     "pathPoints": 13,
     "target": "D4",
@@ -539,13 +479,13 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 2074,
-    "buildings": 708,
+    "ways": 830,
+    "buildings": 704,
     "house": "none",
     "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
     "pathPoints": 15,
     "target": "C5",
-    "buildingsNear80": 23
+    "buildingsNear80": 22
    },
    "issues": [
     "no-headhouse"
@@ -566,12 +506,12 @@
    "street": {
     "data": "urban",
     "mapped": true,
-    "ways": 1522,
-    "buildings": 808,
+    "ways": 760,
+    "buildings": 806,
     "house": "procedural",
     "pathPoints": 14,
     "target": "D2",
-    "buildingsNear80": 21
+    "buildingsNear80": 20
    },
    "issues": []
   },
@@ -622,9 +562,9 @@
    "exit": "B0",
    "key": "s:B0:3789921353",
    "connects": "street",
-   "length": 197.6,
+   "length": 206.3,
    "maxStep": 0.5,
-   "maxSlope": 0.56,
+   "maxSlope": 0.59,
    "floors": [
     -1,
     0
@@ -650,9 +590,9 @@
    "exit": "B3",
    "key": "s:B3:3789921340",
    "connects": "street",
-   "length": 252.6,
+   "length": 260.8,
    "maxStep": 0.5,
-   "maxSlope": 0.56,
+   "maxSlope": 0.57,
    "floors": [
     -1,
     0
@@ -888,7 +828,7 @@
    "exit": "B0",
    "key": "s:B0:3789921353",
    "connects": "street",
-   "length": 314.4,
+   "length": 323.1,
    "maxStep": 0.5,
    "maxSlope": 0.56,
    "floors": [
@@ -916,7 +856,7 @@
    "exit": "B3",
    "key": "s:B3:3789921340",
    "connects": "street",
-   "length": 369.3,
+   "length": 377.6,
    "maxStep": 0.5,
    "maxSlope": 0.56,
    "floors": [

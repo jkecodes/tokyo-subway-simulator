@@ -1,7 +1,7 @@
 {
  "station": "立川",
  "rank": 24,
- "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
  "problems": [
   {
    "station": "立川",
@@ -11,15 +11,6 @@
    "detail": "every orientation meets a train envelope or a mapped building",
    "connects": "street",
    "screenshot": "立川-1.png"
-  },
-  {
-   "station": "立川",
-   "line": "JC",
-   "exit": "OSM 4238820108",
-   "kind": "no-headhouse",
-   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
-   "connects": "street",
-   "screenshot": "立川-2.png"
   }
  ],
  "trips": 6,
@@ -53,12 +44,12 @@
     "data": "urban",
     "mapped": true,
     "ways": 648,
-    "buildings": 962,
+    "buildings": 956,
     "house": "none",
     "houseReason": "every orientation meets a train envelope or a mapped building",
     "pathPoints": 24,
     "target": null,
-    "buildingsNear80": 16
+    "buildingsNear80": 14
    },
    "issues": [
     "no-headhouse"
@@ -80,16 +71,13 @@
     "data": "urban",
     "mapped": true,
     "ways": 627,
-    "buildings": 1046,
-    "house": "none",
-    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "buildings": 1040,
+    "house": "procedural",
     "pathPoints": 26,
     "target": null,
-    "buildingsNear80": 21
+    "buildingsNear80": 19
    },
-   "issues": [
-    "no-headhouse"
-   ]
+   "issues": []
   },
   {
    "line": "JN",

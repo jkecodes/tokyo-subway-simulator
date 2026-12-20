@@ -122,7 +122,9 @@ def height(t):
     return h if h and 1<=h<=600 else 0
 def skip_building(t):
     if t.get('building')in('no','roof') :return True
-    if t.get('layer') not in(None,'0') and num(t.get('layer'))is not None and num(t['layer'])<0:return True
+    # elevated (layer>=1) outlines are decks / bridges / station hulls over something else; extruded from the ground they would wall off what is under them
+    if num(t.get('layer')) is not None and num(t['layer'])!=0:return True
+    if num(t.get('level')) is not None and num(t['level'])<0:return True
     if t.get('location')=='underground':return True
     if num(t.get('min_height','0')) or num(t.get('building:min_level','0')):return True
     return False
@@ -153,7 +155,7 @@ def build(cache,write=True):
                         for p in pieces(clip_by_rect(line,i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL),'LineString'):
                             if p.length<.4:continue
                             row=[round(v) for x,z in p.coords for v in ((x-i*CELL)*10,(z-j*CELL)*10)]
-                            cell[k]['r'][(e['id'],len(cell[k]['r']))]=[w,row];stat[name]['roads']+=1
+                            cell[k]['r'][dump([w,row])]=[w,row]   # exact duplicates (same way fetched for two stations) collapse, as dense.py does
             elif 'building' in t and not skip_building(t):
                 rings=[]
                 if e['type']=='way' and len(e.get('geometry',[]))>=4:rings=[[ring(e['geometry'])]]
@@ -187,7 +189,7 @@ def build(cache,write=True):
         merged.update(rows)   # new cells only; existing cells are never overwritten (target())
         raw=gzip.compress(dump(merged).encode(),compresslevel=6,mtime=0);fp.write_bytes(raw)
         cur=idx['packs'].setdefault(name,[]);cur[:]=sorted(set(cur)|set(rows),key=lambda s:tuple(map(int,s.split(','))))
-    c=idx['counts'];c['buildings']+=sum(s['buildings'] for s in stat.values());c['roads']+=sum(s['roads'] for s in stat.values())
+    c=idx['counts'];c['buildings']+=sum(len(v['b']) for r in packs.values() for v in r.values());c['roads']+=sum(len(v['r']) for r in packs.values() for v in r.values())
     c['renderHeight']+=sum(1 for r in packs.values() for v in r.values() for b in v['b'] if b[0])
     idx['stationExtension']={'script':'scripts/streets/station-urban.py','radiusM':RADIUS,'source':'OpenStreetMap via Overpass API','osmBase':stamp,'license':'ODbL-1.0','attribution':'© OpenStreetMap contributors','cells':new,
         'height':'height tag, else building:levels x 3.1 m, else 0 (renderer fallback). Not surveyed architecture.'}

@@ -402,9 +402,9 @@ Report format (one row per reproducible result):
 - **沒做到／沒測到：** 逐鍵爬月台樓梯、刷閘門（直接建立大廳旅程）；穿牆（通用大廳資料裡沒有牆，偵測不到）；出口編號與真實站的逐一對照；渋谷的手作步行；MLIT 多邊形是中心線依寬度級距加寬的估計，不是真實輪廓；OSM `indoor=room` 多半是店鋪，不是大廳。
 
 ### 出口地面補建築與街道（branch `claude/p28-urban`，基於 `claude/p27-concourse-data@fb395258696fe0eeb986f9b90b8307ecfda38fb7`）
-- 實作 commit：見本段最後一行的 SHA。
-- **做了什麼：** `scripts/streets/station-urban.py`（Overpass API，ODbL）抓 p27 三十站「每個真實出口 400 m 內」的 OSM 建築輪廓（高度 = `height`，否則 `building:levels`×3.1 m，否則 0＝渲染備援）與街道／步道，用 `dense.py` 同一格式（256 m 格、8×8 一包、gzip JSON、公寸、封閉環）補進 `public/data/urban`；已存在的格不動。新增 552 格（75,015 棟、40,185 段路），改 10 個舊包、新增 32 個包。出處與規則寫在 `public/data/urban/README.md`，`index.json` 加 `stationExtension`（含 Overpass 基準時間）。
-- **大小：** `public/data/urban` 6,373,247 → 8,878,202 bytes（+2.5 MB）；各站：`docs/stations/urban-extension.csv`／`urban-extension.md`。Worker 大小不變（1,694,769）。
-- **巡檢重跑（p27 腳本，同樣 2,626 趟）：** 地面是空地 431 → 0；所有有大廳的站出口街道都載到 `urban` 資料（原本 21 站只有底圖、横浜／大宮／立川完全沒有）。每站一張出口地面 webp：`docs/stations/urban-extension/<站名>.webp`（29 張，渋谷是手作步行沒拍）。前後比較：`docs/stations/concourse-audit/p28/`。
-- **副作用（需要決定）：** `no-headhouse` 18 → 175（其中 71 是遊戲本來的設計：入口在大型建築牆上，樓梯在建築內；104 是真實建築讓程序式出口小屋每個方向都放不下）；`steep` 36 → 37（樓梯轉向）。`npm test` 767 中 **3 個失敗**（`tests/exit-headhouse.test.mjs`；p27 資料時全過）：估計車道衝突 119／2,011 = 5.9%（上限 5%，p27 為 84）、九段下 3b（出口離 26 層樓高樓牆 0.8 m，樓梯視線被擋）、銀座 A11（出口門外約 1 m 就是建築立面）。這是 `src/station-access/exit-street.ts` 的放置規則，不是資料錯誤，**本輪沒改 `src/`、沒放寬測試**。
-- **沒做到／沒測到：** 沒有改小屋放置規則；建築高度多數是 OSM 標籤或層數估計；OSM 在大手町／東京／有楽町是大塊合併輪廓（出口 80 m 內中位數僅 4–5 棟）；沒有逐一用人眼檢查每個出口；渋谷沒拍；只補 30 站出口 400 m，沒補沿線其他地方。
+- 實作 commit `IMPL_SHA`。
+- **做了什麼：** `scripts/streets/station-urban.py`（Overpass API，ODbL）抓 p27 三十站「每個真實出口 400 m 內」的 OSM 建築輪廓（高度 = `height`，否則 `building:levels`×3.1 m，否則 0＝渲染備援）與街道／步道，用 `dense.py` 同一格式（256 m 格、8×8 一包、gzip JSON、公寸、封閉環）補進 `public/data/urban`；已存在的格不動。新增 552 格（74,847 棟、34,438 段路），改 10 個舊包、新增 32 個包。不收：高架（`layer`≠0）輪廓、地下、`building=roof|no`、懸空部分；重複的路段（兩站都抓到同一條 OSM 路）只留一份。出處與規則寫在 `public/data/urban/README.md`，`index.json` 加 `stationExtension`（含 Overpass 基準時間）。
+- **大小：** `public/data/urban` 6,373,247 → 8,846,825 bytes（+2.5 MB）；各站：`docs/stations/urban-extension.csv`／`.md`。Worker 大小不變（1,694,769）。
+- **巡檢重跑（p27 腳本，同樣 2,626 趟，用最終資料）：** 地面是空地 431 → 0；所有有大廳的站出口街道都載到 `urban` 資料（原本 21 站只有底圖、横浜／大宮／立川完全沒有）。每站一張出口地面 webp：`docs/stations/urban-extension/<站名>.webp`（29 張，渋谷是手作步行沒拍）。前後比較：`docs/stations/concourse-audit/p28/`（`summary.json`）。
+- **副作用（需要決定）：** `no-headhouse` 18 → 112（40 是遊戲本來的設計：入口在大型建築牆上，樓梯在建築內；72 是真實建築讓程序式出口小屋每個方向都放不下）；`steep` 36 → 32。**`npm test` 764/767，3 個失敗**（`tests/exit-headhouse.test.mjs`；p27 資料時全過）：估計車道衝突 120／2,011 = 6.0%（上限 5%，p27 為 84）、九段下 3b（出口離 26 層樓高樓牆 0.8 m，樓梯視線被擋）、銀座 A2（出口上有小建築輪廓，樓梯放不進去）。這是 `src/station-access/exit-street.ts` 的放置規則，不是資料錯誤，**本輪沒改 `src/`、沒放寬測試**。依這個分支再開的分支會繼承這 3 個紅燈。
+- **沒做到／沒測到：** 沒有改小屋放置規則；建築高度多數是 OSM 標籤或層數估計；OSM 在大手町／東京／有楽町是大塊合併輪廓（出口 80 m 內中位數僅 4–5 棟）；沒有逐一用人眼檢查每個出口；渋谷沒拍；只補 30 站出口 400 m，沒補沿線其他地方；巡檢腳本不檢查建築是否蓋在樓梯口之外的地方。
