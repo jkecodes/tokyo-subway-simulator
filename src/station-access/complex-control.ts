@@ -81,7 +81,7 @@ export class ComplexControl{
   get originFace(){return this.face?this.complex?.face(this.face):undefined}
   /** Other lines' departing platforms. */
   transfers(){const f=this.originFace;return f?this.complex!.plan.faces.filter(x=>x.line!==f.line):[]}
-  exits():RealExit[]{return this.complex?.plan.exits??[]}
+  exits():RealExit[]{const c=this.complex,f=this.originFace;return c?f?c.exitsFor(f.line):c.plan.exits:[]}
   /** Platform distance of the landing a transfer starts from: the platform stair foot. */
   startD(w:Walker){return w.stair.d-1}
   get eastKosugi(){const f=this.originFace;return this.complex?.plan.station==='武蔵小杉'&&(f?.line==='JS'||f?.line==='JO')}

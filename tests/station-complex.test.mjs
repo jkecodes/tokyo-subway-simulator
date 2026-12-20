@@ -258,3 +258,22 @@ test('Musashi-Kosugi east JR access descends to 1F and preserves the JR/Tokyu pa
     }
   }
 })
+
+test('each line offers only exits near its own concourse (no 600 m schematic corridors), never none',async()=>{
+ const {EXIT_REACH}=await import('../src/station-access/complex.ts')
+ let before=0,after=0,far=0,worst=0
+ for(const name of ['新宿','東京','池袋','大手町','上野','秋葉原','新橋','飯田橋']){
+  const c=complexAt(name);if(!c)continue
+  for(const line of c.lines){
+   const u=c.net.nodes['U:'+line],list=c.exitsFor(line)
+   assert(list.length>0,name+' '+line+' has an exit')
+   before+=c.plan.exits.length;after+=list.length
+   const d=Math.max(...list.map(e=>Math.hypot(e.x-u[0],e.z-u[1])))
+   if(list.length>3)assert(d<=EXIT_REACH+1e-6,name+' '+line+' offers an exit '+d.toFixed(0)+' m away')
+   else if(d>EXIT_REACH)far++
+   worst=Math.max(worst,list.length>3?d:0)
+  }
+ }
+ assert(after<before*.8,'offers far fewer exits: '+after+' of '+before)
+ console.log('# line-exit pairs offered',after,'of',before,'; lines falling back to 3 nearest',far,'; worst within reach',worst.toFixed(0),'m')
+})

@@ -42,6 +42,8 @@ const runFor=(floors:number)=>Math.max(6,Math.abs(floors)*4*1.8)
 const unit=(x:number,z:number):[number,number]=>{const l=Math.hypot(x,z);return l>1e-6?[x/l,z/l]:[1,0]}
 /** Exit levels: these connections stay at concourse level; all others come up to the street. */
 export const staysBelow=(e:RealExit)=>e.connects==='underground_mall'||e.connects==='station_concourse'
+/** Straight-line reach from a line's unpaid concourse to the exits it offers (metres). */
+export const EXIT_REACH=350
 export class Complex{
   readonly plan:ComplexPlan;readonly net:WalkNet;readonly graph:Graph
   readonly lines:string[]
@@ -124,6 +126,17 @@ export class Complex{
   }
   face(id:string){return this.plan.faces.find(f=>f.id===id)}
   exit(key:string){return this.plan.exits.find(e=>e.key===key)}
+  /** Exits offered from `line`'s unpaid concourse, nearest first: those within EXIT_REACH of it.
+   * Before, every line listed every exit of the complex (新宿: 86), so the 大江戸線 concourse offered
+   * JR east-side exits 666 m away down one long schematic corridor. When none is that close, the
+   * three nearest are offered so a line is never left without a way out. */
+  exitsFor(line:string){
+    const u=this.net.nodes['U:'+line];if(!u)return this.plan.exits
+    const dist=(e:{x:number;z:number})=>Math.hypot(e.x-u[0],e.z-u[1])
+    const sorted=[...this.plan.exits].sort((a,b)=>dist(a)-dist(b))
+    const near=sorted.filter(e=>dist(e)<=EXIT_REACH)
+    return near.length?near:sorted.slice(0,3)
+  }
   /** Lines a walk node belongs to (undefined for exit nodes). Ids: P/S:<face>, K/G/U:<line>, X/Y:<face>:<face>. */
   private linesOf(id:string):string[]|undefined{
     const kind=id[0],rest=id.slice(2)

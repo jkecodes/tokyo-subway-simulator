@@ -400,3 +400,10 @@ Report format (one row per reproducible result):
 - **結果：** 走不出去／被瞬移／卡住／浮空埋地（無地形）= 0；地面是空地 431（除五反田、品川、押上、目黒、錦糸町外，所有站的街道只有底圖或完全沒資料：横浜、大宮、立川連道路都沒有，是 `public/data/urban` 覆蓋缺口）；出口無建物 18；過陡樓梯 36；出口離大廳 >400 m（疑似位置不符）748。
 - **平面資料：** `scripts/stations/concourse-sources.py`（OSM Overpass＋國土交通省歩行空間ネットワークデータ＋TMG 新宿；快取不入庫）。30 站裡 29 站有可存的資料（OSM 室內／站體輪廓或 MLIT 步行網路衍生多邊形），目黒只有 OSM 少量室內路，沒有多邊形；存成 `docs/stations/concourse/<站名>.json`（`west-footprint.ts` 格式＋`floorMeta`／`origin`／`attribution`），**沒接進遊戲**。總表與授權見 `docs/stations/concourse-data.md`。營運商站內圖有著作權，沒存。
 - **沒做到／沒測到：** 逐鍵爬月台樓梯、刷閘門（直接建立大廳旅程）；穿牆（通用大廳資料裡沒有牆，偵測不到）；出口編號與真實站的逐一對照；渋谷的手作步行；MLIT 多邊形是中心線依寬度級距加寬的估計，不是真實輪廓；OSM `indoor=room` 多半是店鋪，不是大廳。
+
+### p28：每條線只列附近的出口（branch `claude/p28-line-exits`，基於 `claude/p27-concourse-data@fb395258696fe0eeb986f9b90b8307ecfda38fb7`）
+- p27 巡檢的 748 筆「出口過遠」：每條線都列整個車站群的全部出口（新宿 86 個），大江戸線大廳可以選到 666 m 外的 JR 東口，遊戲就拉一條很長的示意通道。
+- 修正：`Complex.exitsFor(line)` 只列離該線閘外大廳 350 m 內的出口（近的先），一個都沒有時列最近 3 個；`complex-control` 的出口清單改用它。出口位置、步行網路、閘門、票價都沒動。
+- 8 個大站（新宿、東京、池袋、大手町、上野、秋葉原、新橋、飯田橋）合計：各線可選的出口 1,913 → 1,305，最遠 349 m，沒有線落到只剩 3 個的後備。測試加在 `tests/station-complex.test.mjs`。
+- npm test 768/768、build 成功；**本環境沒有瀏覽器，未實玩**。
+- 遠的出口仍在資料裡，只是要從離它近的那條線的大廳出去；跨線走到遠出口要等真實大廳（下一步，從秋葉原開始）。
