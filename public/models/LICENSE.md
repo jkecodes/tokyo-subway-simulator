@@ -1,6 +1,6 @@
 # Station models / 車站模型包
 
-本目錄的 GLB 為本專案自製，以 Blender 5.3 和 scripts/station-models.py 從幾何形狀建立，沿用專案 MIT 授權。模型內沒有營運商標誌、外部貼圖、第三方模型或影片。遊戲另外繪製的車站文字、既有標牌、地圖和廣告不屬於本模型包。
+本目錄的 GLB 為本專案自製，以 Blender 5.3 和 scripts/station-models.py（原車站套件）及 scripts/concourse-props.py（concourse-* 道具）從幾何形狀建立，沿用專案 MIT 授權。模型內沒有營運商標誌、外部貼圖、第三方模型或影片。遊戲另外繪製的車站文字、既有標牌、地圖和廣告不屬於本模型包。
 
 MIT License
 
