@@ -1,0 +1,126 @@
+{
+ "station": "大宮",
+ "rank": 12,
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
+ "problems": [],
+ "trips": 6,
+ "exits": 1,
+ "lines": [
+  "JK",
+  "JA",
+  "JS",
+  "JU",
+  "JD",
+  "JP"
+ ],
+ "notes": [],
+ "faces": [
+  "JK-/JK",
+  "JA-/JA",
+  "JS-/JS",
+  "JU+/JU",
+  "JU-/JU",
+  "JD+/JD",
+  "JP+/JP",
+  "JP-/JP"
+ ],
+ "records": [
+  {
+   "line": "JK",
+   "exit": "OSM 1144970340",
+   "key": "s:#1144970340:1144970340",
+   "connects": "street",
+   "length": 214,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 305,
+    "buildings": 683,
+    "house": "procedural",
+    "pathPoints": 10,
+    "target": null,
+    "buildingsNear80": 3
+   },
+   "issues": []
+  },
+  {
+   "line": "JA",
+   "exit": "OSM 1144970340",
+   "key": "s:#1144970340:1144970340",
+   "connects": "street",
+   "length": 194.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JS",
+   "exit": "OSM 1144970340",
+   "key": "s:#1144970340:1144970340",
+   "connects": "street",
+   "length": 209.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "JU",
+   "exit": "OSM 1144970340",
+   "key": "s:#1144970340:1144970340",
+   "connects": "street",
+   "length": 534.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "JD",
+   "exit": "OSM 1144970340",
+   "key": "s:#1144970340:1144970340",
+   "connects": "street",
+   "length": 129.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JP",
+   "exit": "OSM 1144970340",
+   "key": "s:#1144970340:1144970340",
+   "connects": "street",
+   "length": 187.4,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  }
+ ]
+}

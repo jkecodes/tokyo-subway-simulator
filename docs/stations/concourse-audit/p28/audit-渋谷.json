@@ -1,0 +1,15 @@
+{
+ "station": "渋谷",
+ "rank": 2,
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
+ "problems": [
+  {
+   "kind": "no-complex",
+   "detail": "the game built no complex for 渋谷 (hand-built walk or no exits)"
+  }
+ ],
+ "trips": 0,
+ "exits": 0,
+ "lines": [],
+ "notes": []
+}

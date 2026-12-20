@@ -1,0 +1,453 @@
+{
+ "station": "九段下",
+ "rank": 27,
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
+ "problems": [
+  {
+   "station": "九段下",
+   "line": "T",
+   "exit": "3b",
+   "kind": "no-headhouse",
+   "detail": "every orientation meets a train envelope or a mapped building",
+   "connects": "street",
+   "screenshot": "九段下-1.png"
+  }
+ ],
+ "trips": 24,
+ "exits": 8,
+ "lines": [
+  "T",
+  "Z",
+  "S"
+ ],
+ "notes": [],
+ "faces": [
+  "T+/T",
+  "T-/T",
+  "Z+/Z",
+  "Z-/Z",
+  "S+/S",
+  "S-/S"
+ ],
+ "records": [
+  {
+   "line": "T",
+   "exit": "1",
+   "key": "s:1:988763517",
+   "connects": "street",
+   "length": 163.4,
+   "maxStep": 0.5,
+   "maxSlope": 0.58,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 504,
+    "buildings": 479,
+    "house": "procedural",
+    "pathPoints": 17,
+    "target": "2",
+    "buildingsNear80": 11
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "2",
+   "key": "s:2:3582801593",
+   "connects": "street",
+   "length": 155.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.58,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 504,
+    "buildings": 479,
+    "house": "procedural",
+    "pathPoints": 17,
+    "target": "1",
+    "buildingsNear80": 6
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "3a",
+   "key": "s:3a:6189877729",
+   "connects": "street",
+   "length": 107.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.57,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 504,
+    "buildings": 479,
+    "house": "procedural",
+    "pathPoints": 14,
+    "target": "4",
+    "buildingsNear80": 18
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "3b",
+   "key": "s:3b:3777697462",
+   "connects": "street",
+   "length": 122.7,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 504,
+    "buildings": 479,
+    "house": "none",
+    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "pathPoints": 19,
+    "target": "4",
+    "buildingsNear80": 17
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "T",
+   "exit": "4",
+   "key": "s:4:6189843887",
+   "connects": "street",
+   "length": 81.1,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 504,
+    "buildings": 479,
+    "house": "procedural",
+    "pathPoints": 14,
+    "target": "3a",
+    "buildingsNear80": 12
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "5",
+   "key": "s:5:4711800705",
+   "connects": "street",
+   "length": 102,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 504,
+    "buildings": 479,
+    "house": "procedural",
+    "pathPoints": 20,
+    "target": "6",
+    "buildingsNear80": 44
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "6",
+   "key": "s:6:2187884187",
+   "connects": "street",
+   "length": 112,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 504,
+    "buildings": 479,
+    "house": "procedural",
+    "pathPoints": 17,
+    "target": "5",
+    "buildingsNear80": 34
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "7",
+   "key": "s:7:3777697463",
+   "connects": "street",
+   "length": 102.4,
+   "maxStep": 0.5,
+   "maxSlope": 0.59,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 590,
+    "buildings": 894,
+    "house": "procedural",
+    "pathPoints": 19,
+    "target": "3b",
+    "buildingsNear80": 44
+   },
+   "issues": []
+  },
+  {
+   "line": "Z",
+   "exit": "1",
+   "key": "s:1:988763517",
+   "connects": "street",
+   "length": 112.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.59,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "Z",
+   "exit": "2",
+   "key": "s:2:3582801593",
+   "connects": "street",
+   "length": 104.7,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "Z",
+   "exit": "3a",
+   "key": "s:3a:6189877729",
+   "connects": "street",
+   "length": 42.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "Z",
+   "exit": "3b",
+   "key": "s:3b:3777697462",
+   "connects": "street",
+   "length": 57.1,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "Z",
+   "exit": "4",
+   "key": "s:4:6189843887",
+   "connects": "street",
+   "length": 15.5,
+   "maxStep": 0.5,
+   "maxSlope": 1.1,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "Z",
+   "exit": "5",
+   "key": "s:5:4711800705",
+   "connects": "street",
+   "length": 167.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "Z",
+   "exit": "6",
+   "key": "s:6:2187884187",
+   "connects": "street",
+   "length": 177.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "Z",
+   "exit": "7",
+   "key": "s:7:3777697463",
+   "connects": "street",
+   "length": 168,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "S",
+   "exit": "1",
+   "key": "s:1:988763517",
+   "connects": "street",
+   "length": 95.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "S",
+   "exit": "2",
+   "key": "s:2:3582801593",
+   "connects": "street",
+   "length": 87.4,
+   "maxStep": 0.5,
+   "maxSlope": 0.82,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "S",
+   "exit": "3a",
+   "key": "s:3a:6189877729",
+   "connects": "street",
+   "length": 59.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "S",
+   "exit": "3b",
+   "key": "s:3b:3777697462",
+   "connects": "street",
+   "length": 74.4,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "S",
+   "exit": "4",
+   "key": "s:4:6189843887",
+   "connects": "street",
+   "length": 32.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.67,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "S",
+   "exit": "5",
+   "key": "s:5:4711800705",
+   "connects": "street",
+   "length": 169.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "S",
+   "exit": "6",
+   "key": "s:6:2187884187",
+   "connects": "street",
+   "length": 179.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "S",
+   "exit": "7",
+   "key": "s:7:3777697463",
+   "connects": "street",
+   "length": 170.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  }
+ ]
+}

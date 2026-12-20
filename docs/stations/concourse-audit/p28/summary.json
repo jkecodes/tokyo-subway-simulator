@@ -1,0 +1,672 @@
+{
+ "rows": [
+  {
+   "station": "上野",
+   "empty_before": 20,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 20
+   },
+   "street_data_after": {
+    "urban": 20
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 6,
+   "after_doorway_in_building": 3,
+   "after_blocked": 3,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 20,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 28,
+   "new_cells": 27,
+   "gzip_bytes": 150257
+  },
+  {
+   "station": "中野",
+   "empty_before": 2,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 2
+   },
+   "street_data_after": {
+    "urban": 2
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 1,
+   "after_blocked": 0,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 2,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 50,
+   "new_cells": 15,
+   "gzip_bytes": 121308
+  },
+  {
+   "station": "九段下",
+   "empty_before": 8,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 8
+   },
+   "street_data_after": {
+    "urban": 8
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 0,
+   "after_blocked": 1,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 8,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 18,
+   "new_cells": 4,
+   "gzip_bytes": 6930
+  },
+  {
+   "station": "五反田",
+   "empty_before": 0,
+   "empty_after": 0,
+   "street_data_before": {
+    "urban": 12
+   },
+   "street_data_after": {
+    "urban": 12
+   },
+   "no_headhouse_before": 2,
+   "no_headhouse_after": 2,
+   "after_doorway_in_building": 2,
+   "after_blocked": 0,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 12,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 28,
+   "new_cells": 4,
+   "gzip_bytes": 18506
+  },
+  {
+   "station": "北千住",
+   "empty_before": 9,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 9
+   },
+   "street_data_after": {
+    "urban": 9
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
+   "after_blocked": 0,
+   "steep_before": 1,
+   "steep_after": 0,
+   "street_exits_checked": 9,
+   "exits_with_no_building_within_80m_after": 1,
+   "median_buildings_within_80m_after": 33,
+   "new_cells": 21,
+   "gzip_bytes": 194866
+  },
+  {
+   "station": "品川",
+   "empty_before": 0,
+   "empty_after": 0,
+   "street_data_before": {
+    "urban": 2
+   },
+   "street_data_after": {
+    "urban": 2
+   },
+   "no_headhouse_before": 2,
+   "no_headhouse_after": 2,
+   "after_doorway_in_building": 1,
+   "after_blocked": 1,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 2,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 14,
+   "new_cells": 6,
+   "gzip_bytes": 13041
+  },
+  {
+   "station": "四ツ谷",
+   "empty_before": 5,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 5
+   },
+   "street_data_after": {
+    "urban": 5
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
+   "after_blocked": 0,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 5,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 9,
+   "new_cells": 14,
+   "gzip_bytes": 56020
+  },
+  {
+   "station": "大宮",
+   "empty_before": 1,
+   "empty_after": 0,
+   "street_data_before": {
+    "none": 1
+   },
+   "street_data_after": {
+    "urban": 1
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
+   "after_blocked": 0,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 1,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 3,
+   "new_cells": 16,
+   "gzip_bytes": 49715
+  },
+  {
+   "station": "大手町",
+   "empty_before": 41,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 41
+   },
+   "street_data_after": {
+    "urban": 41
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 11,
+   "after_doorway_in_building": 4,
+   "after_blocked": 7,
+   "steep_before": 2,
+   "steep_after": 2,
+   "street_exits_checked": 41,
+   "exits_with_no_building_within_80m_after": 1,
+   "median_buildings_within_80m_after": 4,
+   "new_cells": 15,
+   "gzip_bytes": 52300
+  },
+  {
+   "station": "川崎",
+   "empty_before": 2,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 2
+   },
+   "street_data_after": {
+    "urban": 2
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
+   "after_blocked": 0,
+   "steep_before": 2,
+   "steep_after": 2,
+   "street_exits_checked": 2,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 5,
+   "new_cells": 19,
+   "gzip_bytes": 75592
+  },
+  {
+   "station": "市ケ谷",
+   "empty_before": 14,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 14
+   },
+   "street_data_after": {
+    "urban": 14
+   },
+   "no_headhouse_before": 1,
+   "no_headhouse_after": 6,
+   "after_doorway_in_building": 0,
+   "after_blocked": 6,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 14,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 21,
+   "new_cells": 23,
+   "gzip_bytes": 60831
+  },
+  {
+   "station": "恵比寿",
+   "empty_before": 11,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 11
+   },
+   "street_data_after": {
+    "urban": 11
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
+   "after_blocked": 0,
+   "steep_before": 1,
+   "steep_after": 0,
+   "street_exits_checked": 11,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 30,
+   "new_cells": 17,
+   "gzip_bytes": 86340
+  },
+  {
+   "station": "押上",
+   "empty_before": 0,
+   "empty_after": 0,
+   "street_data_before": {
+    "urban": 7
+   },
+   "street_data_after": {
+    "urban": 7
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 1,
+   "after_blocked": 0,
+   "steep_before": 1,
+   "steep_after": 2,
+   "street_exits_checked": 7,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 60,
+   "new_cells": 19,
+   "gzip_bytes": 127317
+  },
+  {
+   "station": "新宿",
+   "empty_before": 80,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 80
+   },
+   "street_data_after": {
+    "urban": 80
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 12,
+   "after_doorway_in_building": 6,
+   "after_blocked": 6,
+   "steep_before": 4,
+   "steep_after": 6,
+   "street_exits_checked": 80,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 36,
+   "new_cells": 52,
+   "gzip_bytes": 203809
+  },
+  {
+   "station": "新橋",
+   "empty_before": 26,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 26
+   },
+   "street_data_after": {
+    "urban": 26
+   },
+   "no_headhouse_before": 1,
+   "no_headhouse_after": 14,
+   "after_doorway_in_building": 8,
+   "after_blocked": 6,
+   "steep_before": 0,
+   "steep_after": 1,
+   "street_exits_checked": 26,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 17,
+   "new_cells": 26,
+   "gzip_bytes": 96782
+  },
+  {
+   "station": "日暮里",
+   "empty_before": 5,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 5
+   },
+   "street_data_after": {
+    "urban": 5
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 0,
+   "after_blocked": 1,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 5,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 24,
+   "new_cells": 12,
+   "gzip_bytes": 80779
+  },
+  {
+   "station": "日本橋",
+   "empty_before": 18,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 18
+   },
+   "street_data_after": {
+    "urban": 18
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 4,
+   "after_doorway_in_building": 4,
+   "after_blocked": 0,
+   "steep_before": 1,
+   "steep_after": 0,
+   "street_exits_checked": 18,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 20,
+   "new_cells": 6,
+   "gzip_bytes": 22967
+  },
+  {
+   "station": "有楽町",
+   "empty_before": 13,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 13
+   },
+   "street_data_after": {
+    "urban": 13
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 2,
+   "after_doorway_in_building": 0,
+   "after_blocked": 2,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 13,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 4,
+   "new_cells": 6,
+   "gzip_bytes": 20038
+  },
+  {
+   "station": "東京",
+   "empty_before": 32,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 32
+   },
+   "street_data_after": {
+    "urban": 32
+   },
+   "no_headhouse_before": 2,
+   "no_headhouse_after": 6,
+   "after_doorway_in_building": 0,
+   "after_blocked": 6,
+   "steep_before": 12,
+   "steep_after": 10,
+   "street_exits_checked": 32,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 5,
+   "new_cells": 39,
+   "gzip_bytes": 84885
+  },
+  {
+   "station": "横浜",
+   "empty_before": 40,
+   "empty_after": 0,
+   "street_data_before": {
+    "none": 40
+   },
+   "street_data_after": {
+    "urban": 40
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 10,
+   "after_doorway_in_building": 0,
+   "after_blocked": 10,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 40,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 12,
+   "new_cells": 29,
+   "gzip_bytes": 82883
+  },
+  {
+   "station": "池袋",
+   "empty_before": 46,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 46
+   },
+   "street_data_after": {
+    "urban": 46
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 8,
+   "after_doorway_in_building": 3,
+   "after_blocked": 5,
+   "steep_before": 11,
+   "steep_after": 8,
+   "street_exits_checked": 46,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 30,
+   "new_cells": 32,
+   "gzip_bytes": 190964
+  },
+  {
+   "station": "渋谷",
+   "empty_before": 0,
+   "empty_after": 0,
+   "street_data_before": {},
+   "street_data_after": {},
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 0,
+   "after_doorway_in_building": 0,
+   "after_blocked": 0,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 0,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": null,
+   "new_cells": 16,
+   "gzip_bytes": 79892
+  },
+  {
+   "station": "目黒",
+   "empty_before": 0,
+   "empty_after": 0,
+   "street_data_before": {
+    "urban": 3
+   },
+   "street_data_after": {
+    "urban": 3
+   },
+   "no_headhouse_before": 3,
+   "no_headhouse_after": 3,
+   "after_doorway_in_building": 3,
+   "after_blocked": 0,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 3,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 20,
+   "new_cells": 3,
+   "gzip_bytes": 10694
+  },
+  {
+   "station": "神保町",
+   "empty_before": 9,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 9
+   },
+   "street_data_after": {
+    "urban": 9
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 4,
+   "after_doorway_in_building": 0,
+   "after_blocked": 4,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 9,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 59,
+   "new_cells": 19,
+   "gzip_bytes": 70355
+  },
+  {
+   "station": "秋葉原",
+   "empty_before": 12,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 12
+   },
+   "street_data_after": {
+    "urban": 12
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 2,
+   "after_doorway_in_building": 1,
+   "after_blocked": 1,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 12,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 30,
+   "new_cells": 22,
+   "gzip_bytes": 126526
+  },
+  {
+   "station": "立川",
+   "empty_before": 2,
+   "empty_after": 0,
+   "street_data_before": {
+    "none": 2
+   },
+   "street_data_after": {
+    "urban": 2
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 0,
+   "after_blocked": 1,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 2,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 19,
+   "new_cells": 18,
+   "gzip_bytes": 70944
+  },
+  {
+   "station": "西日暮里",
+   "empty_before": 6,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 6
+   },
+   "street_data_after": {
+    "urban": 6
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 0,
+   "after_blocked": 1,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 6,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 56,
+   "new_cells": 18,
+   "gzip_bytes": 97392
+  },
+  {
+   "station": "錦糸町",
+   "empty_before": 0,
+   "empty_after": 0,
+   "street_data_before": {
+    "urban": 5
+   },
+   "street_data_after": {
+    "urban": 5
+   },
+   "no_headhouse_before": 5,
+   "no_headhouse_after": 5,
+   "after_doorway_in_building": 2,
+   "after_blocked": 3,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 5,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 27,
+   "new_cells": 8,
+   "gzip_bytes": 48575
+  },
+  {
+   "station": "飯田橋",
+   "empty_before": 19,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 19
+   },
+   "street_data_after": {
+    "urban": 19
+   },
+   "no_headhouse_before": 2,
+   "no_headhouse_after": 8,
+   "after_doorway_in_building": 1,
+   "after_blocked": 7,
+   "steep_before": 1,
+   "steep_after": 1,
+   "street_exits_checked": 19,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 30,
+   "new_cells": 25,
+   "gzip_bytes": 98183
+  },
+  {
+   "station": "高田馬場",
+   "empty_before": 10,
+   "empty_after": 0,
+   "street_data_before": {
+    "basemap": 10
+   },
+   "street_data_after": {
+    "urban": 10
+   },
+   "no_headhouse_before": 0,
+   "no_headhouse_after": 1,
+   "after_doorway_in_building": 0,
+   "after_blocked": 1,
+   "steep_before": 0,
+   "steep_after": 0,
+   "street_exits_checked": 10,
+   "exits_with_no_building_within_80m_after": 0,
+   "median_buildings_within_80m_after": 34,
+   "new_cells": 21,
+   "gzip_bytes": 136955
+  }
+ ],
+ "total": {
+  "empty_before": 431,
+  "empty_after": 0,
+  "no_headhouse_before": 18,
+  "no_headhouse_after": 112,
+  "after_doorway_in_building": 40,
+  "after_blocked": 72,
+  "steep_before": 36,
+  "steep_after": 32
+ },
+ "tripsBefore": 2626,
+ "tripsAfter": 2626
+}

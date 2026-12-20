@@ -1,0 +1,139 @@
+{
+ "station": "立川",
+ "rank": 24,
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
+ "problems": [
+  {
+   "station": "立川",
+   "line": "JC",
+   "exit": "OSM 2367433499",
+   "kind": "no-headhouse",
+   "detail": "every orientation meets a train envelope or a mapped building",
+   "connects": "street",
+   "screenshot": "立川-1.png"
+  }
+ ],
+ "trips": 6,
+ "exits": 2,
+ "lines": [
+  "JC",
+  "JN",
+  "JV"
+ ],
+ "notes": [],
+ "faces": [
+  "JC+/JC",
+  "JC-/JC",
+  "JN-/JN",
+  "JV+/JV"
+ ],
+ "records": [
+  {
+   "line": "JC",
+   "exit": "OSM 2367433499",
+   "key": "s:#2367433499:2367433499",
+   "connects": "street",
+   "length": 109.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 648,
+    "buildings": 956,
+    "house": "none",
+    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "pathPoints": 24,
+    "target": null,
+    "buildingsNear80": 14
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "JC",
+   "exit": "OSM 4238820108",
+   "key": "s:#4238820108:4238820108",
+   "connects": "street",
+   "length": 87.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 627,
+    "buildings": 1040,
+    "house": "procedural",
+    "pathPoints": 26,
+    "target": null,
+    "buildingsNear80": 19
+   },
+   "issues": []
+  },
+  {
+   "line": "JN",
+   "exit": "OSM 2367433499",
+   "key": "s:#2367433499:2367433499",
+   "connects": "street",
+   "length": 161,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JN",
+   "exit": "OSM 4238820108",
+   "key": "s:#4238820108:4238820108",
+   "connects": "street",
+   "length": 36.1,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JV",
+   "exit": "OSM 2367433499",
+   "key": "s:#2367433499:2367433499",
+   "connects": "street",
+   "length": 229.7,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JV",
+   "exit": "OSM 4238820108",
+   "key": "s:#4238820108:4238820108",
+   "connects": "street",
+   "length": 205.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  }
+ ]
+}

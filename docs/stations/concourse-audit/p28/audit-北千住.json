@@ -1,0 +1,496 @@
+{
+ "station": "北千住",
+ "rank": 7,
+ "sha": "92924ea1297f523671829c709248dc53d6c83306",
+ "problems": [],
+ "trips": 27,
+ "exits": 9,
+ "lines": [
+  "H",
+  "C",
+  "JJ"
+ ],
+ "notes": [],
+ "faces": [
+  "H-/H",
+  "C+/C",
+  "C-/C",
+  "JJ+/JJ",
+  "JJ-/JJ"
+ ],
+ "records": [
+  {
+   "line": "H",
+   "exit": "OSM 2193680261",
+   "key": "s:#2193680261:2193680261",
+   "connects": "street",
+   "length": 184.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.62,
+   "floors": [
+    0,
+    -1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "osm",
+    "pathPoints": 17,
+    "target": "OSM 5614541173",
+    "buildingsNear80": 84
+   },
+   "issues": []
+  },
+  {
+   "line": "H",
+   "exit": "OSM 2193680493",
+   "key": "s:#2193680493:2193680493",
+   "connects": "street",
+   "length": 221.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    0,
+    -1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 26,
+    "target": "OSM 2193680261",
+    "buildingsNear80": 71
+   },
+   "issues": []
+  },
+  {
+   "line": "H",
+   "exit": "OSM 2193681570",
+   "key": "s:#2193681570:2193681570",
+   "connects": "street",
+   "length": 215.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": false,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 3,
+    "target": null,
+    "buildingsNear80": 16
+   },
+   "issues": []
+  },
+  {
+   "line": "H",
+   "exit": "OSM 2193683545",
+   "key": "s:#2193683545:2193683545",
+   "connects": "street",
+   "length": 217.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 8,
+    "target": "OSM 4742747165",
+    "buildingsNear80": 0
+   },
+   "issues": []
+  },
+  {
+   "line": "H",
+   "exit": "OSM 4742747165",
+   "key": "s:#4742747165:4742747165",
+   "connects": "street",
+   "length": 164.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 16,
+    "target": "OSM 6237955643",
+    "buildingsNear80": 25
+   },
+   "issues": []
+  },
+  {
+   "line": "H",
+   "exit": "OSM 5614541172",
+   "key": "s:#5614541172:5614541172",
+   "connects": "street",
+   "length": 42.6,
+   "maxStep": 0.5,
+   "maxSlope": 0,
+   "floors": [
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 7,
+    "target": "OSM 6238290984",
+    "buildingsNear80": 71
+   },
+   "issues": []
+  },
+  {
+   "line": "H",
+   "exit": "OSM 5614541173",
+   "key": "s:#5614541173:5614541173",
+   "connects": "street",
+   "length": 140,
+   "maxStep": 0.5,
+   "maxSlope": 0.77,
+   "floors": [
+    0,
+    -1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 14,
+    "target": "OSM 6237955643",
+    "buildingsNear80": 33
+   },
+   "issues": []
+  },
+  {
+   "line": "H",
+   "exit": "OSM 6237955643",
+   "key": "s:#6237955643:6237955643",
+   "connects": "street",
+   "length": 149,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 14,
+    "target": "OSM 5614541173",
+    "buildingsNear80": 14
+   },
+   "issues": []
+  },
+  {
+   "line": "H",
+   "exit": "OSM 6238290984",
+   "key": "s:#6238290984:6238290984",
+   "connects": "street",
+   "length": 91.1,
+   "maxStep": 0.5,
+   "maxSlope": 0,
+   "floors": [
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 487,
+    "buildings": 2697,
+    "house": "procedural",
+    "pathPoints": 7,
+    "target": "OSM 5614541172",
+    "buildingsNear80": 84
+   },
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 2193680261",
+   "key": "s:#2193680261:2193680261",
+   "connects": "street",
+   "length": 81.4,
+   "maxStep": 0.5,
+   "maxSlope": 0.62,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 2193680493",
+   "key": "s:#2193680493:2193680493",
+   "connects": "street",
+   "length": 118,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 2193681570",
+   "key": "s:#2193681570:2193681570",
+   "connects": "street",
+   "length": 116.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 2193683545",
+   "key": "s:#2193683545:2193683545",
+   "connects": "street",
+   "length": 118.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 4742747165",
+   "key": "s:#4742747165:4742747165",
+   "connects": "street",
+   "length": 65.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 5614541172",
+   "key": "s:#5614541172:5614541172",
+   "connects": "street",
+   "length": 146.1,
+   "maxStep": 0.5,
+   "maxSlope": 0.04,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 5614541173",
+   "key": "s:#5614541173:5614541173",
+   "connects": "street",
+   "length": 36.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.74,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 6237955643",
+   "key": "s:#6237955643:6237955643",
+   "connects": "street",
+   "length": 50,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "issues": []
+  },
+  {
+   "line": "C",
+   "exit": "OSM 6238290984",
+   "key": "s:#6238290984:6238290984",
+   "connects": "street",
+   "length": 194.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.04,
+   "floors": [
+    -1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 2193680261",
+   "key": "s:#2193680261:2193680261",
+   "connects": "street",
+   "length": 108.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 2193680493",
+   "key": "s:#2193680493:2193680493",
+   "connects": "street",
+   "length": 145.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 2193681570",
+   "key": "s:#2193681570:2193681570",
+   "connects": "street",
+   "length": 89,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 2193683545",
+   "key": "s:#2193683545:2193683545",
+   "connects": "street",
+   "length": 91.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 4742747165",
+   "key": "s:#4742747165:4742747165",
+   "connects": "street",
+   "length": 38,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 5614541172",
+   "key": "s:#5614541172:5614541172",
+   "connects": "street",
+   "length": 168.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.03,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 5614541173",
+   "key": "s:#5614541173:5614541173",
+   "connects": "street",
+   "length": 63.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 6237955643",
+   "key": "s:#6237955643:6237955643",
+   "connects": "street",
+   "length": 22.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 6238290984",
+   "key": "s:#6238290984:6238290984",
+   "connects": "street",
+   "length": 217.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.03,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  }
+ ]
+}
