@@ -23,7 +23,7 @@ test('west plaza ends are real simulator gates; E01/S01/E27 start here, M08 west
  }
  for(const c of ['E01','S01','E27'])assert.equal(entrance(c).site,westSite)
  // Starting from the Marunouchi platform still enters Subnade at the east gate (one branch per stair).
- assert.equal(entrance('M08').site.id,'subnade');assert.equal(sites.at(-1),westSite)
+ assert.equal(entrance('M08').site.id,'subnade');assert.equal(sites.find(s=>s.id==='shinjuku-west'),westSite)
  // Nothing here admits anyone: a walker inside the gates is never at a commerce entrance.
  assert(!atEntrance({paid:true,positionName:'unpaid-concourse',u:8.2,lateral:0}))
  assert(isSiteOpen(westSite,3*3600),'no passage hours asserted (unknown), never a closed default')
@@ -96,4 +96,37 @@ test('walking back up from a platform reached through a west-plaza JR gate retur
  assert.match(game,/\{commerce:e\.code,site:w\.site\.id,at:/)
  assert.match(game,/enterCommerce\(landing\.commerce,landing\.site\)/)
  assert.match(world,/entrance\(code,home&&home\.code===code\?home\.site:undefined\)/)
+})
+
+// p30: ChatGPT dot's Keio Mall exit 3 stair, Koshu-kaido sidewalk and the link on to the Busta 2F deck
+// (codex/tokyo-p14-shinjuku-current @ 0cf29b4), joined to this west plaza instead of a second plaza model.
+test('Keio Mall exit 3: the stair, the Koshu-kaido sidewalk and the Busta deck chain walk both ways from the west plaza',async()=>{
+ const {westSites,westLinks,westMallStair}=await import('../src/shinjuku-west/index.ts')
+ const {westGeometry:g}=await import('../src/shinjuku-west/geometry.ts')
+ const {publicChoices}=await import('../src/commerce/public-links.ts')
+ const {publicSites}=await import('../src/shinjuku-commerce/network.ts')
+ const [stair,street]=westSites
+ const go=(site,path)=>{const w=new CommerceWalk(site,{point:path[0],facing:0});walk(w,path.slice(1))}
+ for(const [site,path] of [[stair,g.stairs],[street,g.street]]){go(site,path);go(site,[...path].reverse())}
+ assert(stair.elevation(...g.stairs[1])>stair.elevation(...g.stairs[0]))
+ // The stair foot is on the plaza's own Keio Mall corridor, near the mall's street exits, not a jump across Shinjuku.
+ assert(canStand(westSite,...westMallStair))
+ assert(Math.hypot(westMallStair[0]-W.anchors['exit-keio-e'][0],westMallStair[1]-W.anchors['exit-keio-e'][1])<60)
+ const w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=W.spine[2];walk(w,[W.spine[3],[-31,250],westMallStair])
+ for(const l of westLinks){
+  for(const t of [l.from,l.to])assert(canStand(publicSites.find(s=>s.id===t.site),...t.at),l.id+' '+t.site)
+  assert(publicChoices(westLinks,l.from.site,...l.from.at).some(c=>c.target.site===l.to.site))
+  assert(publicChoices(westLinks,l.to.site,...l.to.at).some(c=>c.target.site===l.from.site))
+ }
+ assert.equal(westLinks[0].from.site,'shinjuku-west')
+ for(const site of westSites){assert.equal(site.ends.length,0);assert(site.points.every(p=>p.zh&&p.en&&p.ja))}
+ assert(westSite.points.some(p=>p.ja.includes('3番出入口')))
+})
+test('frame.ts: the TMG and atlas frames agree on the Shinjuku exits they share',async()=>{
+ const {tmgToWest}=await import('../src/shinjuku-west/frame.ts')
+ const O=[-4600,-1250]
+ for(const e of Object.values(atlas.exits).filter(e=>Math.abs(e.lon-139.7)<.006&&Math.abs(e.lat-35.69)<.006)){
+  const p=tmgToWest([(e.lon-139.7)*90486,(35.692-e.lat)*110956])
+  assert(Math.hypot(p[0]-(e.xy[0]-O[0]),p[1]-(e.xy[1]-O[1]))<.3,String(e.node))
+ }
 })

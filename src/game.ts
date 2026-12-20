@@ -155,6 +155,7 @@ export class Game {
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
     this.world.stepService(dt*this.rate)
+    this.world.tickPublicLift()
     this.world.render(t)
     this.inset.update(t,this.world,prefs.povMap)
     if(t-this.lastUiTime>40||dt===0){
@@ -347,7 +348,7 @@ export class Game {
     }
     if(this.stage!=='on')return
     if(k==='access-options'){this.openAccessOptions();return}
-    if(k==='ticket-machine'){this.clearInput();this.world.ticketBank?.open(this.game,()=>this.world.suspendPov());return}
+    if(k==='ticket-machine'){if(this.world.commerce)return;this.clearInput();this.world.ticketBank?.open(this.game,()=>this.world.suspendPov());return}
     if(k==='fare-adjust'){this.world.payExtraFare();return}
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
@@ -355,10 +356,13 @@ export class Game {
     if(world.commerce&&(k.startsWith('access-')||k.endsWith('-start'))){
       if(k==='access-link'){
         const w=world.commerce.walk,e=w.near
+        if(world.commerceLift)return
+        const key=this.game.querySelector<HTMLSelectElement>('[name=commerce-choice]')?.value??''
+        if(key&&key!=='station'){world.usePublicLink(key);return}
         if(e&&e!==w.origin){
           const line=this.net[e.line],i=line?.stops.findIndex(stop=>stop.code===e.code)
           if(i!==undefined&&i>=0){this.clearInput();this.host.restart('ride',stationRun(line,i,i===line.stops.length-1?-1:1),{commerce:e.code,site:w.site.id,at:world.clockNow})}
-        }else world.leaveCommerce()
+        }else if(e)world.leaveCommerce()
       }
       return
     }

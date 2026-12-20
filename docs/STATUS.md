@@ -415,3 +415,17 @@ Report format (one row per reproducible result):
 - 根據 JKE 實玩截圖（Skydive 測試）：大廳與轉乘通道是光禿的長廊、樓梯天花板交錯、上野閘門附近牆面穿插、秋葉原月台走進轉乘通道時面對牆，這些是示意大廳本身的問題，這輪未修，會隨真實大廳替換。
 - npm test 770/770、build 成功；**本環境沒有瀏覽器，未實玩**。
 - **待 QA：** 秋葉原日比谷線下車 → 出口，通道應沿真實路線轉彎、閘門在日比谷線秋葉原改札；JR 下車 → 中央改札；山手線轉乘選項顯示內回り／外回り；繁中介面轉乘說明不再有英文。
+
+### p30：把 ChatGPT dot 的新宿公共步道整合進 p29（branch `claude/p30-shinjuku-dot`，基於 `claude/p29-akihabara@e8af798afc5db5d6445603c2f09e0c52ab735987`）
+- 來源：dot 的 `codex/tokyo-p14-shinjuku-current@0cf29b4`（從舊 p14 `2f5b36f` 開出）。直接合併會在 6 個檔案衝突，而且它另做了一套西口地下廣場（`src/shinjuku-west/` 的 `shinjuku-west`），和 p15–p29 的西口廣場（`src/shinjuku-commerce/west.ts`，有 JR 西／中央西、丸ノ內西、大江戶、京王新線閘門端點，#8 與 p26 修正）同 id、同空間。所以不整支合併，只搬它獨有的部分：
+  - **Busta 新宿：** 2F 平台（接高島屋 2F JR 口那片，`extendTerrace`）、D 電梯 2F↔3F↔4F（每段 4 秒，搭乘中不能走）、3F 到達層、4F 出發層、2F→4F 上行直達手扶梯（單向）。不能搭巴士、不能買票。
+  - **伊勢丹 B3：** 從 Subnade（Metro Promenade）走到伊勢丹本館 B1 門口，雙向，不穿過店內。
+  - **京王 Mall 3 號出口 → 甲州街道人行道 → Busta 2F：** 樓梯與人行道照 dot 的 OSM 路線；樓梯下端接在我這邊西口廣場的京王 Mall 走廊上（新增地標「京王モール・3番出入口」）。dot 的座標是東京都 TMG 原點，西口廣場是 atlas 原點，`src/shinjuku-west/frame.ts` 用新宿 140 個出口同時有經緯度與 atlas 座標的點擬合換算（誤差約 3 cm），接點不是瞬移。
+  - **公共通道選擇：** 走到接點 1.65 m 內，面板出現「目的地（U）」下拉選單，F 前往；只限閘外（`walker.paid===false`）。
+  - **小地圖：** 在公共步道裡，小地圖改畫目前這一層的地板輪廓（含店鋪空洞）、地標、閘門，跟著玩家位置與朝向，換層（例如搭 D 電梯）就換圖；不畫指北。
+  - 面板文字改成日／英／繁三語（dot 的版本）；閘門附近仍顯示該閘門名稱（#8）。
+- **沒搬：** dot 自己的西口地下廣場（含 12/19 起的臨時改道通路、地下「北側捷徑封閉」）、Subnade↔西口的 Metro Promenade 和 JR 東西自由通路兩個接點（它們接在 dot 的廣場上；接到我的廣場會穿過 JR 西改札、丸ノ內西改札的閘門框，等之後重畫）。f73f423（`codex/tokyo-verified-station-access`）沒有合入。
+- npm test 785/785、build 成功。測試：搬入 dot 的 `commerce-pov-map`、`shinjuku-east-isetan`、`shinjuku-public-network`（接點數 10 → 8），`shinjuku-west` 新增 3 號出口鏈與座標換算測試；原有測試改成以 id 比對（高島屋 2F 現在是加了 Busta 平台的版本）。
+- **本環境沒有瀏覽器，未實玩。**
+- **待 QA：** JR 中央西改札（J17）或京王新線（S01）進西口廣場 → 京王 Mall → 3 號出口（U 選）→ 甲州街道人行道 → Busta 2F → D 電梯到 3F、4F → 回程；2F 直達手扶梯只能往上；丸ノ內線新宿（M08）進 Subnade → 伊勢丹 B3 → 回 Subnade；小地圖換層。
+- **需要決定：** dot 說 2026-12-19 起西口地下廣場北側捷徑封閉、改走臨時通路（東京都 SNP12 改道圖）。p30 的西口廣場仍整片可走。要照施工改道縮成臨時通路，需要 JKE 決定。

@@ -13,7 +13,7 @@ const along=(site,pts)=>{
 }
 for(const site of sites){
  test(site.id+': guide walk clears every fixture, plaque and gate frame',()=>{
-  const view=new CommerceView(site,site.ends[0])
+  const view=new CommerceView(site,site.ends[0]??{point:site.guide[0],facing:0}) // sites reached only by public links have no railway end
   const walks=site.id==='shinjuku-west'?[westPlaza.spine,...Object.values(westPlaza.paths)]:[site.guide]
   const found=walks.flatMap((pts,i)=>walkFindings(site.id,'guide '+i,{scene:view.scene,walk:along(site,pts)}))
   view.dispose()

@@ -1,9 +1,8 @@
-import {shinjukuSites} from '../shinjuku-commerce/sites.ts'
-import {westSite} from '../shinjuku-commerce/west.ts'
+import {publicSites} from '../shinjuku-commerce/network.ts'
 import {oazoFloor,oazoGuide} from './oazo-footprint.ts'
-export interface CommerceEnd{code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
-export interface Place{at:number[];ja:string;en:string;kind:'shop'|'junction'|'stairs'|'hall'}
-export interface CommerceSite{jstHours?:readonly [number,number];openAir?:boolean;decorate?:(scene:import('three').Scene)=>()=>void;id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
+export interface CommerceEnd{zh?:string;gateZh?:string;gateEn?:string;code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
+export interface Place{zh?:string;at:number[];ja:string;en:string;kind:'shop'|'junction'|'stairs'|'hall'}
+export interface CommerceSite{zh?:string;jstHours?:readonly [number,number];openAir?:boolean;decorate?:(scene:import('three').Scene)=>()=>void;id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
 export type CommerceLanding={commerce:string;site?:string;at:number}
 const pin=(at:number[],ja:string,en:string,kind:Place['kind']):Place=>({at,ja,en,kind})
 const portal=(code:string,line:string,name:string,en:string,gate:string,point:number[],facing:number):CommerceEnd=>({code,line,name,en,gate,point,facing})
@@ -32,7 +31,7 @@ const coredo:CommerceSite={id:'coredo',title:'コレド室町1',en:'COREDO Murom
  pin([0,-252],'室町テラス方面','For COREDO Muromachi Terrace','junction'),pin([0,-311],'JR新日本橋駅 →','JR Shin-Nihombashi','junction')],
  elevation:()=>0}
 // Order matters: entrance(code) returns the first site that lists the code (M08 → Subnade).
-export const sites:readonly CommerceSite[]=[oazo,coredo,...shinjukuSites,westSite]
+export const sites:readonly CommerceSite[]=[oazo,coredo,...publicSites]
 // `prefer` names the site the player last arrived from at this stop: walking back up from a
 // platform reached through the west plaza's JR gate returns there, not to Subnade (also listed
 // for JC05 / J17 / M08), which would move the player some 300 m across Shinjuku.

@@ -6,6 +6,7 @@ import {displayCode} from '../identity.ts'
 import {stationName,tr} from '../i18n.ts'
 import type {ComplexTrip} from '../station-access/complex-trip.ts'
 import type {ShibuyaTrip} from '../shibuya/trip.ts'
+import type {CommerceWalk} from '../commerce/walk.ts'
 import {complexPicture,concoursePicture,shibuyaPicture,type Layer,type Place,type Mark,type WalkPicture} from './walk-maps.ts'
 /** `short` is what the inset may print instead when the full name has no free spot (QA #7). */
 export type {Place,Mark,Layer}
@@ -24,6 +25,7 @@ export interface PositionSource{
   facilities?:{active?:Vertical;view?:{camera:PerspectiveCamera}}
   /** Guided trips (they render their own scenes; the world camera stays where the trip began). */
   complexTrip?:ComplexTrip;shibuya?:ShibuyaTrip
+  commerce?:{walk:CommerceWalk}
 }
 const zones:Record<string,readonly [string,string,string]>={
   platform:['ホーム','Platform','月台'],'platform-stairs':['ホーム階段','Platform stairs','月台樓梯'],
@@ -35,6 +37,7 @@ const zones:Record<string,readonly [string,string,string]>={
 export function project(p:Place,center:Place,k:number,w:number,h:number){return {x:w/2+(p.x-center.x)*k,y:h/2+(p.z-center.z)*k}}
 /** Use the active camera, not a train centric feed position. Especially important after alighting. */
 export function currentMap(s:PositionSource){
+  if(s.mode==='platform'&&s.commerce)return commerceMap(s.commerce.walk,s.course.line.color)
   const street=s.mode==='platform'?s.surface:undefined,w=s.mode==='platform'?s.walker:undefined
   const facility=s.mode==='platform'?s.facilities?.active:undefined
   const kanda=s.mode==='platform'?(s.kamata??s.kanda):undefined
@@ -121,4 +124,24 @@ function fromPicture(p:WalkPicture,color:string){
   const q=p.camera.quaternion,dx=-2*(q.x*q.z+q.w*q.y),dz=-(1-2*(q.x*q.x+q.y*q.y))
   return {center:p.center,angle:Math.atan2(dx,-dz),railAngle:undefined as number|undefined,span:p.span,path:p.path,marks:p.marks,layers:p.layers,
     key:p.key,caption:p.caption,geographic:true,color:p.color??color}
+}
+
+/** Free pedestrian movement, not a prescribed router. Give the mini-map the same
+ * polygons (including holes), position and forward axis as the active walk view.
+ * Site-local metres may be rotated and schematic, so these maps have no true north. */
+function commerceMap(w:CommerceWalk,color:string){
+  const site=w.site,center={x:w.x,z:w.z},at=w.place
+  const title=tr(site.title,site.en,site.zh??site.en)
+  const label=(p:CommerceWalk['place'])=>tr(p.ja,p.en,p.zh??p.en)
+  const gate=(e:CommerceWalk['origin'])=>tr(e.gate,e.gateEn??e.gate,e.gateZh??e.gateEn??e.gate)
+  const span=98
+  const layers:Layer[]=site.floor.flatMap(rings=>rings.filter(r=>r.length>=3).map((ring,i)=>({
+    kind:i===0?'corridor':'footway',closed:true,pts:ring.map(([x,z])=>({x,z}))
+  })))
+  // No guide path: it would imply a route that a free walker can take, potentially
+  // across a shop hole. The boundary outlines show the physical exclusions instead.
+  const marks:Mark[]=[...site.points.filter(p=>p.kind!=='hall').map(p=>({x:p.at[0],z:p.at[1],name:label(p)})),
+    ...site.ends.map(e=>({x:e.point[0],z:e.point[1],name:displayCode(e.code)+' '+gate(e),short:displayCode(e.code)}))]
+  return {center,angle:-w.look,railAngle:undefined as number|undefined,span,path:[] as Place[],marks,layers,
+    key:tr('歩行エリア模式図','Pedestrian layout','步行區示意圖'),caption:title+(at?' · '+label(at):''),geographic:false,color}
 }

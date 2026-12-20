@@ -1,5 +1,7 @@
 import type {CommerceSite,CommerceEnd,Place} from '../commerce/registry.ts'
 import {westPlaza as W} from './west-footprint.ts'
+import {westGeometry} from '../shinjuku-west/geometry.ts'
+import {tmgToWest} from '../shinjuku-west/frame.ts'
 // Shinjuku west underground: 西口地下広場, 京王モール and the 京王新線口 concourse.
 // SCHEMATIC: the outline joins anchors taken from the repo's OSM atlas (platform-end gates,
 // street exits) and rail.json; widths, the single B1 level and the corridor lines are not
@@ -26,6 +28,9 @@ export const westSite:CommerceSite&{zh:string}={id:'shinjuku-west',title:'新宿
   mark(a.odakyu,'小田急線 西口地下改札','Odakyu west underground gate · no playable Odakyu train','小田急線西口地下閘口（不可搭車）','hall'),
   mark(a.keio,'京王線 広場口改札（出場専用）','Keio plaza gate · exit only · no playable Keio train','京王線廣場口閘口（僅出站，不可搭車）','hall'),
   mark([-31,190],'京王モール','Keio Mall · public passage','京王 Mall 公共通道','shop'),
+  // Foot of the exit 3 stair up to Koshu-kaido (OSM way 687121728, TMG frame mapped by frame.ts); the stair, the
+  // sidewalk and the Busta 2F deck continue as public links (src/shinjuku-west/index.ts).
+  mark(tmgToWest(westGeometry.stairs[0]),'京王モール・3番出入口（甲州街道方面）','Keio Mall · Exit 3 stair to Koshu-kaido','京王 Mall・3 號出口（往甲州街道）','stairs'),
   // TMG records the Ace B1 shops, not an entrance: these mark where the Ace wings are, inside the plaza floor.
   mark(a['ace-s'],'小田急エース 南館 B1','Odakyu Ace · south wing B1 (TMG shop position)','小田急 Ace 南館 B1','shop'),
   mark(a['ace-n'],'小田急エース 北館 B1','Odakyu Ace · north wing B1 (TMG shop position)','小田急 Ace 北館 B1','shop'),

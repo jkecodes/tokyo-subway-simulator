@@ -19,7 +19,7 @@ export class CommerceWalk{
  // closer to the Keio plaza mark than to any mark of its own (issue #8).
  get place():Place{
   const end=this.near
-  if(end)return Object.assign({at:end.point,ja:end.gate,en:(end as {gateEn?:string}).gateEn??end.gate,kind:'hall' as const},'gateZh' in end?{zh:(end as {gateZh?:string}).gateZh}:{})
+  if(end)return {at:end.point,ja:end.gate,en:end.gateEn??end.gate,zh:end.gateZh,kind:'hall'}
   return this.site.points.reduce((a,b)=>this.dist(a.at)<this.dist(b.at)?a:b)
  }
  get elevation(){return this.site.elevation(this.x,this.z)}

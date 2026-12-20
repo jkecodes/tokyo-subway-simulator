@@ -10,7 +10,7 @@ const walk=(w,points)=>{for(const p of points){const len=w.dist(p);w.look=Math.a
 for(const [i,d] of Object.values(F).entries()){
  const s=shinjukuSites[i]
  test(s.id+' official gate/retail floor paths are independently walkable in both directions',()=>{
-  for(const e of s.ends){assert(rail[e.line].stops.some(st=>st.code===e.code&&e.name===st.name));assert(canStand(s,...e.point));assert.equal(entrance(e.code).site,s)}
+  for(const e of s.ends){assert(rail[e.line].stops.some(st=>st.code===e.code&&e.name===st.name));assert(canStand(s,...e.point));assert.equal(entrance(e.code).site.id,s.id)}
   for(const path of Object.values(d.paths))for(const pts of [path,[...path].reverse()]){
    const w=new CommerceWalk(s,s.ends[0]);[w.x,w.z]=pts[0];walk(w,pts);assert(canStand(s,w.x,w.z))
   }
