@@ -451,6 +451,6 @@ Report format (one row per reproducible result):
 
 ### 路寬用 OSM 標籤重估（branch `claude/p32-road-widths`，基於 `claude/p31-urban-exits@aa034bfb27ee4951485da49326a3f0b15e727a31`）
 - 實作 commit `407c88537fa552ed2ed177aa405bf0b4ed8f7bfc`。
-- **做了什麼：** `scripts/streets/station-urban.py` 的 `road_width` 依序採用：①`width`／`est_width` 標籤 → ②`lanes`×車線寬（道路構造令第 5 條：幹線 3.25 m、高速 3.5 m、其他 3.0 m）→ ③有 `sidewalk=separate` 或旁邊另畫 `footway=sidewalk` 時，等級表寬度每側減 2.0 m（道路構造令第 11 條歩道最小幅員），不低於一條車線 → ④等級表（原本的值）。出處與細節在 `public/data/urban/README.md`。同一條 OSM 路只決定一次寬度。重產 p28 的 552 格（以 p27 索引為基底，原 `dense.py` 的格不動；`build` 現在可重跑）。
+- **做了什麼：** `scripts/streets/station-urban.py` 的 `road_width` 依序採用：①`width`／`est_width` 標籤 → ②`lanes`×車線寬（道路構造令第 5 條：幹線 3.25 m、高速 3.5 m、其他 3.0 m）→ ③有 `sidewalk=separate` 或旁邊另畫 `footway=sidewalk` 時，等級表寬度每側減 2.0 m（道路構造令第 11 條歩道最小幅員），不低於一條車線 → ④等級表（原本的值）。出處與細節在 `public/data/urban/README.md`（p28 漏了這一段，本輪連同 p28 的建築規則一起補上）。同一條 OSM 路只決定一次寬度。重產 p28 的 552 格（以 p27 索引為基底，原 `dense.py` 的格不動；`build` 現在可重跑）。
 - **前後（用 `scripts/streets/measure-headhouse.sh`，測試檔的副本，不改測試）：** 出口點落在估計車道 121 → 83／2,011（6.0% → 4.1%，上限 5%）；沒有放得下的方向 81 → 81（寬度不影響這類，仍是真實建築擋住）；門道（doorway）115 → 115。`tests/exit-headhouse.test.mjs` 7/8 → 8/8；`npm test` 785/786 → 786/786；`npm run build` 成功，Worker 1,694,769 不變。`public/data/urban` 8,846,824 → 8,849,666 bytes（+2.8 KB）。
 - **沒做到／沒測到：** 沒重跑瀏覽器巡檢（只動道路寬度）；沒改 `src/`／測試／門檻；車線寬是用法規數字對應 OSM 等級，不是逐路實測；`lanes` 在雙向道路上是總車線數，單行道是單向車線數，兩者都直接乘；內嵌 `sidewalk=both` 不算分開的人行道；剩下 83 個出口點落在估計車道內的路寬仍多是等級表（這些路沒有寬度／車線標籤）。
