@@ -1,0 +1,108 @@
+{
+  "station": "高田馬場",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "新宿・渋谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.jreast.co.jp/estation/stations/938.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "池袋・上野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.jreast.co.jp/estation/stations/938.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "T-1",
+      "lines": [
+        "T"
+      ],
+      "direction": "中野方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.tokyometro.jp/station/takadanobaba/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "T-2",
+      "lines": [
+        "T"
+      ],
+      "direction": "西船橋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+        "https://www.tokyometro.jp/station/takadanobaba/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "3",
+      "face": "SS-A",
+      "lines": [],
+      "direction": "所沢・本川越方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/seibu/shinjuku/",
+        "https://www.seiburailway.jp/railway/station/takadanobaba/"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "4",
+      "face": "SS-A",
+      "lines": [],
+      "direction": "西武新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/seibu/shinjuku/",
+        "https://www.seiburailway.jp/railway/station/takadanobaba/"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無",
+    "西武鉄道": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+    "https://www.jreast.co.jp/estation/stations/938.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/tozai/",
+    "https://www.tokyometro.jp/station/takadanobaba/yardmap/index.html",
+    "https://www.haisenryakuzu.net/documents/pr/seibu/shinjuku/",
+    "https://www.seiburailway.jp/railway/station/takadanobaba/"
+  ],
+  "notes": [
+    "未核實方位與由北至南／西至東的實際排列，不以番線號碼代替。未對應基底布局資料或僅供非遊戲營運班別者 lines 留空。通過線／引上線除下列已核對者外查無，不表示確定不存在。"
+  ]
+}

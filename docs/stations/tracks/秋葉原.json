@@ -1,0 +1,182 @@
+{
+  "station": "秋葉原",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JK"
+      ],
+      "direction": "上野・大宮方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/41.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "J"
+      ],
+      "direction": "上野・池袋方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/41.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "J"
+      ],
+      "direction": "東京・品川方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/41.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JK"
+      ],
+      "direction": "東京・横浜方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/41.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "5",
+      "face": "JR-5",
+      "lines": [
+        "JB"
+      ],
+      "direction": "御茶ノ水・新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/41.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "6",
+      "face": "JR-6",
+      "lines": [
+        "JB"
+      ],
+      "direction": "船橋・千葉方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/41.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "H-1",
+      "lines": [
+        "H"
+      ],
+      "direction": "中目黒方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/akihabara/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "H-2",
+      "lines": [
+        "H"
+      ],
+      "direction": "北千住方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.tokyometro.jp/station/akihabara/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "首都圏新都市鉄道",
+      "number": "1",
+      "face": "TX-A",
+      "lines": [],
+      "direction": "つくば方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/tsukuba/",
+        "https://www.mir.co.jp/route_map/akihabara/"
+      ]
+    },
+    {
+      "operator": "首都圏新都市鉄道",
+      "number": "2",
+      "face": "TX-A",
+      "lines": [],
+      "direction": "つくば方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/tsukuba/",
+        "https://www.mir.co.jp/route_map/akihabara/"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "JR東日本",
+      "kind": "通過線",
+      "description": "上野東京ラインは秋葉原駅に旅客ホームを設けず通過。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+        "https://www.haisenryakuzu.net/documents/feature/2013/ueno_tokyo/1404/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "查無",
+    "東京地下鉄": "查無",
+    "首都圏新都市鉄道": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/yamanote/",
+    "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+    "https://www.jreast.co.jp/estation/stations/41.html",
+    "https://www.tokyometro.jp/station/akihabara/yardmap/index.html",
+    "https://www.haisenryakuzu.net/documents/pr/tsukuba/",
+    "https://www.mir.co.jp/route_map/akihabara/"
+  ],
+  "notes": [
+    "未核實方位與由北至南／西至東的實際排列，不以番線號碼代替。未對應基底布局資料或僅供非遊戲營運班別者 lines 留空。通過線／引上線除下列已核對者外查無，不表示確定不存在。"
+  ]
+}

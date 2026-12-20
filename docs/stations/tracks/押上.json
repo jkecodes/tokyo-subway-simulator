@@ -1,0 +1,154 @@
+{
+  "station": "押上",
+  "tracks": [
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "Z-A",
+      "lines": [
+        "Z"
+      ],
+      "direction": "渋谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/oshiage/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "Z-A",
+      "lines": [
+        "Z"
+      ],
+      "direction": "渋谷方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/oshiage/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "3",
+      "face": "Z-B",
+      "lines": [
+        "Z"
+      ],
+      "direction": "渋谷方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/oshiage/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "4",
+      "face": "Z-B",
+      "lines": [
+        "Z"
+      ],
+      "direction": "曳舟・北千住方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/oshiage/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "京成電鉄",
+      "number": "1",
+      "face": "KS-A",
+      "lines": [
+        "A"
+      ],
+      "direction": "浅草・西馬込方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keisei/oshiage/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/oshiage.html",
+        "https://www.keisei.co.jp/keisei/tetudou/accessj/oshiage.php"
+      ]
+    },
+    {
+      "operator": "京成電鉄",
+      "number": "2",
+      "face": "KS-A",
+      "lines": [
+        "A"
+      ],
+      "direction": "浅草・西馬込方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keisei/oshiage/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/oshiage.html",
+        "https://www.keisei.co.jp/keisei/tetudou/accessj/oshiage.php"
+      ]
+    },
+    {
+      "operator": "京成電鉄",
+      "number": "3",
+      "face": "KS-B",
+      "lines": [
+        "A"
+      ],
+      "direction": "青砥・成田空港方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keisei/oshiage/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/oshiage.html",
+        "https://www.keisei.co.jp/keisei/tetudou/accessj/oshiage.php"
+      ]
+    },
+    {
+      "operator": "京成電鉄",
+      "number": "4",
+      "face": "KS-B",
+      "lines": [
+        "A"
+      ],
+      "direction": "青砥・成田空港方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/pr/keisei/oshiage/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/oshiage.html",
+        "https://www.keisei.co.jp/keisei/tetudou/accessj/oshiage.php"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "東京地下鉄",
+      "kind": "引上線",
+      "description": "半蔵門線折返し用設備。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "東京地下鉄": "查無",
+    "京成電鉄": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+    "https://www.tokyometro.jp/station/oshiage/yardmap/index.html",
+    "https://www.haisenryakuzu.net/documents/pr/keisei/oshiage/",
+    "https://www.kotsu.metro.tokyo.jp/subway/stations/oshiage.html",
+    "https://www.keisei.co.jp/keisei/tetudou/accessj/oshiage.php"
+  ],
+  "notes": [
+    "未核實方位與由北至南／西至東的實際排列，不以番線號碼代替。未對應基底布局資料或僅供非遊戲營運班別者 lines 留空。通過線／引上線除下列已核對者外查無，不表示確定不存在。",
+    "京成與都營共同使用京成管轄側，不重複建立相同軌道；半藏門線與東武直通月台分開，遊戲未對應東武代碼。"
+  ]
+}

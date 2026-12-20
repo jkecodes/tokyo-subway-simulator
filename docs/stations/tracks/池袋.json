@@ -1,0 +1,418 @@
+{
+  "station": "池袋",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JA"
+      ],
+      "direction": "新宿方面",
+      "use": "一般",
+      "order": 8,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/108.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "JS"
+      ],
+      "direction": "新宿方面",
+      "use": "一般",
+      "order": 7,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/108.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "JS"
+      ],
+      "direction": "大宮方面",
+      "use": "一般",
+      "order": 6,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/108.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JA"
+      ],
+      "direction": "大宮方面",
+      "use": "一般",
+      "order": 5,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/108.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "5",
+      "face": "JR-C",
+      "lines": [
+        "J"
+      ],
+      "direction": "新宿方面",
+      "use": "一般",
+      "order": 4,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/108.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "6",
+      "face": "JR-C",
+      "lines": [
+        "J"
+      ],
+      "direction": "新宿方面",
+      "use": "一般",
+      "order": 3,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/108.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "7",
+      "face": "JR-D",
+      "lines": [
+        "J"
+      ],
+      "direction": "上野方面",
+      "use": "一般",
+      "order": 2,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/108.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "8",
+      "face": "JR-D",
+      "lines": [
+        "J"
+      ],
+      "direction": "上野方面",
+      "use": "一般",
+      "order": 1,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+        "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+        "https://www.jreast.co.jp/estation/stations/108.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "M-A",
+      "lines": [
+        "M"
+      ],
+      "direction": "新宿・荻窪方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/ikebukuro/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "M-A",
+      "lines": [
+        "M"
+      ],
+      "direction": "新宿・荻窪方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/ikebukuro/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "3",
+      "face": "Y-A",
+      "lines": [
+        "Y"
+      ],
+      "direction": "新木場方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/ikebukuro/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "4",
+      "face": "Y-A",
+      "lines": [
+        "Y"
+      ],
+      "direction": "和光市方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/ikebukuro/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "5",
+      "face": "F-A",
+      "lines": [
+        "F"
+      ],
+      "direction": "渋谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/ikebukuro/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "6",
+      "face": "F-A",
+      "lines": [
+        "F"
+      ],
+      "direction": "和光市方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+        "https://www.tokyometro.jp/station/ikebukuro/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "1",
+      "face": "查無",
+      "lines": [],
+      "direction": "川越方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.tobu.co.jp/railway/guide/station/info/7105.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "2",
+      "face": "查無",
+      "lines": [],
+      "direction": "川越方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.tobu.co.jp/railway/guide/station/info/7105.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "3",
+      "face": "查無",
+      "lines": [],
+      "direction": "川越方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.tobu.co.jp/railway/guide/station/info/7105.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "4",
+      "face": "查無",
+      "lines": [],
+      "direction": "川越方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.tobu.co.jp/railway/guide/station/info/7105.html"
+      ]
+    },
+    {
+      "operator": "東武鉄道",
+      "number": "5",
+      "face": "查無",
+      "lines": [],
+      "direction": "川越方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.tobu.co.jp/railway/guide/station/info/7105.html"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "1",
+      "face": "查無",
+      "lines": [],
+      "direction": "降車専用",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.seiburailway.jp/railway/station/ikebukuro/",
+        "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "2",
+      "face": "查無",
+      "lines": [],
+      "direction": "飯能方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.seiburailway.jp/railway/station/ikebukuro/",
+        "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "3",
+      "face": "查無",
+      "lines": [],
+      "direction": "飯能方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.seiburailway.jp/railway/station/ikebukuro/",
+        "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "4",
+      "face": "查無",
+      "lines": [],
+      "direction": "降車専用",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.seiburailway.jp/railway/station/ikebukuro/",
+        "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "5",
+      "face": "查無",
+      "lines": [],
+      "direction": "飯能方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.seiburailway.jp/railway/station/ikebukuro/",
+        "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "6",
+      "face": "查無",
+      "lines": [],
+      "direction": "降車専用",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.seiburailway.jp/railway/station/ikebukuro/",
+        "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "7",
+      "face": "查無",
+      "lines": [],
+      "direction": "飯能方面",
+      "use": "折返",
+      "order": "查無",
+      "sources": [
+        "https://www.seiburailway.jp/railway/station/ikebukuro/",
+        "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/"
+      ]
+    },
+    {
+      "operator": "西武鉄道",
+      "number": "特急ホーム",
+      "face": "查無",
+      "lines": [],
+      "direction": "西武秩父方面",
+      "use": "特急專用",
+      "order": "查無",
+      "sources": [
+        "https://www.seiburailway.jp/railway/station/ikebukuro/",
+        "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "東京地下鉄",
+      "kind": "引上線",
+      "description": "有楽町線の新木場方に折返し用引上線。方向別番線と区別。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "西→東",
+    "東京地下鉄": "查無",
+    "東武鉄道": "查無",
+    "西武鉄道": "查無"
+  },
+  "checkedSources": [
+    "https://www.ecomo-rakuraku.jp/en/station/Ikebukuro/",
+    "https://www.haisenryakuzu.net/documents/jr/east/saikyo/",
+    "https://www.haisenryakuzu.net/documents/jr/east/shonan-shinjuku/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/yurakucho/",
+    "https://www.jreast.co.jp/estation/stations/108.html",
+    "https://www.seiburailway.jp/railway/station/ikebukuro/",
+    "https://www.tobu.co.jp/railway/guide/station/info/7105.html",
+    "https://www.tokyometro.jp/station/ikebukuro/yardmap/index_print.html"
+  ],
+  "notes": [
+    "空の lines は、この版の layouts CSV で当駅・当該系統の対応を確認できなかった記録。番線と島の対応、方向、方位順の資料が不十分な項目は「查無」。複数高さをまたぐ一意な方位順は推定しない。",
+    "丸ノ内線・有楽町線・副都心線の番線分布を別ホーム識別子で保持。",
+    "JR東側から番線順に1→8となるため、西→東の order は8番線から1番線。西武の降車面も現場表示番号を保持し、線路本数と同一視しない。"
+  ]
+}

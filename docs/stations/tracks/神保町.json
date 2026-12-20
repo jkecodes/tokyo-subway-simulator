@@ -1,0 +1,111 @@
+{
+  "station": "神保町",
+  "tracks": [
+    {
+      "operator": "東京都交通局",
+      "number": "1",
+      "face": "S1",
+      "lines": [
+        "S"
+      ],
+      "direction": "新宿方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/jimbocho.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "2",
+      "face": "S2",
+      "lines": [
+        "S"
+      ],
+      "direction": "本八幡方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/jimbocho.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "3",
+      "face": "I",
+      "lines": [
+        "I"
+      ],
+      "direction": "目黒方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/jimbocho.html"
+      ]
+    },
+    {
+      "operator": "東京都交通局",
+      "number": "4",
+      "face": "I",
+      "lines": [
+        "I"
+      ],
+      "direction": "西高島平方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyotoei/",
+        "https://www.kotsu.metro.tokyo.jp/subway/stations/jimbocho.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "5",
+      "face": "Z",
+      "lines": [
+        "Z"
+      ],
+      "direction": "渋谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/jimbocho/yardmap/index_print.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "6",
+      "face": "Z",
+      "lines": [
+        "Z"
+      ],
+      "direction": "押上方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/jimbocho/yardmap/index_print.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [],
+  "orderBasis": {
+    "東京都交通局": "查無",
+    "東京地下鉄": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/metro/tokyotoei/shinjuku/",
+    "https://www.kotsu.metro.tokyo.jp/subway/stations/jimbocho.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyotoei/",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+    "https://www.tokyometro.jp/station/jimbocho/yardmap/index_print.html"
+  ],
+  "notes": [
+    "同一 face 是資料內部代號，不是現場編號。未確證跨樓層、異軸或總體北南／西東順序，order 為「查無」，陣列順序不能用於建模。",
+    "通過線／引上線：查無可單列線路；已查 checkedSources，空陣列不代表現地確定不存在。"
+  ]
+}

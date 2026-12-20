@@ -1,0 +1,118 @@
+{
+  "station": "錦糸町",
+  "tracks": [
+    {
+      "operator": "JR東日本",
+      "number": "1",
+      "face": "JR-A",
+      "lines": [
+        "JB"
+      ],
+      "direction": "御茶ノ水・新宿方面",
+      "use": "一般",
+      "order": 4,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/609.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "2",
+      "face": "JR-A",
+      "lines": [
+        "JB"
+      ],
+      "direction": "船橋・千葉方面",
+      "use": "一般",
+      "order": 3,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/609.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "3",
+      "face": "JR-B",
+      "lines": [
+        "JF"
+      ],
+      "direction": "東京・横浜方面",
+      "use": "一般",
+      "order": 2,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/609.html"
+      ]
+    },
+    {
+      "operator": "JR東日本",
+      "number": "4",
+      "face": "JR-B",
+      "lines": [
+        "JF"
+      ],
+      "direction": "船橋・千葉方面",
+      "use": "一般",
+      "order": 1,
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+        "https://www.jreast.co.jp/estation/stations/609.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "1",
+      "face": "Z-A",
+      "lines": [
+        "Z"
+      ],
+      "direction": "渋谷方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/kinshicho/yardmap/index.html"
+      ]
+    },
+    {
+      "operator": "東京地下鉄",
+      "number": "2",
+      "face": "Z-A",
+      "lines": [
+        "Z"
+      ],
+      "direction": "押上方面",
+      "use": "一般",
+      "order": "查無",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+        "https://www.tokyometro.jp/station/kinshicho/yardmap/index.html"
+      ]
+    }
+  ],
+  "nonStoppingTracks": [
+    {
+      "operator": "JR東日本",
+      "kind": "留置線",
+      "description": "快速線月台北側另有電車留置線；不列作旅客番線。",
+      "sources": [
+        "https://www.haisenryakuzu.net/documents/jr/east/sobu/"
+      ]
+    }
+  ],
+  "orderBasis": {
+    "JR東日本": "北→南",
+    "東京地下鉄": "查無"
+  },
+  "checkedSources": [
+    "https://www.haisenryakuzu.net/documents/jr/east/sobu/",
+    "https://www.jreast.co.jp/estation/stations/609.html",
+    "https://www.haisenryakuzu.net/documents/metro/tokyometro/hanzomon/",
+    "https://www.tokyometro.jp/station/kinshicho/yardmap/index.html"
+  ],
+  "notes": [
+    "未核實方位與由北至南／西至東的實際排列，不以番線號碼代替。未對應基底布局資料或僅供非遊戲營運班別者 lines 留空。通過線／引上線除下列已核對者外查無，不表示確定不存在。"
+  ]
+}
