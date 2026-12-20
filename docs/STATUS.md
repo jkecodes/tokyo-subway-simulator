@@ -488,3 +488,14 @@ Report format (one row per reproducible result):
 - **做了什麼：** `scripts/streets/station-shops.py` 用 Overpass（ODbL）抓 p27 三十站「每個真實出口 250 m 內，或在站內（railway=station／building=train_station 區域、indoor 標籤、出口 150 m 內 level<0）」的 shop=* 與 amenity=cafe／restaurant／fast_food／bank／atm／pharmacy，不收自動販賣機、辦公室、vacant、沒名字又沒種類的。輸出 `public/data/shops/<站名>.json`＋`index.json`＋`README.md`（欄位與規則、ODbL 出處、Overpass 時間）。座標與 `public/data/urban` 同一套（`station-urban.py` 的 `to_xy`）；輪廓給中心點＋最近街道邊緣點 `front`。
 - **數字：** 9,713 筆（9,349 個不重複 OSM 物件；兩站範圍重疊的店會在兩個檔都出現），站內 629，有名字 9492，檔案 1,846,261 bytes（約 1.8 MB）。各站明細在 `public/data/shops/README.md`。
 - **沒做到／沒測到：** 沒接進遊戲、沒改 `src/`／測試；沒有 logo／圖片；站區輪廓若超出出口 400 m 的查詢範圍會被截掉；`front` 只給輪廓（way／relation），點狀店家沒有；`level` 缺的店無法判斷是不是在站內；已歇業但 OSM 還留著的店無法排除；沒有人工抽查店名正確性。
+
+### p37：店家資料、東京／品川自由通道接進 p35（branch `claude/p37-shops`，基於 `claude/p35-tracks@82ae9d7bc522615eb6c7380d75f5bc9a5a773370`，合入 `claude/p33-shops@2609812a0df15e4202b9bec328b1a23ac10e62dc`、`codex/tokyo-shinagawa-unpaid-corridors@6c0a20ca6e561cd39bba96b15eeaf11877cc47be`）
+- **店家（Claude Code p33-shops）：** 30 站 9,713 筆（OSM ODbL，`public/data/shops/`），座標和出口、街區資料同一座標系（已用新宿全部店家的位置確認）。p33-shopfronts 的畫法照這份資料畫，另外加了幾條規則：
+  - 同一面牆上的店面不重疊，排不下的往旁邊挪，挪不下就不畫。
+  - 店點離牆超過 12 m 又沒有面街點的（大型商場內部走道的店）不畫在外牆上。
+  - 每個出口畫離出口最近的 48 家（每家一張店名貼圖），範圍 180 m 內。
+  - 沒有店名的 182 家不畫。
+  - Claude Code 問「level < 0 且離出口 150 m 內算站內」要不要改：先照它的設定，實玩看站內店面位置合不合理再調。
+- **東京／品川自由通道（dot）：** 東京站 1F 北自由通道（丸の内北口 ↔ 八重洲北口）、品川站 2F 東西自由通道（高輪 ↔ 港南），只能從閘外進入，沒有新增進閘捷徑。dot 的瀏覽器在選站時崩潰，沒實走到。
+- npm test 804/805（剩 p31 那 1 個車道衝突紅燈，等 Claude Code p32 路寬）、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **待 QA：** 新宿、渋谷、池袋走出任一出口，一樓有店面與店名、雨遮不擋路、同一面牆不重疊；站內通道牆上的店不擋路；東京站北自由通道、品川東西自由通道兩頭來回走。

@@ -1,6 +1,6 @@
 import {stationMesh} from '../scene/station-models.ts'
 import * as T from 'three'
-import {drawFronts,streetFront,type Shop} from './shopfronts.ts'
+import {drawFronts,streetFront,type Shop,type WallUse} from './shopfronts.ts'
 import {finishMetres,finishTexture,worldUV,type PassageFinish} from '../scene/passage-finishes.ts'
 import type {XY,Way,Footprint} from '../shibuya/footways.ts'
 import {terrainGrid,wellContains,WELL_DEPTH,type Ground,type Headhouse} from './exit-street.ts'
@@ -235,7 +235,11 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
   })
   // Real shops: ground-floor fronts on the walls of the mapped buildings they are in (shopfronts.ts).
   if(input.shops?.length&&input.buildings.length){
-    const fronts=input.shops.filter(q=>inGrid(q.x,q.z)).map(q=>streetFront(q,input.buildings,ground)).filter(f=>!!f)
+    // Nearest the walk first; at most 48 fronts (each has its own name texture), never two on one wall span.
+    const [px,pz]=input.path[0],used:WallUse=new Map()
+    const near=input.shops.filter(q=>inGrid(q.x,q.z)&&Math.hypot(q.x-px,q.z-pz)<180).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))
+    const fronts:NonNullable<ReturnType<typeof streetFront>>[]=[]
+    for(const q of near){if(fronts.length>=48)break;const f=streetFront(q,input.buildings,ground,used);if(f)fronts.push(f)}
     disposables.push(...drawFronts(target,fronts,{fog,skip:b=>!!opts.skip?.({...b,slot:'frame'})}))
   }
   const houses=input.houses.map(h=>addHouse(target,h,ground,mats,{where:opts.where,skip:opts.skip},disposables))

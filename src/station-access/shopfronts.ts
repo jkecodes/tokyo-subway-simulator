@@ -13,7 +13,7 @@ import {plainBack} from '../scene/sign-back.ts'
 type XY=[number,number]
 export type ShopCategory='convenience'|'food'|'cafe'|'retail'|'service'|'bank'|'other'
 export interface Shop{
-  osm:string;name:string;'name:en'?:string;brand?:string;kind:string;category:ShopCategory
+  osm:string;name?:string;'name:en'?:string;brand?:string;kind:string;category:ShopCategory
   x:number;z:number;level:number|null;inStation:boolean;front?:{x:number;z:number};opening_hours?:string
 }
 export interface ShopFile{station:string;shops:Shop[]}
@@ -48,14 +48,29 @@ function wallOf(shop:Shop,buildings:readonly Footprint[]){
   if(inside([mx+nx*.3,mz+nz*.3],r)){nx=-nx;nz=-nz}
   // Along the edge, centred on the foot of the shop point, kept inside the edge.
   const s=Math.max(0,Math.min(l,(q[0]-a[0])*ex+(q[1]-a[1])*ez))
-  return {a,ex,ez,nx,nz,l,s}
+  return {a,ex,ez,nx,nz,l,s,k,host,depth:edgeDistance(p,a,b)}
 }
 
 /** Street shopfront boxes on the building wall (ground floor). `ground` gives the terrain height. */
-export function streetFront(shop:Shop,buildings:readonly Footprint[],ground:(x:number,z:number)=>number):Front|undefined{
-  if(shop.inStation||(shop.level!==null&&shop.level!==0))return
+/** Wall spans already taken by a front, per building outline and edge (fronts never overlap). */
+export type WallUse=Map<Footprint,Map<number,[number,number][]>>
+export function streetFront(shop:Shop,buildings:readonly Footprint[],ground:(x:number,z:number)=>number,used?:WallUse):Front|undefined{
+  // Named shops only (the sign is the shop's own name); 182 of the 9,713 surveyed have none.
+  if(!shop.name||shop.inStation||(shop.level!==null&&shop.level!==undefined&&shop.level!==0))return
   const w=wallOf(shop,buildings);if(!w)return
-  const width=Math.min(5.4,w.l-.4),c=Math.max(width/2+.2,Math.min(w.l-width/2-.2,w.s))
+  // A tenant deep inside a large building (a mall's inner aisle) has no street front of its own.
+  if(!shop.front&&w.depth>12)return
+  const width=Math.min(5.4,w.l-.4)
+  let c=Math.max(width/2+.2,Math.min(w.l-width/2-.2,w.s))
+  if(used){
+    const edges=used.get(w.host)??new Map<number,[number,number][]>(),taken=edges.get(w.k)??[]
+    const free=(m:number)=>m-width/2>=.2&&m+width/2<=w.l-.2&&taken.every(([a,b])=>m+width/2+.3<=a||m-width/2-.3>=b)
+    // Nearest free place along the same wall, else no front.
+    let at:number|undefined
+    for(let step=0;step<=w.l;step+=.5){if(free(c+step)){at=c+step;break}if(free(c-step)){at=c-step;break}}
+    if(at===undefined)return
+    c=at;taken.push([c-width/2,c+width/2]);edges.set(w.k,taken);used.set(w.host,edges)
+  }
   const at=(along:number,out:number):XY=>[w.a[0]+w.ex*(c+along)+w.nx*out,w.a[1]+w.ez*(c+along)+w.nz*out]
   const yaw=Math.atan2(w.nx,w.nz),[cx,cz]=at(0,0),y0=ground(cx,cz),col=categoryColour[shop.category]
   const boxes:Box[]=[]
@@ -72,7 +87,7 @@ export function streetFront(shop:Shop,buildings:readonly Footprint[],ground:(x:n
 /** Concourse shopfront on the corridor wall nearest the shop, when a level corridor segment passes
  * within `reach` metres. `segments` are the walk's level runs (plan a→b at height y, corridor width). */
 export function concourseFront(shop:Shop,segments:readonly {a:{x:number;y:number;z:number};b:{x:number;y:number;z:number};width:number}[],reach=12):Front|undefined{
-  if(!shop.inStation)return
+  if(!shop.name||!shop.inStation)return
   let best:{seg:typeof segments[number];u:number;side:number;d:number}|undefined
   for(const seg of segments){
     const dx=seg.b.x-seg.a.x,dz=seg.b.z-seg.a.z,l=Math.hypot(dx,dz);if(l<5)continue
@@ -117,7 +132,7 @@ export function drawFronts(target:T.Object3D,fronts:readonly Front[],opts:{fog?:
     const c=document.createElement('canvas');c.width=512;c.height=96;const p=c.getContext('2d') as CanvasRenderingContext2D|null
     if(!p)continue
     p.fillStyle='#'+new T.Color(categoryColour[f.shop.category]).getHexString();p.fillRect(0,0,512,96)
-    p.fillStyle='#fff';p.font='bold 54px "Noto Sans JP Variable", sans-serif';p.textBaseline='middle';p.fillText(f.shop.name,20,50,472)
+    p.fillStyle='#fff';p.font='bold 54px "Noto Sans JP Variable", sans-serif';p.textBaseline='middle';p.fillText(f.shop.name??'',20,50,472)
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace
     const m=plainBack(new T.MeshBasicMaterial({map:t,side:T.DoubleSide,fog:opts.fog??true})),g=new T.PlaneGeometry(f.sign.w,f.sign.h)
     m.name='shop-sign';disposables.push(t,m,g)

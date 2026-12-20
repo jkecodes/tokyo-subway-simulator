@@ -47,3 +47,23 @@ test('the exit street draws the shops of its input on the mapped buildings',asyn
  assert.ok(names.includes('shopfronts'));assert.ok(names.some(n=>n.startsWith('shop-sign:')))
  d.forEach(x=>x.dispose());mats.dispose()
 })
+test('several shops on one wall get separate spans; a tenant deep inside a large building gets none',()=>{
+ const wide={height:20,ring:[[0,0],[30,0],[30,-40],[0,-40]]},used=new Map()
+ const fronts=[0,1,2,3,4,5,6].map(i=>streetFront(shop({osm:'n'+i,x:15,z:-1}),[wide],flat,used)).filter(Boolean)
+ assert.ok(fronts.length>=4&&fronts.length<=6,`${fronts.length} fronts on a 30 m wall`)
+ const spans=fronts.map(f=>f.boxes[0].x).sort((a,b)=>a-b)
+ for(let i=1;i<spans.length;i++)assert.ok(spans[i]-spans[i-1]>=5,'no overlap: '+spans)
+ assert.equal(streetFront(shop({osm:'deep',x:15,z:-25}),[wide],flat,new Map()),undefined,'mall inner aisle')
+})
+test('the shop data files load in the shape the game reads (public/data/shops)',async()=>{
+ const {readFileSync}=await import('node:fs')
+ const d=JSON.parse(readFileSync(new URL('../public/data/shops/新宿.json',import.meta.url),'utf8'))
+ assert.ok(Array.isArray(d.shops)&&d.shops.length>500)
+ for(const s of d.shops.slice(0,200)){assert.ok((s.name===undefined||typeof s.name==='string')&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&typeof s.inStation==='boolean');assert.ok(s.category in categoryColour)}
+ // Same world frame as the exits: Shinjuku's shops lie around the station (atlas metres, about x −4600, z −1250).
+ const mx=d.shops.reduce((a,s)=>a+s.x,0)/d.shops.length,mz=d.shops.reduce((a,s)=>a+s.z,0)/d.shops.length
+ assert.ok(Math.abs(mx+4600)<500&&Math.abs(mz+1250)<500,`${mx},${mz}`)
+})
+test('unnamed shops get no front (no sign to show)',()=>{
+ assert.equal(streetFront(shop({name:undefined,front:{x:5,z:3}}),[building],flat),undefined)
+})
