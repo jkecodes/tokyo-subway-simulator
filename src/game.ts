@@ -3,13 +3,14 @@ import {ends,type AzabudaiLanding} from './azabudai/walk.ts'
 import {endpoints,type ToranomonLanding} from './toranomon/walk.ts'
 import {services as kamataServices,type Face as KamataFace,type Landing as KamataLanding} from './kamata/walk.ts'
 import {virtualWallet} from './fares/adapter.ts'
+import type {CommerceLanding} from './commerce/registry.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import type {ShibuyaFace} from './shibuya/plan.ts'
 import {parseTarget} from './shibuya/panel.ts'
 export type ShibuyaLanding={shibuya:ShibuyaFace;at:number}
 /** Arrival on another line's platform after a generic complex transfer (station-access/complex.ts). */
 export type ComplexLanding={complex:string;at:number}
-export type Landing={portal:StreetEnd;at:number}|KandaLanding|ShibuyaLanding|ComplexLanding|AzabudaiLanding|ToranomonLanding|KamataLanding
+export type Landing={portal:StreetEnd;at:number}|KandaLanding|ShibuyaLanding|ComplexLanding|AzabudaiLanding|ToranomonLanding|KamataLanding|CommerceLanding
 import {parseComplexTarget} from './station-access/complex-trip.ts'
 import {COMPLEX_RADIUS} from './station-access/complex-plan.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
@@ -107,7 +108,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):'complex' in landing?this.world.enterComplex(landing.complex):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('commerce' in landing?this.world.enterCommerce(landing.commerce):'azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):'complex' in landing?this.world.enterComplex(landing.complex):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -350,6 +351,17 @@ export class Game {
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
     const world=this.world,kanda=world.kanda
+    if(world.commerce&&k.startsWith('access-')){
+      if(k==='access-link'){
+        const w=world.commerce.walk,e=w.near
+        if(e&&e!==w.origin){
+          const line=this.net[e.line],i=line?.stops.findIndex(stop=>stop.code===e.code)
+          if(i!==undefined&&i>=0){this.clearInput();this.host.restart('ride',stationRun(line,i,i===line.stops.length-1?-1:1),{commerce:e.code,at:world.clockNow})}
+        }else world.leaveCommerce()
+      }
+      return
+    }
+    if(k==='access-link'&&world.beginCommerce())return
     if(world.azabudai&&k.startsWith('access-')){
       if(k==='access-link'){
         const walk=world.azabudai.walk
