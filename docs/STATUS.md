@@ -400,3 +400,11 @@ Report format (one row per reproducible result):
 - **結果：** 走不出去／被瞬移／卡住／浮空埋地（無地形）= 0；地面是空地 431（除五反田、品川、押上、目黒、錦糸町外，所有站的街道只有底圖或完全沒資料：横浜、大宮、立川連道路都沒有，是 `public/data/urban` 覆蓋缺口）；出口無建物 18；過陡樓梯 36；出口離大廳 >400 m（疑似位置不符）748。
 - **平面資料：** `scripts/stations/concourse-sources.py`（OSM Overpass＋國土交通省歩行空間ネットワークデータ＋TMG 新宿；快取不入庫）。30 站裡 29 站有可存的資料（OSM 室內／站體輪廓或 MLIT 步行網路衍生多邊形），目黒只有 OSM 少量室內路，沒有多邊形；存成 `docs/stations/concourse/<站名>.json`（`west-footprint.ts` 格式＋`floorMeta`／`origin`／`attribution`），**沒接進遊戲**。總表與授權見 `docs/stations/concourse-data.md`。營運商站內圖有著作權，沒存。
 - **沒做到／沒測到：** 逐鍵爬月台樓梯、刷閘門（直接建立大廳旅程）；穿牆（通用大廳資料裡沒有牆，偵測不到）；出口編號與真實站的逐一對照；渋谷的手作步行；MLIT 多邊形是中心線依寬度級距加寬的估計，不是真實輪廓；OSM `indoor=room` 多半是店鋪，不是大廳。
+
+### 出口地面補建築與街道（branch `claude/p28-urban`，基於 `claude/p27-concourse-data@fb395258696fe0eeb986f9b90b8307ecfda38fb7`）
+- 實作 commit：見本段最後一行的 SHA。
+- **做了什麼：** `scripts/streets/station-urban.py`（Overpass API，ODbL）抓 p27 三十站「每個真實出口 400 m 內」的 OSM 建築輪廓（高度 = `height`，否則 `building:levels`×3.1 m，否則 0＝渲染備援）與街道／步道，用 `dense.py` 同一格式（256 m 格、8×8 一包、gzip JSON、公寸、封閉環）補進 `public/data/urban`；已存在的格不動。新增 552 格（75,015 棟、40,185 段路），改 10 個舊包、新增 32 個包。出處與規則寫在 `public/data/urban/README.md`，`index.json` 加 `stationExtension`（含 Overpass 基準時間）。
+- **大小：** `public/data/urban` 6,373,247 → 8,878,202 bytes（+2.5 MB）；各站：`docs/stations/urban-extension.csv`／`urban-extension.md`。Worker 大小不變（1,694,769）。
+- **巡檢重跑（p27 腳本，同樣 2,626 趟）：** 地面是空地 431 → 0；所有有大廳的站出口街道都載到 `urban` 資料（原本 21 站只有底圖、横浜／大宮／立川完全沒有）。每站一張出口地面 webp：`docs/stations/urban-extension/<站名>.webp`（29 張，渋谷是手作步行沒拍）。前後比較：`docs/stations/concourse-audit/p28/`。
+- **副作用（需要決定）：** `no-headhouse` 18 → 175（其中 71 是遊戲本來的設計：入口在大型建築牆上，樓梯在建築內；104 是真實建築讓程序式出口小屋每個方向都放不下）；`steep` 36 → 37（樓梯轉向）。`npm test` 767 中 **3 個失敗**（`tests/exit-headhouse.test.mjs`；p27 資料時全過）：估計車道衝突 119／2,011 = 5.9%（上限 5%，p27 為 84）、九段下 3b（出口離 26 層樓高樓牆 0.8 m，樓梯視線被擋）、銀座 A11（出口門外約 1 m 就是建築立面）。這是 `src/station-access/exit-street.ts` 的放置規則，不是資料錯誤，**本輪沒改 `src/`、沒放寬測試**。
+- **沒做到／沒測到：** 沒有改小屋放置規則；建築高度多數是 OSM 標籤或層數估計；OSM 在大手町／東京／有楽町是大塊合併輪廓（出口 80 m 內中位數僅 4–5 棟）；沒有逐一用人眼檢查每個出口；渋谷沒拍；只補 30 站出口 400 m，沒補沿線其他地方。

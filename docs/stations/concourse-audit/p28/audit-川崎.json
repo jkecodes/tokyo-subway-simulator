@@ -1,0 +1,176 @@
+{
+ "station": "川崎",
+ "rank": 18,
+ "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "problems": [
+  {
+   "station": "川崎",
+   "line": "JK",
+   "exit": "OSM 7039655512",
+   "kind": "no-headhouse",
+   "detail": "every orientation meets a train envelope or a mapped building",
+   "connects": "street",
+   "screenshot": "川崎-1.png"
+  },
+  {
+   "station": "川崎",
+   "line": "JK",
+   "exit": "OSM 7039655513",
+   "kind": "no-headhouse",
+   "detail": "every orientation meets a train envelope or a mapped building",
+   "connects": "street",
+   "screenshot": "川崎-2.png"
+  },
+  {
+   "station": "川崎",
+   "line": "JN",
+   "exit": "OSM 7039655512",
+   "kind": "steep",
+   "detail": "slope 1.47 (rise/run) on the walk",
+   "connects": "street",
+   "screenshot": ""
+  },
+  {
+   "station": "川崎",
+   "line": "JT",
+   "exit": "OSM 7039655512",
+   "kind": "steep",
+   "detail": "slope 1.39 (rise/run) on the walk",
+   "connects": "street",
+   "screenshot": ""
+  }
+ ],
+ "trips": 6,
+ "exits": 2,
+ "lines": [
+  "JK",
+  "JN",
+  "JT"
+ ],
+ "notes": [],
+ "faces": [
+  "JK-/JK",
+  "JK+/JK",
+  "JN+/JN",
+  "JT+/JT",
+  "JT-/JT"
+ ],
+ "records": [
+  {
+   "line": "JK",
+   "exit": "OSM 7039655512",
+   "key": "s:#7039655512:7039655512",
+   "connects": "street",
+   "length": 66.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.65,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": false,
+    "ways": 722,
+    "buildings": 563,
+    "house": "none",
+    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "pathPoints": 3,
+    "target": null,
+    "buildingsNear80": 6
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "JK",
+   "exit": "OSM 7039655513",
+   "key": "s:#7039655513:7039655513",
+   "connects": "street",
+   "length": 142.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.65,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 722,
+    "buildings": 563,
+    "house": "none",
+    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "pathPoints": 5,
+    "target": null,
+    "buildingsNear80": 8
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "JN",
+   "exit": "OSM 7039655512",
+   "key": "s:#7039655512:7039655512",
+   "connects": "street",
+   "length": 159.4,
+   "maxStep": 0.5,
+   "maxSlope": 1.47,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": [
+    "steep"
+   ]
+  },
+  {
+   "line": "JN",
+   "exit": "OSM 7039655513",
+   "key": "s:#7039655513:7039655513",
+   "connects": "street",
+   "length": 235.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JT",
+   "exit": "OSM 7039655512",
+   "key": "s:#7039655512:7039655512",
+   "connects": "street",
+   "length": 51.4,
+   "maxStep": 0.5,
+   "maxSlope": 1.39,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": [
+    "steep"
+   ]
+  },
+  {
+   "line": "JT",
+   "exit": "OSM 7039655513",
+   "key": "s:#7039655513:7039655513",
+   "connects": "street",
+   "length": 127.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  }
+ ]
+}

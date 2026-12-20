@@ -54,6 +54,24 @@ for(const st of stations){
     const info=await page.evaluate(()=>{const c=window.__p8g.world.complexes.complex;return c?{faces:c.plan.faces.map(f=>f.id+'/'+f.code),exits:c.plan.exits.length,lines:c.lines}:null})
     if(!info){result.problems.push({kind:'no-complex',detail:'the game built no complex for '+st.station+' (hand-built walk or no exits)'});all.push(result);await writeFile(resolve(dir,'audit-'+st.station+'.json'),JSON.stringify(result,null,1)+'\n');console.log(st.station,'NO COMPLEX (hand-built walk or none)');await page.close();continue}
     result.faces=info.faces;result.lines=info.lines;result.exits=info.exits
+    // p28: SHOTS=<dir with an earlier audit-<station>.json> -> only take one picture of the ground at the best exit of this station.
+    if(process.env.SHOTS){
+      const prior=JSON.parse(await readFile(resolve(process.env.SHOTS,'audit-'+st.station+'.json'),'utf8'))
+      const pick=(prior.records??[]).filter(r=>r.connects==='street'&&r.street&&r.street.house!=='none').sort((a,b)=>b.street.buildingsNear80-a.street.buildingsNear80)[0]
+        ??(prior.records??[]).find(r=>r.connects==='street')
+      if(pick){
+        await page.evaluate(([line,key])=>{const w=window.__p8g.world,ctl=w.complexes,c=ctl.complex;return import('/src/station-access/complex-trip.ts').then(async({ComplexTrip})=>{
+          const {ComplexControl}=await import('/src/station-access/complex-control.ts'),{groundOf}=await import('/src/station-access/exit-street.ts'),{terrain}=await import('/src/infrastructure/ground.ts')
+          const ctx={...ComplexControl.signs(w.net,c),onCross:()=>true,ground:groundOf((x,z)=>terrain?.at(x,z)??null,w.footStation?.ground??0),light:w.day}
+          const trip=new ComplexTrip(c,'U:'+line,{kind:'exit',exit:key},ctx);ctl.trip=trip;await ctl.prepareStreet(trip)
+          trip.inside.walk.distance=Math.max(0,trip.inside.walk.length-1);if(trip.toStreet())trip.street.walk.distance=0})},[pick.line,pick.key])
+        await page.evaluate(()=>{window.__p8tick(.05);window.__p8g.world.render(performance.now())});await page.waitForTimeout(500)
+        await page.evaluate(()=>{window.__p8tick(.05);window.__p8g.world.render(performance.now())})
+        await page.screenshot({path:resolve(dir,st.station+'-ground.png'),timeout:60000})
+        console.log(st.station,'ground shot at exit',pick.exit,'buildings<80m',pick.street.buildingsNear80,'house',pick.street.house)
+      }else console.log(st.station,'no street exit to shoot')
+      await page.close();continue
+    }
     // The audit proper, inside the page, one exit at a time (so a hang costs one exit, not the station).
     const keys=await page.evaluate(()=>window.__p8g.world.complexes.complex.plan.exits.map(e=>e.key))
     let shot=0

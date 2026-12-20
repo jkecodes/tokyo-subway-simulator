@@ -1,0 +1,472 @@
+{
+ "station": "高田馬場",
+ "rank": 10,
+ "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "problems": [
+  {
+   "station": "高田馬場",
+   "line": "T",
+   "exit": "OSM 7093325048",
+   "kind": "no-headhouse",
+   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
+   "connects": "street",
+   "screenshot": "高田馬場-1.png"
+  },
+  {
+   "station": "高田馬場",
+   "line": "T",
+   "exit": "OSM 7093325060",
+   "kind": "no-headhouse",
+   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
+   "connects": "street",
+   "screenshot": "高田馬場-2.png"
+  },
+  {
+   "station": "高田馬場",
+   "line": "T",
+   "exit": "OSM 7093341773",
+   "kind": "no-headhouse",
+   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
+   "connects": "street",
+   "screenshot": "高田馬場-3.png"
+  },
+  {
+   "station": "高田馬場",
+   "line": "T",
+   "exit": "2",
+   "kind": "no-headhouse",
+   "detail": "every orientation meets a train envelope or a mapped building",
+   "connects": "street",
+   "screenshot": "高田馬場-4.png"
+  },
+  {
+   "station": "高田馬場",
+   "line": "T",
+   "exit": "5",
+   "kind": "no-headhouse",
+   "detail": "every orientation meets a train envelope or a mapped building",
+   "connects": "street",
+   "screenshot": "高田馬場-5.png"
+  }
+ ],
+ "trips": 20,
+ "exits": 10,
+ "lines": [
+  "T",
+  "J"
+ ],
+ "notes": [],
+ "faces": [
+  "T+/T",
+  "T-/T",
+  "J+/J",
+  "J-/J"
+ ],
+ "records": [
+  {
+   "line": "T",
+   "exit": "OSM 7093325048",
+   "key": "s:#7093325048:7093325048",
+   "connects": "street",
+   "length": 94.1,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 395,
+    "buildings": 1807,
+    "house": "none",
+    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "pathPoints": 11,
+    "target": "OSM 7093325060",
+    "buildingsNear80": 28
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "T",
+   "exit": "OSM 7093325060",
+   "key": "s:#7093325060:7093325060",
+   "connects": "street",
+   "length": 207.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 395,
+    "buildings": 1807,
+    "house": "none",
+    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "pathPoints": 9,
+    "target": "2",
+    "buildingsNear80": 41
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "T",
+   "exit": "OSM 7093341773",
+   "key": "s:#7093341773:7093341773",
+   "connects": "street",
+   "length": 176.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 395,
+    "buildings": 1807,
+    "house": "none",
+    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "pathPoints": 9,
+    "target": "OSM 7093325048",
+    "buildingsNear80": 25
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "T",
+   "exit": "1",
+   "key": "s:1:6362704173",
+   "connects": "street",
+   "length": 207.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 395,
+    "buildings": 1807,
+    "house": "procedural",
+    "pathPoints": 38,
+    "target": "OSM 7093325060",
+    "buildingsNear80": 56
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "2",
+   "key": "s:2:3021489998",
+   "connects": "street",
+   "length": 91.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 395,
+    "buildings": 1807,
+    "house": "none",
+    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "pathPoints": 11,
+    "target": "OSM 7093325060",
+    "buildingsNear80": 29
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "T",
+   "exit": "3",
+   "key": "s:3:6411462972",
+   "connects": "street",
+   "length": 185.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0,
+    1
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 395,
+    "buildings": 1807,
+    "house": "procedural",
+    "pathPoints": 9,
+    "target": "OSM 7093325048",
+    "buildingsNear80": 24
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "4",
+   "key": "s:4:1116455548",
+   "connects": "street",
+   "length": 76.1,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 372,
+    "buildings": 1596,
+    "house": "osm",
+    "pathPoints": 14,
+    "target": "5",
+    "buildingsNear80": 26
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "5",
+   "key": "s:5:6411463488",
+   "connects": "street",
+   "length": 22.7,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 372,
+    "buildings": 1596,
+    "house": "none",
+    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "pathPoints": 13,
+    "target": "4",
+    "buildingsNear80": 36
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "T",
+   "exit": "6",
+   "key": "s:6:6362346442",
+   "connects": "street",
+   "length": 158.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 372,
+    "buildings": 1596,
+    "house": "osm",
+    "pathPoints": 13,
+    "target": "7",
+    "buildingsNear80": 89
+   },
+   "issues": []
+  },
+  {
+   "line": "T",
+   "exit": "7",
+   "key": "s:7:1116423386",
+   "connects": "street",
+   "length": 201.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.99,
+   "floors": [
+    -1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 527,
+    "buildings": 1964,
+    "house": "osm",
+    "pathPoints": 15,
+    "target": "6",
+    "buildingsNear80": 101
+   },
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "OSM 7093325048",
+   "key": "s:#7093325048:7093325048",
+   "connects": "street",
+   "length": 223.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "OSM 7093325060",
+   "key": "s:#7093325060:7093325060",
+   "connects": "street",
+   "length": 77.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "OSM 7093341773",
+   "key": "s:#7093341773:7093341773",
+   "connects": "street",
+   "length": 47.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "1",
+   "key": "s:1:6362704173",
+   "connects": "street",
+   "length": 77.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "2",
+   "key": "s:2:3021489998",
+   "connects": "street",
+   "length": 220.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "3",
+   "key": "s:3:6411462972",
+   "connects": "street",
+   "length": 56.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "4",
+   "key": "s:4:1116455548",
+   "connects": "street",
+   "length": 205.5,
+   "maxStep": 0.5,
+   "maxSlope": 1.16,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "5",
+   "key": "s:5:6411463488",
+   "connects": "street",
+   "length": 152.1,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "6",
+   "key": "s:6:6362346442",
+   "connects": "street",
+   "length": 287.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "7",
+   "key": "s:7:1116423386",
+   "connects": "street",
+   "length": 330.9,
+   "maxStep": 0.5,
+   "maxSlope": 0.98,
+   "floors": [
+    1,
+    0,
+    -1
+   ],
+   "issues": []
+  }
+ ]
+}

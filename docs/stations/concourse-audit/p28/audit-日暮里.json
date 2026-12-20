@@ -1,0 +1,333 @@
+{
+ "station": "日暮里",
+ "rank": 30,
+ "sha": "fb395258696fe0eeb986f9b90b8307ecfda38fb7",
+ "problems": [
+  {
+   "station": "日暮里",
+   "line": "J",
+   "exit": "OSM 6775028908",
+   "kind": "no-headhouse",
+   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
+   "connects": "street",
+   "screenshot": "日暮里-1.png"
+  },
+  {
+   "station": "日暮里",
+   "line": "J",
+   "exit": "OSM 7040912072",
+   "kind": "no-headhouse",
+   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
+   "connects": "street",
+   "screenshot": "日暮里-2.png"
+  },
+  {
+   "station": "日暮里",
+   "line": "J",
+   "exit": "OSM 7040915508",
+   "kind": "no-headhouse",
+   "detail": "every orientation meets a train envelope or a mapped building",
+   "connects": "street",
+   "screenshot": "日暮里-3.png"
+  },
+  {
+   "station": "日暮里",
+   "line": "J",
+   "exit": "OSM 7250953671",
+   "kind": "no-headhouse",
+   "detail": "the entrance is a doorway in a mapped building; its stair is inside that building",
+   "connects": "street",
+   "screenshot": "日暮里-4.png"
+  }
+ ],
+ "trips": 15,
+ "exits": 5,
+ "lines": [
+  "J",
+  "JK",
+  "JJ"
+ ],
+ "notes": [],
+ "faces": [
+  "J+/J",
+  "J-/J",
+  "JK-/JK",
+  "JK+/JK",
+  "JJ+/JJ",
+  "JJ-/JJ"
+ ],
+ "records": [
+  {
+   "line": "J",
+   "exit": "OSM 6775028908",
+   "key": "s:#6775028908:6775028908",
+   "connects": "street",
+   "length": 110.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 848,
+    "buildings": 1699,
+    "house": "none",
+    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "pathPoints": 33,
+    "target": "OSM 7040915508",
+    "buildingsNear80": 28
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "J",
+   "exit": "OSM 6944224562",
+   "key": "s:#6944224562:6944224562",
+   "connects": "street",
+   "length": 130.7,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": false,
+    "ways": 653,
+    "buildings": 1449,
+    "house": "procedural",
+    "pathPoints": 3,
+    "target": null,
+    "buildingsNear80": 25
+   },
+   "issues": []
+  },
+  {
+   "line": "J",
+   "exit": "OSM 7040912072",
+   "key": "s:#7040912072:7040912072",
+   "connects": "street",
+   "length": 97.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": false,
+    "ways": 848,
+    "buildings": 1699,
+    "house": "none",
+    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "pathPoints": 3,
+    "target": null,
+    "buildingsNear80": 14
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "J",
+   "exit": "OSM 7040915508",
+   "key": "s:#7040915508:7040915508",
+   "connects": "street",
+   "length": 189.8,
+   "maxStep": 0.5,
+   "maxSlope": 0.65,
+   "floors": [
+    1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 653,
+    "buildings": 1449,
+    "house": "none",
+    "houseReason": "every orientation meets a train envelope or a mapped building",
+    "pathPoints": 32,
+    "target": "OSM 6775028908",
+    "buildingsNear80": 31
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "J",
+   "exit": "OSM 7250953671",
+   "key": "s:#7250953671:7250953671",
+   "connects": "street",
+   "length": 34.1,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "street": {
+    "data": "urban",
+    "mapped": true,
+    "ways": 653,
+    "buildings": 1449,
+    "house": "none",
+    "houseReason": "the entrance is a doorway in a mapped building; its stair is inside that building",
+    "pathPoints": 11,
+    "target": null,
+    "buildingsNear80": 19
+   },
+   "issues": [
+    "no-headhouse"
+   ]
+  },
+  {
+   "line": "JK",
+   "exit": "OSM 6775028908",
+   "key": "s:#6775028908:6775028908",
+   "connects": "street",
+   "length": 118.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JK",
+   "exit": "OSM 6944224562",
+   "key": "s:#6944224562:6944224562",
+   "connects": "street",
+   "length": 89.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JK",
+   "exit": "OSM 7040912072",
+   "key": "s:#7040912072:7040912072",
+   "connects": "street",
+   "length": 105.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JK",
+   "exit": "OSM 7040915508",
+   "key": "s:#7040915508:7040915508",
+   "connects": "street",
+   "length": 197.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JK",
+   "exit": "OSM 7250953671",
+   "key": "s:#7250953671:7250953671",
+   "connects": "street",
+   "length": 75.3,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 6775028908",
+   "key": "s:#6775028908:6775028908",
+   "connects": "street",
+   "length": 45.2,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 6944224562",
+   "key": "s:#6944224562:6944224562",
+   "connects": "street",
+   "length": 162.6,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 7040912072",
+   "key": "s:#7040912072:7040912072",
+   "connects": "street",
+   "length": 32.4,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 7040915508",
+   "key": "s:#7040915508:7040915508",
+   "connects": "street",
+   "length": 124.5,
+   "maxStep": 0.5,
+   "maxSlope": 0.65,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  },
+  {
+   "line": "JJ",
+   "exit": "OSM 7250953671",
+   "key": "s:#7250953671:7250953671",
+   "connects": "street",
+   "length": 99.4,
+   "maxStep": 0.5,
+   "maxSlope": 0.56,
+   "floors": [
+    1,
+    0
+   ],
+   "issues": []
+  }
+ ]
+}
