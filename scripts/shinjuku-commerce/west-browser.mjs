@@ -102,7 +102,7 @@ try{
  await follow(g.stairs);await capture('exit-3-above-street')
  await seam('shinjuku-west-koshu-street:out','shinjuku-west-koshu')
  await follow(g.street.slice(0,9));await capture('koshu-crossing')
- await follow(g.street.slice(9));await capture('koshu-public-sidewalk')
+ await follow(g.street.slice(9))
  await seam('shinjuku-west-koshu-busta:out','takashimaya-deck')
  await capture('busta-deck-arrival')
  assert.deepEqual(errors,[])
