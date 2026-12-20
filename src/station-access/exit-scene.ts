@@ -1,5 +1,6 @@
 import {stationMesh} from '../scene/station-models.ts'
 import * as T from 'three'
+import {finishMetres,finishTexture,worldUV,type PassageFinish} from '../scene/passage-finishes.ts'
 import type {XY,Way,Footprint} from '../shibuya/footways.ts'
 import {terrainGrid,wellContains,WELL_DEPTH,type Ground,type Headhouse} from './exit-street.ts'
 import {headhouseGeometry,type HouseGeometry,type Part} from './headhouse-parts.ts'
@@ -179,12 +180,14 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
   const grid=terrainGrid(input.path,ground,(x,z)=>open(x,z,.75)||!!opts.cut?.(x,z),opts.radius??150,opts.step??1.5)
   const lit=outdoorLight(mats.opts.light),fog=mats.opts.fog
   const lambert=(c:number)=>{const m=new T.MeshLambertMaterial({color:c,fog,emissive:c,emissiveIntensity:lit.glow});disposables.push(m);return m}
+  // Paving, asphalt, sidewalk blocks and window bands in world metres (passage-finishes.ts); `tint` multiplies the texture.
+  const finished=(kind:PassageFinish,glow:number,tint=0xffffff)=>{const t=finishTexture(kind),m=new T.MeshLambertMaterial({color:tint,map:t,fog,emissive:glow,emissiveIntensity:lit.glow});m.name='street-'+kind;disposables.push(m,t);return m}
   {
     const {x0,z0,nx,nz,step,heights}=grid,pos:number[]=[],index:number[]=[]
     for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++)pos.push(x0+i*step,heights[j*(nx+1)+i],z0+j*step)
     for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(grid.open[j*nx+i])continue;const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;index.push(a,c,b,b,c,d)}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals()
-    disposables.push(g);target.add(new T.Mesh(g,lambert(0xb3b0a4)))
+    worldUV(g,finishMetres.paving);disposables.push(g);target.add(new T.Mesh(g,finished('paving',0xb3b0a4)))
   }
   const road:Part[]=[],walk:Part[]=[],lamps:Part[]=[],poles:Part[]=[]
   const inGrid=(x:number,z:number)=>x>grid.x0&&z>grid.z0&&x<grid.x0+grid.nx*grid.step&&z<grid.z0+grid.nz*grid.step
@@ -214,18 +217,19 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
       const y=ground(x,z);poles.push({x,y:y+3,z,w:.14,h:6,d:.14,yaw,slot:'frame'});lamps.push({x,y:y+6.05,z,w:.5,h:.18,d:.9,yaw,slot:'lamp'})
     }
   }
-  for(const [list,c] of [[road,0x51585b],[walk,0xc4bbac],[poles,0x59626a]] as const)if(list.length){const g=boxesGeometry(list);disposables.push(g);target.add(new T.Mesh(g,lambert(c)))}
+  for(const [list,kind,c] of [[road,'asphalt',0x51585b],[walk,'paver',0xc4bbac]] as const)if(list.length){const g=worldUV(boxesGeometry(list),finishMetres[kind]);disposables.push(g);target.add(new T.Mesh(g,finished(kind,c)))}
+  if(poles.length){const g=boxesGeometry(poles);disposables.push(g);target.add(new T.Mesh(g,lambert(0x59626a)))}
   if(lamps.length){const g=boxesGeometry(lamps),m=new T.MeshBasicMaterial({color:new T.Color(0xfff0cf).multiplyScalar(2.4),fog});disposables.push(g,m);target.add(new T.Mesh(g,m))}
   const shelters=new Set(input.houses.filter(h=>h.house.kind==='osm').map(h=>h.house.osm))
   const cx=grid.x0+grid.nx*grid.step/2,cz=grid.z0+grid.nz*grid.step/2
-  const facade=[0xd5c9b8,0xc0c4bb,0xaabac1,0xd9cec6].map(lambert)
+  const facade=[0xd5c9b8,0xc0c4bb,0xaabac1,0xd9cec6].map(c=>finished('facade',c,c))
   input.buildings.forEach((b,n)=>{
     const osm=(b as {osm?:number}).osm
     if(b.ring.length<3||(osm!==undefined&&shelters.has(osm))||input.houses.some(h=>(h.house.kind==='osm'&&h.house.ring===b.ring)||h.house.replaces===b.ring))return
     const bx=b.ring.reduce((s,p)=>s+p[0],0)/b.ring.length,bz=b.ring.reduce((s,p)=>s+p[1],0)/b.ring.length
     if(Math.abs(bx-cx)>grid.nx*grid.step/2+40||Math.abs(bz-cz)>grid.nz*grid.step/2+40)return
     const hs=b.ring.map(([x,z])=>ground(x,z)),low=Math.min(...hs)-.5,high=Math.max(...hs)+Math.max(3,b.height)
-    const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:high-low,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,low,0)
+    const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:high-low,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,low,0);worldUV(g,finishMetres.facade)
     disposables.push(g);target.add(new T.Mesh(g,facade[n%4]))
   })
   const houses=input.houses.map(h=>addHouse(target,h,ground,mats,{where:opts.where,skip:opts.skip},disposables))

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {finishMetres,finishTexture,worldUV} from '../scene/passage-finishes.ts'
 import {CommerceWalk} from './walk.ts'
 import type {CommerceSite,CommerceEnd} from './registry.ts'
 // Original procedural materials. No photographs, operator logos or copied map tiles.
@@ -31,6 +32,9 @@ export class CommerceView{
     ct.fillStyle='#aba393';ct.fillRect(0,0,128,1.3);ct.fillRect(0,64,128,1.3);ct.fillRect(0,0,1.4,64);ct.fillRect(64,64,1.4,64)
     const m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;this.textures.push(m);mat(col).map=m
    }
+   // Wall and ceiling panels in world metres (passage-finishes.ts); the site colour tints them.
+   const panel=col===walls?'wall-panel':col===(oazo?0xe1d8c4:0xd1d1c8)?'ceiling-panel':undefined
+   if(panel){worldUV(g,finishMetres[panel]);const m=mat(col);if(!m.map){const t=finishTexture(panel);this.textures.push(t);m.map=t;m.color.multiplyScalar(1.12)}}
    this.geos.add(g);this.scene.add(new T.Mesh(g,mat(col)))}
   for(const rings of site.floor){
    const r=rings.map(ring=>ring.slice(0,-1).map(vec)),points=r.flat(),f:number[]=[],ceiling:number[]=[],wall:number[]=[]

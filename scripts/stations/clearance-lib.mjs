@@ -343,6 +343,10 @@ function viewBoxes(view){
     if(o.isInstancedMesh){
       const color='#'+o.material.color.getHexString()
       for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.decompose(pos,q,sc);out.push({color,pos:pos.clone(),inv:q.clone().invert(),half:sc.clone().multiplyScalar(.5)})}
+    }else if(o.isMesh&&o.userData.boxes){
+      // Merged, textured corridor boxes (guided-view.ts keeps their unit-box matrices).
+      const color='#'+new T.Color(o.userData.color).getHexString()
+      for(const mm of o.userData.boxes){mm.decompose(pos,q,sc);out.push({color,pos:pos.clone(),inv:q.clone().invert(),half:sc.clone().multiplyScalar(.5)})}
     }else if(o.isMesh&&o.geometry?.type==='PlaneGeometry'){
       o.matrixWorld.decompose(pos,q,sc);const g=o.geometry.parameters,w=g.width*sc.x*.5,h=g.height*sc.y*.5
       // A plane laid flat (floor strip): its thickness is vertical, so the body radius is not added to it.

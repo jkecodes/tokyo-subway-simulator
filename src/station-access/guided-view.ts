@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {corridorFinish,finishMetres,finishTexture,tiledBoxes} from '../scene/passage-finishes.ts'
 import {WalkClearance} from './walk-clearance.ts'
 import type {GuidedWalk} from './guided-walk.ts'
 import {createStationSurface} from '../scene/station-surfaces.ts'
@@ -225,6 +226,12 @@ export class GuidedView{
     // stair and daylight (or the street light) coming down it; exitTop() replaces it with the
     // real street, terrain and headhouse.
     for(const c of this.climbs)this.exitTop([c.b.x,c.b.z],{houses:[],ways:[],buildings:[],path:[[c.b.x,c.b.z]]},()=>0)
+    // Corridor floors, walls, ceilings and stairs get metre-scaled finishes (passage-finishes.ts) on one merged
+    // mesh per finish; `userData.boxes` keeps the solid boxes for the clearance audit. Other parts stay plain.
+    for(const [c,arr] of buckets){const kind=corridorFinish[c];if(!kind)continue;buckets.delete(c)
+      const t=finishTexture(kind),m=new T.MeshStandardMaterial({map:t,roughness:kind==='floor-tile'?.55:.8}),g=tiledBoxes(arr,finishMetres[kind])
+      m.name='guided-'+kind;const mesh=new T.Mesh(g,m);mesh.name='guided-'+kind;mesh.userData.boxes=arr;mesh.userData.color=c
+      this.extra.push({g,m,t});scene.add(mesh)}
     for(const [c,arr] of buckets){const m=new T.MeshStandardMaterial({color:c});this.mats.set(c,m);const mesh=new T.InstancedMesh(this.geom,m,arr.length);arr.forEach((v,i)=>mesh.setMatrixAt(i,v));scene.add(mesh);this.inst.push(mesh)}
   }
   /** Show what the exit at `at` opens onto. `ground` is relative to the exit (0 at the exit point,
