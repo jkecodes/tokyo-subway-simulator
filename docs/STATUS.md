@@ -483,3 +483,8 @@ Report format (one row per reproducible result):
 - **還沒做：** 月台本身仍是每條路線自己的兩線模型，沒有把新宿 16 線畫成真的 8 座島式月台，也沒有共用股道或轉轍器；列車時刻也沒變。這是下一步（JKE 排第二的月台門對齊、走進車廂，以及運行略圖畫面）。
 - 新測試 `tests/tracks.test.mjs`。npm test 796/797（剩 p31 那 1 個車道衝突紅燈）、build 成功；**本環境沒有瀏覽器，未實玩**。
 - **待 QA：** 新宿下車：山手線往渋谷方向 HUD 顯示 14番線、往池袋 15番線；中央快速往東京 7・8番線；月台樓梯牌「○番線 のりば」。
+### 30 站周邊與站內的真實店家（branch `claude/p33-shops`，基於 `claude/p31-urban-exits@aa034bfb27ee4951485da49326a3f0b15e727a31`）
+- 實作 commit `43be76ca08583bab1d96fbae3424926a4d0f8c83`。
+- **做了什麼：** `scripts/streets/station-shops.py` 用 Overpass（ODbL）抓 p27 三十站「每個真實出口 250 m 內，或在站內（railway=station／building=train_station 區域、indoor 標籤、出口 150 m 內 level<0）」的 shop=* 與 amenity=cafe／restaurant／fast_food／bank／atm／pharmacy，不收自動販賣機、辦公室、vacant、沒名字又沒種類的。輸出 `public/data/shops/<站名>.json`＋`index.json`＋`README.md`（欄位與規則、ODbL 出處、Overpass 時間）。座標與 `public/data/urban` 同一套（`station-urban.py` 的 `to_xy`）；輪廓給中心點＋最近街道邊緣點 `front`。
+- **數字：** 9,713 筆（9,349 個不重複 OSM 物件；兩站範圍重疊的店會在兩個檔都出現），站內 629，有名字 9492，檔案 1,846,261 bytes（約 1.8 MB）。各站明細在 `public/data/shops/README.md`。
+- **沒做到／沒測到：** 沒接進遊戲、沒改 `src/`／測試；沒有 logo／圖片；站區輪廓若超出出口 400 m 的查詢範圍會被截掉；`front` 只給輪廓（way／relation），點狀店家沒有；`level` 缺的店無法判斷是不是在站內；已歇業但 OSM 還留著的店無法排除；沒有人工抽查店名正確性。

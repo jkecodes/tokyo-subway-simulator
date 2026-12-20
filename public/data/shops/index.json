@@ -1,0 +1,288 @@
+{
+ "stations": {
+  "新宿": {
+   "file": "新宿.json",
+   "shops": 1246,
+   "inStation": 81,
+   "named": 1191,
+   "withFront": 31,
+   "bytes": 240059,
+   "exits": 55
+  },
+  "渋谷": {
+   "file": "渋谷.json",
+   "shops": 881,
+   "inStation": 69,
+   "named": 861,
+   "withFront": 76,
+   "bytes": 168213,
+   "exits": 20
+  },
+  "池袋": {
+   "file": "池袋.json",
+   "shops": 652,
+   "inStation": 84,
+   "named": 646,
+   "withFront": 7,
+   "bytes": 128061,
+   "exits": 24
+  },
+  "東京": {
+   "file": "東京.json",
+   "shops": 461,
+   "inStation": 66,
+   "named": 455,
+   "withFront": 4,
+   "bytes": 92345,
+   "exits": 27
+  },
+  "新橋": {
+   "file": "新橋.json",
+   "shops": 329,
+   "inStation": 20,
+   "named": 321,
+   "withFront": 2,
+   "bytes": 62546,
+   "exits": 16
+  },
+  "横浜": {
+   "file": "横浜.json",
+   "shops": 439,
+   "inStation": 53,
+   "named": 433,
+   "withFront": 2,
+   "bytes": 86300,
+   "exits": 18
+  },
+  "北千住": {
+   "file": "北千住.json",
+   "shops": 317,
+   "inStation": 16,
+   "named": 314,
+   "withFront": 5,
+   "bytes": 57378,
+   "exits": 8
+  },
+  "品川": {
+   "file": "品川.json",
+   "shops": 86,
+   "inStation": 8,
+   "named": 84,
+   "withFront": 2,
+   "bytes": 16761,
+   "exits": 2
+  },
+  "秋葉原": {
+   "file": "秋葉原.json",
+   "shops": 611,
+   "inStation": 25,
+   "named": 588,
+   "withFront": 16,
+   "bytes": 115886,
+   "exits": 8
+  },
+  "高田馬場": {
+   "file": "高田馬場.json",
+   "shops": 222,
+   "inStation": 8,
+   "named": 218,
+   "withFront": 4,
+   "bytes": 42576,
+   "exits": 6
+  },
+  "上野": {
+   "file": "上野.json",
+   "shops": 992,
+   "inStation": 38,
+   "named": 970,
+   "withFront": 24,
+   "bytes": 170981,
+   "exits": 14
+  },
+  "大宮": {
+   "file": "大宮.json",
+   "shops": 110,
+   "inStation": 1,
+   "named": 110,
+   "withFront": 6,
+   "bytes": 23145,
+   "exits": 1
+  },
+  "大手町": {
+   "file": "大手町.json",
+   "shops": 274,
+   "inStation": 16,
+   "named": 272,
+   "withFront": 3,
+   "bytes": 56100,
+   "exits": 36
+  },
+  "有楽町": {
+   "file": "有楽町.json",
+   "shops": 220,
+   "inStation": 18,
+   "named": 214,
+   "withFront": 6,
+   "bytes": 42558,
+   "exits": 9
+  },
+  "押上": {
+   "file": "押上.json",
+   "shops": 132,
+   "inStation": 0,
+   "named": 126,
+   "withFront": 0,
+   "bytes": 23694,
+   "exits": 5
+  },
+  "中野": {
+   "file": "中野.json",
+   "shops": 197,
+   "inStation": 15,
+   "named": 194,
+   "withFront": 3,
+   "bytes": 36954,
+   "exits": 2
+  },
+  "目黒": {
+   "file": "目黒.json",
+   "shops": 96,
+   "inStation": 2,
+   "named": 96,
+   "withFront": 3,
+   "bytes": 19172,
+   "exits": 3
+  },
+  "川崎": {
+   "file": "川崎.json",
+   "shops": 136,
+   "inStation": 21,
+   "named": 131,
+   "withFront": 8,
+   "bytes": 27876,
+   "exits": 2
+  },
+  "西日暮里": {
+   "file": "西日暮里.json",
+   "shops": 58,
+   "inStation": 1,
+   "named": 58,
+   "withFront": 0,
+   "bytes": 11153,
+   "exits": 5
+  },
+  "恵比寿": {
+   "file": "恵比寿.json",
+   "shops": 187,
+   "inStation": 12,
+   "named": 183,
+   "withFront": 1,
+   "bytes": 34770,
+   "exits": 6
+  },
+  "神保町": {
+   "file": "神保町.json",
+   "shops": 447,
+   "inStation": 11,
+   "named": 441,
+   "withFront": 5,
+   "bytes": 80190,
+   "exits": 7
+  },
+  "市ケ谷": {
+   "file": "市ケ谷.json",
+   "shops": 86,
+   "inStation": 4,
+   "named": 84,
+   "withFront": 2,
+   "bytes": 17805,
+   "exits": 8
+  },
+  "飯田橋": {
+   "file": "飯田橋.json",
+   "shops": 388,
+   "inStation": 22,
+   "named": 376,
+   "withFront": 4,
+   "bytes": 68692,
+   "exits": 13
+  },
+  "立川": {
+   "file": "立川.json",
+   "shops": 170,
+   "inStation": 6,
+   "named": 168,
+   "withFront": 4,
+   "bytes": 34564,
+   "exits": 2
+  },
+  "錦糸町": {
+   "file": "錦糸町.json",
+   "shops": 406,
+   "inStation": 7,
+   "named": 392,
+   "withFront": 10,
+   "bytes": 72901,
+   "exits": 6
+  },
+  "四ツ谷": {
+   "file": "四ツ谷.json",
+   "shops": 75,
+   "inStation": 2,
+   "named": 75,
+   "withFront": 1,
+   "bytes": 14190,
+   "exits": 4
+  },
+  "九段下": {
+   "file": "九段下.json",
+   "shops": 53,
+   "inStation": 2,
+   "named": 53,
+   "withFront": 1,
+   "bytes": 10428,
+   "exits": 5
+  },
+  "五反田": {
+   "file": "五反田.json",
+   "shops": 141,
+   "inStation": 12,
+   "named": 140,
+   "withFront": 1,
+   "bytes": 27378,
+   "exits": 8
+  },
+  "日本橋": {
+   "file": "日本橋.json",
+   "shops": 211,
+   "inStation": 8,
+   "named": 210,
+   "withFront": 8,
+   "bytes": 40423,
+   "exits": 10
+  },
+  "日暮里": {
+   "file": "日暮里.json",
+   "shops": 90,
+   "inStation": 1,
+   "named": 88,
+   "withFront": 2,
+   "bytes": 17963,
+   "exits": 5
+  }
+ },
+ "osmBase": "2026-12-20T10:07:26Z",
+ "license": "ODbL-1.0",
+ "attribution": "© OpenStreetMap contributors",
+ "totalShops": 9713,
+ "totalBytes": 1841062,
+ "categories": [
+  "convenience",
+  "food",
+  "cafe",
+  "retail",
+  "service",
+  "bank",
+  "other"
+ ]
+}
