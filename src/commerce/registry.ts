@@ -1,3 +1,4 @@
+import {stationPublicCorridors} from '../station-passages/public-corridors.ts'
 import {publicSites} from '../shinjuku-commerce/network.ts'
 import {oazoFloor,oazoGuide} from './oazo-footprint.ts'
 export interface CommerceEnd{zh?:string;gateZh?:string;gateEn?:string;code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
@@ -31,7 +32,7 @@ const coredo:CommerceSite={id:'coredo',title:'コレド室町1',en:'COREDO Murom
  pin([0,-252],'室町テラス方面','For COREDO Muromachi Terrace','junction'),pin([0,-311],'JR新日本橋駅 →','JR Shin-Nihombashi','junction')],
  elevation:()=>0}
 // Order matters: entrance(code) returns the first site that lists the code (M08 → Subnade).
-export const sites:readonly CommerceSite[]=[oazo,coredo,...publicSites]
+export const sites:readonly CommerceSite[]=[oazo,coredo,...publicSites,...stationPublicCorridors]
 // `prefer` names the site the player last arrived from at this stop: walking back up from a
 // platform reached through the west plaza's JR gate returns there, not to Subnade (also listed
 // for JC05 / J17 / M08), which would move the player some 300 m across Shinjuku.
