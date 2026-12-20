@@ -1,0 +1,261 @@
+{
+  "units": "m",
+  "axes": "XYZ",
+  "up": "+Y",
+  "front": "+Z",
+  "origin": "bottom-center",
+  "assets": [
+    {
+      "name": "concourse-column-square-tile",
+      "size": [
+        0.9,
+        3.02,
+        0.9
+      ],
+      "normal": {
+        "file": "concourse-column-square-tile.glb",
+        "triangles": 600,
+        "bytes": 38408
+      },
+      "low": {
+        "file": "concourse-column-square-tile-low.glb",
+        "triangles": 60,
+        "bytes": 5204
+      }
+    },
+    {
+      "name": "concourse-column-square-steel",
+      "size": [
+        0.9,
+        3.02,
+        0.9
+      ],
+      "normal": {
+        "file": "concourse-column-square-steel.glb",
+        "triangles": 440,
+        "bytes": 28224
+      },
+      "low": {
+        "file": "concourse-column-square-steel-low.glb",
+        "triangles": 72,
+        "bytes": 6044
+      }
+    },
+    {
+      "name": "concourse-column-round-tile",
+      "size": [
+        1.0,
+        3.02,
+        1.0
+      ],
+      "normal": {
+        "file": "concourse-column-round-tile.glb",
+        "triangles": 1368,
+        "bytes": 78280
+      },
+      "low": {
+        "file": "concourse-column-round-tile-low.glb",
+        "triangles": 220,
+        "bytes": 13784
+      }
+    },
+    {
+      "name": "concourse-column-round-steel",
+      "size": [
+        1.0,
+        3.02,
+        1.0
+      ],
+      "normal": {
+        "file": "concourse-column-round-steel.glb",
+        "triangles": 872,
+        "bytes": 50728
+      },
+      "low": {
+        "file": "concourse-column-round-steel-low.glb",
+        "triangles": 264,
+        "bytes": 16352
+      }
+    },
+    {
+      "name": "concourse-light",
+      "size": [
+        1.225,
+        0.06,
+        0.15
+      ],
+      "normal": {
+        "file": "concourse-light.glb",
+        "triangles": 212,
+        "bytes": 14564
+      },
+      "low": {
+        "file": "concourse-light-low.glb",
+        "triangles": 60,
+        "bytes": 5200
+      }
+    },
+    {
+      "name": "concourse-sign",
+      "size": [
+        1.24,
+        0.62,
+        0.08
+      ],
+      "normal": {
+        "file": "concourse-sign.glb",
+        "triangles": 264,
+        "bytes": 17952
+      },
+      "low": {
+        "file": "concourse-sign-low.glb",
+        "triangles": 120,
+        "bytes": 9404
+      }
+    },
+    {
+      "name": "concourse-bench",
+      "size": [
+        1.85,
+        0.72,
+        0.6
+      ],
+      "normal": {
+        "file": "concourse-bench.glb",
+        "triangles": 824,
+        "bytes": 51268
+      },
+      "low": {
+        "file": "concourse-bench-low.glb",
+        "triangles": 240,
+        "bytes": 17804
+      }
+    },
+    {
+      "name": "concourse-bin",
+      "size": [
+        1.35,
+        1.1,
+        0.42
+      ],
+      "normal": {
+        "file": "concourse-bin.glb",
+        "triangles": 628,
+        "bytes": 40108
+      },
+      "low": {
+        "file": "concourse-bin-low.glb",
+        "triangles": 180,
+        "bytes": 13604
+      }
+    },
+    {
+      "name": "concourse-vending",
+      "size": [
+        1.185,
+        1.83,
+        0.731
+      ],
+      "normal": {
+        "file": "concourse-vending.glb",
+        "triangles": 1392,
+        "bytes": 96152
+      },
+      "low": {
+        "file": "concourse-vending-low.glb",
+        "triangles": 300,
+        "bytes": 22008
+      }
+    },
+    {
+      "name": "concourse-kiosk",
+      "size": [
+        3.081,
+        2.694,
+        2.23
+      ],
+      "normal": {
+        "file": "concourse-kiosk.glb",
+        "triangles": 1408,
+        "bytes": 97780
+      },
+      "low": {
+        "file": "concourse-kiosk-low.glb",
+        "triangles": 288,
+        "bytes": 21164
+      }
+    },
+    {
+      "name": "concourse-display",
+      "size": [
+        1.213,
+        0.684,
+        0.11
+      ],
+      "normal": {
+        "file": "concourse-display.glb",
+        "triangles": 300,
+        "bytes": 22008
+      },
+      "low": {
+        "file": "concourse-display-low.glb",
+        "triangles": 96,
+        "bytes": 7724
+      }
+    },
+    {
+      "name": "concourse-poster",
+      "size": [
+        1.507,
+        1.081,
+        0.021
+      ],
+      "normal": {
+        "file": "concourse-poster.glb",
+        "triangles": 120,
+        "bytes": 9404
+      },
+      "low": {
+        "file": "concourse-poster-low.glb",
+        "triangles": 72,
+        "bytes": 6044
+      }
+    },
+    {
+      "name": "concourse-hydrant",
+      "size": [
+        0.75,
+        1.3,
+        0.2
+      ],
+      "normal": {
+        "file": "concourse-hydrant.glb",
+        "triangles": 504,
+        "bytes": 31656
+      },
+      "low": {
+        "file": "concourse-hydrant-low.glb",
+        "triangles": 172,
+        "bytes": 11996
+      }
+    },
+    {
+      "name": "concourse-aed",
+      "size": [
+        0.39,
+        0.4,
+        0.174
+      ],
+      "normal": {
+        "file": "concourse-aed.glb",
+        "triangles": 244,
+        "bytes": 16296
+      },
+      "low": {
+        "file": "concourse-aed-low.glb",
+        "triangles": 72,
+        "bytes": 6044
+      }
+    }
+  ]
+}
