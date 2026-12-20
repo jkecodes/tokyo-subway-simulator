@@ -88,7 +88,8 @@ export function showAccess(root:HTMLElement,world:RailWorld){
     routeLabel.hidden=!!lift||opts.length<2;routeLabel.querySelector('span')!.textContent=tr('行き先（U）','Destination (U)','目的地（U）')
     el.dataset.zone=cw?'commerce-public-walk':'unpaid-concourse'
     const streetName=local(siteName(site))
-    label('#foot-zone',streetName+' · '+(place?tr(place.ja,place.en,place.zh??place.ja):local(gateName(cp!.end))))
+    const nearby=place?tr(place.ja,place.en,place.zh??place.ja):(cp?local(gateName(cp.end)):'')
+    label('#foot-zone',streetName+(nearby?' · '+nearby:''))
     const names=site.ends.map(e=>local(gateName(e))).join(' ↔ ')
     label('#foot-directions',(lift?tr('エレベーター移動中','Elevator in motion','電梯運行中')+' → '+local(lift.name):tr('改札外の公共通路','Public walk outside the gates','閘外公共步道')+(names?' · '+names:''))+(cw?' · '+Math.round(cw.travel)+' m':''))
     door.hidden=true;tap.hidden=true;link.hidden=!!cw&&!opts.length;link.disabled=!!lift||(!cw&&!open)

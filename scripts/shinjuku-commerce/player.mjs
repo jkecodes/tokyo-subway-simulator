@@ -82,7 +82,7 @@ try{
   const {levels:L}=await import('../../src/shinjuku-busta/levels.ts'),deck=L.deck
   const pick=async(key,id,wait=0)=>{
     await step(.05)
-    await page.locator('[name=commerce-choice]').selectOption(key)
+    const chooser=page.locator('[name=commerce-choice]');const keys=await chooser.locator('option').evaluateAll(nodes=>nodes.map(o=>o.value));assert(keys.includes(key),JSON.stringify({key,keys}));if(keys.length>1)await chooser.selectOption(key)
     await page.keyboard.press('KeyF');await step(wait+.05)
     assert.equal(await page.evaluate(()=>window.__ride.world.commerce?.walk.site.id),id)
   }
