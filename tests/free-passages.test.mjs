@@ -13,7 +13,8 @@ const {stationPublicCorridors,shinagawaColumns}=await import('../src/station-pas
 const {entrance,atEntrance,entranceOffset,sites,isSiteOpen}=await import('../src/commerce/registry.ts')
 const {canStand,within,CommerceWalk}=await import('../src/commerce/walk.ts')
 const {CommerceView,floorTriangles}=await import('../src/commerce/view.ts')
-const {publicLinks}=await import('../src/shinjuku-commerce/network.ts')
+// Every public link the game offers (RailWorld.commercialChoices uses this list).
+const {publicLinks}=await import('../src/commerce/links.ts')
 const {publicChoices}=await import('../src/commerce/public-links.ts')
 const {Walker,flight}=await import('../src/station-access/walker.ts')
 const {passagePlan}=await import('../src/station-passages/scenery.ts')
@@ -90,13 +91,24 @@ test('Shinagawa columns are solid: walking at one stops in front of it, and none
 
 test('no free-passage point leads into a paid area without a gate reader and an accepted tap',()=>{
  const ids=new Set(stationPublicCorridors.map(s=>s.id))
- // 1. No public link leaves or enters a free passage: its only ways out are its two gate ends (and back
- //    out the gate it came in by).
- assert(!publicLinks.some(l=>ids.has(l.from.site)||ids.has(l.to.site)))
+ // 1. Tokyo: no public link leaves or enters the passage. Shinagawa (p48): its only public links are the stairs,
+ //    lifts and escalator of its two ends down to the street; every site those links reach (and anything linked
+ //    from there) has no railway end and links back only among themselves, so the passage's only ways into a paid
+ //    area stay its two gate ends (and back out the gate it came in by).
+ const shin='shinagawa-east-west-2f',ends=['shinagawa-takanawa-stair-west-top','shinagawa-takanawa-stair-east-top','shinagawa-takanawa-lift-west','shinagawa-takanawa-lift-east','shinagawa-konan-stair-top','shinagawa-konan-escalator-top']
+ assert(!publicLinks.some(l=>l.from.site==='tokyo-north-free-1f'||l.to.site==='tokyo-north-free-1f'))
+ assert.deepEqual(publicLinks.filter(l=>ids.has(l.from.site)||ids.has(l.to.site)).map(l=>l.id).sort(),[...ends].sort())
+ const reach=new Set([shin]);for(let grew=true;grew;){grew=false;for(const l of publicLinks)for(const [a,b] of [[l.from.site,l.to.site],[l.to.site,l.from.site]])if(reach.has(a)&&!reach.has(b)){reach.add(b);grew=true}}
+ assert(reach.size>=7)
+ for(const id of reach)if(id!==shin){const s=sites.find(q=>q.id===id);assert(s&&id.startsWith('shinagawa-'),id);assert.equal(s.ends.length,0,id+' has no railway end');assert(!ids.has(id))}
+ for(const s of sites)if(s.ends.length&&s.id!==shin)assert(!reach.has(s.id),s.id)
  for(const site of stationPublicCorridors){
-  for(let x=-130;x<220;x+=1)for(const z of [-150,-130,-110,-90,-60,-50])if(within(site,x,z))assert.deepEqual(publicChoices(publicLinks,site.id,x,z),[])
+  const own=publicLinks.filter(l=>l.from.site===site.id||(l.both&&l.to.site===site.id)).map(l=>l.from.site===site.id?l.id+':out':l.id+':back')
+  for(let x=-130;x<220;x+=1)for(const z of [-150,-130,-110,-90,-60,-50,-20,0,15])if(within(site,x,z))for(const c of publicChoices(publicLinks,site.id,x,z))assert(own.includes(c.key)&&reach.has(c.target.site)&&c.target.site!==site.id,c.key)
+  if(site.id!==shin)assert.deepEqual(own,[])
   assert(isSiteOpen(site,3*3600),'no closing hours that would trap a walker inside')
  }
+ for(const id of reach)assert(isSiteOpen(sites.find(q=>q.id===id),3*3600),id+' is never closed')
  // 2. Every way out of a commerce walk (game.ts): a public link, a ride restart that lands *unpaid* at that
  //    gate end's station (RailWorld.enterCommerce), or leaving by the gate it came in by.
  const game=src('src/game.ts'),branch=game.slice(game.indexOf('if(world.commerce&&(k.startsWith'),game.indexOf("if(k==='access-link'&&world.beginCommerce())"))

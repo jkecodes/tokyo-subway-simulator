@@ -1,11 +1,12 @@
 import {stationPublicCorridors} from '../station-passages/public-corridors.ts'
 import {publicSites} from '../shinjuku-commerce/network.ts'
 import {oazoFloor,oazoGuide} from './oazo-footprint.ts'
+import {shinagawaEndSites} from '../shinagawa-ends/index.ts'
 export interface CommerceEnd{zh?:string;gateZh?:string;gateEn?:string;code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
 export interface Place{zh?:string;at:number[];ja:string;en:string;kind:'shop'|'junction'|'stairs'|'hall'}
 /** A site's own finishes (material colours, ceiling height) and colours of the generated plaques. */
 export interface SiteLook{floor?:number;wall?:number;ceiling?:number;base?:number;rail?:number;height?:number;plaque?:{bg:string;bar:string;ja:string;en:string}}
-export interface CommerceSite{look?:SiteLook;zh?:string;jstHours?:readonly [number,number];openAir?:boolean;/** Camera far plane (default 135 m): open decks that show the city around them. */viewFar?:number;decorate?:(scene:import('three').Scene)=>()=>void;id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
+export interface CommerceSite{/** Indexes of floor polygons that are open air (an outdoor deck joined to a roofed passage): no ceiling, no walls. */openAirFloors?:readonly number[];/** Rings where a roofed floor's edge is open (a stair head, a doorway onto a deck): no wall piece is drawn there. */openings?:readonly (readonly (readonly number[])[])[];look?:SiteLook;zh?:string;jstHours?:readonly [number,number];openAir?:boolean;/** Camera far plane (default 135 m): open decks that show the city around them. */viewFar?:number;decorate?:(scene:import('three').Scene)=>()=>void;id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
 export type CommerceLanding={commerce:string;site?:string;at:number}
 const pin=(at:number[],ja:string,en:string,kind:Place['kind']):Place=>({at,ja,en,kind})
 const portal=(code:string,line:string,name:string,en:string,gate:string,point:number[],facing:number):CommerceEnd=>({code,line,name,en,gate,point,facing})
@@ -34,7 +35,8 @@ const coredo:CommerceSite={id:'coredo',title:'コレド室町1',en:'COREDO Murom
  pin([0,-252],'室町テラス方面','For COREDO Muromachi Terrace','junction'),pin([0,-311],'JR新日本橋駅 →','JR Shin-Nihombashi','junction')],
  elevation:()=>0}
 // Order matters: entrance(code) returns the first site that lists the code (M08 → Subnade).
-export const sites:readonly CommerceSite[]=[oazo,coredo,...publicSites,...stationPublicCorridors]
+// shinagawaEndSites (p48): the street floors, stairs and escalator at the two ends of the Shinagawa 2F passage; no railway ends.
+export const sites:readonly CommerceSite[]=[oazo,coredo,...publicSites,...stationPublicCorridors,...shinagawaEndSites]
 // `prefer` names the site the player last arrived from at this stop: walking back up from a
 // platform reached through the west plaza's JR gate returns there, not to Subnade (also listed
 // for JC05 / J17 / M08), which would move the player some 300 m across Shinjuku.

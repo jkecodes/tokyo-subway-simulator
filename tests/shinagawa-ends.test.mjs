@@ -1,0 +1,203 @@
+// 品川 2F 東西自由通路: both ends down to the street (p48, src/shinagawa-ends). Walked headlessly with the game's own
+// CommerceWalk (collision unchanged) and the public-link rules RailWorld uses (publicChoices + the same switch as
+// completePublicLink): from each JR gate end to each street end and back. Floors: one connected walk each, every
+// walkable spot drawn, stairs without see-through gaps; head room over every walk clear of structure and boards;
+// every link labelled both ways and signed near both its ends; the new geometry where OSM puts it.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+const ctx2d=()=>new Proxy({},{get(t,k){if(k in t)return t[k];if(k==='measureText')return s=>({width:String(s).length*10});return ()=>{}},set(t,k,v){t[k]=v;return true}})
+globalThis.document??={createElement:()=>({width:256,height:256,style:{},getContext:ctx2d,toDataURL:()=>''}),documentElement:{lang:'ja'},fonts:{check:()=>true}}
+const {sites,entrance}=await import('../src/commerce/registry.ts')
+const {canStand,CommerceWalk}=await import('../src/commerce/walk.ts')
+const {CommerceView,floorTriangles}=await import('../src/commerce/view.ts')
+const {publicLinks}=await import('../src/commerce/links.ts')
+const {publicChoices}=await import('../src/commerce/public-links.ts')
+const {shinagawaEndSites,shinagawaLinks,LIFT_SECONDS}=await import('../src/shinagawa-ends/index.ts')
+const {ctx,stairPlan,escPlan,th}=await import('../src/shinagawa-ends/geometry.ts')
+const {endsSolids,endsBlocks,endsBoards,inPoly}=await import('../src/shinagawa-ends/scenery.ts')
+const {mainTextHeight,boardHeight}=await import('../src/station-passages/boards.ts')
+const D=JSON.parse((await import('node:fs')).readFileSync(new URL('../docs/stations/shinagawa/passage-ends.json',import.meta.url),'utf8'))
+const site=id=>sites.find(s=>s.id===id)
+const P='shinagawa-east-west-2f',passage=site(P)
+const viewOf=id=>id===P?{view:'2f',side:'konan',site:id}:id.endsWith('street')?{view:'street',side:id.includes('takanawa')?'takanawa':'konan',site:id}:id.endsWith('escalator')?{view:'escalator',side:'konan',site:id}:{view:'stair',side:id.includes('takanawa')?'takanawa':'konan',site:id}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+
+/** Grid route (0.5 m, 8 neighbours, canStand cells, straight runs checked every 0.1 m) between two floor points. */
+function route(s,a,b){
+ const pts=s.floor.flat(2),x0=Math.min(...pts.map(p=>p[0]))-1,z0=Math.min(...pts.map(p=>p[1]))-1,S=.5
+ const W=Math.ceil((Math.max(...pts.map(p=>p[0]))+1-x0)/S)+1,H=Math.ceil((Math.max(...pts.map(p=>p[1]))+1-z0)/S)+1
+ const ok=new Uint8Array(W*H),prev=new Int32Array(W*H).fill(-1),at=k=>[x0+(k%W)*S,z0+Math.floor(k/W)*S]
+ for(let k=0;k<W*H;k++){const [x,z]=at(k);ok[k]=canStand(s,x,z)?1:0}
+ const near=p=>{const i=Math.round((p[0]-x0)/S),j=Math.round((p[1]-z0)/S),c=[]
+  for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++){const k=(j+b)*W+i+a;if(i+a>=0&&j+b>=0&&i+a<W&&j+b<H&&ok[k])c.push(k)}
+  c.sort((u,v)=>dist(at(u),p)-dist(at(v),p));return c.find(k=>clear(s,at(k),p))??-1}
+ const A=near(a),B=near(b);assert(A>=0&&B>=0,s.id+' route ends on the floor')
+ const q=[A];prev[A]=A
+ for(let i=0;i<q.length&&prev[B]<0;i++){const k=q[i],cx=k%W,cz=Math.floor(k/W)
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=cx+dx,nz=cz+dz,n=nz*W+nx
+   if(nx<0||nz<0||nx>=W||nz>=H||!ok[n]||prev[n]>=0)continue
+   if(dx&&dz&&!(ok[cz*W+nx]&&ok[nz*W+cx]))continue
+   prev[n]=k;q.push(n)}}
+ assert(prev[B]>=0,`${s.id}: no route ${a} → ${b}`)
+ const cells=[];for(let k=B;k!==A;k=prev[k])cells.push(at(k));cells.push(at(A));cells.reverse()
+ const out=[a];let i=0
+ const all=[a,...cells,b]
+ while(i<all.length-1){let j=all.length-1;while(j>i+1&&!clear(s,all[i],all[j]))j--;out.push(all[j]);i=j}
+ return out
+}
+function clear(s,a,b){const n=Math.ceil(dist(a,b)/.1);for(let i=0;i<=n;i++)if(!canStand(s,a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true}
+function walkTo(w,b){
+ for(const p of route(w.site,[w.x,w.z],b).slice(1)){const from=[w.x,w.z]
+  // aim and walk; at a concave corner the walker slides along one axis first, so it keeps walking (as W held)
+  for(let k=0;k<4&&w.dist(p)>.01;k++){w.look=Math.atan2(w.x-p[0],w.z-p[1]);w.move(w.dist(p),0)}
+  assert(w.dist(p)<.06,`${w.site.id}: stuck before ${p.map(v=>v.toFixed(2))} at ${w.x.toFixed(2)},${w.z.toFixed(2)} (from ${from.map(v=>v.toFixed(3))})`)}
+ return w
+}
+/** RailWorld.usePublicLink / completePublicLink, without the fare walker: the same choice list and switch. */
+function take(w,key){
+ const c=publicChoices(publicLinks,w.site.id,w.x,w.z).find(c=>c.key===key)
+ assert(c,`${key} offered at ${w.site.id} ${w.x.toFixed(1)},${w.z.toFixed(1)}`)
+ const s=site(c.target.site);assert(canStand(s,...c.target.at),key+' lands on the floor')
+ const n=new CommerceWalk(s,w.origin);[n.x,n.z]=c.target.at;n.look=w.look;n.travel=w.travel;return n
+}
+const go=(w,steps)=>{for(const s of steps)w=typeof s==='string'?take(w,s):walkTo(w,s);return w}
+
+const T2=th
+const trips={
+ 'Takanawa · Route 15 side stairs → bus stop sidewalk':{out:[T2.w686575955.top,'shinagawa-takanawa-stair-west-top:out',T2.w686575955.bottom,'shinagawa-takanawa-stair-west-foot:out',[-139.9,7]],
+  back:[T2.w686575955.bottom,'shinagawa-takanawa-stair-west-foot:back',T2.w686575955.top,'shinagawa-takanawa-stair-west-top:back'],street:'shinagawa-takanawa-street'},
+ 'Takanawa · Keikyu side stairs → forecourt':{out:[T2.w686575951.top,'shinagawa-takanawa-stair-east-top:out',T2.w686575951.bottom,'shinagawa-takanawa-stair-east-foot:out',[-133,-55]],
+  back:[T2.w686575951.bottom,'shinagawa-takanawa-stair-east-foot:back',T2.w686575951.top,'shinagawa-takanawa-stair-east-top:back'],street:'shinagawa-takanawa-street'},
+ 'Takanawa · lift (Route 15 side)':{out:[T2.n6435373301['2f'],'shinagawa-takanawa-lift-west:out',[-139.5,25]],back:[T2.n6435373301.ground,'shinagawa-takanawa-lift-west:back'],street:'shinagawa-takanawa-street'},
+ 'Takanawa · lift (Keikyu side)':{out:[T2.n6435373302['2f'],'shinagawa-takanawa-lift-east:out',[-128,-20]],back:[T2.n6435373302.ground,'shinagawa-takanawa-lift-east:back'],street:'shinagawa-takanawa-street'},
+ 'Konan · main stair → bus island and the bus stop sidewalk':{out:[T2.w686588779.top,'shinagawa-konan-stair-top:out',T2.w686588779.bottom,'shinagawa-konan-stair-foot:out',[214,-62],[179.6,-86]],
+  back:[T2.w686588779.bottom,'shinagawa-konan-stair-foot:back',T2.w686588779.top,'shinagawa-konan-stair-top:back'],street:'shinagawa-konan-street'},
+ 'Konan · down the stair, back up the escalator (up only)':{out:[T2.w686588779.top,'shinagawa-konan-stair-top:out',T2.w686588779.bottom,'shinagawa-konan-stair-foot:out',[163.5,-66]],
+  back:[T2.w1503807250.bottom,'shinagawa-konan-escalator-foot:out',T2.w1503807250.top,'shinagawa-konan-escalator-top:out'],street:'shinagawa-konan-street'},
+}
+for(const code of ['J25','JK20'])for(const [name,t] of Object.entries(trips)){
+ test(`${code} gate end → ${name} → back to the same gate (CommerceWalk collision, public links)`,()=>{
+  const e=entrance(code,P);assert.equal(e?.site,passage)
+  let w=go(new CommerceWalk(passage,e.end),t.out)
+  assert.equal(w.site.id,t.street,'at street level');assert(w.elevation<-5.5,'one storey below the passage: '+w.elevation.toFixed(2))
+  w=go(w,t.back);assert.equal(w.site,passage)
+  w=walkTo(w,e.end.point);assert.equal(w.near,e.end,'back at the gate it came in by')
+ })
+}
+
+test('every Shinagawa link: thresholds on both floors, offered there, labelled both ways; lifts take time; escalator up only',()=>{
+ assert.equal(shinagawaLinks.length,10)
+ for(const l of shinagawaLinks){
+  assert(publicLinks.includes(l))
+  for(const t of [l.from,l.to])assert(canStand(site(t.site),...t.at),l.id+' '+t.site)
+  assert(publicChoices(publicLinks,l.from.site,...l.from.at).some(c=>c.key===l.id+':out'))
+  assert.equal(publicChoices(publicLinks,l.to.site,...l.to.at).some(c=>c.key===l.id+':back'),l.both)
+  for(const n of [l.label,l.reverseLabel].filter(Boolean))for(const k of ['ja','en','zh'])assert(n[k]?.length>3,l.id+' '+k)
+  if(l.both){assert(l.reverseLabel&&l.reverseLabel.ja!==l.label.ja,l.id+' reads differently each way')}
+  if(l.id.includes('lift')){assert.equal(l.liftSeconds,LIFT_SECONDS);assert(LIFT_SECONDS>0)}else assert(!l.liftSeconds)
+  if(l.id.includes('escalator'))assert.equal(l.both,false,'up only')
+  // a lift joins 2F and the street: the arrival is a storey away
+  const dy=site(l.to.site).elevation(...l.to.at)-site(l.from.site).elevation(...l.from.at)
+  if(l.id.includes('lift'))assert(dy<-5.5,l.id+' '+dy)
+  else assert(Math.abs(dy)<.05,l.id+': a stair or escalator link steps across, not up ('+dy.toFixed(3)+')')
+ }
+ // the escalator top never offers the way down, and no 2F point offers the escalator
+ for(let x=135;x<150;x+=.25)for(let z=-72;z<-60;z+=.25)if(canStand(passage,x,z))assert(!publicChoices(publicLinks,P,x,z).some(c=>c.key.startsWith('shinagawa-konan-escalator')))
+ for(const s of shinagawaEndSites){assert.equal(s.ends.length,0,s.id+' has no railway end');assert(entrance('J25',s.id)?.site!==s)}
+})
+
+for(const s of shinagawaEndSites){
+ test(s.id+': one connected walk, every walkable spot drawn, guide walkable',()=>{
+  const pts=s.floor.flat(2),S=.25,x0=Math.min(...pts.map(p=>p[0])),z0=Math.min(...pts.map(p=>p[1]))
+  const ok=new Set(),key=(i,j)=>i+','+j
+  for(let i=0;x0+i*S<=Math.max(...pts.map(p=>p[0]));i++)for(let j=0;z0+j*S<=Math.max(...pts.map(p=>p[1]));j++)if(canStand(s,x0+i*S,z0+j*S))ok.add(key(i,j))
+  const start=[...ok][0].split(',').map(Number),seen=new Set([key(...start)]),todo=[start]
+  while(todo.length){const [i,j]=todo.pop();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=key(i+a,j+b);if(ok.has(k)&&!seen.has(k)){seen.add(k);todo.push([i+a,j+b])}}}
+  assert.equal(seen.size,ok.size,`${ok.size-seen.size} walkable grid points cannot be reached`)
+  const tris=[];for(const {floor} of floorTriangles(s,3.1))for(let i=0;i<floor.length;i+=9)tris.push([[floor[i],floor[i+2]],[floor[i+3],floor[i+5]],[floor[i+6],floor[i+8]]])
+  const inTri=(x,z,a,b,c)=>{const f=(p,q)=>(q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0]),d1=f(a,b),d2=f(b,c),d3=f(c,a),t=1e-7;return !((d1<-t||d2<-t||d3<-t)&&(d1>t||d2>t||d3>t))}
+  const missing=[...ok].filter((k,n)=>n%2===0).map(k=>k.split(',').map(Number)).filter(([i,j])=>!tris.some(([a,b,c])=>inTri(x0+i*S,z0+j*S,a,b,c)))
+  assert.deepEqual(missing.slice(0,3),[],missing.length+' walkable points without floor')
+  const w=new CommerceWalk(s,{point:s.guide[0],facing:0});for(const p of s.guide.slice(1))walkTo(w,p)
+  const v=new CommerceView(s,{point:s.guide[0],facing:0,code:'',line:'',name:'',en:'',gate:''});v.dispose()
+ })
+}
+
+test('stairs have no see-through gap: a tread or the landing under every walker on the flight; steps within station limits',()=>{
+ const blocks=endsBlocks(viewOf('shinagawa-konan-stair'))
+ const inBlock=(b,x,z)=>{const c=Math.cos(b.yaw),s=Math.sin(b.yaw),dx=x-b.x,dz=z-b.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<=b.w/2+1e-6&&Math.abs(lz)<=b.d/2+1e-6}
+ for(const s of ctx.stairs){
+  const p=stairPlan(s);assert(p.h<=.17+1e-9&&p.h>.14,s.id+' riser '+p.h);assert(p.land>=1.5-1e-9,s.id+' landing '+p.land)
+  for(let d=.02;d<p.L-.02;d+=.07)for(const c of [-s.width/2+.25,0,s.width/2-.25]){
+   const x=s.top[0]+p.u[0]*d+p.a[0]*c,z=s.top[1]+p.u[1]*d+p.a[1]*c,y=p.y(d)
+   assert(blocks.some(b=>b.kind==='tread'&&inBlock(b,x,z)&&b.y1>=y-.01&&b.y1<=y+.2),`${s.id}: nothing under d ${d.toFixed(2)} c ${c}`)
+  }
+ }
+ const e=escPlan();assert(Math.abs(e.angle*180/Math.PI)<=30.5,'escalator at most 30°: '+(e.angle*180/Math.PI).toFixed(1))
+})
+
+test('head room: no solid, parapet, post or board inside 2.1 m over any walk (2F floors, stairs, escalator, streets)',()=>{
+ const inBlock=(b,x,z,pad=0)=>{const c=Math.cos(b.yaw),s=Math.sin(b.yaw),dx=x-b.x,dz=z-b.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<=b.w/2+pad&&Math.abs(lz)<=b.d/2+pad}
+ let checked=0
+ for(const s of [passage,...shinagawaEndSites]){
+  const v=viewOf(s.id),solids=endsSolids(v),blocks=endsBlocks(v),boards=endsBoards(v)
+  const pts=s.floor.flat(2),S=s.id===P?1:.5,x0=Math.min(...pts.map(p=>p[0])),z0=Math.min(...pts.map(p=>p[1]))
+  for(let x=x0;x<=Math.max(...pts.map(p=>p[0]));x+=S)for(let z=z0;z<=Math.max(...pts.map(p=>p[1]));z+=S){
+   if(!canStand(s,x,z))continue
+   if(s.id===P&&x>-140&&x<130&&z<-45)continue          // the old passage strip: tests/free-passages.test.mjs
+   const y=s.elevation(x,z);checked++
+   for(const o of solids)if(o.polys.some(p=>inPoly(x,z,p))){
+    if(o.kind==='station'&&Math.abs(y)<.6)continue       // the 2F mass seen from outside is the hall the walker stands in
+    assert(o.y1<=y+.05||o.y0>=y+2.1,`${s.id}: ${o.kind} ${o.y0.toFixed(2)}–${o.y1.toFixed(2)} over ${x.toFixed(1)},${z.toFixed(1)} floor ${y.toFixed(2)}`)
+   }
+   for(const b of blocks){
+    const step=['tread','nosing','esc-step'].includes(b.kind)   // the steps are what the walker stands on
+    if(!inBlock(b,x,z,step?0:.2))continue
+    assert(b.y1<=y+(step?.2:.05)||b.y0>=y+2.1,`${s.id}: ${b.kind} ${b.y0.toFixed(2)}–${b.y1.toFixed(2)} at ${x.toFixed(1)},${z.toFixed(1)} floor ${y.toFixed(2)}`)
+   }
+   for(const b of boards){
+    const plate={x:b.x,z:b.z,w:b.width,d:.06,yaw:b.yaw}
+    if(inBlock(plate,x,z,.2))assert(b.y-boardHeight(b.width)/2>=y+2.1,`board ${b.front.ja} low over ${s.id} ${x.toFixed(1)},${z.toFixed(1)}`)
+    const top=b.y+b.width*.125+.08
+    for(const [q,base] of [[b.post,0],...(b.posts??[]).map(q=>[q,b.postBase])])if(q&&dist(q,[x,z])<=.26)assert(base>=y+2.1||top<=y+.05,`post of ${b.front.ja} in the walk of ${s.id}`)
+   }
+  }
+ }
+ assert(checked>5000,checked)
+})
+
+test('boards: two faces back to back at every link end, readable, and drawn single-sided',()=>{
+ const boards=endsBoards(viewOf(P))
+ for(const b of boards){assert(b.back&&b.front.ja!==b.back.ja,b.front.ja);assert(mainTextHeight(b.width)>=.3)}
+ for(const l of shinagawaLinks)for(const t of [l.from,l.to])assert(boards.some(b=>dist([b.x,b.z],t.at)<15),`no board within 15 m of ${l.id} (${t.site})`)
+ for(const s of [passage,site('shinagawa-takanawa-street'),site('shinagawa-konan-street')]){
+  const v=new CommerceView(s,s.ends[0]??{point:s.guide[0],facing:0,code:'',line:'',name:'',en:'',gate:''}),faces=[]
+  v.scene.traverse(o=>{if(o.isMesh&&o.geometry?.type==='PlaneGeometry'&&o.userData.ja)faces.push(o)})
+  for(const b of boards){
+   const here=faces.filter(o=>Math.hypot(o.position.x-b.x,o.position.z-b.z)<.05&&Math.abs(o.position.y-b.y)<.01)
+   assert.equal(here.length,2,b.front.ja);assert.deepEqual(here.map(o=>o.userData.ja).sort(),[b.front.ja,b.back.ja].sort())
+   for(const o of here)assert.equal(o.material.side,0,'FrontSide')
+  }
+  v.dispose()
+ }
+})
+
+test('alignment with the OSM data (docs/stations/shinagawa/passage-ends.json), within the documented shifts',()=>{
+ const osm=ctx.osm,on=(p,a,b)=>Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))/dist(a,b)
+ for(const [id,at] of Object.entries(osm.lifts)){const l=ctx.lifts.find(q=>q.id===id);assert(dist(l.at,at)<.06,id)}
+ const st=id=>ctx.stairs.find(s=>s.id===id),[a955,b955]=osm.stairs.w686575955,[a951,b951]=osm.stairs.w686575951,[a779,b779]=osm.stairs.w686588779
+ assert(dist(st('w686575955').bottom,b955)<.06&&on(st('w686575955').top,a955,b955)<.06&&dist(st('w686575955').top,a955)<1.6)
+ assert(dist(st('w686575951').top,a951)<.06&&on(st('w686575951').bottom,a951,b951)<.06&&dist(st('w686575951').bottom,b951)<3.5)
+ assert(dist(st('w686588779').bottom,b779)<.06&&Math.abs(st('w686588779').top[1]-b779[1])<2&&dist(st('w686588779').top,a779)<7.5)
+ const [ea,eb]=osm.stairs.w1503807250
+ assert(Math.abs(ctx.escalator.top[0]-ea[0])<.06&&Math.abs(ctx.escalator.bottom[0]-eb[0])<.06&&Math.abs(ctx.escalator.top[1]-ea[1])<4.1&&Math.abs(ctx.escalator.bottom[1]-eb[1])<4.1)
+ // the street walk takes in the sidewalk OSM joins to the passage's west end; the 2F roof ends at the East Building face
+ assert(canStand(site('shinagawa-takanawa-street'),...osm.westEnd))
+ assert(Math.abs(ctx.facadeX-osm.eastEnd[0])<1)
+ for(const side of ['takanawa','konan'])for(const b of ctx.bus[side]){const o=D[side].busStops.find(q=>q.osm===b.osm);assert(dist(b.at,[o.localX,o.localZ])<3.6,b.osm)}
+ // the passage's own west end keeps the documented offset from OSM (not realigned)
+ const g=passage.guide[0];assert.deepEqual([+(g[0]-osm.westEnd[0]).toFixed(1),+(g[1]-osm.westEnd[1]).toFixed(1)],D.passage.gameVsOsm.westEndDeltaM)
+ // ground levels from GSI DEM5A: every sample within 0.35 m of the fitted plane; the passage 9.8 m T.P.
+ for(const side of ['takanawa','konan']){const [a,b,c]=ctx.ground[side];for(const [x,z,e] of ctx.dem[side])assert(Math.abs(a+b*x+c*z-e)<.35,side+' '+x+','+z)}
+ assert.equal(ctx.passageTP,9.8)
+})

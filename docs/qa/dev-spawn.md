@@ -78,7 +78,7 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `tokyo-north-marunouchi` | 東京 1F 北自由通路（丸の内北口側） | commerce landing J J01 (tokyo-north-free-1f) → enter-commerce → stand | Outside the 丸の内北口 gate, facing east along the free passage. | <http://127.0.0.1:5287/?qa-spawn=tokyo-north-marunouchi> |
 | `tokyo-north-yaesu` | 東京 1F 北自由通路（八重洲北口側） | commerce landing JK JK26 (tokyo-north-free-1f) → enter-commerce → stand | Outside the 八重洲北口 gate, facing west along the free passage. | <http://127.0.0.1:5287/?qa-spawn=tokyo-north-yaesu> |
 | `shinagawa-takanawa` | 品川 2F 東西自由通路（高輪口側） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → stand | West (高輪口) end of the free passage, facing east toward the JR gates. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-takanawa> |
-| `shinagawa-konan` | 品川 2F 東西自由通路（港南口側） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand | East (港南口) end of the free passage, facing west toward the Shinkansen and JR gates. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan> |
+| `shinagawa-konan` | 品川 2F 東西自由通路（港南口側） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand | East (港南口) end of the free passage, on the 港南口 deck at the main stair head (p48), facing west toward the Shinkansen and JR gates. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan> |
 | `shinjuku-yamanote-noriba-14` | 新宿 山手線 14番線（渋谷・品川方面）階段上 | ride J J17 dir +1 → alight → stair-landing | Paid side at the top of the J platform stair (next stop 代々木), facing down the stair: back face of the transfer board, "14番線　のりば". Walk forward (W) to go down to the platform. | <http://127.0.0.1:5287/?qa-spawn=shinjuku-yamanote-noriba-14> |
 | `shinjuku-yamanote-noriba-15` | 新宿 山手線 15番線（池袋・上野方面）階段上 | ride J J17 dir -1 → alight → stair-landing | Paid side at the top of the J platform stair (next stop 新大久保), facing down the stair: "15番線　のりば". | <http://127.0.0.1:5287/?qa-spawn=shinjuku-yamanote-noriba-15> |
 | `ikebukuro-exit-14` | 池袋 出口14（西側） | ride J J13 dir +1 → alight → tap-out → exit-walk 14 | Ikebukuro J: off the train, out through the gate (tap), the exit 14 corridor, then the street. | <http://127.0.0.1:5287/?qa-spawn=ikebukuro-exit-14> |
@@ -100,6 +100,9 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `ginza-gate-props` | 銀座 改札外 AED（A9 方面通路の始め） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-aed) | Ginza G: through the gate (tap) onto the A9 exit corridor, stopped 2.5 m short of the AED cabinet just past the gate, facing it. No departure-display frame here: it hangs only before a gate line on a guided walk, and no Ginza walk has one. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-props> |
 | `speed-board` | 秋葉原 山手線ホーム端（速度制限標識） | ride J J03 dir +1 → alight → platform-end (front, 0.8 m in) | Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave. | <http://127.0.0.1:5287/?qa-spawn=speed-board> |
 | `ginza-fare-g09-g08` | 銀座 新橋方面 改札外（IC 運賃確認用） | ride G G09 dir -1 → alight → tap-out → reader | Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822. | <http://127.0.0.1:5287/?qa-spawn=ginza-fare-g09-g08> |
+| `shinagawa-takanawa-street` | 品川 高輪口 1F（国道15号 歩道・駅前） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-takanawa-stair-west-top:out → link shinagawa-takanawa-stair-west-foot:out → stand | Takanawa Exit street level: from the 2F passage down the Route 15 side stairs to the forecourt, facing the station (2F hall overhead, stairs and lift to the right). | <http://127.0.0.1:5287/?qa-spawn=shinagawa-takanawa-street> |
+| `shinagawa-konan-deck` | 品川 港南口 2F デッキ | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand | On the open Konan Exit deck past the East Building, facing north along the deck spine toward the NTT DATA Shinagawa Building annex (main stair down on the right). | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-deck> |
+| `shinagawa-konan-street` | 品川 港南口 1F（駅前広場・バスのりば） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-konan-stair-top:out → link shinagawa-konan-stair-foot:out → stand | Konan Exit street level: down the main stair from the 2F deck to the bus island, facing back west to the station, the deck and the stair. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-street> |
 
 The commerce mini-map is the corner inset (`src/pov/location.ts`) in every commerce spawn when the
 POV map setting is on (the default); `commerce-minimap` is just a shop floor for it.
@@ -126,7 +129,14 @@ Notes:
   tag says the distance); no drawn shopfront stands nearer the walk. Walk on or turn for the others.
 - `tokyo-north-mid` / `shinagawa-mid` stand halfway along the passage guide line; the two ends are
   `tokyo-north-marunouchi` / `tokyo-north-yaesu` and `shinagawa-takanawa` / `shinagawa-konan`. All are
-  outside the gates; the passages have no gate of their own to slip through.
+  outside the gates; the passages have no gate of their own to slip through. Since p48 the Shinagawa
+  guide ends on the open 港南口 deck at x 182 (it ran to x 202 inside a closed end before), so
+  `shinagawa-konan` stands on the deck at the head of the main stair, facing back west into the passage.
+- p48 `shinagawa-takanawa-street` / `shinagawa-konan-street` reach the street the way a player does:
+  the stair's public link at its head (2F), then the link at its foot. The 高輪口 lifts
+  (`shinagawa-takanawa-lift-west` / `-east`, 6 s) and the 港南口 escalator (up only: link
+  `shinagawa-konan-escalator-foot:out` from the street) are not used by a spawn; walk to them from these.
+  Every new site and link: `src/shinagawa-ends/`, estimates in `docs/stations/shinagawa/README.md`.
 - `ginza-c4`, `ginza-c4-top`, `otemachi-d3`, `otemachi-d3-top` find the exit by its label and the stair
   foot by the walk's `F:<exit>` node, so they follow the exit wherever `complex.ts` puts its stair.
   大手町 D3 is a 三田線 (I) exit, so those spawns ride I I09.
