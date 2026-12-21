@@ -303,3 +303,148 @@ test('props keep clear of run ends; a gate display goes on the run the walk cros
   const before=placeProps([{...run,d0:0}],[{x:0,y:-4,z:28,d:28}],()=>false).filter(q=>q.name==='concourse-display')
   assert.equal(before.length,1);assert.ok(Math.abs(before[0].z-25)<1e-9)
 })
+
+// ---- 3D sight lines (p43 QA, ?qa-spawn=ginza-a9-corridor, screenshot spawn-ginza-a9-corridor-04-right) ----
+// In the game the exit stairs are turned to their street data (ComplexControl.orientExits): 銀座 A9's stair then
+// rises back at ~127° beside the end of its own corridor, and from the QA spawn (45 % along the walk, looking
+// right) the space under its treads was open: no floor, no wall, the scene background (near-black) seen
+// under the stair. Rays here go out in every direction, up and down too, from eye height all along each walk,
+// flights included; a ray may only leave through a street opening (the stair band where it meets the street).
+const S=await import('../src/station-access/exit-street.ts')
+const {staysBelow}=await import('../src/station-access/complex.ts')
+const {unpackCells}=await import('../src/shibuya/footways.ts')
+const cityRaw=(()=>{const b=gunzipSync(pub('city13.bin'));return new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))})()
+const urbanIndex=JSON.parse(pub('urban/index.json')),packCache=new Map()
+const pack=id=>{if(!packCache.has(id))packCache.set(id,JSON.parse(gunzipSync(pub('urban/'+id+'.bin'))));return packCache.get(id)}
+let trackIndex
+/** The complex as ComplexControl builds it once each exit's stair is turned to its street data (exit-headhouse.test.mjs). */
+function oriented(name){
+  trackIndex??=new S.TrackIndex(courses)
+  const stop=Object.values(net).flatMap(l=>l.stops).find(s=>s.name===name),centre={x:stop.x,y:stop.y}
+  const list=coursesAt(net,name,centre,(c,d)=>byKey.get(c+d))
+  const make=()=>complexPlan({name,centre,courses:list,origin:list[0],survey:stationSurvey({name,x:centre.x,y:centre.y},atlas),ground})
+  const raw=new Complex(make()),orient={},g0=S.groundOf((x,z)=>dem.at(x,z),0)
+  for(const e of raw.plan.exits){
+    if(staysBelow(e))continue
+    const keys=S.cellsNear(e.x,e.z,260),packs=new Set()
+    for(const k of keys)for(const [id,l] of Object.entries(urbanIndex.packs))if(l.includes(k))packs.add(id)
+    let ways=[],buildings=[]
+    if(packs.size)({ways,buildings}=unpackCells(Object.assign({},...[...packs].map(pack)),keys))
+    if(!ways.length){ways=S.cityStreets(cityRaw,e.x,e.z,260);buildings=[]}
+    const h=S.placeHeadhouse(e,raw.inward.get(e.key)??[1,0],(raw.net.nodes['F:'+e.key]?.[2]??0)<0,buildings,trackIndex,g0,S.carriageways(ways))
+    if(h.kind!=='none'||h.osm!==undefined||h.doorway)orient[e.key]=[h.ux,h.uz]
+  }
+  const plan=make();plan.inward=orient
+  return new Complex(plan)
+}
+/** Every solid of a view in a 2 m plan grid, for many rays: `hits(o, d)` is true when the ray meets any of them. */
+function sightGrid(view){
+  const list=solids(view),CELL=2,grid=new Map(),key=(i,j)=>i*100003+j
+  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
+  list.forEach((b,n)=>{
+    b.stamp=-1
+    for(let i=Math.floor((b.c.x-b.r)/CELL);i<=Math.floor((b.c.x+b.r)/CELL);i++)for(let j=Math.floor((b.c.z-b.r)/CELL);j<=Math.floor((b.c.z+b.r)/CELL);j++){
+      const k=key(i,j);let q=grid.get(k);if(!q)grid.set(k,q=[]);q.push(n)
+    }
+    x0=Math.min(x0,b.c.x-b.r);x1=Math.max(x1,b.c.x+b.r);z0=Math.min(z0,b.c.z-b.r);z1=Math.max(z1,b.c.z+b.r)
+  })
+  let ray=0
+  const lo=new T.Vector3(),ld=new T.Vector3()
+  const box=(b,o,d)=>{
+    lo.copy(o).applyMatrix4(b.inv);ld.copy(d).transformDirection(b.inv)
+    let t0=-Infinity,t1=Infinity
+    for(const k of ['x','y','z']){
+      const p=lo[k],q=ld[k]
+      if(Math.abs(q)<1e-12){if(p< -.5||p>.5)return false;continue}
+      let a=(-.5-p)/q,c=(.5-p)/q;if(a>c)[a,c]=[c,a]
+      t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1)return false
+    }
+    return t1>0
+  }
+  return (o,d)=>{
+    ray++
+    // 2D DDA over the cells the ray's plan line crosses, inside the grid's bounds.
+    let i=Math.floor(o.x/CELL),j=Math.floor(o.z/CELL)
+    const si=d.x>0?1:-1,sj=d.z>0?1:-1
+    const ti=Math.abs(d.x)<1e-9?Infinity:((si>0?(i+1)*CELL-o.x:o.x-i*CELL)/Math.abs(d.x)),tj=Math.abs(d.z)<1e-9?Infinity:((sj>0?(j+1)*CELL-o.z:o.z-j*CELL)/Math.abs(d.z))
+    let ni=ti,nj=tj
+    const di=Math.abs(d.x)<1e-9?Infinity:CELL/Math.abs(d.x),dj=Math.abs(d.z)<1e-9?Infinity:CELL/Math.abs(d.z)
+    for(let s=0;s<4000;s++){
+      const q=grid.get(key(i,j))
+      if(q)for(const n of q){const b=list[n];if(b.stamp===ray)continue;b.stamp=ray;if(box(b,o,d))return true}
+      if(ni===Infinity&&nj===Infinity)return false
+      if(ni<nj){i+=si;ni+=di}else{j+=sj;nj+=dj}
+      const x=i*CELL,z=j*CELL
+      if((si>0&&x>x1)||(si<0&&x+CELL<x0)||(sj>0&&z>z1)||(sj<0&&z+CELL<z0))return false
+    }
+    return false
+  }
+}
+/** Rays from eye height (1.64 m) every `every` metres along the whole walk (corridors and flights below the street),
+ * on an azimuth × elevation grid of `step`°. A ray escapes when it meets nothing of the view's own scenery and does
+ * not leave through a street opening (it crosses the street plane inside a climbing stair's band); like `leaks`, it
+ * only counts when two neighbours a third of a step away escape too (a seam between two pieces is not an opening). */
+function escapes3d(view,{step=4,every=1,at}={}){
+  const hits=sightGrid(view),w=view.walk,o=new T.Vector3(),d=new T.Vector3(),out=[]
+  const opening=()=>{
+    if(d.y<=.02)return false
+    const t=(-.02-o.y)/d.y,x=o.x+d.x*t,z=o.z+d.z*t
+    return view.climbs.some(c=>{const L=Math.hypot(c.a.x-c.b.x,c.a.z-c.b.z),u=(x-c.b.x)*c.ux+(z-c.b.z)*c.uz,v=(x-c.b.x)*-c.uz+(z-c.b.z)*c.ux;return u>-.4&&u<L+.4&&Math.abs(v)<1.5})
+  }
+  const miss=(az,el)=>{d.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az));return !opening()&&!hits(o,d)}
+  const st=step*Math.PI/180
+  for(const dist of at??Array.from({length:Math.floor(w.length/every)+1},(_,k)=>k*every)){
+    const p=w.sample(dist);o.set(p.x,p.y+1.64,p.z);if(o.y>-.02)continue
+    for(let el=-84;el<=84;el+=step)for(let az=0;az<360;az+=step){
+      const A=az*Math.PI/180,E=el*Math.PI/180
+      if(miss(A,E)&&miss(A+st/3,E+st/3)&&miss(A-st/3,E-st/3))out.push({d:+dist.toFixed(2),at:[+p.x.toFixed(1),+p.y.toFixed(1),+p.z.toFixed(1)],az,el})
+    }
+  }
+  return out
+}
+
+test('銀座 A9 and A10 in 3D, as the game turns their stairs: no sight line out under, beside or above a flight',()=>{
+  for(const [kind,c] of [['oriented',oriented('銀座')],['raw',complex('銀座')]])for(const label of ['A9','A10']){
+    const e=c.plan.exits.find(e=>e.label===label);assert.ok(e,label)
+    const trip=new ComplexTrip(c,'U:'+c.exitLine.get(e.key),{kind:'exit',exit:e.key},ctx),w=trip.inside.walk
+    // The QA spawn pose first (qa-runner.ts: 45 % of the walk), every degree; then the whole walk.
+    const spawn=escapes3d(trip.inside,{step:1,at:[w.length*.45]}),walk=escapes3d(trip.inside,{step:3,every:.5})
+    trip.dispose()
+    assert.deepEqual(spawn,[],`${label} (${kind}) from the QA spawn: ${JSON.stringify(spawn.slice(0,5))}`)
+    assert.deepEqual(walk,[],`${label} (${kind}) along the walk: ${JSON.stringify(walk.slice(0,5))}`)
+  }
+})
+test('銀座 A9 as the game builds it: the flight doubles back beside its corridor, and its underside is closed',()=>{
+  const c=oriented('銀座'),e=c.plan.exits.find(e=>e.label==='A9')
+  const trip=new ComplexTrip(c,'U:'+c.exitLine.get(e.key),{kind:'exit',exit:e.key},ctx),w=trip.inside.walk
+  const p=i=>w.sample(w.metres[i])
+  // The layout the QA screenshot shows: corridor, corridor, then a flight turning back by more than 90°.
+  assert.equal(w.metres.length,4)
+  const ax=p(2).x-p(1).x,az=p(2).z-p(1).z,bx=p(3).x-p(2).x,bz=p(3).z-p(2).z
+  assert.ok((ax*bx+az*bz)/Math.hypot(ax,az)/Math.hypot(bx,bz)< -.3,'the A9 flight turns back')
+  // Looking right from the spawn, the lower-left of the frame is the flight's underside: sight lines aimed under
+  // the treads (from the floor up to the tread line) meet the flight's base, not the background.
+  const o=w.sample(w.length*.45),hits=sightGrid(trip.inside),eye=new T.Vector3(o.x,o.y+1.64,o.z),dir=new T.Vector3()
+  let aimed=0
+  for(let f=.1;f<.9;f+=.1){
+    const q={x:p(2).x+bx*f,z:p(2).z+bz*f},ty=p(2).y+(p(3).y-p(2).y)*f
+    for(let h=.2;h<ty-p(2).y-.3;h+=.3){dir.set(q.x-eye.x,p(2).y+h-eye.y,q.z-eye.z).normalize();aimed++;assert.ok(hits(eye,dir),`under the flight at ${f.toFixed(1)}, ${h.toFixed(1)} m up`)}
+  }
+  assert.ok(aimed>10,aimed+' sight lines under the flight')
+  trip.dispose()
+})
+test('exit walks of other complexes, as the game turns their stairs: no sight line out in 3D',()=>{
+  let walks=0;const open=[]
+  for(const name of ['日本橋','新橋','表参道','九段下','大手町']){
+    const c=oriented(name)
+    for(const f of c.plan.faces.filter((f,i,a)=>a.findIndex(g=>g.line===f.line)===i))for(const e of c.exitsFor(f.line)){
+      if(c.exitLine.get(e.key)!==f.line)continue
+      let trip;try{trip=new ComplexTrip(c,'U:'+f.line,{kind:'exit',exit:e.key},ctx)}catch{continue}
+      const l=escapes3d(trip.inside,{step:6,every:2});walks++
+      if(l.length)open.push({walk:name+' '+e.label,at:l.slice(0,3)})
+      trip.dispose()
+    }
+  }
+  assert.ok(walks>=50,walks+' walks')
+  assert.deepEqual(open,[],'walks with sight lines out: '+JSON.stringify(open.slice(0,4)))
+})
