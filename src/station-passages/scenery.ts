@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Boards,posterTexture,boardHeight,type BoardSpec} from './boards.ts'
+import {Boards,posterAtlas,boardHeight,type BoardSpec} from './boards.ts'
 /** What the two JR free passages show besides their walls and floor (src/commerce/view.ts draws those
  * with each site's own `look`). Original drawings in the JR East wayfinding manner: yellow exit
  * boards with black text, black gate and line boards with white text, a yellow tactile guide line;
@@ -53,8 +53,9 @@ export function passagePlan(id:string,guide:readonly P[],half:number,ceiling:num
 export interface Column{x:number;z:number;u:P;half:number}
 export function decoratePassage(scene:T.Scene,plan:PassagePlan,columns:readonly Column[]=[]){
  const b=new Boards(scene),textures:T.Texture[]=[],mats:T.Material[]=[],geos:T.BufferGeometry[]=[],planes:T.Mesh[]=[]
+ const poster=posterAtlas(t=>textures.push(t))
  const picture=(n:number,x:number,y:number,z:number,yaw:number,w:number,h:number,name:string,crop=1)=>{
-  const t=posterTexture(n,x=>textures.push(x))
+  const t=poster(n)
   if(crop<1){t.repeat.x*=crop;t.offset.x+=.496*(1-crop)/2}
   const m=new T.MeshBasicMaterial({map:t,side:T.FrontSide,color:new T.Color(.9,.9,.9)}),g=new T.PlaneGeometry(w,h);mats.push(m);geos.push(g)
   const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=yaw;o.name=name;o.userData={advert:n%4};scene.add(o);planes.push(o)

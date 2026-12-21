@@ -78,14 +78,18 @@ export class Boards{
  dispose(){for(const o of this.meshes)this.scene.remove(o);for(const t of this.textures)t.dispose();for(const m of this.mats)m.dispose();for(const g of this.geos)g.dispose();for(const o of this.meshes)if((o as T.InstancedMesh).isInstancedMesh)(o as T.InstancedMesh).dispose()}
 }
 /** Generated station advertising (public/art/posters.png, 2 × 2 atlas, the same art the platform
- * walls use), one quarter per light box. In a headless test there is no image loader: the box then
+ * walls use), one quarter per light box. The atlas is loaded once per scene and every quarter is a
+ * clone sharing its image (one upload). In a headless test there is no image loader: the box then
  * keeps a drawn placeholder texture, never an untextured blank. */
-export function posterTexture(n:number,keep:(t:T.Texture)=>void){
- if(typeof window!=='undefined'&&typeof Image!=='undefined'){
-  const t=new T.TextureLoader().load('/art/posters.png');t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
-  t.offset.set(n%2*.5+.002,(n%4<2?.5:0)+.002);t.repeat.set(.496,.496);keep(t);return t
+export function posterAtlas(keep:(t:T.Texture)=>void){
+ let base:T.Texture|undefined
+ return (n:number)=>{
+  if(typeof window!=='undefined'&&typeof Image!=='undefined'){
+   if(!base){base=new T.TextureLoader().load('/art/posters.png');base.colorSpace=T.SRGBColorSpace;base.anisotropy=8;keep(base)}
+   const t=base.clone();t.offset.set(n%2*.5+.002,(n%4<2?.5:0)+.002);t.repeat.set(.496,.496);keep(t);return t
+  }
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d')!
+  g.fillStyle=['#1f6fd0','#e7e1cf','#f2f2f2','#14234f'][n%4];g.fillRect(0,0,64,64)
+  const t=new T.CanvasTexture(c as HTMLCanvasElement);keep(t);return t
  }
- const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d')!
- g.fillStyle=['#1f6fd0','#e7e1cf','#f2f2f2','#14234f'][n%4];g.fillRect(0,0,64,64)
- const t=new T.CanvasTexture(c as HTMLCanvasElement);keep(t);return t
 }
