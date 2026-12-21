@@ -231,7 +231,7 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
   if(lamps.length){const g=boxesGeometry(lamps),m=new T.MeshBasicMaterial({color:new T.Color(0xfff0cf).multiplyScalar(2.4),fog});disposables.push(g,m);target.add(new T.Mesh(g,m))}
   const shelters=new Set(input.houses.filter(h=>h.house.kind==='osm').map(h=>h.house.osm))
   const cx=grid.x0+grid.nx*grid.step/2,cz=grid.z0+grid.nz*grid.step/2
-  const facade=[0xd5c9b8,0xc0c4bb,0xaabac1,0xd9cec6].map(c=>finished('facade',c,c))
+  const facade=[0xd5c9b8,0xc0c4bb,0xaabac1,0xd9cec6].map(c=>finished('facade',c,c)),drawn=new Set<Footprint>()
   input.buildings.forEach((b,n)=>{
     const osm=(b as {osm?:number}).osm
     if(b.ring.length<3||(osm!==undefined&&shelters.has(osm))||input.houses.some(h=>(h.house.kind==='osm'&&h.house.ring===b.ring)||h.house.replaces===b.ring))return
@@ -239,15 +239,16 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
     if(Math.abs(bx-cx)>grid.nx*grid.step/2+40||Math.abs(bz-cz)>grid.nz*grid.step/2+40)return
     const hs=b.ring.map(([x,z])=>ground(x,z)),low=Math.min(...hs)-.5,high=Math.max(...hs)+Math.max(3,b.height)
     const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:high-low,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,low,0);worldUV(g,finishMetres.facade)
-    disposables.push(g);target.add(new T.Mesh(g,facade[n%4]))
+    disposables.push(g);target.add(new T.Mesh(g,facade[n%4]));drawn.add(b)
   })
   // Real shops: ground-floor fronts on the walls of the mapped buildings they are in (shopfronts.ts).
   if(input.shops?.length&&input.buildings.length){
-    // Nearest the walk first; at most 48 fronts (each has its own name texture), never two on one wall span.
+    // Nearest the walk first; at most 48 fronts (each has its own name texture), never two on one wall span,
+    // and only on outlines drawn above (not on one a headhouse replaces, or one too far out to be drawn).
     const [px,pz]=input.path[0],used:WallUse=new Map()
     const near=input.shops.filter(q=>inGrid(q.x,q.z)&&Math.hypot(q.x-px,q.z-pz)<180).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))
     const fronts:NonNullable<ReturnType<typeof streetFront>>[]=[]
-    for(const q of near){if(fronts.length>=48)break;const f=streetFront(q,input.buildings,ground,used);if(f)fronts.push(f)}
+    for(const q of near){if(fronts.length>=48)break;const f=streetFront(q,input.buildings,ground,used,b=>drawn.has(b));if(f)fronts.push(f)}
     disposables.push(...drawFronts(target,fronts,{fog,skip:b=>!!opts.skip?.({...b,slot:'frame'})}))
   }
   const houses=input.houses.map(h=>addHouse(target,h,ground,mats,{where:opts.where,skip:opts.skip},disposables))

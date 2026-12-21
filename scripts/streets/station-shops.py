@@ -2,6 +2,9 @@
 
   python scripts/streets/station-shops.py fetch --cache DIR    # one Overpass file per station (retries, two mirrors)
   python scripts/streets/station-shops.py build --cache DIR    # -> public/data/shops/<station>.json + index.json
+  ... fetch|build --cache DIR --extra 銀座                         # also stations outside the 30 (exits from the atlas / exits.csv)
+
+`build` rewrites only the stations whose cache file exists; index.json keeps the other stations' rows.
 
 Reuses the projection, exit points and cell helpers of station-urban.py, so x/z are the metres of public/data/urban.
 Rules are written in public/data/shops/README.md.
@@ -17,6 +20,28 @@ ROOT=su.ROOT;dump=su.dump
 RANGE=250      # m from a real exit
 SEARCH=400     # cells fetched: whatever lies inside a station area but farther than RANGE from an exit is still found
 KINDS='cafe|restaurant|fast_food|bank|atm|pharmacy'
+def stations(extra=()):return su.stations()+[n for n in extra if n not in su.stations()]
+def exit_points(extra=()):
+    """su.exit_points() plus, for each extra station, its atlas exits and exits.csv rows (same ~40 m thinning)."""
+    pts=su.exit_points();extra=[n for n in extra if n not in pts]
+    if not extra:return pts
+    import csv
+    atlas=json.loads((ROOT/'public/data/stations/passenger-atlas.json').read_text(encoding='utf8'));raw=collections.defaultdict(list)
+    for name in extra:
+        for n in atlas['stations'].get(name,{}).get('exits',[]):
+            e=atlas['exits'].get(str(n))
+            if e:raw[name].append(tuple(su.to_xy(e['lon'],e['lat'])))
+    with open(ROOT/'docs/stations/exits/exits.csv',encoding='utf8',newline='') as f:
+        for r in csv.DictReader(f):
+            if r['station'] in extra:
+                try:raw[r['station']].append(tuple(su.to_xy(float(r['lon']),float(r['lat']))))
+                except ValueError:pass
+    for name,l in raw.items():
+        keep=[]
+        for p in l:
+            if all(math.hypot(p[0]-q[0],p[1]-q[1])>40 for q in keep):keep.append(p)
+        pts[name]=keep
+    return pts
 def query(cells):
     rows=collections.defaultdict(list)
     for i,j in cells:rows[j].append(i)
@@ -30,9 +55,10 @@ def query(cells):
             parts.append(f'nwr["shop"]{bb};nwr["amenity"~"^({KINDS})$"]{bb};way["railway"="station"]{bb};relation["railway"="station"]{bb};way["building"="train_station"]{bb};way["highway"]{bb};')
             if i is not None:run=[i,i]
     return '[out:json][timeout:240];('+''.join(parts)+');out geom tags;'
-def fetch(cache,only=None):
-    cache.mkdir(parents=True,exist_ok=True);pts=su.exit_points()
-    for name in su.stations():
+def fetch(cache,only=None,extra=()):
+    cache.mkdir(parents=True,exist_ok=True);pts=exit_points(extra)
+    for name in stations(extra):
+        if name not in pts:print('no exits',name);continue
         if only and name not in only:continue
         f=cache/f'{name}.json'
         if f.exists():continue
@@ -95,9 +121,11 @@ def station_polys(els):
             if not p.is_valid:p=p.buffer(0)
             if not p.is_empty and p.geom_type=='Polygon':out.append(p.buffer(5))
     return out
-def build(cache):
-    pts=su.exit_points();out=ROOT/'public/data/shops';out.mkdir(parents=True,exist_ok=True);index={'stations':{}};stamp='';total=0
-    for name in su.stations():
+def build(cache,extra=()):
+    pts=exit_points(extra);out=ROOT/'public/data/shops';out.mkdir(parents=True,exist_ok=True)
+    old=out/'index.json';prev=json.loads(old.read_text(encoding='utf8')) if old.exists() else {}
+    index={'stations':dict(prev.get('stations',{}))};stamp=prev.get('osmBase','')
+    for name in stations(extra):
         f=cache/f'{name}.json'
         if not f.exists():print('no cache',name);continue
         d=json.loads(f.read_text(encoding='utf8'));stamp=max(stamp,d.get('osm3s',{}).get('timestamp_osm_base',''));els=d['elements']
@@ -144,12 +172,12 @@ def build(cache):
         doc={'station':name,'source':'OpenStreetMap contributors via Overpass API (ODbL 1.0)','osmBase':d.get('osm3s',{}).get('timestamp_osm_base',''),'rangeM':RANGE,'shops':rows}
         fp=out/f'{name}.json';fp.write_text(dump(doc)+'\n',encoding='utf8')
         index['stations'][name]={'file':f'{name}.json','shops':len(rows),'inStation':sum(r['inStation'] for r in rows),'named':sum('name' in r for r in rows),'withFront':sum('front' in r for r in rows),'bytes':fp.stat().st_size,'exits':len(pts[name])}
-        total+=len(rows)
+    total=sum(v['shops'] for v in index['stations'].values())
     index.update({'osmBase':stamp,'license':'ODbL-1.0','attribution':'© OpenStreetMap contributors','totalShops':total,'totalBytes':sum(v['bytes'] for v in index['stations'].values()),
         'categories':['convenience','food','cafe','retail','service','bank','other']})
     (out/'index.json').write_text(json.dumps(index,ensure_ascii=False,indent=1)+'\n',encoding='utf8')
     for n,v in index['stations'].items():print(n,v)
     print('total',total,index['totalBytes'])
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('cmd',choices=['fetch','build']);ap.add_argument('--cache',type=Path,required=True);ap.add_argument('--only',nargs='*');a=ap.parse_args()
-    fetch(a.cache,a.only) if a.cmd=='fetch' else build(a.cache)
+    ap=argparse.ArgumentParser();ap.add_argument('cmd',choices=['fetch','build']);ap.add_argument('--cache',type=Path,required=True);ap.add_argument('--only',nargs='*');ap.add_argument('--extra',nargs='*',default=[]);a=ap.parse_args()
+    fetch(a.cache,a.only,a.extra) if a.cmd=='fetch' else build(a.cache,a.extra)
