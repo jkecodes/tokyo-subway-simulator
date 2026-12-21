@@ -11,7 +11,7 @@ const {platformTo,climbTo,tapOut,guidedTo,alongTo,laneTo,backTo,lookOffset,nodeD
 const {entrance,sites}=await import('../src/commerce/registry.ts')
 const {canStand,CommerceWalk}=await import('../src/commerce/walk.ts')
 const {publicChoices}=await import('../src/commerce/public-links.ts')
-const {publicLinks}=await import('../src/shinjuku-commerce/network.ts')
+const {publicLinks}=await import('../src/commerce/links.ts')
 const {Walker,flight}=await import('../src/station-access/walker.ts')
 const {GuidedWalk,walkGraph}=await import('../src/station-access/guided-walk.ts')
 const {networkFrom}=await import('../src/lines.ts')
@@ -37,7 +37,9 @@ test('the parser maps every id to its spawn on the dev server only',()=>{
     'shinjuku-yamanote-noriba-15','ikebukuro-exit-14','ikebukuro-exit-37','ueno-exit-8','ueno-exit-5b','shibuya-exit-a6b','ginza-a9-corridor',
     // p46
     'ginza-a10-street','shinjuku-west-temporary-sign','shinjuku-west-works-sign','shinjuku-west-closed-edge','tokyo-north-mid','shinagawa-mid',
-    'ginza-c4','ginza-c4-top','otemachi-d3','otemachi-d3-top','ginza-gate-props','speed-board','ginza-fare-g09-g08'])
+    'ginza-c4','ginza-c4-top','otemachi-d3','otemachi-d3-top','ginza-gate-props','speed-board','ginza-fare-g09-g08',
+    // p48
+    'shinagawa-takanawa-street','shinagawa-konan-deck','shinagawa-konan-street'])
     assert.ok(parseQaSpawn('?qa-spawn='+want,true),want)
 })
 

@@ -59,15 +59,23 @@ export class CommerceView{
    let m=mat(col);if(layer){m=m.clone();m.polygonOffset=true;m.polygonOffsetFactor=layer;m.polygonOffsetUnits=2*layer;this.mats.add(m)}
    this.geos.add(g);this.scene.add(new T.Mesh(g,m))}
   const surfaces=floorTriangles(site,height)
+  // A site may join roofed and open-air floors (the Shinagawa passage and its 港南口 deck): open-air polygons
+  // get neither ceiling nor walls, and a roofed polygon's edge has no wall where an opening ring covers it.
+  const open=(layer:number)=>!!site.openAir||!!site.openAirFloors?.includes(layer)
+  const inRing=(x:number,z:number,ring:readonly (readonly number[])[])=>{let yes=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes}return yes}
+  const opening=(x:number,z:number)=>!!site.openings?.some(r=>inRing(x,z,r))
+  const roofed=(x:number,z:number)=>site.floor.some((p,i)=>!open(i)&&inRing(x,z,p[0])&&!p.slice(1).some(h=>inRing(x,z,h)))
   site.floor.forEach((rings,layer)=>{
    const r=rings.map(ring=>ring.slice(0,-1).map(vec)),wall:number[]=[],{floor:f,ceiling}=surfaces[layer]
-   tri(floorCol,f,layer);if(!site.openAir)tri(ceilCol,ceiling,layer)
+   tri(floorCol,f,layer);if(!open(layer))tri(ceilCol,ceiling,layer)
    for(const ring of r)for(let i=0;i<ring.length;i++){
-    if(site.openAir)continue
+    if(open(layer))continue
     const a=ring[i],b=ring[(i+1)%ring.length],len=a.distanceTo(b);if(len<.03)continue
-    const count=Math.ceil(len/2.6),ang=-Math.atan2(b.y-a.y,b.x-a.x)
+    // Pieces of at most 2.6 m; 0.8 m where the site has openings, so an opening is cut to its own width.
+    const count=Math.ceil(len/(site.openings?.length?.8:2.6)),ang=-Math.atan2(b.y-a.y,b.x-a.x)
     for(let j=0;j<count;j++){
      const p=a.clone().lerp(b,j/count),q=a.clone().lerp(b,(j+1)/count),m=p.clone().lerp(q,.5),floor=site.elevation(m.x,m.y)
+     if(opening(m.x,m.y))continue
      wall.push(...xy(p,0),...xy(q,0),...xy(q,height),...xy(p,0),...xy(q,height),...xy(p,height))
      box(base,m.x,floor+.16,m.y,len/count,.31,.09,ang)
      if(len/count<.70)continue
@@ -108,8 +116,9 @@ export class CommerceView{
   const sorted=site.ends.map(e=>({e,s:len[nearIndex(e.point)]})).sort((a,b)=>a.s-b.s)
   for(let s=2;s<len.at(-1)!-.1;s+=4){
    const p=chain(s),q=chain(s+.015),a=Math.atan2(q[0]-p[0],q[1]-p[1]),y=site.elevation(p[0],p[1])
-   if(!site.openAir)box(0xfff1d8,p[0],y+height-.08,p[1],.30,.08,1.75,a)
-   if((s-2)%32===0&&sorted.length){
+   const lit=!site.openAir&&(!site.openAirFloors?.length||roofed(p[0],p[1]))
+   if(lit)box(0xfff1d8,p[0],y+height-.08,p[1],.30,.08,1.75,a)
+   if((s-2)%32===0&&sorted.length&&lit){
     const dest=sorted.find(d=>d.s>s+2)??sorted.at(-1)!,back=sorted.filter(d=>d.s<s-2).at(-1)??sorted[0]
     const leaf=site.ends.length===1?site.points.find(p=>p.kind==='shop'):undefined
     plaque(p[0],p[1],y+height-.53,a+Math.PI,leaf?'↑ '+leaf.ja:'↑ '+dest.e.name+'　'+dest.e.gate,leaf?leaf.en:dest.e.en+' · '+site.en)

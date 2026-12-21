@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Boards,posterAtlas,boardHeight,type BoardSpec} from './boards.ts'
+import {context as SE} from '../shinagawa-ends/context.ts'
 /** What the two JR free passages show besides their walls and floor (src/commerce/view.ts draws those
  * with each site's own `look`). Original drawings in the JR East wayfinding manner: yellow exit
  * boards with black text, black gate and line boards with white text, a yellow tactile guide line;
@@ -23,8 +24,18 @@ function across(g:readonly P[],s:number,y:number,ceiling:number,style:BoardSpec[
  const f=at(g,Math.min(l,s+14)).p,b=at(g,Math.max(0,s-14)).p   // a walker 14 m before the board, either way
  return {x:p[0],y,z:p[1],yaw:yawOf([-u[0],-u[1]]),width,style,front:ahead,back:behind,hang:ceiling,seenFrom:[b,f]}
 }
+/** The Shinagawa guide up to the JR Shinagawa East Building's east face: the roofed part of the passage; past
+ * it the guide runs on the open 港南口 deck (p48, src/shinagawa-ends). */
+export function shinagawaIndoor<Q extends readonly number[]>(guide:readonly Q[]):number[][]{
+ const out:number[][]=[]
+ for(let i=0;i<guide.length;i++){const p=guide[i]
+  if(p[0]<=SE.facadeX){out.push([p[0],p[1]]);continue}
+  const a=guide[i-1],t=(SE.facadeX-a[0])/(p[0]-a[0]);out.push([SE.facadeX,a[1]+(p[1]-a[1])*t]);break}
+ return out
+}
+const inRing=(x:number,z:number,r:readonly (readonly number[])[])=>{let yes=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes}return yes}
 export function passagePlan(id:string,guide:readonly P[],half:number,ceiling:number,within:(x:number,z:number)=>boolean):PassagePlan{
- const total=len(guide).at(-1)!,y=ceiling-.62,signs:PassageSign[]=[],lightBoxes:PassagePlan['lightBoxes']=[]
+ const shinagawa=id==='shinagawa-east-west-2f',total=len(shinagawa?shinagawaIndoor(guide) as P[]:guide).at(-1)!,y=ceiling-.62,signs:PassageSign[]=[],lightBoxes:PassagePlan['lightBoxes']=[]
  if(id==='tokyo-north-free-1f'){
   signs.push(across(guide,12,y,ceiling,'jr-exit',{ja:'↑ 八重洲北口',en:'Yaesu North Exit · Nihombashi Exit',sub:'八重洲北口改札・日本橋口方面'},{ja:'↑ 丸の内北口',en:'Marunouchi North Exit',sub:'丸の内北口改札・丸の内オアゾ方面'}))
   signs.push(across(guide,total-12,y,ceiling,'jr-exit',{ja:'↑ 八重洲北口',en:'Yaesu North Exit',sub:'八重洲北口改札・八重洲地下街方面'},{ja:'↑ 丸の内北口',en:'Marunouchi North Exit · Marunouchi Building side',sub:'丸の内北口改札方面'}))
@@ -43,7 +54,9 @@ export function passagePlan(id:string,guide:readonly P[],half:number,ceiling:num
   // walk out from the guide to the wall along v; the box stands 0.06 m in front of it
   let d=0;while(d<half+2&&within(p[0]+v[0]*(d+.05),p[1]+v[1]*(d+.05)))d+=.05
   while(within(p[0]+v[0]*(d+.005),p[1]+v[1]*(d+.005)))d+=.005
-  if(d<half-1.5)continue
+  if(d<half-1.5||d>=half+2)continue          // no wall within reach: a side hall opens there (Shinagawa 高輪口 2F)
+  const wx=p[0]+v[0]*(d-.07),wz=p[1]+v[1]*(d-.07)
+  if(shinagawa&&[-.7,0,.7].some(k=>SE.openings.some(r=>inRing(wx+u[0]*k,wz+u[1]*k,r))))continue   // the wall is open there
   lightBoxes.push({x:p[0]+v[0]*(d-.07),z:p[1]+v[1]*(d-.07),yaw:yawOf([-v[0],-v[1]]),w:size,h:size,y:1.55,n:n++})
  }
  return {signs,lightBoxes,tactile:[...guide]}

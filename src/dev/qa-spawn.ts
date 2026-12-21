@@ -15,7 +15,7 @@
  */
 import type {CommerceLanding} from '../commerce/registry.ts'
 import {sites} from '../commerce/registry.ts'
-import {publicLinks} from '../shinjuku-commerce/network.ts'
+import {publicLinks} from '../commerce/links.ts'
 import {westPlaza} from '../shinjuku-commerce/west-footprint.ts'
 import {footprints} from '../shinjuku-commerce/footprints.ts'
 import {levels} from '../shinjuku-busta/levels.ts'
@@ -115,7 +115,7 @@ export const qaSpawns:readonly QaSpawn[]=[
   {id:'shinagawa-takanawa',title:'品川 2F 東西自由通路（高輪口側）',shows:'West (高輪口) end of the free passage, facing east toward the JR gates.',
     entry:{kind:'commerce',line:'J',stop:'J25',site:'shinagawa-east-west-2f'},
     steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:pt(shinagawa[0]),toward:pt(shinagawa[1])}]},
-  {id:'shinagawa-konan',title:'品川 2F 東西自由通路（港南口側）',shows:'East (港南口) end of the free passage, facing west toward the Shinkansen and JR gates.',
+  {id:'shinagawa-konan',title:'品川 2F 東西自由通路（港南口側）',shows:'East (港南口) end of the free passage, on the 港南口 deck at the main stair head (p48), facing west toward the Shinkansen and JR gates.',
     entry:{kind:'commerce',line:'JK',stop:'JK20',site:'shinagawa-east-west-2f'},
     steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:pt(shinagawa.at(-1)!),toward:pt(shinagawa.at(-2)!)}]},
   // J numbers rise 東京→上野→池袋→新宿→渋谷 (complex-panel.ts calls that 内回り): at 新宿 dir 1 is the
@@ -154,6 +154,18 @@ export const qaSpawns:readonly QaSpawn[]=[
   {id:'shinagawa-mid',title:'品川 2F 東西自由通路（中間）',shows:'Halfway along the free passage, outside the gates, facing east toward 港南口.',
     entry:{kind:'commerce',line:'J',stop:'J25',site:'shinagawa-east-west-2f'},
     steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:shinagawaMid,toward:shinagawaAhead}]},
+  // p48: the two ends of the passage down to the street (src/shinagawa-ends), reached by the stairs' public links.
+  {id:'shinagawa-takanawa-street',title:'品川 高輪口 1F（国道15号 歩道・駅前）',shows:'Takanawa Exit street level: from the 2F passage down the Route 15 side stairs to the forecourt, facing the station (2F hall overhead, stairs and lift to the right).',
+    entry:{kind:'commerce',line:'J',stop:'J25',site:'shinagawa-east-west-2f'},
+    steps:[{do:'enter-commerce'},{do:'link',key:'shinagawa-takanawa-stair-west-top:out'},{do:'link',key:'shinagawa-takanawa-stair-west-foot:out'},
+     {do:'stand',site:'shinagawa-takanawa-street',at:[-134.5,-47],toward:[-118,-47]}]},
+  {id:'shinagawa-konan-deck',title:'品川 港南口 2F デッキ',shows:'On the open Konan Exit deck past the East Building, facing north along the deck spine toward the NTT DATA Shinagawa Building annex (main stair down on the right).',
+    entry:{kind:'commerce',line:'JK',stop:'JK20',site:'shinagawa-east-west-2f'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:[182.5,-66],toward:[191.3,-117.2]}]},
+  {id:'shinagawa-konan-street',title:'品川 港南口 1F（駅前広場・バスのりば）',shows:'Konan Exit street level: down the main stair from the 2F deck to the bus island, facing back west to the station, the deck and the stair.',
+    entry:{kind:'commerce',line:'JK',stop:'JK20',site:'shinagawa-east-west-2f'},
+    steps:[{do:'enter-commerce'},{do:'link',key:'shinagawa-konan-stair-top:out'},{do:'link',key:'shinagawa-konan-stair-foot:out'},
+     {do:'stand',site:'shinagawa-konan-street',at:[208,-66.5],toward:[170,-63]}]},
   {id:'ginza-c4',title:'銀座 出口C4 階段下',shows:'Ginza G: out through the gate (tap), along the corridor to 1.2 m short of the exit C4 stair, facing up it.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'C4',until:'stair-foot'}]},
   {id:'ginza-c4-top',title:'銀座 出口C4 階段上（地上に出る前）',shows:'Ginza G: out through the gate (tap), up the exit C4 stair to its top; press F for the street.',

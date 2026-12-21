@@ -1,11 +1,13 @@
 import type {CommerceEnd,CommerceSite,Place,SiteLook} from '../commerce/registry.ts'
 import {within} from '../commerce/walk.ts'
-import {decoratePassage,passagePlan,type Column} from './scenery.ts'
+import {decoratePassage,passagePlan,shinagawaIndoor,type Column} from './scenery.ts'
+import {context as SE} from '../shinagawa-ends/context.ts'
+import {drawShinagawaEnds} from '../shinagawa-ends/scenery.ts'
 
 type Point=[number,number]
 const tokyoSource='https://www.jreast.co.jp/en/estation/stations/1039.html'
 const shinagawaSource='https://www.jreast.co.jp/takanawachikutei/pdf/takanawa_17_siryou.pdf#page=17'
-const place=(at:Point,ja:string,en:string,zh:string):Place=>({at,ja,en,zh,kind:'hall'})
+const place=(at:Point,ja:string,en:string,zh:string,kind:Place['kind']='hall'):Place=>({at,ja,en,zh,kind})
 const end=(code:string,line:string,name:string,en:string,gate:string,gateEn:string,gateZh:string,point:Point,facing:number):CommerceEnd=>({code,line,name,en,zh:name==='東京'?'東京':'品川',gate,gateEn,gateZh,point,facing})
 
 // Bounded, single mitered public footprint: the renderer draws only perimeter
@@ -44,8 +46,10 @@ const jr={bg:'#1d2124',bar:'#3a9a4a',ja:'#ffffff',en:'#d6d9db'}
 const tokyoLook:SiteLook={floor:0xc9c1b1,wall:0xe2dccd,ceiling:0xe8e5dc,base:0x6c665d,rail:0xb9b2a3,plaque:jr}
 const shinagawaLook:SiteLook={floor:0xc3c3be,wall:0xdadddd,ceiling:0xe4e7e7,base:0x777c7f,rail:0xaeb3b5,height:4.2,plaque:jr}
 const tokyo:Point[]=[[-21.1,-133.4],[-13,-145],[15,-139],[77,-119],[110.2,-112],[110.2,-96.5]]
-const shinagawa:Point[]=[[-115.4,-56.8],[-66.4,-57],[-44.9,-58],[119.2,-60],[202.3,-61.6]]
-export const shinagawaColumns=columns(shinagawa,5.5,16,.45,[shinagawa[1],shinagawa[2]])
+const shinagawa:Point[]=[[-115.4,-56.8],[-66.4,-57],[-44.9,-58],[119.2,-60],[182,-61.21]]
+// Columns stand in the roofed passage only (up to the JR Shinagawa East Building's east face, p48), not on the deck.
+export const shinagawaColumns=columns(shinagawaIndoor(shinagawa) as Point[],5.5,16,.45,[shinagawa[1],shinagawa[2]])
+const ring=(r:readonly (readonly number[])[])=>r.map(p=>[p[0],p[1]])
 export const stationPublicCorridors:readonly CommerceSite[]=[
  {id:'tokyo-north-free-1f',title:'東京駅 1F 北自由通路',en:'Tokyo Station · 1F North Free Passage',zh:'東京站 1F 北自由通道',
   source:tokyoSource,guide:tokyo,floor:floor(tokyo,4.2),elevation:()=>0,look:tokyoLook,
@@ -57,7 +61,11 @@ export const stationPublicCorridors:readonly CommerceSite[]=[
    place(tokyo[4],'日本橋口方面','For Nihombashi Exit','往日本橋口'),
    place(tokyo[5],'八重洲北口','Yaesu North side','八重洲北口')]},
  {id:'shinagawa-east-west-2f',title:'品川駅 2F 東西自由通路',en:'Shinagawa Station · 2F East–West Free Passage',zh:'品川站 2F 東西自由通道',
-  source:shinagawaSource,guide:shinagawa,floor:[[...floor(shinagawa,10)[0],...shinagawaColumns.map(hole)]],elevation:()=>0,look:shinagawaLook,
+  source:shinagawaSource,guide:shinagawa,
+  // p48: the roofed 2F (the 20 m passage to the East Building's east face, with the 高輪口 2F hall and its branch to the
+  // 京急 side) and the open 港南口 deck: scripts/shinagawa-ends/context.py, the passage strip itself built as floor() does.
+  floor:[[...SE.enclosed.map(ring),...shinagawaColumns.map(hole)],SE.deck.map(ring)],openAirFloors:[1],openings:SE.openings.map(ring),
+  elevation:()=>0,look:shinagawaLook,viewFar:420,
   ends:[
    end('J25','J','品川','Shinagawa','JR 中央改札','JR Central Gate','JR 中央閘口外',shinagawa[1],-Math.PI/2),
    end('JK20','JK','品川','Shinagawa','JR 北改札','JR North Gate','JR 北側閘口外',shinagawa[2],-Math.PI/2)],
@@ -65,9 +73,19 @@ export const stationPublicCorridors:readonly CommerceSite[]=[
    place(shinagawa[1],'JR 中央改札（改札外）','JR Central Gate · public side','JR 中央閘口外'),
    place(shinagawa[2],'JR 北改札（改札外）','JR North Gate · public side','JR 北側閘口外'),
    place(shinagawa[3],'東海道新幹線 改札方面','For Tokaido Shinkansen gates','往東海道新幹線閘口'),
-   place(shinagawa[4],'港南口（東口）','Konan Exit (east)','港南口（東口）')]}
+   place(shinagawa[4],'港南口デッキ（2F）','Konan Exit deck (2F)','港南口天橋（2F）'),
+   place([-122,16.2],'高輪口 2F（階段・エレベーター 1F 国道15号）','Takanawa 2F · stairs / lift to Route 15','高輪口 2F（樓梯、電梯往 1F 國道15號）','junction'),
+   place([-96,-22],'高輪口 2F 京急側（階段・エレベーター）','Takanawa 2F · Keikyu side stairs / lift','高輪口 2F 京急側（樓梯、電梯）','junction'),
+   place([141.6,-68.9],'港南口 エスカレーター（1F から上り）','Konan escalator (up from 1F)','港南口手扶梯（自 1F 上行）','junction'),
+   place(SE.ntt[1] as unknown as Point,'NTTデータ品川ビル 別館（2F デッキ）','NTT DATA Shinagawa Building annex · 2F deck','NTT DATA 品川大樓別館（2F 天橋）','junction'),
+   place(SE.skyway[3] as unknown as Point,'品川イーストワンタワー（2F デッキ）','Shinagawa East One Tower · 2F deck','品川 East One Tower（2F 天橋）','junction')]}
 ]
 for(const site of stationPublicCorridors){
  const half=site.id==='tokyo-north-free-1f'?4.2:10,cols=site.id==='shinagawa-east-west-2f'?shinagawaColumns:[]
- site.decorate=scene=>decoratePassage(scene,passagePlan(site.id,site.guide as Point[],half,site.look?.height??3.1,(x,z)=>within(site,x,z)),cols)
+ site.decorate=scene=>{
+  const a=decoratePassage(scene,passagePlan(site.id,site.guide as Point[],half,site.look?.height??3.1,(x,z)=>within(site,x,z)),cols)
+  // Shinagawa (p48): the street, the stairs, the escalator, the lifts and the 港南口 deck around the 2F floor.
+  const b=site.id==='shinagawa-east-west-2f'?drawShinagawaEnds(scene,{view:'2f',side:'konan',site:site.id}):undefined
+  return ()=>{a();b?.()}
+ }
 }
