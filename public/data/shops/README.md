@@ -2,7 +2,9 @@
 
 Real shops from OpenStreetMap, fetched with the Overpass API (last station data timestamp **2026-12-20T10:07:26Z**; one query per station, run 2026-12-20/21). Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Credit "© OpenStreetMap contributors" wherever the data is shown. No logos or images are included.
 
-Not wired into the game (data only). Script: `scripts/streets/station-shops.py` (`fetch --cache DIR`, then `build --cache DIR`; it reuses the exit points and projection of `scripts/streets/station-urban.py`).
+Drawn in the game by `src/station-access/shopfronts.ts` (street fronts at exits, concourse fronts in stations). Script: `scripts/streets/station-shops.py` (`fetch --cache DIR`, then `build --cache DIR`; it reuses the exit points and projection of `scripts/streets/station-urban.py`).
+
+Stations outside the 30 have no file, so their exit streets show no shopfronts (the game's `loadShops` gets a 404 and draws none). **銀座 is one of them** (no file here has a shop within 180 m of its exit A10, and only `有楽町.json` has any near A9: 3 shops, which the game does not load for 銀座). To add one, run both steps with `--extra 銀座` (exit points from `passenger-atlas.json` and `docs/stations/exits/exits.csv`, thinned to ~40 m as for the 30); `build` rewrites only the stations whose cache file exists and keeps the other rows of `index.json`.
 
 ## Files
 
