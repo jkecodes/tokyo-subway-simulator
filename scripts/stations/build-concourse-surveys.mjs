@@ -7,6 +7,11 @@ const use={
   // 日比谷線: its own gate at the 昭和通り end (日比谷線秋葉原改札).
   '秋葉原':{gates:{J:'gate:中央改札:3',JK:'gate:中央改札:3',JB:'gate:中央改札:3',H:'gate:日比谷線秋葉原改札:11'},
     source:'docs/stations/concourse/秋葉原.json (OSM gates, MLIT underground links); ja.wikipedia 秋葉原駅'},
+  // p50 銀座: ja.wikipedia 銀座駅 (駅構造): 銀座線・丸ノ内線・日比谷線 are connected inside the gates, i.e. one paid area; its gates are 中央改札,
+  // 銀座4丁目方面, 数寄屋橋方面, 松屋方面 (MLIT 出入口 names). All three lines use the 中央改札 nearest the platforms (8 m from the 日比谷線 stop);
+  // which gate each line prefers is not in any source found, so none is claimed. MLIT links cover 銀座一丁目 and 東銀座 (CONCOURSE_RADIUS=520).
+  '銀座':{gates:{G:'gate:中央改札:3',M:'gate:中央改札:3',H:'gate:中央改札:3'},
+    source:'docs/stations/concourse/銀座.json (OSM indoor, MLIT underground links and gates); ja.wikipedia 銀座駅'},
 }
 const out={}
 for(const [name,cfg] of Object.entries(use)){
