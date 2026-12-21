@@ -92,6 +92,17 @@ solid declarations added, so the same checks can run.
   runs that leave the stair well open; direction boards hang on the level floor before a flight
   (not over it) and any sign that would still meet the head is left out. The walk itself (route,
   readers, distances) is unchanged.
+- **Guided corridor joints** (`src/station-access/corridor-joints.ts`, p41): each corridor segment
+  ends 0.06–0.1 m past its nodes, so the outer side of every turn, the end face where a 4.4 m
+  corridor meets a 2.6 m stair, and the walk's dead ends were open to the scene background and the
+  exit's sky dome (p38 QA: "a black and light-blue block" at the corner before 銀座 A9/A10). Those
+  are now closed by a faceted wall round the outer corner (with floor and ceiling), end-face strips
+  beside the stair mouth and a rounded end wall; inner corners are unchanged. The concourse gate
+  display goes on the run the walk crosses the gate on (not a later run lying over the same point,
+  銀座 from the platform turning back past its gate line), and every prop keeps 1 m from its run's
+  ends. `tests/corridor-joints.test.mjs` casts horizontal rays from the corridors of 銀座 A9/A10 and
+  of every exit walk at five complexes; the only openings left are where an exit stair doubles back
+  across its own approach corridor (銀座 C4, raw plan before street orientation), a layout matter.
 - **Ginza gate hall**: pilasters set 0.07 m further out, half into the side walls.
 
 ## Known exceptions

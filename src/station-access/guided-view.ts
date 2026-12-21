@@ -3,6 +3,7 @@ import {drawProps,placeProps} from './concourse-props.ts'
 import {concourseFront,drawFronts,type Shop} from './shopfronts.ts'
 import {corridorFinish,finishMetres,finishTexture,tiledBoxes} from '../scene/passage-finishes.ts'
 import {WalkClearance} from './walk-clearance.ts'
+import {corridorJoints,type JointSeg} from './corridor-joints.ts'
 import type {GuidedWalk} from './guided-walk.ts'
 import {createStationSurface} from '../scene/station-surfaces.ts'
 import {addStreet,HouseMaterials,outdoorLight,skyDome,type Light,type StreetInput} from './exit-scene.ts'
@@ -109,7 +110,7 @@ export class GuidedView{
     scene.add(new T.HemisphereLight(0xfff8ec,0x6e6a64,2.1))
     // Nothing of the scenery stands in the walk itself (walk-clearance.ts).
     const buckets=new Map<number,T.Matrix4[]>(),clear=this.clear=new WalkClearance(walk)
-    const propRuns:{a:{x:number;y:number;z:number};b:{x:number;y:number;z:number};width:number}[]=[]
+    const propRuns:{a:{x:number;y:number;z:number};b:{x:number;y:number;z:number};width:number;d0:number}[]=[]
     const box=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,yaw=0,pitch=0)=>{
       const q=buckets.get(col)??[];q.push(...clear.pieces(x,y,z,w,h,d,yaw,pitch));buckets.set(col,q)
     }
@@ -137,12 +138,14 @@ export class GuidedView{
       const rx=p.x-s.x,rz=p.z-s.z
       return Math.abs(p.y-s.floor*4)<.05&&Math.abs(rx*s.ax+rz*s.az)<=s.length/2&&Math.abs(rx*s.az-rz*s.ax)<=s.width/2
     })
+    const joints:JointSeg[]=[]
     for(let i=1;i<walk.metres.length;i++){
       const a=walk.sample(walk.metres[i-1]),b=walk.sample(walk.metres[i]),dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,run=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz)
       const x=(a.x+b.x)/2,z=(a.z+b.z)/2,y=(a.y+b.y)/2
       const kind=walk.equipment.find(e=>e.i===i-1)?.kind
       const slope=Math.abs(dy)>.12,onPlatform=!slope&&((!!level(a.y)&&!!level(b.y))||(onSlab(a)&&onSlab(b)))
       const width=slope?2.6:4.4
+      joints.push({a,b,kind:slope?'stair':onPlatform?'platform':'corridor'})
       if(slope){
         const n=Math.ceil(Math.abs(dy)/.18)
         for(let j=0;j<n;j++){const f=(j+.5)/n;box(a.x+dx*f,a.y+dy*f-.1,a.z+dz*f,width,.2,run/n+.05,kind==='escalator'?0x3e4448:0xb9b6ad,yaw)}
@@ -171,7 +174,7 @@ export class GuidedView{
         continue
       }
       if(onPlatform)continue
-      if(run>=6)propRuns.push({a,b,width})
+      if(run>=6)propRuns.push({a,b,width,d0:walk.metres[i-1]})
       box(x,y-.1,z,width,.2,run+.2,0xcac7bc,yaw)
       box(x,y+3.1,z,width+.2,.16,run+.2,0xe4e1d8,yaw)
       for(const side of [-1,1]){
@@ -181,6 +184,9 @@ export class GuidedView{
       for(let k=2;k<run-1;k+=5){const f=k/run;box(a.x+dx*f,y+2.98,a.z+dz*f,.22,.04,1.5,0xfffae2,yaw)}
       if(run>1.3)box(x,y+.014,z,.32,.024,run,0xcfa744,yaw)
     }
+    // Outer corners, width steps and dead ends of the corridors are closed (corridor-joints.ts): no view out
+    // of the station into the background and the exit's sky dome.
+    for(const j of corridorJoints(joints))box(j.x,j.y,j.z,j.w,j.h,j.d,j.part==='wall'?0xd5d1c5:j.part==='floor'?0xcac7bc:0xe4e1d8,j.yaw)
     // Readers: a gate line across the path, with a sign before it.
     for(const r of walk.readers){
       const q=walk.sample(r),yaw=walk.sample(r-.5).yaw
@@ -249,7 +255,7 @@ export class GuidedView{
     // real street, terrain and headhouse.
     for(const c of this.climbs)this.exitTop([c.b.x,c.b.z],{houses:[],ways:[],buildings:[],path:[[c.b.x,c.b.z]]},()=>0)
     // Posters, hydrant and AED cabinets, departure frames on the corridor walls (concourse-props.ts, Codex p36 models).
-    const places=placeProps(propRuns,walk.readers.map(r=>walk.sample(r)),(x,y,z,w,h,d,yaw)=>clear.blocks(x,y,z,w,h,d,yaw))
+    const places=placeProps(propRuns,walk.readers.map(r=>({...walk.sample(r),d:r})),(x,y,z,w,h,d,yaw)=>clear.blocks(x,y,z,w,h,d,yaw))
     this.props=places.length
     void drawProps(scene,places).then(d=>{if(this.disposed)d.forEach(x=>x.dispose());else this.extra.push(...d.map(m=>({m:m as T.Material})))})
     // Corridor floors, walls, ceilings and stairs get metre-scaled finishes (passage-finishes.ts) on one merged

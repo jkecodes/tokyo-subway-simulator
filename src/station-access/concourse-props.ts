@@ -19,14 +19,23 @@ export interface PropPlace{name:PropName;x:number;y:number;z:number;yaw:number}
 type P={x:number;y:number;z:number}
 type Blocks=(x:number,y:number,z:number,w:number,h:number,d:number,yaw:number)=>boolean
 
+/** Every prop keeps this far (metres, its own edge) from both ends of the run it hangs on: the run's ends are
+ * where the corridor turns, steps to a stair or ends (corridor-joints.ts), not straight wall. */
+export const RUN_END_MARGIN=1
+type Run={a:P;b:P;width:number;
+  /** Walk distance at `a`, when the runs come from a walk (guided-view.ts). */
+  d0?:number}
 /** Placements on the walls of level corridor runs. `blocks` is the walk clearance test (a box standing in
- * the walk); a wall probe that blocks means the corridor wall is not there (a junction) or the walk crosses. */
-export function placeProps(runs:readonly {a:P;b:P;width:number}[],readers:readonly P[],blocks:Blocks):PropPlace[]{
+ * the walk); a wall probe that blocks means the corridor wall is not there (a junction) or the walk crosses.
+ * Readers with a walk distance `d` get their display on the run the walk crosses them on (runs with `d0`):
+ * a walk that turns back past a gate line has other runs lying over the same point. */
+export function placeProps(runs:readonly Run[],readers:readonly (P&{d?:number})[],blocks:Blocks):PropPlace[]{
   const out:PropPlace[]=[]
   let hydrantGap=20,aed=false,side=1
-  const put=(name:PropName,run:{a:P;b:P;width:number},u:number,s:number,centre:number)=>{
+  const put=(name:PropName,run:Run,u:number,s:number,centre:number)=>{
     const {a,b}=run,dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,px=uz*s,pz=-ux*s
     const [w,h,d]=propSize[name],off=run.width/2-d/2-.01,x=a.x+ux*u+px*off,z=a.z+uz*u+pz*off
+    if(u-w/2<RUN_END_MARGIN||u+w/2>l-RUN_END_MARGIN)return false
     // Faces the corridor centre: the model's front (+Z) points away from the wall.
     const yaw=Math.atan2(-px,-pz),y=a.y+centre
     if(blocks(x,y,z,w,h,d,yaw))return false
@@ -46,6 +55,7 @@ export function placeProps(runs:readonly {a:P;b:P;width:number}[],readers:readon
   for(const r of readers){
     for(const run of runs){
       const dx=run.b.x-run.a.x,dz=run.b.z-run.a.z,l=Math.hypot(dx,dz);if(l<5)continue
+      if(r.d!==undefined&&run.d0!==undefined&&(r.d<run.d0||r.d>run.d0+l))continue
       const u=((r.x-run.a.x)*dx+(r.z-run.a.z)*dz)/l,v=Math.abs((r.x-run.a.x)*dz-(r.z-run.a.z)*dx)/l
       if(v<.5&&u>3.5&&u<l&&Math.abs(r.y-run.a.y)<.2){put('concourse-display',run,u-3,1,2.0);break}
     }
