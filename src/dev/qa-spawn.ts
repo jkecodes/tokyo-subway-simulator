@@ -58,6 +58,10 @@ export type QaStep=
   /** After tap-out: back down the unpaid concourse to the reader (stopped by the closed gate, never
    * tapping), facing the gate. The ticket machine / IC top-up buttons are offered there. */
   |{do:'reader'}
+  /** Up the platform stair into the free-walk station area (p50: the stair top hands over), standing on the
+   * stair's top landing facing the paid concourse (`toward:'concourse'`) or, past the gate, at the line's unpaid
+   * concourse facing away from the gate, toward the exit corridors (`toward:'exits'`). */
+  |{do:'area-enter';toward:'concourse'|'exits'}
   /** RailWorld.beginShibuya({kind:'exit'}) from the arrival platform, through the gate (tap). */
   |{do:'shibuya-exit';exit:ShibuyaExit;until:'street'}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
@@ -178,6 +182,13 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'A9',until:'prop',prop:'concourse-aed'}]},
   {id:'speed-board',title:'秋葉原 山手線ホーム端（速度制限標識）',shows:'Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave.',
     entry:{kind:'ride',line:'J',stop:'J03',dir:1},steps:[{do:'alight',near:'stair'},{do:'platform-end',end:1,lane:.8}]},
+  // p50: the free-walk station area (one walkable concourse per station complex).
+  {id:'ginza-free-paid',title:'銀座 改札内（自由歩行の駅構内）',shows:'Ginza G: off the train and up the platform stair into the free-walk station area, on the stair-top landing inside the gates, facing the paid concourse (transfer doorways to the 丸ノ内線 and 日比谷線, the gate beyond). Walk anywhere with WASD; down a platform stair returns to its platform.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'concourse'}]},
+  {id:'ginza-free-concourse',title:'銀座 改札外（自由歩行の駅構内）',shows:'Ginza G: up into the station area, through the gate (tap), at the 銀座線 unpaid concourse facing the exit corridors and their direction boards. Every exit can be walked to; walking up an exit stair goes out onto its street.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
+  {id:'otemachi-free-concourse',title:'大手町 改札外（自由歩行の駅構内・三田線）',shows:'Otemachi I: up into the station area, through the 三田線 gate (tap), at its unpaid concourse facing the exit corridors; the other lines\' gates are reached along the unpaid corridors.',
+    entry:{kind:'ride',line:'I',stop:'I09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
   {id:'ginza-fare-g09-g08',title:'銀座 新橋方面 改札外（IC 運賃確認用）',shows:'Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:-1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'reader'}]},
 ]

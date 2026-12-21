@@ -411,16 +411,18 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       const E=nodes[end],O=nodes[other],out=outward(end),y=E.y
       const base=out?Math.atan2(out[1],out[0]):Math.atan2(O.z-E.z,O.x-E.x)
       const shapes=runs.filter(r=>Math.abs(r.a.y-y)<3.5||Math.abs(r.b.y-y)<3.5).map(r=>rect(r.a,r.b,r.half+.4))
-      let best=base,bestScore=Infinity
-      for(let k=0;k<24;k++){
+      // Other doorways' stubs: never share one (two doors in one place).
+      const doors=runs.filter(r=>r.role&&'portal' in r.role&&Math.abs(r.a.y-y)<.5).map(r=>rect(r.a,r.b,r.half+.6))
+      // The stub's far part (and its door) must not lie in any other shape: a direction, and a length up to 13 m.
+      let best=base,len:number=AREA.stub,bestScore=Infinity
+      for(const L of [AREA.stub,10,13])for(let k=0;k<24&&bestScore>0;k++){
         const t=base+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,ux=Math.cos(t),uz=Math.sin(t)
-        const tip=rect({x:E.x+ux*(AREA.corridorHalf+1),z:E.z+uz*(AREA.corridorHalf+1)},{x:E.x+ux*AREA.stub,z:E.z+uz*AREA.stub},AREA.corridorHalf+.3)
-        const score=shapes.filter(p=>overlaps(p,tip)).length*10+k
-        if(score<bestScore){bestScore=score;best=t}
-        if(!score)break
+        const tip=rect({x:E.x+ux*(AREA.corridorHalf+1),z:E.z+uz*(AREA.corridorHalf+1)},{x:E.x+ux*(L+1),z:E.z+uz*(L+1)},AREA.corridorHalf+.3)
+        const hits=shapes.filter(p=>overlaps(p,tip)).length+doors.filter(p=>overlaps(p,tip)).length*10,score=hits*100+k+L
+        if(score<bestScore){bestScore=hits?score:0;best=t;len=L}
       }
       const own=end.startsWith('U:')||end.startsWith('K:')?end.slice(2):line
-      const id=portals.length,door=node(`D:${end}:${other}`,E.x+Math.cos(best)*AREA.stub,y,E.z+Math.sin(best)*AREA.stub)
+      const id=portals.length,door=node(`D:${end}:${other}`,E.x+Math.cos(best)*len,y,E.z+Math.sin(best)*len)
       add('corridor',end,door,AREA.corridorHalf,zone,own,{portal:id})
       portals.push({id,x:nodes[door].x,y,z:nodes[door].z,ux:Math.cos(best),uz:Math.sin(best),half:AREA.corridorHalf,zone,line:own,to:-1,toLine:label(other)})
       ids.push(id)

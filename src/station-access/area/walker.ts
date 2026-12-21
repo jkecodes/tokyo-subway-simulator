@@ -92,6 +92,8 @@ export class AreaWalker{
   shape:Shape
   /** Distance walked (m), for the HUD. */
   travel=0
+  /** Plan direction of the last move (unit), for doorways: only walking into one goes through it. */
+  heading:[number,number]=[0,0]
   constructor(index:AreaIndex,at:{x:number;z:number;y:number},paid:boolean){
     this.index=index;this.x=at.x;this.z=at.z;this.paid=paid
     const s=index.surface(at.x,at.z,at.y,paid)??index.at(at.x,at.z).sort((a,b)=>Math.abs(a.h-at.y)-Math.abs(b.h-at.y))[0]
@@ -134,7 +136,8 @@ export class AreaWalker{
   move(dx:number,dz:number){
     if(!Number.isFinite(dx)||!Number.isFinite(dz))return
     if(this.notice!=='swiped')this.notice=''
-    const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/AREA_WALK.substep))
+    const len=Math.hypot(dx,dz);if(len>1e-9)this.heading=[dx/len,dz/len]
+    const n=Math.max(1,Math.ceil(len/AREA_WALK.substep))
     for(let i=0;i<n;i++){
       const sx=dx/n,sz=dz/n
       if(this.step(sx,sz))continue
@@ -163,12 +166,15 @@ export class AreaWalker{
       const t=this.plan.exitTops[r.role.exit]
       if(t&&Math.hypot(this.x-t.x,this.z-t.z)<AREA_WALK.exitReach+BODY_RADIUS&&Math.abs(this.y-t.y)<.5)return {kind:'exit',exit:r.role.exit}
     }
-    // A doorway: within reach of its door, in its stub (whichever floor shape the walker stands on there).
+    // A doorway: within reach of its door, in its stub, walking into it (whichever floor shape the walker stands on
+    // there); of two, the one walked most squarely into.
+    let door:Portal|undefined,best=.5
     for(const p of this.plan.portals){
       if(Math.abs(p.y-this.y)>.3||(p.zone==='paid')!==this.paid)continue
-      const dx=this.x-p.x,dz=this.z-p.z,along=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux
-      if(along>-AREA_WALK.portalReach-BODY_RADIUS&&along<.5&&Math.abs(lat)<p.half)return {kind:'portal',portal:p}
+      const dx=this.x-p.x,dz=this.z-p.z,along=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux,into=this.heading[0]*p.ux+this.heading[1]*p.uz
+      if(along>-AREA_WALK.portalReach-BODY_RADIUS&&along<.5&&Math.abs(lat)<p.half-.2&&into>best){best=into;door=p}
     }
+    if(door)return {kind:'portal',portal:door}
   }
   /** Floor label like the guided walk's (B1, 1F, B1 ↔ B2 on a stair). */
   get floor(){const h=this.y/4,label=(f:number)=>f<0?'B'+(-f):(f+1)+'F';const a=Math.floor(h+.0001),b=Math.ceil(h-.0001);return a===b?label(a):label(a)+' ↔ '+label(b)}

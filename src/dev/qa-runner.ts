@@ -13,6 +13,8 @@ import {flight} from '../station-access/walker.ts'
 import {shibuyaFaceAt,shibuyaLanding} from '../shibuya/plan.ts'
 import {linkEnds,lookToward,type QaSpawn,type QaStep} from './qa-spawn.ts'
 import {alongTo,backTo,climbTo,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
+import {areaPath,areaTapOut,follow,stuck,walkTo,yawToward,type AreaMover} from './qa-area.ts'
+import {AREA} from '../station-access/area/plan.ts'
 
 export interface QaHost{
   world:RailWorld
@@ -63,6 +65,16 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
     tap:()=>!world.surface&&!world.fares.open&&!!world.walker?.tap()}
   const guided=(trip:()=>{walk:GuidedMover['walk'];tap:()=>boolean}|undefined):GuidedMover=>({get walk(){return trip()?.walk},move:m=>{world.walkPlatform(m,0)},tap:()=>trip()?.tap()??false})
   let note=''
+  const areaMover:AreaMover={get area(){return world.inArea?world.area:undefined},walk:f=>{world.walkPlatform(f,0)}}
+  /** Climb the platform stair until the station area takes over at its top (p50). */
+  const climbIntoArea=async()=>{
+    const w=world.walker;if(!w)return false
+    if(!await drive(platformTo(platform,w.stair.d-1.2,w.stair.x)))return false
+    for(let i=0;i<400&&!world.inArea;i++){const was=w.d;platform.move(Math.min(.12,Math.max(.02,w.top+.05-w.d)),0);if(w.d===was&&!world.inArea)return false;if(i%10===9)await tick()}
+    return world.inArea
+  }
+  /** Is this stop one where the station area takes over at the platform stair top? (Waits for its complex.) */
+  const areaStop=async()=>{await until(()=>!!world.complexes.complex&&!!world.complexes.face,40);return world.areaReady}
   async function step(s:QaStep):Promise<string|true>{
     switch(s.do){
       case 'enter-commerce':return world.beginCommerce()||'beginCommerce refused (not at the entrance, or the site is closed)'
@@ -105,12 +117,81 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
         if(!await drive(climbTo(platform,s.u)))return 'could not climb the stair'
         world.facePlatform(Math.PI);return true
       }
+      case 'area-enter':{
+        if(!await areaStop())return 'no free-walk station area at this stop'
+        if(!await climbIntoArea())return 'the station area did not take over at the stair top'
+        const a=world.area!,face=world.complexes.face!,line=world.complexes.originFace!.line
+        if(s.toward==='concourse'){const K=a.plan.nodes['K:'+line];a.view.yaw=yawToward(a.walker,K);a.view.pitch=0;return true}
+        if(!await drive(areaTapOut(areaMover,line,face)))return 'the gate did not let the walker out (see the HUD fare message)'
+        const U=a.plan.nodes['U:'+line],K=a.plan.nodes['K:'+line];a.view.yaw=yawToward(K,U);a.view.pitch=0;return true
+      }
       case 'tap-out':{
+        if(await areaStop()){
+          if(!await climbIntoArea())return 'the station area did not take over at the stair top'
+          const out=await drive(areaTapOut(areaMover,world.complexes.originFace!.line,world.complexes.face!));
+          return out||'the gate did not let the walker out (see the HUD fare message)'
+        }
         const w=world.walker;if(!w)return 'not on the platform'
         if(!await drive(platformTo(platform,w.stair.d-1.2,w.stair.x)))return 'could not reach the stair foot'
         return await drive(tapOut(platform))||'the gate did not let the walker out (see the HUD fare message)'
       }
       case 'exit-walk':{
+        if(world.inArea){
+          // The free-walk station area: along the area's own corridors from the unpaid concourse to the exit.
+          const a=world.area!,c=a.complex,e=c.plan.exits.find(x=>x.label===s.label);if(!e)return 'no exit labelled '+s.label
+          if(a.walker.paid)return 'not on the unpaid concourse'
+          // From the unpaid concourse node of the line the walker came out through (tap-out ends there).
+          const path=areaPath(a.plan,'U:'+world.complexes.originFace!.line,'E:'+e.key,['unpaid']);if(!path)return 'no way to exit '+s.label+' in the area'
+          const t=a.plan.exitTops[e.key]
+          if(s.until==='corridor'){let len=0;for(let i=1;i<path.length;i++)len+=Math.hypot(path[i].x-path[i-1].x,path[i].z-path[i-1].z);return await drive(follow(areaMover,path,len*.55))||'corridor walk stopped'}
+          if(s.until==='stair-foot'){
+            const i=path.findIndex(p=>p.node==='F:'+e.key);if(i<0)return 'the way to '+s.label+' has no stair foot'
+            if(!await drive(follow(areaMover,path.slice(0,i+1),1.2)))return 'corridor walk stopped short of the stair at '+stuck.at+' toward '+stuck.toward
+            a.view.yaw=yawToward(path[i],path[i+1]);a.view.pitch=0;return true
+          }
+          if(s.until==='prop'){
+            const name='prop:'+s.prop
+            if(!await until(()=>scenePoints(a.view.scene,n=>n===name).length>0,20))return 'no '+s.prop+' in the area'
+            const ps=scenePoints(a.view.scene,n=>n===name),pts=path.slice(0,path.findIndex(p=>p.node==='F:'+e.key)+1)
+            // The prop nearest the way to the exit, then 2.5 m short of it along that way, facing it.
+            let best:{p:typeof ps[number];i:number;f:number;off:number}|undefined
+            for(const p of ps)for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i],l=Math.hypot(B.x-A.x,B.z-A.z)||1,f=Math.max(0,Math.min(1,((p.x-A.x)*(B.x-A.x)+(p.z-A.z)*(B.z-A.z))/(l*l))),off=Math.hypot(A.x+(B.x-A.x)*f-p.x,A.z+(B.z-A.z)*f-p.z);if(off<4&&(!best||i<best.i||(i===best.i&&f<best.f)))best={p,i,f,off}}
+            if(best){
+              const A=pts[best.i-1],B=pts[best.i],l=Math.hypot(B.x-A.x,B.z-A.z)||1,f=Math.max(0,best.f-2.5/l)
+              if(!await drive(follow(areaMover,[...pts.slice(0,best.i),{x:A.x+(B.x-A.x)*f,z:A.z+(B.z-A.z)*f,node:''}])))return 'corridor walk stopped short of the '+s.prop
+              a.view.yaw=yawToward(a.walker,best.p);a.view.pitch=0;return true
+            }
+            // Not on the way to the exit (the area hangs gate-area props by the gates, not per walk): the one nearest the
+            // line's unpaid concourse, from 2.5 m in front of it across its corridor.
+            const U=a.plan.nodes['U:'+world.complexes.originFace!.line],p=ps.sort((q,r)=>Math.hypot(q.x-U.x,q.z-U.z)-Math.hypot(r.x-U.x,r.z-U.z))[0]
+            let run:typeof a.plan.runs[number]|undefined,near={x:0,z:0},nd=Infinity
+            for(const r of a.plan.runs){if(r.kind!=='corridor'||r.zone!=='unpaid')continue;const l=Math.hypot(r.b.x-r.a.x,r.b.z-r.a.z)||1,f=Math.max(0,Math.min(1,((p.x-r.a.x)*(r.b.x-r.a.x)+(p.z-r.a.z)*(r.b.z-r.a.z))/(l*l))),q={x:r.a.x+(r.b.x-r.a.x)*f,z:r.a.z+(r.b.z-r.a.z)*f},d=Math.hypot(q.x-p.x,q.z-p.z);if(d<nd){nd=d;run=r;near=q}}
+            if(!run||nd>4||Math.hypot(p.x-U.x,p.z-U.z)>30)return 'no '+s.prop+' near the gates'
+            const k=2.5/(nd||1),stand={x:p.x+(near.x-p.x)*k,z:p.z+(near.z-p.z)*k},way=areaPath(a.plan,'U:'+world.complexes.originFace!.line,run.from,['unpaid'])
+            if(!way||!await drive(follow(areaMover,way))||!await drive(walkTo(areaMover,stand.x,stand.z,.15)))return 'could not walk up to the '+s.prop
+            a.view.yaw=yawToward(a.walker,p);a.view.pitch=0;return true
+          }
+          if(!t)return 'exit '+s.label+' has no top'
+          if(!t.street&&!t.below&&s.until!=='top'){note='walk ends inside (exit does not reach the street)'}
+          // Up to just below the top: reaching the top itself goes out onto the street.
+          const top=path.length-1
+          if(!await drive(follow(areaMover,path.slice(0,top),0)))return 'exit walk stopped at '+stuck.at+' toward '+stuck.toward
+          if(!await drive(walkTo(areaMover,t.x+t.ux*(AREA.stairHalf),t.z+t.uz*(AREA.stairHalf),.2)))return 'exit stair walk stopped'
+          if(s.until==='top'){note='at the exit top (walk on for the street)';return true}
+          if(!t.street){note='walk ends inside (exit does not reach the street)';return true}
+          // On to the top: the street walk takes over once its map data is in.
+          if(!await until(()=>{if(!world.area?.onStreet)world.walkPlatform(.05,0);return !!world.area?.onStreet},40)){note='at the exit top; street data still loading (walk on there)';return true}
+          if(s.face==='shops'){
+            const st=world.area!.street!.view,signs=scenePoints(st.scene,n=>n.startsWith('shop-sign:'))
+            const best=signs.map(p=>({p,...nearestAlong(d=>st.walk.sample(d),st.walk.length,p)})).sort((a,b)=>a.off-b.off||a.d-b.d)[0]
+            if(!best){note='no shopfront drawn near this exit';return true}
+            const pw=st.walk,street:GuidedMover={walk:{get distance(){return pw.distance},get length(){return pw.length},needsLift:false,atReader:undefined},move:m=>{world.walkPlatform(m,0)},tap:()=>false}
+            if(!await drive(guidedTo(street,best.d)))return 'street walk stopped short of the shops'
+            const d=pw.distance,eye=st.eye();st.look=lookOffset(eye,pw.sample(d-1.2),pw.sample(d+1.2),best.p);st.pitch=0
+            note='facing the nearest shop sign, '+Math.hypot(best.p.x-eye.x,best.p.z-eye.z).toFixed(0)+' m, '+d.toFixed(0)+' m along the street'
+          }
+          return true
+        }
         const cx=world.complexes
         if(!await until(()=>cx.exits().length>0,40))return 'station complex not ready'
         const e=cx.exits().find(x=>x.label===s.label);if(!e)return 'no exit labelled '+s.label
@@ -156,6 +237,16 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
         world.facePlatform(s.end>0?0:Math.PI);return true
       }
       case 'reader':{
+        if(world.inArea){
+          // Back from the unpaid concourse to the gate's lane, stopped by the closed line (never tapping), facing it.
+          const a=world.area!,line=world.complexes.originFace!.line,g=a.plan.gates.find(q=>q.line===line)
+          if(!g||a.walker.paid)return 'not on the unpaid concourse'
+          const lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
+          if(!await drive(walkTo(areaMover,g.x+g.ux*2.3+px*lane,g.z+g.uz*2.3+pz*lane)))return 'could not walk back to the gate'
+          if(!await drive(walkTo(areaMover,g.x+g.ux*.5+px*lane,g.z+g.uz*.5+pz*lane)))return 'could not walk up to the reader'
+          if(!a.walker.atReader||a.walker.paid)return 'not at the reader on the unpaid side'
+          a.view.yaw=yawToward(a.walker,{x:g.x+px*lane,z:g.z+pz*lane});a.view.pitch=0;return true
+        }
         const w=world.walker;if(!w||!w.upper||w.paid)return 'not on the unpaid concourse'
         if(!await drive(backTo(platform,flight.gate+1)))return 'could not walk back to the reader'
         if(!w.atReader||w.paid)return 'not at the reader on the unpaid side'

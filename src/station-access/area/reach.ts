@@ -54,7 +54,7 @@ export function flood(index:AreaIndex,start:{x:number;z:number;y:number},paid:bo
       const from=all.find(c=>Math.abs(c.y-pt.y)<.5&&Math.hypot(c.x-mx,c.z-mz)<Q*1.3&&c.paid===(pt.zone==='paid'))
       if(!from)continue
       done.add(id)
-      if(place(from)&&walkTo(pt.x-pt.ux*.4,pt.z-pt.uz*.4)&&w.event?.kind==='portal'){
+      if(place(from)&&walkTo(pt.x-pt.ux*.4,pt.z-pt.uz*.4)&&w.event?.kind==='portal'&&w.event.portal===pt){
         const to=index.plan.portals[pt.to],a=arrival(to);portals++
         if(push(a.x,a.z,a.y,w.paid))more=true
       }
