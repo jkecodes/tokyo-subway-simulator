@@ -570,3 +570,9 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 - 指令：`station-shops.py fetch|build --cache <資料夾> --extra 銀座`（快取先複製 p33 的 30 站，所以只抓了銀座）。Overpass 時間 2026-12-21T03:02:32Z。
 - A9／A10 180 m 內 148／143 家，其中有 front 8／8。`node --test tests/shopfronts.test.mjs` 15/15、`npm test` 838/838、`npm run build` 成功。
 - 實作 commit：`bbcb106eb68a8897bf5137c3340d5f2080f777ee`。
+
+### p43：銀座店家資料審查（branch `claude/p43-ginza`，基於 `claude/p42-ginza-shops@af5efe04248178a5407a8addcb3fd5f137e2c690`）
+- Claude Code 的 p42 只動資料：`public/data/shops/銀座.json`（550 家，A9 180 m 內 148 家、A10 143 家）、`index.json` 多銀座一列，其他 30 站檔案和基底一樣。
+- `tests/shopfronts.test.mjs` 銀座那條改成現況：銀座必須有自己的店家檔，A9/A10 都要有店面（原本「沒有檔案時」的 404 分支拿掉，檢查只有變嚴）。
+- `index.json` 的 `osmBase` 現在是銀座抓取時間（2026-12-21T03:02:32Z），其他 30 站仍是 2026-12-20 的資料。
+- npm test 838/838；資料和測試以外沒改，未重跑 build（p42 已跑過、成功）；**本環境沒有瀏覽器，銀座街上店面未實玩**。

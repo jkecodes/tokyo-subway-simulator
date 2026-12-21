@@ -194,28 +194,13 @@ test('Shinjuku exits (OSM data): every front is on its own building wall and ope
  }
  assert.ok(n>=100,n+' fronts at '+ids.length+' Shinjuku exits')
 })
-test('Ginza A9 / A10: fronts when 銀座 has a shop file; today it has none, which is why the street shows no shops',async()=>{
+test('Ginza A9 / A10: 銀座 has its own shop file (p42, OSM), and both exits get shop fronts',()=>{
  const A9=exitAt('銀座','A9'),A10=exitAt('銀座','A10')
  assert.ok(A9&&A10,'both exits are in docs/stations/exits/exits.csv')
- // The street itself is there: mapped buildings around both exits (the facades the tester saw).
+ // The street itself is there: mapped buildings around both exits.
  for(const p of [A9,A10])assert.ok(streetAround(...p).buildings.length>200)
  const index=JSON.parse(readFileSync(pub('shops/index.json'),'utf8'))
- if(existsSync(pub('shops/銀座.json'))){
-  const shops=JSON.parse(readFileSync(pub('shops/銀座.json'),'utf8')).shops
-  for(const p of [A9,A10])assert.ok(frontsAt(shops,...p).fronts.length>0)
-  assert.ok('銀座' in index.stations)
-  return
- }
- // No file: the p33 survey (scripts/streets/station-shops.py) covers the 30 concourse-audit stations, and 銀座 is not one.
- const audit=JSON.parse(readFileSync(new URL('../docs/stations/concourse-audit/stations.json',import.meta.url),'utf8'))
- assert.ok(!audit.stations.some(s=>s.station==='銀座')&&!('銀座' in index.stations))
- // The game asks for /data/shops/銀座.json, gets a 404, and so draws no fronts.
- const {loadShops}=await import('../src/station-access/shopfronts.ts'),was=globalThis.fetch
- globalThis.fetch=async()=>({ok:false,json:async()=>null})
- try{assert.deepEqual(await loadShops('銀座'),[])}finally{globalThis.fetch=was}
- // Shops of the other files near the exits are not loaded for 銀座 (and are few: only 有楽町 reaches A9).
- const nearby={}
- for(const st of Object.keys(index.stations)){const s=JSON.parse(readFileSync(pub('shops/'+index.stations[st].file),'utf8')).shops
-  for(const [k,p] of [['A9',A9],['A10',A10]]){const c=s.filter(q=>Math.hypot(q.x-p[0],q.z-p[1])<180).length;if(c)nearby[st+' '+k]=c}}
- assert.deepEqual(nearby,{'有楽町 A9':3})
+ assert.ok('銀座' in index.stations&&existsSync(pub('shops/銀座.json')),'銀座 is outside the 30-station survey; its file comes from station-shops.py --extra 銀座')
+ const shops=JSON.parse(readFileSync(pub('shops/銀座.json'),'utf8')).shops
+ for(const p of [A9,A10])assert.ok(frontsAt(shops,...p).fronts.length>0)
 })
