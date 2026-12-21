@@ -604,3 +604,4 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 
 - 新增資料のみ：`docs/stations/shinagawa/passage-ends.json`、`README.md`、`build-passage-ends.py`。`src/`、テスト、既存データ、`exits.csv` は変更なし。
 - OSM（Overpass）の階段／エスカレーター／エレベーター・橋・バス停と GSI DEM5A の地盤標高。上下端の高さ・幅は全件 null（出典なし）。詳細は README。
+- 実装 commit：`7f40600e062a7cec7603c4ec0affaa9ffcdbb967`。
