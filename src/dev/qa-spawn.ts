@@ -24,6 +24,7 @@ import {stationPublicCorridors} from '../station-passages/public-corridors.ts'
 import {stationRun} from '../services.ts'
 import type {Journey,Network} from '../lines.ts'
 import type {ShibuyaExit} from '../shibuya/plan.ts'
+import type {PropName} from '../station-access/concourse-props.ts'
 
 export const QA_SPAWN_PARAM='qa-spawn'
 export type Point=readonly [number,number]
@@ -45,8 +46,18 @@ export type QaStep=
   |{do:'stair-landing';u:number}
   /** Walk up the stair, Walker.tap() at the reader and cross the gate out (the wallet decides). */
   |{do:'tap-out'}
-  /** RailWorld.beginComplex({kind:'exit'}) for the exit with this label, then walk its corridor. */
-  |{do:'exit-walk';label:string;until:'corridor'|'street'}
+  /** RailWorld.beginComplex({kind:'exit'}) for the exit with this label, then walk its corridor:
+   * part-way ('corridor'), to 1.2 m short of the exit stair's foot ('stair-foot', facing up it), to the
+   * exit top ('top', not out), out onto the street ('street', toStreet; `face:'shops'` turns the camera
+   * to the nearest drawn shopfront sign), or to 2.5 m short of the first `prop` placed along the walk,
+   * facing it ('prop'). */
+  |{do:'exit-walk';label:string;until:'corridor'|'street'|'stair-foot'|'top'|'prop';prop?:PropName;face?:'shops'}
+  /** Across to `lane` m in from the platform edge, then along the platform (no tap, no stair) to the
+   * walkable end in direction `end` (+1: +d, the train's front), facing out along the track. */
+  |{do:'platform-end';end:1|-1;lane:number}
+  /** After tap-out: back down the unpaid concourse to the reader (stopped by the closed gate, never
+   * tapping), facing the gate. The ticket machine / IC top-up buttons are offered there. */
+  |{do:'reader'}
   /** RailWorld.beginShibuya({kind:'exit'}) from the arrival platform, through the gate (tap). */
   |{do:'shibuya-exit';exit:ShibuyaExit;until:'street'}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
@@ -58,6 +69,19 @@ const sub=footprints.subnade.anchors
 const tokyo=stationPublicCorridors.find(s=>s.id==='tokyo-north-free-1f')!.guide
 const shinagawa=stationPublicCorridors.find(s=>s.id==='shinagawa-east-west-2f')!.guide
 const isetan=site('isetan-b3').guide
+const west=site('shinjuku-west'),mark=(ja:string)=>{const p=west.points.find(q=>q.ja.startsWith(ja));if(!p)throw Error('qa-spawn: no mark '+ja);return pt(p.at)}
+const tempMark=mark('仮設通路'),worksMark=mark('工事中')
+/** `m` metres back from `to` toward `from`. */
+const back=(from:Point,to:Point,m:number):Point=>{const l=Math.hypot(to[0]-from[0],to[1]-from[1]);return [to[0]+(from[0]-to[0])*m/l,to[1]+(from[1]-to[1])*m/l]}
+/** Point at fraction `f` of a polyline's length, and the point 1 m further on (the heading). */
+function along(line:readonly (readonly number[])[],f:number):[Point,Point]{
+  const len=[0];for(let i=1;i<line.length;i++)len.push(len[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]))
+  const at=(s:number):Point=>{const i=Math.max(1,len.findIndex((v,k)=>k>0&&v>=s)),a=line[i-1],b=line[i],u=(s-len[i-1])/(len[i]-len[i-1]||1);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+  const s=len.at(-1)!*f;return [at(s),at(Math.min(len.at(-1)!,s+1))]
+}
+const [tokyoMid,tokyoAhead]=along(tokyo,.5),[shinagawaMid,shinagawaAhead]=along(shinagawa,.5)
+// The closed JR-side block (west-plaza.py `closed`): its west edge runs along the temporary passage.
+const closedWest=Math.min(...westPlaza.closed[0].map(p=>p[0])),closedAt:Point=[closedWest-3,-60],closedFace:Point=[closedWest+5,-60]
 
 const busta2:QaStep[]=[{do:'enter-commerce'},{do:'stand',site:'takashimaya-deck',at:pt(deck.plaza),toward:pt(deck.lift)}]
 const busta3:QaStep[]=[...busta2,{do:'link',key:'busta-lift-d-2-3:out'},{do:'stand',site:'busta-3f',at:pt(arr.lift),toward:pt(arr.info)}]
@@ -112,6 +136,38 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'Z',stop:'Z01',dir:1},steps:[{do:'alight',near:'shibuya'},{do:'shibuya-exit',exit:'A6b',until:'street'}]},
   {id:'ginza-a9-corridor',title:'銀座 A9 方面通路（駅構内道具）',shows:'Ginza G: out through the gate (tap), stopped part-way along the guided corridor toward A9 (posters, AED, hydrant box, gate display).',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'A9',until:'corridor'}]},
+  // p46: places p43 QA could not reach or see closely enough.
+  {id:'ginza-a10-street',title:'銀座 出口A10 地上（店舗の正面）',shows:'Ginza G: out through the gate (tap), up exit A10 to the street, then along the street walk (as W does) to where it passes nearest a shopfront sign, facing it.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'A10',until:'street',face:'shops'}]},
+  {id:'shinjuku-west-temporary-sign',title:'新宿 西口 仮設通路の標示の手前',shows:'3 m short of the 仮設通路 place mark on the temporary passage, facing it (the HUD place name reads the mark).',
+    entry:{kind:'commerce',line:'M',stop:'M08',site:'shinjuku-west'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'shinjuku-west',at:back(pt(W[1]),tempMark,3),toward:tempMark}]},
+  {id:'shinjuku-west-works-sign',title:'新宿 西口 工事中（JR側通路閉鎖）の標示の手前',shows:'3 m north of the 工事中 place mark at the plaza edge, facing it and the closed JR-side passage beyond (the HUD place name reads the mark).',
+    entry:{kind:'commerce',line:'M',stop:'M08',site:'shinjuku-west'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'shinjuku-west',at:[worksMark[0],worksMark[1]+3],toward:worksMark}]},
+  {id:'shinjuku-west-closed-edge',title:'新宿 西口 閉鎖区域の縁（仮設通路から）',shows:'On the temporary passage, 3 m from the west edge of the closed works area, facing into it: walk forward (W) to check it cannot be entered.',
+    entry:{kind:'commerce',line:'M',stop:'M08',site:'shinjuku-west'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'shinjuku-west',at:closedAt,toward:closedFace}]},
+  {id:'tokyo-north-mid',title:'東京 1F 北自由通路（中間）',shows:'Halfway along the free passage, outside the gates, facing east toward 八重洲北口.',
+    entry:{kind:'commerce',line:'J',stop:'J01',site:'tokyo-north-free-1f'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'tokyo-north-free-1f',at:tokyoMid,toward:tokyoAhead}]},
+  {id:'shinagawa-mid',title:'品川 2F 東西自由通路（中間）',shows:'Halfway along the free passage, outside the gates, facing east toward 港南口.',
+    entry:{kind:'commerce',line:'J',stop:'J25',site:'shinagawa-east-west-2f'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:shinagawaMid,toward:shinagawaAhead}]},
+  {id:'ginza-c4',title:'銀座 出口C4 階段下',shows:'Ginza G: out through the gate (tap), along the corridor to 1.2 m short of the exit C4 stair, facing up it.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'C4',until:'stair-foot'}]},
+  {id:'ginza-c4-top',title:'銀座 出口C4 階段上（地上に出る前）',shows:'Ginza G: out through the gate (tap), up the exit C4 stair to its top; press F for the street.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'C4',until:'top'}]},
+  {id:'otemachi-d3',title:'大手町 出口D3 階段下（三田線）',shows:'Otemachi I: out through the gate (tap), along the corridor to 1.2 m short of the exit D3 stair, facing up it.',
+    entry:{kind:'ride',line:'I',stop:'I09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'D3',until:'stair-foot'}]},
+  {id:'otemachi-d3-top',title:'大手町 出口D3 階段上（三田線）',shows:'Otemachi I: out through the gate (tap), up the exit D3 stair to its top; press F for the street.',
+    entry:{kind:'ride',line:'I',stop:'I09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'D3',until:'top'}]},
+  {id:'ginza-gate-props',title:'銀座 改札外 AED（A9 方面通路の始め）',shows:'Ginza G: through the gate (tap) onto the A9 exit corridor, stopped 2.5 m short of the AED cabinet just past the gate, facing it. No departure-display frame here: it hangs only before a gate line on a guided walk, and no Ginza walk has one.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'A9',until:'prop',prop:'concourse-aed'}]},
+  {id:'speed-board',title:'秋葉原 山手線ホーム端（速度制限標識）',shows:'Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave.',
+    entry:{kind:'ride',line:'J',stop:'J03',dir:1},steps:[{do:'alight',near:'stair'},{do:'platform-end',end:1,lane:.8}]},
+  {id:'ginza-fare-g09-g08',title:'銀座 新橋方面 改札外（IC 運賃確認用）',shows:'Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:-1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'reader'}]},
 ]
 
 /** The spawn named by the page query, only on the dev server. Anything else (no parameter, an

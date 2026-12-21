@@ -45,6 +45,24 @@ click calls. Collision, gate lanes and the fare wallet are untouched.
 - No spawn sets a paid flag, permit, ticket or position past a gate; `tests/qa-spawn.test.mjs`
   checks the source for that and drives the step functions against a real `Walker` and `GuidedWalk`
   with a gate that refuses.
+- Camera only: `stand` sets the commerce walker's heading, `stair-landing` / `platform-end` / `reader`
+  turn the platform camera, and `exit-walk … prop` / `face:'shops'` set the guided or street view's
+  `look` (the same value mouse-look changes). None of these moves a walker past anything.
+
+## Headless run of every spawn (`tests/qa-spawn-run.test.mjs`)
+
+Every id in the table is run to its final state in Node by the real runner (`runQaSpawn`) and drivers,
+against a stand-in for `RailWorld` that builds what the game builds for those steps: the platform
+`Walker` with the station's own fitting footprints (the clearance-audit capture of `Station`), the real
+`ComplexControl` (complex, exit orientation, street model and shops from `public/data`), `ShibuyaTrip`
+with the Shibuya street pack, `CommerceWalk` and the public links (lift time included), and
+`crossGate` with both fare wallets. Each spawn must reach `ready` and its final state is checked:
+commerce floor and point, paid landing at u 3.6, unpaid at the reader, exit walk distance / stair
+foot / exit top (and `toStreet()` accepted from it) / on the street, prop in front and faced, shop sign
+faced, platform end reached with the speed board ahead and no station part in the sight line.
+Not modelled: the train simulation (the train is taken as berthed with its doors open) and drawing.
+With the pre-#11 driver (6 cm slack at the end of a walk) this test stops `shibuya-exit-a6b` with the
+same `toStreet refused` that p43 QA saw in the browser.
 
 ## Spawn ids
 
@@ -69,6 +87,19 @@ click calls. Collision, gate lanes and the fare wallet are untouched.
 | `ueno-exit-5b` | 上野 出口5b | ride G G16 dir +1 → alight → tap-out → exit-walk 5b | Ueno G: off the train, out through the gate (tap), the exit 5b corridor, then the street. | <http://127.0.0.1:5287/?qa-spawn=ueno-exit-5b> |
 | `shibuya-exit-a6b` | 渋谷 出口A6b（道玄坂改札・スクランブル交差点側） | ride Z Z01 dir +1 → alight → shibuya-exit A6b | Shibuya second exit: Hanzomon B3 platform, through the 道玄坂 gate (tap), up A6b, then the street. | <http://127.0.0.1:5287/?qa-spawn=shibuya-exit-a6b> |
 | `ginza-a9-corridor` | 銀座 A9 方面通路（駅構内道具） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 | Ginza G: out through the gate (tap), stopped part-way along the guided corridor toward A9 (posters, AED, hydrant box, gate display). | <http://127.0.0.1:5287/?qa-spawn=ginza-a9-corridor> |
+| `ginza-a10-street` | 銀座 出口A10 地上（店舗の正面） | ride G G09 dir +1 → alight → tap-out → exit-walk A10 (street, face shops) | Ginza G: out through the gate (tap), up exit A10 to the street, then along the street walk (as W does) to where it passes nearest a shopfront sign, facing it. | <http://127.0.0.1:5287/?qa-spawn=ginza-a10-street> |
+| `shinjuku-west-temporary-sign` | 新宿 西口 仮設通路の標示の手前 | commerce landing M M08 (shinjuku-west) → enter-commerce → stand | 3 m short of the 仮設通路 place mark on the temporary passage, facing it (the HUD place name reads the mark). | <http://127.0.0.1:5287/?qa-spawn=shinjuku-west-temporary-sign> |
+| `shinjuku-west-works-sign` | 新宿 西口 工事中（JR側通路閉鎖）の標示の手前 | commerce landing M M08 (shinjuku-west) → enter-commerce → stand | 3 m north of the 工事中 place mark at the plaza edge, facing it and the closed JR-side passage beyond (the HUD place name reads the mark). | <http://127.0.0.1:5287/?qa-spawn=shinjuku-west-works-sign> |
+| `shinjuku-west-closed-edge` | 新宿 西口 閉鎖区域の縁（仮設通路から） | commerce landing M M08 (shinjuku-west) → enter-commerce → stand | On the temporary passage, 3 m from the west edge of the closed works area, facing into it: walk forward (W) to check it cannot be entered. | <http://127.0.0.1:5287/?qa-spawn=shinjuku-west-closed-edge> |
+| `tokyo-north-mid` | 東京 1F 北自由通路（中間） | commerce landing J J01 (tokyo-north-free-1f) → enter-commerce → stand | Halfway along the free passage, outside the gates, facing east toward 八重洲北口. | <http://127.0.0.1:5287/?qa-spawn=tokyo-north-mid> |
+| `shinagawa-mid` | 品川 2F 東西自由通路（中間） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → stand | Halfway along the free passage, outside the gates, facing east toward 港南口. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-mid> |
+| `ginza-c4` | 銀座 出口C4 階段下 | ride G G09 dir +1 → alight → tap-out → exit-walk C4 (stair-foot) | Ginza G: out through the gate (tap), along the corridor to 1.2 m short of the exit C4 stair, facing up it. | <http://127.0.0.1:5287/?qa-spawn=ginza-c4> |
+| `ginza-c4-top` | 銀座 出口C4 階段上（地上に出る前） | ride G G09 dir +1 → alight → tap-out → exit-walk C4 (top) | Ginza G: out through the gate (tap), up the exit C4 stair to its top; press F for the street. | <http://127.0.0.1:5287/?qa-spawn=ginza-c4-top> |
+| `otemachi-d3` | 大手町 出口D3 階段下（三田線） | ride I I09 dir +1 → alight → tap-out → exit-walk D3 (stair-foot) | Otemachi I: out through the gate (tap), along the corridor to 1.2 m short of the exit D3 stair, facing up it. | <http://127.0.0.1:5287/?qa-spawn=otemachi-d3> |
+| `otemachi-d3-top` | 大手町 出口D3 階段上（三田線） | ride I I09 dir +1 → alight → tap-out → exit-walk D3 (top) | Otemachi I: out through the gate (tap), up the exit D3 stair to its top; press F for the street. | <http://127.0.0.1:5287/?qa-spawn=otemachi-d3-top> |
+| `ginza-gate-props` | 銀座 改札外 AED（A9 方面通路の始め） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-aed) | Ginza G: through the gate (tap) onto the A9 exit corridor, stopped 2.5 m short of the AED cabinet just past the gate, facing it. No departure-display frame here: it hangs only before a gate line on a guided walk, and no Ginza walk has one. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-props> |
+| `speed-board` | 秋葉原 山手線ホーム端（速度制限標識） | ride J J03 dir +1 → alight → platform-end (front, 0.8 m in) | Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave. | <http://127.0.0.1:5287/?qa-spawn=speed-board> |
+| `ginza-fare-g09-g08` | 銀座 新橋方面 改札外（IC 運賃確認用） | ride G G09 dir -1 → alight → tap-out → reader | Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822. | <http://127.0.0.1:5287/?qa-spawn=ginza-fare-g09-g08> |
 
 The commerce mini-map is the corner inset (`src/pov/location.ts`) in every commerce spawn when the
 POV map setting is on (the default); `commerce-minimap` is just a shop floor for it.
@@ -83,5 +114,38 @@ Notes:
 - `ginza-a9-corridor` stops 45 % of the way along the guided corridor to A9; walk on for the rest.
 - If the street data for an exit has not loaded after 40 s the spawn stays at the exit top and says
   so; press F there as in normal play.
+- `shinjuku-west-temporary-sign` / `shinjuku-west-works-sign`: the 仮設通路 and 工事中 notices are
+  *place marks* of the West Underground Plaza site (`src/shinjuku-commerce/west.ts`, kind `junction`).
+  The commerce view draws 3D plaques only for `shop`, `stairs` and `hall` marks, so these two show as
+  the HUD place name (the nearest mark), not as boards on a wall. The spawns stand 3 m from each mark
+  facing its point so the HUD reads that mark. `shinjuku-west-closed-edge` faces the closed block
+  (`westPlaza.closed`, not part of the floor): walking forward stops at its edge (the headless test
+  walks 18 m into it and checks the walker stays outside).
+- `ginza-a10-street`: after `toStreet()` the spawn walks the street walk (the same move as W) to where
+  it passes nearest a drawn shopfront sign and turns to it. At A10 that sign is about 27 m away (the
+  tag says the distance); no drawn shopfront stands nearer the walk. Walk on or turn for the others.
+- `tokyo-north-mid` / `shinagawa-mid` stand halfway along the passage guide line; the two ends are
+  `tokyo-north-marunouchi` / `tokyo-north-yaesu` and `shinagawa-takanawa` / `shinagawa-konan`. All are
+  outside the gates; the passages have no gate of their own to slip through.
+- `ginza-c4`, `ginza-c4-top`, `otemachi-d3`, `otemachi-d3-top` find the exit by its label and the stair
+  foot by the walk's `F:<exit>` node, so they follow the exit wherever `complex.ts` puts its stair.
+  大手町 D3 is a 三田線 (I) exit, so those spawns ride I I09.
+- `ginza-gate-props`: on the Ginza exit walks the corridor starts on the unpaid side (the gate is the
+  platform-stair scene's, which has no concourse props). The AED is the first prop of the A9 walk,
+  3 m in. The departure-display frame (`concourse-display`) is placed only 3 m before a gate line on
+  a guided walk: no Ginza walk crosses one (exits start outside the gates, G/M/H transfers stay inside),
+  and on the checked 大手町 I→M / I→T transfers, which cross two, `placeProps` places none either. So
+  there is no display spawn.
+- `speed-board`: speed boards (`src/scene/trackside.ts`) stand on the left of the ridden track, at least
+  12 m past a platform end (`STATION_KEEP`), and face an approaching train, so they are read from the
+  platform's front end. 秋葉原 J dir +1 has a 55 km/h board 17.7 m past the walkable end, about the
+  nearest any board comes to a platform end on the ridden track (the nearest is 16.6 m); no spawn
+  can stand closer without leaving the platform. The departing train may hide it for a moment.
+- `ginza-fare-g09-g08` writes no wallet value. The ¥1,000→¥822 check is the p8 practice wallet
+  (`src/station-access/fares.ts`), which every game starts with cash ¥2,000 and IC ¥0, so QA tops up
+  ¥1,000 first with the 券売機 → IC チャージ buttons (offered at the reader where the spawn stops), then taps in, takes
+  the next train toward 新橋, taps out at G08: IC −¥178, 残額 ¥822. (The fare ledger behind the
+  ticket-machine dialog starts at IC ¥1,000; the practice wallet's foot panel is what shows ¥822.)
+  The headless test plays exactly that sequence after the spawn.
 - Not available: spawning inside the gates without boarding, or on a train between stations. Those
   would need a paid state set by hand, which this tool does not do.

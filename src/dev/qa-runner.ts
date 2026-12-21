@@ -5,12 +5,14 @@
  * toStreet), so collision, the gate lanes and the fare wallet all apply unchanged. A refused step
  * stops the spawn where it is and says so; it never sets a paid flag, a permit or a ticket.
  */
+import * as T from 'three'
 import type {RailWorld} from '../scene/world.ts'
 import {canStand} from '../commerce/walk.ts'
 import {stationStairSpec} from '../station-access/geometry.ts'
+import {flight} from '../station-access/walker.ts'
 import {shibuyaFaceAt,shibuyaLanding} from '../shibuya/plan.ts'
 import {linkEnds,lookToward,type QaSpawn,type QaStep} from './qa-spawn.ts'
-import {climbTo,guidedTo,platformTo,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
+import {alongTo,backTo,climbTo,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
 
 export interface QaHost{
   world:RailWorld
@@ -23,6 +25,20 @@ export interface QaHost{
 }
 const frame=()=>new Promise<void>(r=>requestAnimationFrame(()=>r()))
 class Stop extends Error{}
+
+/** World positions of the instances of every mesh named `name` (a model has one mesh per part: deduplicated). */
+export function scenePoints(scene:T.Object3D,match:(name:string)=>boolean){
+  const out:{x:number;y:number;z:number}[]=[],m=new T.Matrix4(),v=new T.Vector3()
+  scene.updateMatrixWorld(true)
+  scene.traverse(o=>{
+    if(!match(o.name))return
+    const add=()=>{if(!out.some(p=>Math.hypot(p.x-v.x,p.z-v.z)<.05&&Math.abs(p.y-v.y)<.05))out.push({x:v.x,y:v.y,z:v.z})}
+    const inst=o as T.InstancedMesh
+    if(inst.isInstancedMesh)for(let i=0;i<inst.count;i++){inst.getMatrixAt(i,m);v.setFromMatrixPosition(m.premultiply(o.matrixWorld));add()}
+    else{o.getWorldPosition(v);add()}
+  })
+  return out
+}
 
 function tag(){
   let el=document.getElementById('qa-spawn-tag')
@@ -101,18 +117,54 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
         if(!cx.canExit(world.walker))return 'not on the unpaid concourse'
         if(!world.beginComplex({kind:'exit',exit:e.key}))return 'beginComplex refused'
         const trip=world.complexTrip!,g=guided(()=>world.complexTrip?.phase==='inside'?{walk:world.complexTrip.inside.walk,tap:()=>world.complexTrip!.tap()}:undefined)
-        if(s.until==='corridor')return await drive(guidedTo(g,trip.inside.walk.length*.45))||'corridor walk stopped'
+        const walk=trip.inside.walk,view=trip.inside
+        if(s.until==='corridor')return await drive(guidedTo(g,walk.length*.45))||'corridor walk stopped'
+        if(s.until==='stair-foot'){
+          const foot=nodeDistance(walk,'F:'+e.key);if(foot===undefined)return 'the walk to '+s.label+' has no stair foot'
+          return await drive(guidedTo(g,Math.max(0,foot-1.2)))||'corridor walk stopped short of the stair'
+        }
+        if(s.until==='prop'){
+          const name='prop:'+s.prop
+          // The prop models load after the corridor is built.
+          if(!await until(()=>scenePoints(view.scene,n=>n===name).length>0,20))return 'no '+s.prop+' on this walk'
+          const hit=scenePoints(view.scene,n=>n===name).map(p=>({p,...nearestAlong(d=>walk.sample(d),walk.length,p)})).filter(q=>q.off<4).sort((a,b)=>a.d-b.d)[0]
+          if(!hit)return 'no '+s.prop+' beside the walk'
+          if(!await drive(guidedTo(g,Math.max(0,hit.d-2.5))))return 'corridor walk stopped short of the '+s.prop
+          const d=walk.distance;view.look=lookOffset(walk.sample(d),walk.sample(d-.55),walk.sample(d+.55),hit.p);view.pitch=0;return true
+        }
         if(!await drive(guidedTo(g,Infinity)))return 'exit walk stopped'
         if(trip.sealed){note='walk ends inside (exit does not reach the street)';return true}
+        if(s.until==='top'){note='at the exit top (press F for the street)';return true}
         if(!await until(()=>trip.streetReady,40)){note='at the exit top; street data still loading (press F there)';return true}
-        return trip.toStreet()||'toStreet refused'
+        if(!trip.toStreet())return 'toStreet refused'
+        if(s.face==='shops'){
+          // Walk the street path (as W does) to where it passes nearest a drawn shopfront sign, then look at it.
+          const st=trip.street!,signs=scenePoints(st.scene,n=>n.startsWith('shop-sign:'))
+          const best=signs.map(p=>({p,...nearestAlong(d=>st.walk.sample(d),st.walk.length,p)})).sort((a,b)=>a.off-b.off||a.d-b.d)[0]
+          if(!best){note='no shopfront drawn near this exit';return true}
+          const pw=st.walk,street:GuidedMover={walk:{get distance(){return pw.distance},get length(){return pw.length},needsLift:false,atReader:undefined},move:m=>{world.walkPlatform(m,0)},tap:()=>false}
+          if(!await drive(guidedTo(street,best.d)))return 'street walk stopped short of the shops'
+          const d=pw.distance,eye=st.eye();st.look=lookOffset(eye,pw.sample(d-1.2),pw.sample(d+1.2),best.p);st.pitch=0
+          note='facing the nearest shop sign, '+Math.hypot(best.p.x-eye.x,best.p.z-eye.z).toFixed(0)+' m, '+d.toFixed(0)+' m along the street'
+        }
+        return true
+      }
+      case 'platform-end':{
+        const w=world.walker,st=world.sim.current;if(!w||w.upper)return 'not on the platform floor'
+        const x=st.side*(st.edge+s.lane),goal=s.end>0?w.apron.maxD-.05:w.apron.minD+.05
+        if(!await drive(laneTo(platform,goal,x)))return 'could not walk to the platform end'
+        world.facePlatform(s.end>0?0:Math.PI);return true
+      }
+      case 'reader':{
+        const w=world.walker;if(!w||!w.upper||w.paid)return 'not on the unpaid concourse'
+        if(!await drive(backTo(platform,flight.gate+1)))return 'could not walk back to the reader'
+        if(!w.atReader||w.paid)return 'not at the reader on the unpaid side'
+        world.facePlatform(Math.PI);return true
       }
       case 'shibuya-exit':{
         if(!await until(()=>!!world.walker,5))return 'not on the platform'
-        const m=platform
         // Along the platform to the Shibuya landing, at the alighting door's distance from the edge.
-        const ok=await drive((function*(){for(let i=0;i<1500;i++){const w=m.walker;if(!w||w.upper)return false;const off=world.shibuyaOffset
-          if(Math.abs(off)<1)return true;const d=w.d;m.move(Math.sign(off)*Math.min(.12,Math.abs(off)),0);if(w.d===d)return false;if(i%10===9)yield}return false})())
+        const ok=await drive(alongTo(platform,()=>world.shibuyaOffset))
         if(!ok)return 'could not reach the Shibuya landing'
         if(!world.beginShibuya({kind:'exit',exit:s.exit}))return 'beginShibuya refused'
         const trip=world.shibuya!,g=guided(()=>world.shibuya?.phase==='inside'?{walk:world.shibuya.inside.walk,tap:()=>world.shibuya!.tap()}:undefined)
