@@ -27,7 +27,9 @@ export class CommerceView{
  private geos=new Set<T.BufferGeometry>();private mats=new Set<T.Material>();private textures:T.Texture[]=[];private meshes:T.InstancedMesh[]=[]
  constructor(site:CommerceSite,from:CommerceEnd){
   this.walk=new CommerceWalk(site,from);if(site.viewFar)this.cam.far=site.viewFar
-  const oazo=site.id==='oazo',walls=oazo?0xc9b9a0:0xcec6b7,base=oazo?0xab9982:0x8b877d,height=oazo?3.55:3.1
+  // site.look: a site's own finishes and sign colours (the free passages); the others keep these defaults.
+  const look=site.look??{},oazo=site.id==='oazo',walls=look.wall??(oazo?0xc9b9a0:0xcec6b7),base=look.base??(oazo?0xab9982:0x8b877d),height=look.height??(oazo?3.55:3.1)
+  const floorCol=look.floor??(oazo?0xd1bea3:0xb4b2a8),ceilCol=look.ceiling??(oazo?0xe1d8c4:0xd1d1c8)
   this.scene.background=new T.Color(0xbcb6a7);this.scene.fog=new T.FogExp2(0xb5aea0,.013)
   this.scene.add(new T.HemisphereLight(0xfff5df,0xaaa6a2,1.85))
   const sun=new T.DirectionalLight(0xffeed7,1.22);sun.position.set(2,7,4);this.scene.add(sun)
@@ -41,7 +43,7 @@ export class CommerceView{
   const xy=(v:T.Vector2,y:number)=>[v.x,y+site.elevation(v.x,v.y),v.y]
   const tri=(col:number,pos:number[],layer=0)=>{if(!pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
    // The stone slabs are physically scaled rather than stretched over an entire wing.
-   if(col===(oazo?0xd1bea3:0xb4b2a8)){
+   if(col===floorCol){
     const uv=[];for(let i=0;i<pos.length;i+=3)uv.push(pos[i]/2.4,pos[i+2]/2.4)
     g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const c=document.createElement('canvas');c.width=c.height=128;const ct=c.getContext('2d')!;
     ct.fillStyle='#f2eee9';ct.fillRect(0,0,128,128)
@@ -50,7 +52,7 @@ export class CommerceView{
     const m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;this.textures.push(m);mat(col).map=m
    }
    // Wall and ceiling panels in world metres (passage-finishes.ts); the site colour tints them.
-   const panel=col===walls?'wall-panel':col===(oazo?0xe1d8c4:0xd1d1c8)?'ceiling-panel':undefined
+   const panel=col===walls?'wall-panel':col===ceilCol?'ceiling-panel':undefined
    if(panel){worldUV(g,finishMetres[panel]);const m=mat(col);if(!m.map){const t=finishTexture(panel);this.textures.push(t);m.map=t;m.color.multiplyScalar(1.12)}}
    // Floor polygons of one site may overlap (the Busta deck joins the Takashimaya terrace): each later
    // polygon is drawn with a larger depth offset, so the shared area resolves the same way every frame.
@@ -59,7 +61,7 @@ export class CommerceView{
   const surfaces=floorTriangles(site,height)
   site.floor.forEach((rings,layer)=>{
    const r=rings.map(ring=>ring.slice(0,-1).map(vec)),wall:number[]=[],{floor:f,ceiling}=surfaces[layer]
-   tri(oazo?0xd1bea3:0xb4b2a8,f,layer);if(!site.openAir)tri(oazo?0xe1d8c4:0xd1d1c8,ceiling,layer)
+   tri(floorCol,f,layer);if(!site.openAir)tri(ceilCol,ceiling,layer)
    for(const ring of r)for(let i=0;i<ring.length;i++){
     if(site.openAir)continue
     const a=ring[i],b=ring[(i+1)%ring.length],len=a.distanceTo(b);if(len<.03)continue
@@ -69,7 +71,7 @@ export class CommerceView{
      wall.push(...xy(p,0),...xy(q,0),...xy(q,height),...xy(p,0),...xy(q,height),...xy(p,height))
      box(base,m.x,floor+.16,m.y,len/count,.31,.09,ang)
      if(len/count<.70)continue
-     const gallery=oazo?m.y>92&&m.y<222:Math.abs(m.y+137)<6&&m.x>4
+     const gallery=oazo?m.y>92&&m.y<222:site.id==='coredo'&&Math.abs(m.y+137)<6&&m.x>4
      if(gallery){
       box(oazo?0x67777b:0x624b3c,m.x,floor+1.47,m.y,len/count-.14,2.30,.12,ang)
       box(oazo?0x387776:0xa4322a,m.x,floor+2.68,m.y,len/count,.18,.16,ang)
@@ -85,7 +87,7 @@ export class CommerceView{
        }
       }
       if(!oazo)for(let k=-2;k<=2;k++)box(0x755741,m.x+(q.x-p.x)*k*.15,floor+1.50,m.y+(q.y-p.y)*k*.15,.05,2.26,.18,ang)
-     }else box(oazo?0xaba18e:0x938879,m.x,floor+1.10,m.y,len/count,.075,.095,ang)
+     }else box(look.rail??(oazo?0xaba18e:0x938879),m.x,floor+1.10,m.y,len/count,.075,.095,ang)
     }
    }
    tri(walls,wall)
@@ -95,9 +97,10 @@ export class CommerceView{
   const chain=(s:number)=>{const i=Math.max(1,len.findIndex((v,k)=>k>0&&v>=s)),a=site.guide[i-1],b=site.guide[i],u=(s-len[i-1])/(len[i]-len[i-1]);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
   const plaque=(x:number,z:number,y:number,ang:number,ja:string,en:string,wide=3)=>{
    const c=document.createElement('canvas');c.width=768;c.height=145;const t=c.getContext('2d')!
-   t.fillStyle=oazo?'#314642':'#3a302d';t.fillRect(0,0,768,145);t.fillStyle=oazo?'#bd9c62':'#bb4132';t.fillRect(0,0,14,145)
-   t.textBaseline='middle';t.fillStyle='#fffcf1';t.font='600 48px "Noto Sans JP Variable", sans-serif';t.fillText(ja,28,45,713)
-   t.fillStyle='#eee1c8';t.font='30px sans-serif';t.fillText(en,29,108,708)
+   const ps=look.plaque
+   t.fillStyle=ps?.bg??(oazo?'#314642':'#3a302d');t.fillRect(0,0,768,145);t.fillStyle=ps?.bar??(oazo?'#bd9c62':'#bb4132');t.fillRect(0,0,14,145)
+   t.textBaseline='middle';t.fillStyle=ps?.ja??'#fffcf1';t.font='600 48px "Noto Sans JP Variable", sans-serif';t.fillText(ja,28,45,713)
+   t.fillStyle=ps?.en??'#eee1c8';t.font='30px sans-serif';t.fillText(en,29,108,708)
    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;this.textures.push(tex)
    const m=new T.MeshBasicMaterial({map:tex}),g=new T.PlaneGeometry(wide,wide*145/768);this.mats.add(m);this.geos.add(g)
    const mesh=new T.Mesh(g,m);mesh.rotation.y=ang;mesh.position.set(x,y,z);this.scene.add(mesh)

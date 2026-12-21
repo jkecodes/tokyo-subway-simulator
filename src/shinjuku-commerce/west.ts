@@ -2,6 +2,7 @@ import type {CommerceSite,CommerceEnd,Place} from '../commerce/registry.ts'
 import {westPlaza as W} from './west-footprint.ts'
 import {westGeometry} from '../shinjuku-west/geometry.ts'
 import {tmgToWest} from '../shinjuku-west/frame.ts'
+import {decorateWorks} from '../shinjuku-west/works.ts'
 // Shinjuku west underground: 西口地下広場, 京王モール and the 京王新線口 concourse.
 // SCHEMATIC: the outline joins anchors taken from the repo's OSM atlas (platform-end gates,
 // street exits) and rail.json; widths, the single B1 level and the corridor lines are not
@@ -41,4 +42,6 @@ export const westSite:CommerceSite&{zh:string}={id:'shinjuku-west',title:'新宿
   mark(a['exit-9'],'出口9・8　西口バスのりば方面','Exits 9 / 8 · west bus terminal','9、8 號出口・西口巴士站','stairs'),
   mark(a['exit-B17'],'B16・B17　新宿西口駅方面','Exits B16 / B17 · toward Shinjuku-nishiguchi','B16、B17 號出口・往新宿西口站','stairs'),
   mark([-24,300],'京王新線口・都営線改札方面','Keio New Line / Toei gates','京王新線口・都營線閘口方向')],
- elevation:()=>0}
+ elevation:()=>0,
+ // The works hoarding, 工事中 boards and 仮設通路 boards (src/shinjuku-west/works.ts).
+ decorate:decorateWorks}
