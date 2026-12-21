@@ -1,0 +1,2739 @@
+{
+ "schema": 1,
+ "station": "品川",
+ "purpose": "Ground-connection data at both ends of the 2F east-west free passage, for aligning the game passage and later building the stairs/escalators/elevators. Data only; nothing in src/ reads this file.",
+ "generated": "2026-12-21T11:47:33Z",
+ "osmBase": "2026-12-21T11:42:36Z",
+ "sources": {
+  "osm": "OpenStreetMap contributors via Overpass API (ODbL 1.0), bbox (35.6235,139.7335,35.6335,139.7455)",
+  "gsi": "国土地理院 基盤地図情報 数値標高モデル 5m メッシュ (DEM5A) tiles z15, https://cyberjapandata.gsi.go.jp/xyz/dem5a/ (出典: 国土地理院)",
+  "jrEast": "JR 東日本 品川駅構内図 https://www.jreast.co.jp/estation/stations/788.html and takanawa_17_siryou.pdf p.17: NOT used for numbers (the PDF returned HTTP 403 to an automated request; the station map is an image with no coordinates or heights)",
+  "municipal": "品川区／港区 public data: not searched for stair-level data; no figures taken from it"
+ },
+ "frame": {
+  "origin": {
+   "lat": 35.628392,
+   "lon": 139.739249
+  },
+  "note": "localX east / localZ south in metres from docs/stations/concourse/品川.json origin (the frame of src/station-passages/public-corridors.ts); lat/lon are WGS84. Same projection as the game (R=6378137*cos(35.68°), reference lon 139.75)."
+ },
+ "heights": {
+  "note": "topHeightM / bottomHeightM (relative to the passage 2F floor) and bridge heightM are null everywhere: OSM carries no ele/height on these ways and no open source with stair heights was reached. groundElevationM is the GSI DEM5A bare-earth terrain elevation (m above sea level) at the point - it is the ground level for a lower end, NOT the height of a deck, and it can sit on an embankment or under a structure."
+ },
+ "passage": {
+  "game": {
+   "westEnd": {
+    "localX": -115.4,
+    "localZ": -56.8,
+    "lat": 35.6289026,
+    "lon": 139.7379728
+   },
+   "eastEnd": {
+    "localX": 202.3,
+    "localZ": -61.6,
+    "lat": 35.6289457,
+    "lon": 139.7414863
+   },
+   "source": "src/station-passages/public-corridors.ts `shinagawa` guide points [0] and [4], converted with the frame above"
+  },
+  "osm": {
+   "name": "レインボーロード / Rainbow Road",
+   "ways": [
+    "w33847393",
+    "w726564467"
+   ],
+   "bridge": "yes",
+   "layer": "4",
+   "widthM": 20.0,
+   "widthSource": "OSM width=20 (matches the 20 m in the JR drawing cited by docs/stations/tokyo-shinagawa-public-corridors.md)",
+   "lengthM": 279.1,
+   "westEnd": {
+    "lat": 35.6288062,
+    "lon": 139.7379444,
+    "localX": -118.0,
+    "localZ": -46.1,
+    "groundElevationM": 3.7,
+    "joins": [
+     {
+      "osm": "w522821290",
+      "highway": "footway",
+      "footway": "sidewalk"
+     }
+    ],
+    "entranceNodes": [
+     {
+      "osm": "n265050703",
+      "tags": {
+       "entrance": "yes",
+       "name": "高輪口"
+      },
+      "lat": 35.6288086,
+      "lon": 139.7379847
+     },
+     {
+      "osm": "n6435518714",
+      "tags": {
+       "entrance": "main",
+       "railway": "train_station_entrance"
+      },
+      "lat": 35.6285718,
+      "lon": 139.7378496
+     }
+    ]
+   },
+   "eastEnd": {
+    "lat": 35.6289674,
+    "lon": 139.7409946,
+    "localX": 157.8,
+    "localZ": -64.0,
+    "groundElevationM": 2.8,
+    "joins": [
+     {
+      "osm": "w1083107892",
+      "highway": "footway"
+     }
+    ]
+   },
+   "centerline": [
+    [
+     35.6289674,
+     139.7409946
+    ],
+    [
+     35.6289789,
+     139.7408353
+    ],
+    [
+     35.6290224,
+     139.7402309
+    ],
+    [
+     35.6290298,
+     139.7396357
+    ],
+    [
+     35.6290169,
+     139.73954
+    ],
+    [
+     35.628872,
+     139.7390029
+    ],
+    [
+     35.6288596,
+     139.7388033
+    ],
+    [
+     35.6288086,
+     139.7379847
+    ],
+    [
+     35.6288062,
+     139.7379444
+    ]
+   ],
+   "branch": {
+    "osm": "w726564467",
+    "toEntrance": {
+     "osm": "n6810240944",
+     "tags": {
+      "entrance": "yes"
+     },
+     "lat": 35.6290889,
+     "lon": 139.7402503
+    }
+   }
+  },
+  "gameVsOsm": {
+   "westEndDeltaM": [
+    2.6,
+    -10.7
+   ],
+   "eastEndDeltaM": [
+    44.5,
+    2.4
+   ],
+   "note": "game minus OSM Rainbow Road end, local metres (x east, z south)"
+  }
+ },
+ "takanawa": {
+  "name": "高輪口 (west)",
+  "searchRadiusM": 130,
+  "searchCentre": "OSM Rainbow Road west end",
+  "verticalElements": [
+   {
+    "osm": "n6435373301",
+    "kind": "elevator",
+    "tags": {
+     "highway": "elevator",
+     "level": "0;1"
+    },
+    "at": {
+     "lat": 35.628286,
+     "lon": 139.7378487,
+     "localX": -126.6,
+     "localZ": 11.8,
+     "groundElevationM": 3.2
+    },
+    "osmLevel": "0;1",
+    "widthM": null,
+    "directionBasis": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "joinedWays": [
+     {
+      "osm": "w686575939",
+      "highway": "footway",
+      "layer": "1",
+      "level": "1"
+     },
+     {
+      "osm": "w686575947",
+      "highway": "footway"
+     }
+    ],
+    "nearestWayNodeM": 0.0,
+    "source": "OSM node (Overpass)",
+    "nearestWay": "w686575939"
+   },
+   {
+    "osm": "n6435373302",
+    "kind": "elevator",
+    "tags": {
+     "highway": "elevator",
+     "level": "0;1"
+    },
+    "at": {
+     "lat": 35.6285325,
+     "lon": 139.7381551,
+     "localX": -98.9,
+     "localZ": -15.6,
+     "groundElevationM": 3.2
+    },
+    "osmLevel": "0;1",
+    "widthM": null,
+    "directionBasis": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "joinedWays": [
+     {
+      "osm": "w686575946",
+      "highway": "footway"
+     },
+     {
+      "osm": "w686575949",
+      "highway": "footway",
+      "layer": "1",
+      "level": "1"
+     }
+    ],
+    "nearestWayNodeM": 0.0,
+    "source": "OSM node (Overpass)",
+    "nearestWay": "w686575946"
+   },
+   {
+    "osm": "w1350367361",
+    "kind": "escalator",
+    "tags": {
+     "conveying": "forward",
+     "highway": "steps",
+     "level": "1;0"
+    },
+    "endA": {
+     "lat": 35.628319,
+     "lon": 139.7391275,
+     "localX": -11.0,
+     "localZ": 8.1,
+     "groundElevationM": 3.1,
+     "joins": [
+      {
+       "osm": "w1350367360",
+       "highway": "footway",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.628371,
+     "lon": 139.7391248,
+     "localX": -11.2,
+     "localZ": 2.3,
+     "groundElevationM": 3.1,
+     "joins": [],
+     "groundWalks": []
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 5.8,
+    "osmLevel": "1;0",
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": "forward",
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w1350367362",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps",
+     "level": "1;0",
+     "surface": "concrete"
+    },
+    "endA": {
+     "lat": 35.6283194,
+     "lon": 139.7391471,
+     "localX": -9.2,
+     "localZ": 8.1,
+     "groundElevationM": 3.1,
+     "joins": [
+      {
+       "osm": "w1350367360",
+       "highway": "footway",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6283726,
+     "lon": 139.7391438,
+     "localX": -9.5,
+     "localZ": 2.2,
+     "groundElevationM": 3.1,
+     "joins": [],
+     "groundWalks": []
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 5.9,
+    "osmLevel": "1;0",
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w1533157336",
+    "kind": "stairs",
+    "tags": {
+     "bridge": "yes",
+     "highway": "steps",
+     "layer": "1"
+    },
+    "endA": {
+     "lat": 35.6292898,
+     "lon": 139.7378109,
+     "localX": -130.0,
+     "localZ": -99.9,
+     "groundElevationM": 5.3,
+     "joins": [
+      {
+       "osm": "w1533157335",
+       "highway": "footway",
+       "bridge": "yes",
+       "layer": "1"
+      },
+      {
+       "osm": "w1533157337",
+       "highway": "steps",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6293265,
+     "lon": 139.7378129,
+     "localX": -129.9,
+     "localZ": -104.0,
+     "groundElevationM": 5.2,
+     "joins": [
+      {
+       "osm": "w686588767",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w686588767"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 4.1,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 123.0,
+     "fromEastEndM": 402.0
+    }
+   },
+   {
+    "osm": "w1533157337",
+    "kind": "stairs",
+    "tags": {
+     "bridge": "yes",
+     "highway": "steps",
+     "layer": "1"
+    },
+    "endA": {
+     "lat": 35.6292898,
+     "lon": 139.7378109,
+     "localX": -130.0,
+     "localZ": -99.9,
+     "groundElevationM": 5.3,
+     "joins": [
+      {
+       "osm": "w1533157335",
+       "highway": "footway",
+       "bridge": "yes",
+       "layer": "1"
+      },
+      {
+       "osm": "w1533157336",
+       "highway": "steps",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6292631,
+     "lon": 139.7378076,
+     "localX": -130.3,
+     "localZ": -96.9,
+     "groundElevationM": 5.3,
+     "joins": [
+      {
+       "osm": "w1533157338",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w1533157338"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 3.0,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 120.0,
+     "fromEastEndM": 399.0
+    }
+   },
+   {
+    "osm": "w227883232",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6277726,
+     "lon": 139.7374146,
+     "localX": -165.9,
+     "localZ": 68.9,
+     "groundElevationM": 6.1,
+     "joins": [
+      {
+       "osm": "w218797844",
+       "highway": "footway",
+       "footway": "sidewalk"
+      }
+     ],
+     "groundWalks": [
+      "w218797844"
+     ]
+    },
+    "endB": {
+     "lat": 35.6278143,
+     "lon": 139.73726,
+     "localX": -179.9,
+     "localZ": 64.3,
+     "groundElevationM": 6.2,
+     "joins": [
+      {
+       "osm": "w227883233",
+       "highway": "pedestrian",
+       "layer": "1",
+       "level": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "top": "endB",
+    "bottom": "endA",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 14.7,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 165.0,
+     "fromEastEndM": 444.0
+    }
+   },
+   {
+    "osm": "w24413501",
+    "kind": "stairs",
+    "tags": {
+     "foot": "yes",
+     "handrail": "yes",
+     "highway": "steps",
+     "incline": "up"
+    },
+    "endA": {
+     "lat": 35.6289415,
+     "lon": 139.7371853,
+     "localX": -186.6,
+     "localZ": -61.1,
+     "groundElevationM": 5.2,
+     "joins": [
+      {
+       "osm": "w218797845",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w218797845"
+     ]
+    },
+    "endB": {
+     "lat": 35.6289474,
+     "lon": 139.7370577,
+     "localX": -198.1,
+     "localZ": -61.8,
+     "groundElevationM": 5.3,
+     "joins": [
+      {
+       "osm": "w35802175",
+       "highway": "footway",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "top": "endB",
+    "bottom": "endA",
+    "directionBasis": "incline=up on the way (first node -> last node)",
+    "widthM": null,
+    "lengthM": 11.6,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 118.0,
+     "fromEastEndM": 397.0
+    }
+   },
+   {
+    "osm": "w35802103",
+    "kind": "stairs",
+    "tags": {
+     "foot": "yes",
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6294395,
+     "lon": 139.7371169,
+     "localX": -192.8,
+     "localZ": -116.5,
+     "groundElevationM": 5.6,
+     "joins": [
+      {
+       "osm": "w35802175",
+       "highway": "footway",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6294772,
+     "lon": 139.7371169,
+     "localX": -192.8,
+     "localZ": -120.7,
+     "groundElevationM": 5.7,
+     "joins": [
+      {
+       "osm": "w1241505793",
+       "highway": "footway",
+       "footway": "sidewalk"
+      }
+     ],
+     "groundWalks": [
+      "w1241505793"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 4.2,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 186.0,
+     "fromEastEndM": 465.0
+    }
+   },
+   {
+    "osm": "w49666901",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6291233,
+     "lon": 139.7370598,
+     "localX": -198.0,
+     "localZ": -81.4,
+     "groundElevationM": 5.3,
+     "joins": [
+      {
+       "osm": "w1337722929",
+       "highway": "footway",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6290616,
+     "lon": 139.7369611,
+     "localX": -206.9,
+     "localZ": -74.5,
+     "groundElevationM": 5.3,
+     "joins": [
+      {
+       "osm": "w1337722930",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w1337722930"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 11.3,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 151.0,
+     "fromEastEndM": 430.0
+    }
+   },
+   {
+    "osm": "w686575941",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps",
+     "level": "1;2"
+    },
+    "endA": {
+     "lat": 35.627714,
+     "lon": 139.737856,
+     "localX": -126.0,
+     "localZ": 75.4,
+     "groundElevationM": 3.2,
+     "joins": [
+      {
+       "osm": "w686575940",
+       "highway": "footway",
+       "bridge": "yes",
+       "level": "2"
+      },
+      {
+       "osm": "w686575944",
+       "highway": "steps",
+       "level": "1;2"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6276436,
+     "lon": 139.7378594,
+     "localX": -125.7,
+     "localZ": 83.3,
+     "groundElevationM": 3.2,
+     "joins": [
+      {
+       "osm": "w686575942",
+       "highway": "footway",
+       "layer": "1",
+       "level": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 7.8,
+    "osmLevel": "1;2",
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w686575944",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps",
+     "level": "1;2"
+    },
+    "endA": {
+     "lat": 35.627714,
+     "lon": 139.737856,
+     "localX": -126.0,
+     "localZ": 75.4,
+     "groundElevationM": 3.2,
+     "joins": [
+      {
+       "osm": "w686575940",
+       "highway": "footway",
+       "bridge": "yes",
+       "level": "2"
+      },
+      {
+       "osm": "w686575941",
+       "highway": "steps",
+       "level": "1;2"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6277701,
+     "lon": 139.7378533,
+     "localX": -126.2,
+     "localZ": 69.2,
+     "groundElevationM": 3.3,
+     "joins": [
+      {
+       "osm": "w686575943",
+       "highway": "footway",
+       "layer": "1",
+       "level": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 6.2,
+    "osmLevel": "1;2",
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w686575945",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps",
+     "level": "1;2"
+    },
+    "endA": {
+     "lat": 35.6278104,
+     "lon": 139.7380359,
+     "localX": -109.7,
+     "localZ": 64.7,
+     "groundElevationM": 3.1,
+     "joins": [],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6277231,
+     "lon": 139.7380344,
+     "localX": -109.8,
+     "localZ": 74.4,
+     "groundElevationM": 3.2,
+     "joins": [
+      {
+       "osm": "w686575940",
+       "highway": "footway",
+       "bridge": "yes",
+       "level": "2"
+      }
+     ],
+     "groundWalks": []
+    },
+    "top": "endB",
+    "bottom": "endA",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 9.7,
+    "osmLevel": "1;2",
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w686575951",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps",
+     "level": "0;1"
+    },
+    "endA": {
+     "lat": 35.6283745,
+     "lon": 139.7382087,
+     "localX": -94.1,
+     "localZ": 1.9,
+     "groundElevationM": 3.2,
+     "joins": [
+      {
+       "osm": "w686575938",
+       "highway": "footway",
+       "layer": "1",
+       "level": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6284463,
+     "lon": 139.7381437,
+     "localX": -99.9,
+     "localZ": -6.0,
+     "groundElevationM": 3.3,
+     "joins": [
+      {
+       "osm": "w686575946",
+       "highway": "footway"
+      },
+      {
+       "osm": "w686575954",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w686575946",
+      "w686575954"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 9.9,
+    "osmLevel": "0;1",
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 72.0,
+     "fromEastEndM": 351.0
+    }
+   },
+   {
+    "osm": "w686575955",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps",
+     "level": "0;1"
+    },
+    "endA": {
+     "lat": 35.6282858,
+     "lon": 139.7377998,
+     "localX": -131.0,
+     "localZ": 11.8,
+     "groundElevationM": 3.2,
+     "joins": [
+      {
+       "osm": "w686575939",
+       "highway": "footway",
+       "layer": "1",
+       "level": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6284343,
+     "lon": 139.7378272,
+     "localX": -128.6,
+     "localZ": -4.7,
+     "groundElevationM": 3.2,
+     "joins": [
+      {
+       "osm": "w686575954",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w686575954"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 18.9,
+    "osmLevel": "0;1",
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 48.0,
+     "fromEastEndM": 327.0
+    }
+   }
+  ],
+  "bridges": [
+   {
+    "osm": "w1086373718",
+    "tags": {
+     "bridge": "yes",
+     "highway": "footway",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 4.4,
+    "centerline": [
+     [
+      35.6288205,
+      139.738804
+     ],
+     [
+      35.6288596,
+      139.7388033
+     ]
+    ]
+   },
+   {
+    "osm": "w1337722928",
+    "tags": {
+     "bridge": "yes",
+     "highway": "footway",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 0.9,
+    "centerline": [
+     [
+      35.6289478,
+      139.737049
+     ],
+     [
+      35.62894,
+      139.7370482
+     ]
+    ]
+   },
+   {
+    "osm": "w1337722929",
+    "tags": {
+     "bridge": "yes",
+     "highway": "footway",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 0.8,
+    "centerline": [
+     [
+      35.6291225,
+      139.7370684
+     ],
+     [
+      35.6291233,
+      139.7370598
+     ]
+    ]
+   },
+   {
+    "osm": "w1350367360",
+    "tags": {
+     "bridge": "yes",
+     "highway": "footway",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 137.8,
+    "centerline": [
+     [
+      35.6283581,
+      139.7398343
+     ],
+     [
+      35.628329,
+      139.7395753
+     ],
+     [
+      35.6283194,
+      139.7391471
+     ],
+     [
+      35.628319,
+      139.7391275
+     ],
+     [
+      35.6283008,
+      139.7383136
+     ]
+    ]
+   },
+   {
+    "osm": "w1533157335",
+    "tags": {
+     "bridge": "yes",
+     "highway": "footway",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 64.2,
+    "centerline": [
+     [
+      35.6293246,
+      139.7371023
+     ],
+     [
+      35.6292898,
+      139.7378109
+     ]
+    ]
+   },
+   {
+    "osm": "w33847393",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "4",
+     "name": "レインボーロード",
+     "width": "20"
+    },
+    "widthM": 20.0,
+    "heightM": null,
+    "lengthM": 279.1,
+    "centerline": [
+     [
+      35.6289674,
+      139.7409946
+     ],
+     [
+      35.6289789,
+      139.7408353
+     ],
+     [
+      35.6290224,
+      139.7402309
+     ],
+     [
+      35.6290298,
+      139.7396357
+     ],
+     [
+      35.6290169,
+      139.73954
+     ],
+     [
+      35.628872,
+      139.7390029
+     ],
+     [
+      35.6288596,
+      139.7388033
+     ],
+     [
+      35.6288086,
+      139.7379847
+     ],
+     [
+      35.6288062,
+      139.7379444
+     ]
+    ]
+   },
+   {
+    "osm": "w35802175",
+    "tags": {
+     "bridge": "yes",
+     "highway": "footway",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 55.9,
+    "centerline": [
+     [
+      35.6289474,
+      139.7370577
+     ],
+     [
+      35.6289478,
+      139.737049
+     ],
+     [
+      35.6291225,
+      139.7370684
+     ],
+     [
+      35.6293166,
+      139.7371013
+     ],
+     [
+      35.6293246,
+      139.7371023
+     ],
+     [
+      35.6294395,
+      139.7371169
+     ]
+    ]
+   },
+   {
+    "osm": "w686575940",
+    "tags": {
+     "bridge": "yes",
+     "highway": "footway",
+     "level": "2"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 16.2,
+    "centerline": [
+     [
+      35.6277231,
+      139.7380344
+     ],
+     [
+      35.627714,
+      139.737856
+     ]
+    ]
+   }
+  ],
+  "busStops": [
+   {
+    "osm": "n265050666",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "反96（五反田駅行き）"
+    },
+    "lat": 35.6278919,
+    "lon": 139.737723,
+    "localX": -138.0,
+    "localZ": 55.6
+   },
+   {
+    "osm": "n3021419319",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "反96"
+    },
+    "lat": 35.6296393,
+    "lon": 139.7371885,
+    "localX": -186.3,
+    "localZ": -138.8
+   },
+   {
+    "osm": "n3021419320",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform"
+    },
+    "lat": 35.6297706,
+    "lon": 139.7372115,
+    "localX": -184.2,
+    "localZ": -153.4
+   },
+   {
+    "osm": "n3021419321",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "品97"
+    },
+    "lat": 35.6299162,
+    "lon": 139.737254,
+    "localX": -180.4,
+    "localZ": -169.6
+   },
+   {
+    "osm": "n3938821103",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "品93（目黒駅行き）"
+    },
+    "lat": 35.6289601,
+    "lon": 139.7369934,
+    "localX": -204.0,
+    "localZ": -63.2
+   },
+   {
+    "osm": "n3938821104",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "品93（大井競馬場行き）"
+    },
+    "lat": 35.6281368,
+    "lon": 139.73771,
+    "localX": -139.2,
+    "localZ": 28.4
+   },
+   {
+    "osm": "n3938821105",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス;東急バス",
+     "operator": "東京都交通局;東急バス",
+     "public_transport": "platform",
+     "route_ref": "品93・反96（都営・品川車庫行き）、品94（東急・蒲田駅行き）"
+    },
+    "lat": 35.6283195,
+    "lon": 139.737699,
+    "localX": -140.2,
+    "localZ": 8.1
+   },
+   {
+    "osm": "n6433572995",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "港区コミュニティバス",
+     "operator": "港区コミュニティバス",
+     "public_transport": "platform"
+    },
+    "lat": 35.6275323,
+    "lon": 139.7377598,
+    "localX": -134.7,
+    "localZ": 95.6
+   },
+   {
+    "osm": "n6433572999",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "港区コミュニティバス",
+     "operator": "港区コミュニティバス",
+     "public_transport": "platform"
+    },
+    "lat": 35.6289892,
+    "lon": 139.7366739,
+    "localX": -232.8,
+    "localZ": -66.4
+   },
+   {
+    "osm": "n736002439",
+    "name": "品川駅高輪口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス;東急バス",
+     "operator": "東京都交通局;東急バス",
+     "public_transport": "platform"
+    },
+    "lat": 35.6295042,
+    "lon": 139.7371612,
+    "localX": -188.8,
+    "localZ": -123.7
+   }
+  ],
+  "busStopsCentroid": {
+   "lat": 35.628866,
+   "lon": 139.7373374
+  },
+  "groundWalkNote": "groundWalks lists the non-bridge footway ways joined at an end; sidewalk ways carry footway=sidewalk. National Route 15 sidewalks: w218797844, w1220418970, w1241505793, w522821290."
+ },
+ "konan": {
+  "name": "港南口 (east)",
+  "searchRadiusM": 130,
+  "searchCentre": "OSM Rainbow Road east end",
+  "verticalElements": [
+   {
+    "osm": "n6433572996",
+    "kind": "elevator",
+    "tags": {
+     "highway": "elevator",
+     "level": "1;0;-1"
+    },
+    "at": {
+     "lat": 35.6286147,
+     "lon": 139.7412559,
+     "localX": 181.5,
+     "localZ": -24.8,
+     "groundElevationM": 2.7
+    },
+    "osmLevel": "1;0;-1",
+    "widthM": null,
+    "directionBasis": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "joinedWays": [],
+    "nearestWayNodeM": 11.6,
+    "source": "OSM node (Overpass)",
+    "nearestWay": "w680899286"
+   },
+   {
+    "osm": "n6433573006",
+    "kind": "elevator",
+    "tags": {
+     "highway": "elevator"
+    },
+    "at": {
+     "lat": 35.6293043,
+     "lon": 139.7413202,
+     "localX": 187.3,
+     "localZ": -101.5,
+     "groundElevationM": 2.9
+    },
+    "osmLevel": null,
+    "widthM": null,
+    "directionBasis": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "joinedWays": [],
+    "nearestWayNodeM": 9.3,
+    "source": "OSM node (Overpass)",
+    "nearestWay": "w680899286"
+   },
+   {
+    "osm": "w1503807250",
+    "kind": "escalator",
+    "tags": {
+     "conveying": "yes",
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6290161,
+     "lon": 139.7408399,
+     "localX": 143.9,
+     "localZ": -69.4,
+     "groundElevationM": 3.0,
+     "joins": [
+      {
+       "osm": "w1503807251",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w1503807251"
+     ]
+    },
+    "endB": {
+     "lat": 35.6290029,
+     "lon": 139.7410276,
+     "localX": 160.8,
+     "localZ": -68.0,
+     "groundElevationM": 2.8,
+     "joins": [
+      {
+       "osm": "w1503807252",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w1503807252"
+     ]
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 17.0,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": "yes",
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 269.0,
+     "fromEastEndM": 19.0
+    }
+   },
+   {
+    "osm": "w559084092",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps",
+     "incline": "down"
+    },
+    "endA": {
+     "lat": 35.6280136,
+     "lon": 139.7418102,
+     "localX": 231.6,
+     "localZ": 42.1,
+     "groundElevationM": 1.5,
+     "joins": [
+      {
+       "osm": "w855821596",
+       "highway": "pedestrian",
+       "bridge": "yes",
+       "layer": "1",
+       "level": "2"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6282253,
+     "lon": 139.7418127,
+     "localX": 231.8,
+     "localZ": 18.5,
+     "groundElevationM": 2.4,
+     "joins": [
+      {
+       "osm": "w686588792",
+       "highway": "footway",
+       "footway": "sidewalk"
+      }
+     ],
+     "groundWalks": [
+      "w686588792"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "incline=down on the way (first node -> last node)",
+    "widthM": null,
+    "lengthM": 23.6,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 524.0,
+     "fromEastEndM": 250.0
+    }
+   },
+   {
+    "osm": "w686588771",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6285188,
+     "lon": 139.7415365,
+     "localX": 206.8,
+     "localZ": -14.1,
+     "groundElevationM": 2.6,
+     "joins": [],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6285243,
+     "lon": 139.7414723,
+     "localX": 201.0,
+     "localZ": -14.7,
+     "groundElevationM": 2.6,
+     "joins": [],
+     "groundWalks": []
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 5.8,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w686588772",
+    "kind": "stairs",
+    "tags": {
+     "handrail": "yes",
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6285315,
+     "lon": 139.7413761,
+     "localX": 192.3,
+     "localZ": -15.5,
+     "groundElevationM": 2.6,
+     "joins": [],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6285281,
+     "lon": 139.7414462,
+     "localX": 198.7,
+     "localZ": -15.1,
+     "groundElevationM": 2.6,
+     "joins": [],
+     "groundWalks": []
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 6.3,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w686588774",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.62935,
+     "lon": 139.7416134,
+     "localX": 213.8,
+     "localZ": -106.6,
+     "groundElevationM": 2.9,
+     "joins": [],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6293565,
+     "lon": 139.7415481,
+     "localX": 207.9,
+     "localZ": -107.3,
+     "groundElevationM": 2.9,
+     "joins": [],
+     "groundWalks": []
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 5.9,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w686588775",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6293641,
+     "lon": 139.7414556,
+     "localX": 199.5,
+     "localZ": -108.1,
+     "groundElevationM": 2.9,
+     "joins": [],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6293593,
+     "lon": 139.7415266,
+     "localX": 205.9,
+     "localZ": -107.6,
+     "groundElevationM": 2.9,
+     "joins": [],
+     "groundWalks": []
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 6.4,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": null,
+     "fromEastEndM": null
+    }
+   },
+   {
+    "osm": "w686588779",
+    "kind": "stairs",
+    "tags": {
+     "handrail": "yes",
+     "highway": "steps",
+     "incline": "down",
+     "surface": "paving_stones",
+     "tactile_paving": "yes"
+    },
+    "endA": {
+     "lat": 35.6289586,
+     "lon": 139.7412654,
+     "localX": 182.3,
+     "localZ": -63.0,
+     "groundElevationM": 2.9,
+     "joins": [
+      {
+       "osm": "w1083107892",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w1083107892"
+     ]
+    },
+    "endB": {
+     "lat": 35.6289417,
+     "lon": 139.7415188,
+     "localX": 205.2,
+     "localZ": -61.2,
+     "groundElevationM": 3.1,
+     "joins": [
+      {
+       "osm": "w680899277",
+       "highway": "footway",
+       "footway": "sidewalk"
+      }
+     ],
+     "groundWalks": [
+      "w680899277"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "incline=down on the way (first node -> last node)",
+    "widthM": null,
+    "lengthM": 23.0,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 304.0,
+     "fromEastEndM": 25.0
+    }
+   },
+   {
+    "osm": "w686588780",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6294149,
+     "lon": 139.7419699,
+     "localX": 246.0,
+     "localZ": -113.8,
+     "groundElevationM": 2.7,
+     "joins": [],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.629414,
+     "lon": 139.7419867,
+     "localX": 247.6,
+     "localZ": -113.7,
+     "groundElevationM": 2.8,
+     "joins": [
+      {
+       "osm": "w686588769",
+       "highway": "footway",
+       "footway": "sidewalk"
+      }
+     ],
+     "groundWalks": [
+      "w686588769"
+     ]
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 1.5,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 435.0,
+     "fromEastEndM": 156.0
+    }
+   },
+   {
+    "osm": "w686588782",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6288006,
+     "lon": 139.7412978,
+     "localX": 185.3,
+     "localZ": -45.5,
+     "groundElevationM": 2.8,
+     "joins": [
+      {
+       "osm": "w855835655",
+       "highway": "pedestrian",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6288004,
+     "lon": 139.7412093,
+     "localX": 177.3,
+     "localZ": -45.4,
+     "groundElevationM": 2.6,
+     "joins": [
+      {
+       "osm": "w680899286",
+       "highway": "footway",
+       "footway": "sidewalk"
+      }
+     ],
+     "groundWalks": [
+      "w680899286"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 8.0,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 393.0,
+     "fromEastEndM": 143.0
+    }
+   },
+   {
+    "osm": "w686588783",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6291164,
+     "lon": 139.7413203,
+     "localX": 187.3,
+     "localZ": -80.6,
+     "groundElevationM": 3.0,
+     "joins": [],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6291179,
+     "lon": 139.7412348,
+     "localX": 179.6,
+     "localZ": -80.8,
+     "groundElevationM": 2.7,
+     "joins": [
+      {
+       "osm": "w680899286",
+       "highway": "footway",
+       "footway": "sidewalk"
+      }
+     ],
+     "groundWalks": [
+      "w680899286"
+     ]
+    },
+    "top": null,
+    "bottom": null,
+    "directionBasis": null,
+    "widthM": null,
+    "lengthM": 7.7,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 428.0,
+     "fromEastEndM": 178.0
+    }
+   },
+   {
+    "osm": "w686588785",
+    "kind": "stairs",
+    "tags": {
+     "highway": "steps"
+    },
+    "endA": {
+     "lat": 35.6297047,
+     "lon": 139.7413876,
+     "localX": 193.4,
+     "localZ": -146.0,
+     "groundElevationM": 3.0,
+     "joins": [
+      {
+       "osm": "w855819316",
+       "highway": "pedestrian",
+       "bridge": "yes",
+       "layer": "1"
+      }
+     ],
+     "groundWalks": []
+    },
+    "endB": {
+     "lat": 35.6296852,
+     "lon": 139.7413355,
+     "localX": 188.7,
+     "localZ": -143.9,
+     "groundElevationM": 3.0,
+     "joins": [
+      {
+       "osm": "w855833337",
+       "highway": "footway"
+      }
+     ],
+     "groundWalks": [
+      "w855833337"
+     ]
+    },
+    "top": "endA",
+    "bottom": "endB",
+    "directionBasis": "inferred: the end joined to a bridge/levelled way is the upper end",
+    "widthM": null,
+    "lengthM": 17.4,
+    "osmLevel": null,
+    "topHeightM": null,
+    "bottomHeightM": null,
+    "conveyingDirection": null,
+    "source": "OSM way (Overpass)",
+    "reachableFromPassage": {
+     "fromWestEndM": 567.0,
+     "fromEastEndM": 316.0
+    }
+   }
+  ],
+  "bridges": [
+   {
+    "osm": "w1350367360",
+    "tags": {
+     "bridge": "yes",
+     "highway": "footway",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 137.8,
+    "centerline": [
+     [
+      35.6283581,
+      139.7398343
+     ],
+     [
+      35.628329,
+      139.7395753
+     ],
+     [
+      35.6283194,
+      139.7391471
+     ],
+     [
+      35.628319,
+      139.7391275
+     ],
+     [
+      35.6283008,
+      139.7383136
+     ]
+    ]
+   },
+   {
+    "osm": "w156677192",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "1",
+     "level": "2"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 374.8,
+    "centerline": [
+     [
+      35.6251162,
+      139.7409385
+     ],
+     [
+      35.6253778,
+      139.7409599
+     ],
+     [
+      35.6254204,
+      139.7409629
+     ],
+     [
+      35.6257456,
+      139.7409861
+     ],
+     [
+      35.6262826,
+      139.7410243
+     ],
+     [
+      35.6272026,
+      139.7411262
+     ],
+     [
+      35.6274268,
+      139.7411504
+     ],
+     [
+      35.6281227,
+      139.7412255
+     ],
+     [
+      35.628473,
+      139.7412591
+     ]
+    ]
+   },
+   {
+    "osm": "w156677196",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "1",
+     "level": "2"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 25.4,
+    "centerline": [
+     [
+      35.6279721,
+      139.7410153
+     ],
+     [
+      35.6280616,
+      139.741153
+     ],
+     [
+      35.6281227,
+      139.7412255
+     ]
+    ]
+   },
+   {
+    "osm": "w33847393",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "4",
+     "name": "レインボーロード",
+     "width": "20"
+    },
+    "widthM": 20.0,
+    "heightM": null,
+    "lengthM": 279.1,
+    "centerline": [
+     [
+      35.6289674,
+      139.7409946
+     ],
+     [
+      35.6289789,
+      139.7408353
+     ],
+     [
+      35.6290224,
+      139.7402309
+     ],
+     [
+      35.6290298,
+      139.7396357
+     ],
+     [
+      35.6290169,
+      139.73954
+     ],
+     [
+      35.628872,
+      139.7390029
+     ],
+     [
+      35.6288596,
+      139.7388033
+     ],
+     [
+      35.6288086,
+      139.7379847
+     ],
+     [
+      35.6288062,
+      139.7379444
+     ]
+    ]
+   },
+   {
+    "osm": "w726564467",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "4",
+     "name": "レインボーロード",
+     "width": "20"
+    },
+    "widthM": 20.0,
+    "heightM": null,
+    "lengthM": 7.6,
+    "centerline": [
+     [
+      35.6290224,
+      139.7402309
+     ],
+     [
+      35.6290462,
+      139.7402373
+     ],
+     [
+      35.6290889,
+      139.7402503
+     ]
+    ]
+   },
+   {
+    "osm": "w855819315",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 14.7,
+    "centerline": [
+     [
+      35.6293674,
+      139.741654
+     ],
+     [
+      35.6293554,
+      139.7418156
+     ]
+    ]
+   },
+   {
+    "osm": "w855819316",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 31.4,
+    "centerline": [
+     [
+      35.6297268,
+      139.7413903
+     ],
+     [
+      35.6297047,
+      139.7413876
+     ],
+     [
+      35.6294454,
+      139.7413643
+     ]
+    ]
+   },
+   {
+    "osm": "w855821596",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "1",
+     "level": "2"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 294.9,
+    "centerline": [
+     [
+      35.6254055,
+      139.7414835
+     ],
+     [
+      35.6257693,
+      139.7415692
+     ],
+     [
+      35.6264994,
+      139.7416803
+     ],
+     [
+      35.6267754,
+      139.7417279
+     ],
+     [
+      35.6272965,
+      139.7417628
+     ],
+     [
+      35.6280136,
+      139.7418102
+     ],
+     [
+      35.6280134,
+      139.7418397
+     ]
+    ]
+   },
+   {
+    "osm": "w855833340",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "1",
+     "level": "2"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 76.0,
+    "centerline": [
+     [
+      35.6280616,
+      139.7419089
+     ],
+     [
+      35.6284282,
+      139.7419375
+     ],
+     [
+      35.6284939,
+      139.7418299
+     ],
+     [
+      35.6285063,
+      139.7415769
+     ]
+    ]
+   },
+   {
+    "osm": "w855835655",
+    "tags": {
+     "bridge": "yes",
+     "highway": "pedestrian",
+     "layer": "1"
+    },
+    "widthM": null,
+    "heightM": null,
+    "lengthM": 8.8,
+    "centerline": [
+     [
+      35.6288727,
+      139.7413202
+     ],
+     [
+      35.6288186,
+      139.7413174
+     ],
+     [
+      35.6288104,
+      139.7413134
+     ],
+     [
+      35.6288033,
+      139.7413033
+     ],
+     [
+      35.6288006,
+      139.7412978
+     ]
+    ]
+   }
+  ],
+  "buildingLinks": [
+   {
+    "bridge": "w156677196",
+    "bridgeEnd": "start",
+    "building": "品川イーストワンタワー",
+    "buildingEn": "Shinagawa East One Tower",
+    "osm": "w156677200",
+    "endpoint": {
+     "lat": 35.6279721,
+     "lon": 139.7410153
+    },
+    "endpointInsideOutline": false,
+    "distanceToOutlineM": 0.0,
+    "entranceNode": null
+   },
+   {
+    "bridge": "w33847393",
+    "bridgeEnd": "start",
+    "building": "JR Shinagawa East Building",
+    "buildingEn": null,
+    "osm": "w156677190",
+    "endpoint": {
+     "lat": 35.6289674,
+     "lon": 139.7409946
+    },
+    "endpointInsideOutline": true,
+    "distanceToOutlineM": 0.3,
+    "entranceNode": null
+   },
+   {
+    "bridge": "w855819316",
+    "bridgeEnd": "start",
+    "building": "NTT DATA 品川ビル 別館",
+    "buildingEn": "NTT DATA Shinagawa Building",
+    "osm": "w188352866",
+    "endpoint": {
+     "lat": 35.6297268,
+     "lon": 139.7413903
+    },
+    "endpointInsideOutline": true,
+    "distanceToOutlineM": 0.0,
+    "entranceNode": null
+   },
+   {
+    "bridge": "w855821596",
+    "bridgeEnd": "start",
+    "building": "品川インターシティホール",
+    "buildingEn": null,
+    "osm": "w163562840",
+    "endpoint": {
+     "lat": 35.6254055,
+     "lon": 139.7414835
+    },
+    "endpointInsideOutline": false,
+    "distanceToOutlineM": 9.9,
+    "entranceNode": null
+   },
+   {
+    "bridge": "w855821596",
+    "bridgeEnd": "end",
+    "building": "A棟",
+    "buildingEn": "A",
+    "osm": "w157084824",
+    "endpoint": {
+     "lat": 35.6280134,
+     "lon": 139.7418397
+    },
+    "endpointInsideOutline": false,
+    "distanceToOutlineM": 11.8,
+    "entranceNode": null
+   },
+   {
+    "bridge": "w855833340",
+    "bridgeEnd": "start",
+    "building": "A棟",
+    "buildingEn": "A",
+    "osm": "w157084824",
+    "endpoint": {
+     "lat": 35.6280616,
+     "lon": 139.7419089
+    },
+    "endpointInsideOutline": false,
+    "distanceToOutlineM": 11.5,
+    "entranceNode": null
+   },
+   {
+    "bridge": "w33847393",
+    "bridgeEnd": "start",
+    "building": "JR Shinagawa East Building",
+    "buildingEn": null,
+    "osm": "w156677190",
+    "endpoint": {
+     "lat": 35.6289674,
+     "lon": 139.7409946
+    },
+    "endpointInsideOutline": true,
+    "distanceToOutlineM": 0.3,
+    "entranceNode": null
+   },
+   {
+    "bridge": "w1083107892",
+    "bridgeEnd": "start",
+    "building": "JR Shinagawa East Building",
+    "buildingEn": null,
+    "osm": "w156677190",
+    "endpoint": {
+     "lat": 35.6289674,
+     "lon": 139.7409946
+    },
+    "endpointInsideOutline": true,
+    "distanceToOutlineM": 0.3,
+    "entranceNode": null
+   }
+  ],
+  "busStops": [
+   {
+    "osm": "n12629426373",
+    "name": "品川駅港南口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform"
+    },
+    "lat": 35.6282883,
+    "lon": 139.7409868,
+    "localX": 157.1,
+    "localZ": 11.5
+   },
+   {
+    "osm": "n2706658393",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "お台場レインボーバス",
+     "operator": "kmモビリティサービス",
+     "public_transport": "platform"
+    },
+    "lat": 35.6284671,
+    "lon": 139.7409141,
+    "localX": 150.6,
+    "localZ": -8.4
+   },
+   {
+    "osm": "n3623107433",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "田99;田99出入;リムジンバス成田空港行き;ドリーム大阪号",
+     "shelter": "yes"
+    },
+    "lat": 35.6282547,
+    "lon": 139.7414183,
+    "localX": 196.2,
+    "localZ": 15.3
+   },
+   {
+    "osm": "n3623107434",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "浜95;田92",
+     "shelter": "yes"
+    },
+    "lat": 35.6282643,
+    "lon": 139.7412831,
+    "localX": 183.9,
+    "localZ": 14.2
+   },
+   {
+    "osm": "n3623107435",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "品98甲;品98丙"
+    },
+    "lat": 35.6284333,
+    "lon": 139.7415794,
+    "localX": 210.7,
+    "localZ": -4.6
+   },
+   {
+    "osm": "n3623107436",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "品98乙"
+    },
+    "lat": 35.6284468,
+    "lon": 139.7413941,
+    "localX": 194.0,
+    "localZ": -6.1
+   },
+   {
+    "osm": "n3623107437",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "品91;深夜07"
+    },
+    "lat": 35.6286778,
+    "lon": 139.7411807,
+    "localX": 174.7,
+    "localZ": -31.8
+   },
+   {
+    "osm": "n3623107438",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "品99;品99折返"
+    },
+    "lat": 35.628834,
+    "lon": 139.741193,
+    "localX": 175.8,
+    "localZ": -49.2
+   },
+   {
+    "osm": "n3623107439",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform"
+    },
+    "lat": 35.6289961,
+    "lon": 139.7412087,
+    "localX": 177.2,
+    "localZ": -67.2
+   },
+   {
+    "osm": "n3623107440",
+    "name": "品川駅港南口",
+    "nameEn": "Shingawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform"
+    },
+    "lat": 35.6291537,
+    "lon": 139.7412217,
+    "localX": 178.4,
+    "localZ": -84.7
+   },
+   {
+    "osm": "n3623107441",
+    "name": "品川駅港南口",
+    "nameEn": "Shinagawa-eki-konanguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform",
+     "route_ref": "品96",
+     "shelter": "yes"
+    },
+    "lat": 35.6296364,
+    "lon": 139.7416349,
+    "localX": 215.7,
+    "localZ": -138.4
+   },
+   {
+    "osm": "n6433572997",
+    "name": "品川駅港南口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "関東バス",
+     "public_transport": "platform"
+    },
+    "lat": 35.62946,
+    "lon": 139.741456,
+    "localX": 199.6,
+    "localZ": -118.8
+   },
+   {
+    "osm": "n6433573000",
+    "name": "品川駅港南口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "都営バス",
+     "operator": "東京都交通局",
+     "public_transport": "platform"
+    },
+    "lat": 35.629649,
+    "lon": 139.7414579,
+    "localX": 199.7,
+    "localZ": -139.8
+   },
+   {
+    "osm": "n6433573001",
+    "name": "品川駅港南口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "operator": "港区コミュニティバス",
+     "public_transport": "platform"
+    },
+    "lat": 35.629608,
+    "lon": 139.7419976,
+    "localX": 248.5,
+    "localZ": -135.3
+   },
+   {
+    "osm": "n6433573004",
+    "name": "品川駅港南口",
+    "nameEn": null,
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "operator": "港区コミュニティバス",
+     "public_transport": "platform"
+    },
+    "lat": 35.6296184,
+    "lon": 139.741826,
+    "localX": 233.0,
+    "localZ": -136.4
+   },
+   {
+    "osm": "n6433573005",
+    "name": "品川駅東口",
+    "nameEn": "Shinagawaeki higashiguchi",
+    "ref": null,
+    "tags": {
+     "bus": "yes",
+     "highway": "bus_stop",
+     "network": "京浜急行バス",
+     "public_transport": "platform"
+    },
+    "lat": 35.629598,
+    "lon": 139.7421596,
+    "localX": 263.2,
+    "localZ": -134.2
+   }
+  ],
+  "busStopsCentroid": {
+   "lat": 35.6289616,
+   "lon": 139.741432
+  },
+  "busStationArea": null,
+  "busStationAreaNote": "no amenity=bus_station element in OSM here; the stops above are the 港南口 bus stops"
+ },
+ "nullReasons": {
+  "topHeightM/bottomHeightM": "no ele/height tag in OSM and no open source reached; not estimated",
+  "bridges[].heightM": "same",
+  "bridges[].widthM": "only Rainbow Road carries width (20); other bridge ways have no width tag",
+  "verticalElements[].widthM": "no width tag on any stair/escalator in OSM (null); elevators never carry width",
+  "verticalElements[].top/bottom/directionBasis": "null when the way has no incline tag and both ends join the same kind of way (stairs between two ground paths, or two levelled paths)",
+  "busStationArea": "not mapped in OSM"
+ },
+ "counts": {
+  "takanawa": {
+   "stairs": 12,
+   "escalators": 1,
+   "elevators": 2,
+   "connectedToPassageNetwork": 8,
+   "bridgeFragments": 8
+  },
+  "konan": {
+   "stairs": 10,
+   "escalators": 1,
+   "elevators": 2,
+   "connectedToPassageNetwork": 7,
+   "bridgeFragments": 10
+  },
+  "nullFields": {
+   "konan.bridges[].heightM": 10,
+   "konan.bridges[].widthM": 8,
+   "konan.buildingLinks[].buildingEn": 4,
+   "konan.buildingLinks[].entranceNode": 8,
+   "konan.busStationArea": 1,
+   "konan.busStops[].nameEn": 5,
+   "konan.busStops[].ref": 16,
+   "konan.verticalElements[].bottom": 7,
+   "konan.verticalElements[].bottomHeightM": 13,
+   "konan.verticalElements[].conveyingDirection": 10,
+   "konan.verticalElements[].directionBasis": 9,
+   "konan.verticalElements[].osmLevel": 12,
+   "konan.verticalElements[].reachableFromPassage.fromEastEndM": 4,
+   "konan.verticalElements[].reachableFromPassage.fromWestEndM": 4,
+   "konan.verticalElements[].top": 7,
+   "konan.verticalElements[].topHeightM": 13,
+   "konan.verticalElements[].widthM": 13,
+   "takanawa.bridges[].heightM": 8,
+   "takanawa.bridges[].widthM": 7,
+   "takanawa.busStops[].nameEn": 10,
+   "takanawa.busStops[].ref": 10,
+   "takanawa.verticalElements[].bottom": 2,
+   "takanawa.verticalElements[].bottomHeightM": 15,
+   "takanawa.verticalElements[].conveyingDirection": 12,
+   "takanawa.verticalElements[].directionBasis": 4,
+   "takanawa.verticalElements[].osmLevel": 6,
+   "takanawa.verticalElements[].reachableFromPassage.fromEastEndM": 5,
+   "takanawa.verticalElements[].reachableFromPassage.fromWestEndM": 5,
+   "takanawa.verticalElements[].top": 2,
+   "takanawa.verticalElements[].topHeightM": 15,
+   "takanawa.verticalElements[].widthM": 15
+  }
+ }
+}
