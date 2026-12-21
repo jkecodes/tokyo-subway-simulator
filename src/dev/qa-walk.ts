@@ -68,7 +68,9 @@ export function* guidedTo(g:GuidedMover,metres:number):Generator<void,boolean>{
   for(let tries=0;tries<6000;tries++){
     const w=g.walk;if(!w)return false
     const goal=Math.min(metres,w.length)
-    if(w.distance>=goal-.06)return true
+    // Walking to the end must reach GuidedWalk.end (within .05 m of the length): stopping 6 cm short
+    // left shibuya-exit-a6b at 160/160 m with toStreet refused (p43 QA). Partial goals keep the slack.
+    if(w.distance>=goal-(goal>=w.length?.001:.06))return true
     if(w.cabin){yield;continue}
     const was=w.distance
     g.move(Math.min(.3,goal-w.distance))

@@ -135,6 +135,9 @@ test('guided driver taps each reader and stops at one that refuses',()=>{
   assert.ok(yes.walk.end);assert.equal(yes.walk.paid,false);assert.deepEqual(yes.crossed,[false])
   const part=make(true)
   assert.equal(run(guidedTo(part.g,5)),true);assert.ok(Math.abs(part.walk.distance-5)<.07);assert.equal(part.walk.paid,true)
+  // p43 QA: shibuya-exit-a6b stopped 5.5 cm before the end, which is not GuidedWalk.end, so toStreet refused.
+  const near=make(true);run(guidedTo(near.g,Infinity));near.walk.move(-(near.walk.length-near.walk.distance)-.055)
+  assert.ok(!near.walk.end);assert.equal(run(guidedTo(near.g,Infinity)),true);assert.ok(near.walk.end,'walking to the end reaches walk.end')
   const no=make(false)
   assert.equal(run(guidedTo(no.g,Infinity)),false)
   assert.ok(!no.walk.end&&no.walk.distance<10);assert.equal(no.walk.paid,true)
