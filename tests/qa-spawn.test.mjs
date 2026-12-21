@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs'
 globalThis.location??={search:'',href:'http://localhost/'}
 globalThis.navigator??={languages:['ja'],language:'ja'}
 const {QA_SPAWN_PARAM,qaSpawns,parseQaSpawn,qaStart,linkEnds,lookToward}=await import('../src/dev/qa-spawn.ts')
-const {platformTo,climbTo,tapOut,guidedTo}=await import('../src/dev/qa-walk.ts')
+const {platformTo,climbTo,tapOut,guidedTo,alongTo,laneTo,backTo,lookOffset,nodeDistance,nearestAlong}=await import('../src/dev/qa-walk.ts')
 const {entrance,sites}=await import('../src/commerce/registry.ts')
 const {canStand,CommerceWalk}=await import('../src/commerce/walk.ts')
 const {publicChoices}=await import('../src/commerce/public-links.ts')
@@ -34,7 +34,10 @@ test('the parser maps every id to its spawn on the dev server only',()=>{
     assert.equal(parseQaSpawn(q,true),undefined,q)
   for(const want of ['shinjuku-west-detour','busta-2f','busta-3f','busta-4f','keio-mall-exit3','isetan-b3','commerce-minimap',
     'tokyo-north-marunouchi','tokyo-north-yaesu','shinagawa-takanawa','shinagawa-konan','shinjuku-yamanote-noriba-14',
-    'shinjuku-yamanote-noriba-15','ikebukuro-exit-14','ikebukuro-exit-37','ueno-exit-8','ueno-exit-5b','shibuya-exit-a6b','ginza-a9-corridor'])
+    'shinjuku-yamanote-noriba-15','ikebukuro-exit-14','ikebukuro-exit-37','ueno-exit-8','ueno-exit-5b','shibuya-exit-a6b','ginza-a9-corridor',
+    // p46
+    'ginza-a10-street','shinjuku-west-temporary-sign','shinjuku-west-works-sign','shinjuku-west-closed-edge','tokyo-north-mid','shinagawa-mid',
+    'ginza-c4','ginza-c4-top','otemachi-d3','otemachi-d3-top','ginza-gate-props','speed-board','ginza-fare-g09-g08'])
     assert.ok(parseQaSpawn('?qa-spawn='+want,true),want)
 })
 
@@ -125,6 +128,43 @@ test('platform drivers: off the platform only through a tap the gate accepts',()
   run(platformTo(land.mover,-1.2,2))
   assert.equal(run(climbTo(land.mover,3.6)),true)
   assert.ok(land.w.paid&&land.w.upper&&Math.abs(land.w.u-3.6)<.1);assert.equal(land.w.permit,0);assert.deepEqual(land.crossed,[])
+})
+
+test('p46 drivers: along, lane, back to the reader — never through a closed gate, never a tap',()=>{
+  // Along to a target offset, stopped by a fitting.
+  const a=platformWalker(()=>true)
+  let target=-10
+  assert.equal(run(alongTo(a.mover,()=>target-a.w.d)),true);assert.ok(Math.abs(a.w.d+10)<1)
+  a.w.solids=[{d0:-6,d1:-5.5,x0:-1,x1:1}];target=0
+  assert.equal(run(alongTo(a.mover,()=>target-a.w.d)),false,'a fitting in the way stops it');assert.ok(a.w.d<-5.5-.2)
+  // Lane: across first, then along; the apron end is reachable, a fitting on the lane stops it short.
+  const l=platformWalker(()=>true),got={d:0}
+  assert.equal(run(laneTo(l.mover,59.9,.2,got)),true);assert.ok(Math.abs(l.w.d-59.9)<.07&&Math.abs(l.w.x-.2)<.07)
+  const k=platformWalker(()=>true);k.w.solids=[{d0:30,d1:31,x0:0,x1:.5}]
+  assert.equal(run(laneTo(k.mover,59.9,.2,got)),false);assert.ok(got.d<30&&k.w.d<30)
+  assert.equal(k.w.paid,true);assert.deepEqual(k.crossed,[])
+  // Back to the reader after tapping out: the closed gate keeps the walker unpaid; no tap is made.
+  const b=platformWalker(()=>true)
+  run(platformTo(b.mover,-1.2,2));assert.equal(run(tapOut(b.mover)),true)
+  const taps=b.crossed.length
+  assert.equal(run(backTo(b.mover,flight.gate+1)),true)
+  assert.ok(!b.w.paid&&b.w.atReader&&b.w.permit===0);assert.equal(b.crossed.length,taps)
+  assert.equal(run(backTo(b.mover,flight.gate-1)),false,'the closed gate stops it on the unpaid side')
+  assert.ok(!b.w.paid&&b.w.u>flight.gate);assert.equal(b.crossed.length,taps)
+})
+
+test('p46 view helpers: node distance, nearest point along a walk, camera look toward a point',()=>{
+  assert.equal(nodeDistance({path:['A','F:x','E:x'],metres:[0,12,20]},'F:x'),12)
+  assert.equal(nodeDistance({path:['A'],metres:[0]},'F:x'),undefined)
+  const line=d=>({x:d,z:0})
+  assert.deepEqual(nearestAlong(line,20,{x:7.3,z:2}),{d:7.25,off:Math.hypot(.05,2)})
+  // Path heading +x: camera yaw atan2(a.x−b.x, a.z−b.z) = −π/2; a target to the left (−z… +z) turns it.
+  const eye={x:0,z:0},a={x:-1,z:0},b={x:1,z:0}
+  for(const t of [{x:5,z:0},{x:0,z:5},{x:-5,z:0},{x:3,z:-4}]){
+    const yaw=Math.atan2(a.x-b.x,a.z-b.z)+lookOffset(eye,a,b,t),fx=-Math.sin(yaw),fz=-Math.cos(yaw),l=Math.hypot(t.x,t.z)
+    assert.ok(Math.abs(fx-t.x/l)<1e-9&&Math.abs(fz-t.z/l)<1e-9,JSON.stringify(t))
+  }
+  assert.ok(Math.abs(lookOffset(eye,a,b,{x:5,z:0}))<1e-12)
 })
 
 test('guided driver taps each reader and stops at one that refuses',()=>{

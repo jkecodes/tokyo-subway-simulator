@@ -84,3 +84,67 @@ export function* guidedTo(g:GuidedMover,metres:number):Generator<void,boolean>{
   }
   return false
 }
+
+/** Along the platform (no lateral step) until `offset()` (target d − walker d) is within `tol`,
+ * as the Shibuya landing walk does; a fitting in the way stops it (false). */
+export function* alongTo(m:PlatformMover,offset:()=>number,tol=1):Generator<void,boolean>{
+  for(let i=0;i<1500;i++){
+    const w=m.walker;if(!w||w.upper)return false
+    const off=offset()
+    if(Math.abs(off)<tol)return true
+    const d=w.d;m.move(Math.sign(off)*Math.min(STEP,Math.abs(off)),0)
+    if(w.d===d)return false
+    if(i%BATCH===BATCH-1)yield
+  }
+  return false
+}
+/** Across to lane `x` (away from the track edge first), then along the platform toward `d`,
+ * stopping where the apron or a fitting stops the walker. True once it is within .06 m of `d`;
+ * `reached` reports how far it got either way. */
+export function* laneTo(m:PlatformMover,d:number,x:number,reached:{d:number}={d:0}):Generator<void,boolean>{
+  let still=0
+  for(let tries=0;tries<3000;tries++){
+    const w=m.walker;if(!w||w.upper)return false
+    reached.d=w.d
+    const dx=x-w.x,dd=d-w.d
+    if(Math.abs(dx)<.06&&Math.abs(dd)<.06)return true
+    const was=[w.d,w.x]
+    if(Math.abs(dx)>=.06)m.move(0,Math.sign(dx)*Math.min(STEP,Math.abs(dx)))
+    else m.move(Math.sign(dd)*Math.min(STEP,Math.abs(dd)),0)
+    if(w.d===was[0]&&w.x===was[1]){if(Math.abs(dx)>=.06||++still>3)return false}else still=0
+    if(tries%BATCH===BATCH-1)yield
+  }
+  return false
+}
+/** Back down the unpaid concourse toward the gate until u ≤ `u` (a closed gate stops it: the walker
+ * stays unpaid; this never taps). */
+export function* backTo(m:PlatformMover,u:number):Generator<void,boolean>{
+  for(let tries=0;tries<1500;tries++){
+    const w=m.walker;if(!w||!w.upper)return false
+    if(w.u<=u+.03)return true
+    const was=w.d
+    m.move(-Math.min(STEP,w.u-u),0)
+    if(w.d===was)return false
+    if(tries%BATCH===BATCH-1)yield
+  }
+  return false
+}
+/** A guided walk's distance at a node of its path (undefined if the walk does not pass it). */
+export function nodeDistance(walk:{path:readonly string[];metres:readonly number[]},node:string){
+  const i=walk.path.indexOf(node);return i<0?undefined:walk.metres[i]
+}
+/** The walk distance whose sampled point is nearest (in plan) to `p`, and that plan distance. */
+export function nearestAlong(sample:(d:number)=>{x:number;z:number},length:number,p:{x:number;z:number},step=.25){
+  let best=0,off=Infinity
+  for(let d=0;d<=length+1e-9;d+=step){const q=sample(Math.min(d,length)),o=Math.hypot(q.x-p.x,q.z-p.z);if(o<off){off=o;best=Math.min(d,length)}}
+  return {d:best,off}
+}
+type XZ={x:number;z:number}
+/** `look` for a guided or street view (camera yaw = atan2(a.x−b.x, a.z−b.z) + look, a behind and b
+ * ahead of the eye on the path) that turns the camera from `eye` toward `target`, in (−π, π]. */
+export function lookOffset(eye:XZ,a:XZ,b:XZ,target:XZ){
+  let l=Math.atan2(eye.x-target.x,eye.z-target.z)-Math.atan2(a.x-b.x,a.z-b.z)
+  while(l>Math.PI)l-=2*Math.PI
+  while(l<=-Math.PI)l+=2*Math.PI
+  return l
+}
