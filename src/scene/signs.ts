@@ -1,3 +1,4 @@
+import {platformExitNumbers} from '../wayfinding/exit-numbers.ts'
 import {stationSurvey} from '../station-access/atlas.ts'
 import {paintStationDiagram} from '../station-access/diagram.ts'
 import {boardLang,paintBoard} from '../platform-service/board.ts'
@@ -64,6 +65,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   const board=nameBoardNeighbours(c.stations,st.index),next=board.next?.stop,prev=board.prev?.stop
   const last=c.stations.at(-1)!.stop
   const links=transferLines(net,junctions,line.code,st.stop.name)
+  const here=c.frame(st.d),exitNos=platformExitNumbers(st.stop.name,here.x,here.z)
   const make=(id:string,w:number,h:number,draw:(ctx:Ctx,w:number,h:number)=>void,brightness=.97)=>{
     // These signs share a line and a lifetime with the material kit. Keep
     // station-specific canvases local so a discarded platform releases them.
@@ -195,8 +197,15 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   const exit=make('exit',1024,256,(p,w,h)=>{
     p.fillStyle='#ffda27';p.fillRect(0,0,w,h)
     arrow(p,101,123,-Math.PI/2,71,'#101219')
-    text(p,'出口',199,86,100,'#101219',310,'left')
-    text(p,'Exit',207,192,51,'#101219',270,'left',620,true)
+    // The nearest numbered exits, as the real boards list them (出口 A7〜A10・C1〜C4); plain 出口 where none is surveyed.
+    if(exitNos){
+      text(p,'出口',199,76,78,'#101219',140,'left')
+      text(p,'Exit',350,80,44,'#101219',110,'left',620,true)
+      text(p,exitNos,199,180,70,'#101219',262,'left',800,true)
+    }else{
+      text(p,'出口',199,86,100,'#101219',310,'left')
+      text(p,'Exit',207,192,51,'#101219',270,'left',620,true)
+    }
     p.fillStyle='#101219';p.fillRect(475,35,5,186)
     if(links.length){
       text(p,'のりかえ',539,73,50,dark,395,'left')
