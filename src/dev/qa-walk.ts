@@ -1,0 +1,84 @@
+/**
+ * DEV-ONLY step drivers for the QA spawn runner (docs/qa/dev-spawn.md). Pure: they only call
+ * the same move/tap functions the keyboard does, a small step at a time, and yield between batches
+ * so the game draws frames. They never write a walker's position, paid flag or permit, and a gate
+ * that refuses the tap stops the walk there (the driver reports failure instead of going round it).
+ */
+import {flight,type Walker} from '../station-access/walker.ts'
+
+/** Platform walker moved along the track (+d) and across (x), like WASD with the camera at yaw 0. */
+export interface PlatformMover{readonly walker:Walker|undefined;move(along:number,lat:number):void;tap():boolean}
+const STEP=.12,BATCH=10
+
+/** Across to the stair's centre line, then along to `d` (still on the platform floor). */
+export function* platformTo(m:PlatformMover,d:number,x:number):Generator<void,boolean>{
+  for(let tries=0;tries<1500;tries++){
+    const w=m.walker;if(!w||w.upper)return false
+    const dx=x-w.x,dd=d-w.d
+    if(Math.abs(dx)<.06&&Math.abs(dd)<.06)return true
+    const was=[w.d,w.x]
+    if(Math.abs(dx)>=.06)m.move(0,Math.sign(dx)*Math.min(STEP,Math.abs(dx)))
+    else m.move(Math.sign(dd)*Math.min(STEP,Math.abs(dd)),0)
+    // A fitting in the way: back off along the platform and try across again.
+    if(w.d===was[0]&&w.x===was[1])m.move(-STEP*3,0)
+    if(tries%BATCH===BATCH-1)yield
+  }
+  return false
+}
+/** Up the stair from the platform, stopping when u (m past the stair top) reaches `u`. Stops at
+ * a closed gate: past the reader only a tap the walker's own gate rules accept lets it through. */
+export function* climbTo(m:PlatformMover,u:number):Generator<void,boolean>{
+  let still=0
+  for(let tries=0;tries<1500;tries++){
+    const w=m.walker;if(!w)return false
+    if(w.upper&&w.u>=u-.03)return true
+    const was=w.d
+    m.move(Math.min(STEP,w.upper?u-w.u:STEP),0)
+    if(w.d===was&&++still>40)return false
+    if(tries%BATCH===BATCH-1)yield
+  }
+  return false
+}
+/** Climb to the reader, tap (Walker.tap), and walk through to the unpaid concourse. */
+export function* tapOut(m:PlatformMover):Generator<void,boolean>{
+  const before=flight.gate-.6
+  if(!(yield* climbTo(m,before)))return false
+  for(let attempt=0;attempt<3;attempt++){
+    const w=m.walker;if(!w)return false
+    if(!w.paid)break
+    if(!m.tap())return false
+    for(let i=0;i<20&&w.paid;i++){m.move(STEP,0);if(i%BATCH===BATCH-1)yield}
+    yield
+  }
+  const w=m.walker
+  if(!w||w.paid)return false
+  // Clear of the gate lane, short of any public-passage junction (canExit's own limits).
+  return yield* climbTo(m,flight.gate+1.7)
+}
+
+/** A guided (1-D) walk, as RailWorld.walkPlatform moves it and access-tap taps it. */
+export interface GuidedMover{
+  readonly walk:{distance:number;length:number;readonly needsLift:boolean;readonly atReader:number|undefined;cabin?:unknown}|undefined
+  move(m:number):void;tap():boolean
+}
+/** Walk forward to `metres` along the route (Infinity: the end). Readers and lifts need a tap,
+ * exactly as at the keyboard; a reader that refuses stops the walk short. */
+export function* guidedTo(g:GuidedMover,metres:number):Generator<void,boolean>{
+  let still=0
+  for(let tries=0;tries<6000;tries++){
+    const w=g.walk;if(!w)return false
+    const goal=Math.min(metres,w.length)
+    if(w.distance>=goal-.06)return true
+    if(w.cabin){yield;continue}
+    const was=w.distance
+    g.move(Math.min(.3,goal-w.distance))
+    if(w.distance===was){
+      if(w.needsLift||w.atReader!==undefined)g.tap()
+      if(++still>60)return false
+      yield;continue
+    }
+    still=0
+    if(tries%BATCH===BATCH-1)yield
+  }
+  return false
+}

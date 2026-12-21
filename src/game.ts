@@ -8,6 +8,7 @@ import {virtualWallet} from './fares/adapter.ts'
 import type {CommerceLanding} from './commerce/registry.ts'
 import {faces,type KandaLanding} from './kanda/walk.ts'
 import type {ShibuyaFace} from './shibuya/plan.ts'
+import type {QaSpawn} from './dev/qa-spawn.ts'
 import {parseTarget} from './shibuya/panel.ts'
 export type ShibuyaLanding={shibuya:ShibuyaFace;at:number}
 /** Arrival on another line's platform after a generic complex transfer (station-access/complex.ts). */
@@ -114,6 +115,16 @@ export class Game {
       if(!('commerce' in landing?this.world.enterCommerce(landing.commerce,landing.site):'azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):'complex' in landing?this.world.enterComplex(landing.complex):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
+  }
+  /** Dev server only (docs/qa/dev-spawn.md): drive the ordinary entry functions to a QA spawn point.
+   * In a production build import.meta.env.DEV is false and the body is dropped. */
+  async qaSpawn(spawn:QaSpawn){
+    if(import.meta.env.DEV){
+      const {runQaSpawn}=await import('./dev/qa-runner.ts')
+      return runQaSpawn(spawn,{world:this.world,alive:()=>!this.abort.signal.aborted&&this.stage!=='off',running:()=>this.stage==='on',
+        view:()=>{this.keys.clear();this.hud.view(this.world.mode,this.world.car)}})
+    }
+    return false
   }
   /** F starts a generic exit or transfer walk only where nothing else at this spot claims F. */
   private complexOffer(){
