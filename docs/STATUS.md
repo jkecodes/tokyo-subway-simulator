@@ -563,3 +563,9 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
   - 沒做：不經搭車直接出生在閘內、或在行駛中的車上（要手動寫入付費狀態，規則不允許）。
 - npm test 838/838、build 成功（正式版搜尋不到 qa-spawn）。
 - **本環境沒有瀏覽器，以上全部未實玩。** 傳送入口的實際走動（選哪扇門、月台行走、電梯、街區載入）只用 node 測過步驟；QA 若看到 `STOPPED at …` 請當成傳送入口的問題回報，不是遊戲問題。
+
+### p42：銀座站店家資料（branch `claude/p42-ginza-shops`，基於 `claude/p41-qa-fixes@a51c67a51f2d6f797b7e4f104b0fcf9a58349619`）
+
+- 只動資料：`public/data/shops/銀座.json`（550 家，站內 23，有名 525，有 front 20）、`index.json` 多銀座一列（另外頂層 osmBase／totalShops／totalBytes 隨之更新）。其他 30 站檔案不變。
+- 指令：`station-shops.py fetch|build --cache <資料夾> --extra 銀座`（快取先複製 p33 的 30 站，所以只抓了銀座）。Overpass 時間 2026-12-21T03:02:32Z。
+- A9／A10 180 m 內 148／143 家，其中有 front 8／8。`node --test tests/shopfronts.test.mjs` 15/15、`npm test` 838/838、`npm run build` 成功。

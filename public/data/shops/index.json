@@ -269,13 +269,22 @@
    "withFront": 2,
    "bytes": 17963,
    "exits": 5
+  },
+  "銀座": {
+   "file": "銀座.json",
+   "shops": 550,
+   "inStation": 23,
+   "named": 525,
+   "withFront": 20,
+   "bytes": 102327,
+   "exits": 18
   }
  },
- "osmBase": "2026-12-20T10:07:26Z",
+ "osmBase": "2026-12-21T03:02:32Z",
  "license": "ODbL-1.0",
  "attribution": "© OpenStreetMap contributors",
- "totalShops": 9713,
- "totalBytes": 1841062,
+ "totalShops": 10263,
+ "totalBytes": 1943389,
  "categories": [
   "convenience",
   "food",
