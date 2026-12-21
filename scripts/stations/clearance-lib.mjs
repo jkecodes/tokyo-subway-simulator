@@ -379,6 +379,10 @@ export function walkFindings(name,label,view){
   }
   return out
 }
+/** Let the event loop turn: work a view started without waiting (concourse-props.ts drawProps, its
+ * models' fetch) settles and releases the disposed view, instead of every walk's scene being held by
+ * pending promises until the whole audit loop returns (several GB). Checks nothing differently. */
+const settle=()=>new Promise(r=>setImmediate(r))
 export async function auditWalks({filter,limit=Infinity}={}){
   const {stationSurvey}=await import(new URL('src/station-access/atlas.ts',root).href)
   const {complexPlan,coursesAt,handBuilt}=await import(new URL('src/station-access/complex-plan.ts',root).href)
@@ -405,19 +409,19 @@ export async function auditWalks({filter,limit=Infinity}={}){
     for(const a of c.plan.faces)for(const b of c.plan.faces)if(a.line<b.line)legs.push(['P:'+a.id,{kind:'face',face:b.id},`transfer ${a.id}→${b.id}`])
     for(const [from,to,what] of legs.slice(0,limit)){
       let trip;try{trip=new ComplexTrip(c,from,to,ctx)}catch{continue}
-      walks++;findings.push(...walkFindings(name,what,trip.inside));trip.dispose()
+      walks++;findings.push(...walkFindings(name,what,trip.inside));trip.dispose();await settle()
     }
   }
   if(!filter||filter('渋谷'))for(const f of shibuyaFaces)for(const t of shibuyaTargets(f.id)){
     const trip=new ShibuyaTrip(f.id,t,{platforms:[],ground:(x,z)=>dem.at(x,z),onCross(){},label:()=>sign,exitLabel:()=>({ja:'',en:''}),light:'day'})
-    walks++;findings.push(...walkFindings('渋谷',`${f.id}→${t.kind==='face'?t.face:t.exit}`,trip.inside));trip.dispose()
+    walks++;findings.push(...walkFindings('渋谷',`${f.id}→${t.kind==='face'?t.face:t.exit}`,trip.inside));trip.dispose();await settle()
   }
   if(!filter||filter('神田')){
     const {KandaView}=await import(new URL('src/kanda/view.ts',root).href)
     const {faces}=await import(new URL('src/kanda/walk.ts',root).href)
     for(const a of faces)for(const b of faces)if(a.id!==b.id)for(const mode of ['stairs','lift','escalator']){
       let view;try{view=new KandaView(a.id,b.id,mode)}catch{continue}
-      walks++;findings.push(...walkFindings('神田',`${a.id}→${b.id} ${mode}`,view));view.dispose?.()
+      walks++;findings.push(...walkFindings('神田',`${a.id}→${b.id} ${mode}`,view));view.dispose?.();await settle()
     }
   }
   return {complexes,walks,findings}
