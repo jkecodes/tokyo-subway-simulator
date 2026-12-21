@@ -536,7 +536,7 @@ Report format (one row per reproducible result):
 ### p38 實玩 QA 結果與 p40 修正（branch `claude/p40-track-fix`，基於 `claude/p39-lighting@9098a0940c078bc738a87b157b47d2f262d7923f`）
 - QA 測 `claude/p38-props@0787de5d3dae95008e455486eac8589810e3d8e1`（SwiftShader、1.5 CPU；141 張截圖）。npm test 800/802：一條是已知車道紅燈；`station-clearance-audit` 在 QA 環境記憶體不足被系統中止，沒有斷言失敗，不算程式問題。
 - 通過：銀座 A9/A10、新宿大江戸線出口 3 等兩個出口的站房在人行道上；街道、通道材質；新宿出口店名牌；銀座長椅／販賣機／地圖立牌碰撞（桌面＋手機）；閘門未刷卡被擋；本千葉停車；內房線竹岡→保田沿海段；JP 上野→尾久。
-- **P2 #9（已修，issue 未關）：** 新宿山手線內回り月台 HUD 顯示 2番線。原因是 HUD 和月台牌用車站在「這趟車」裡的順序（`Platform.index`）查番線，反方向的車次順序倒過來，查到的是高田馬場的 2番線。改用車站在路線上的位置（`Platform.i`），所有反方向車次都受影響，一起修好；`tests/tracks.test.mjs` 加了正反兩方向的回歸測試，並檢查所有呼叫處。npm test 811/812（剩已知車道紅燈）、build 成功；**本環境沒有瀏覽器，未實玩**。
+- **P2 #9（已修，issue 未關）：** 新宿山手線往新大久保方向的月台 HUD 顯示 2番線（QA 報告寫成「內回り」，實際上往新大久保是外回り、15番線；往代々木是內回り、14番線）。原因是 HUD 和月台牌用車站在「這趟車」裡的順序（`Platform.index`）查番線，反方向的車次順序倒過來，查到的是高田馬場的 2番線。改用車站在路線上的位置（`Platform.i`），所有反方向車次都受影響，一起修好；`tests/tracks.test.mjs` 加了正反兩方向的回歸測試，並檢查所有呼叫處。npm test 811/812（剩已知車道紅燈）、build 成功；**本環境沒有瀏覽器，未實玩**。
 - 未測（QA 的測試工具走不進月台樓梯，不算遊戲問題）：新宿西口施工改道、Busta、京王モール、伊勢丹 B3、商業設施小地圖、東京／品川自由通道、池袋／上野出口、樓梯口番線牌、站內道具近看、路旁速限牌數字。
 - QA 觀察、未開 issue：車上 HUD 沒顯示番線；銀座出口附近沒看到店面；新宿店面是牆前的灰色面板、沒門窗、和牆之間有縫；銀座站內通道轉角有一塊黑＋淺藍方塊（不確定是什麼）；渋谷 JR 直接出口外的地面還沒做。
 ### 路寬用 OSM 標籤重估（branch `claude/p32-road-widths`，基於 `claude/p31-urban-exits@aa034bfb27ee4951485da49326a3f0b15e727a31`）
@@ -544,3 +544,22 @@ Report format (one row per reproducible result):
 - **做了什麼：** `scripts/streets/station-urban.py` 的 `road_width` 依序採用：①`width`／`est_width` 標籤 → ②`lanes`×車線寬（道路構造令第 5 條：幹線 3.25 m、高速 3.5 m、其他 3.0 m）→ ③有 `sidewalk=separate` 或旁邊另畫 `footway=sidewalk` 時，等級表寬度每側減 2.0 m（道路構造令第 11 條歩道最小幅員），不低於一條車線 → ④等級表（原本的值）。出處與細節在 `public/data/urban/README.md`（p28 漏了這一段，本輪連同 p28 的建築規則一起補上）。同一條 OSM 路只決定一次寬度。重產 p28 的 552 格（以 p27 索引為基底，原 `dense.py` 的格不動；`build` 現在可重跑）。
 - **前後（用 `scripts/streets/measure-headhouse.sh`，測試檔的副本，不改測試）：** 出口點落在估計車道 121 → 83／2,011（6.0% → 4.1%，上限 5%）；沒有放得下的方向 81 → 81（寬度不影響這類，仍是真實建築擋住）；門道（doorway）115 → 115。`tests/exit-headhouse.test.mjs` 7/8 → 8/8；`npm test` 785/786 → 786/786；`npm run build` 成功，Worker 1,694,769 不變。`public/data/urban` 8,846,824 → 8,849,666 bytes（+2.8 KB）。
 - **沒做到／沒測到：** 沒重跑瀏覽器巡檢（只動道路寬度）；沒改 `src/`／測試／門檻；車線寬是用法規數字對應 OSM 等級，不是逐路實測；`lanes` 在雙向道路上是總車線數，單行道是單向車線數，兩者都直接乘；內嵌 `sidewalk=both` 不算分開的人行道；剩下 83 個出口點落在估計車道內的路寬仍多是等級表（這些路沒有寬度／車線標籤）。
+
+### p41：p38 QA 後修正（branch `claude/p41-qa-fixes`，基於 `claude/p40-track-fix@e653a8575638c212914bce79eed53fefa7cf3889`，合入 `claude/p32-road-widths@7894fd3cb3a020e702b17d7886bace9ccdb41028`）
+QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，所以接在 p40 上。五項由 5 個 Opus 5.5 subagent 平行做，再整合。
+- **#9 新宿番線（p40 已修）：** 依下一站判斷：往代々木（內回り）14番線、往新大久保（外回り）15番線；QA 報告把兩個方向的名稱對調了，數字照下一站是對的。回歸測試在 `tests/tracks.test.mjs`、`tests/hud-tracks.test.mjs`。
+- **車上 HUD 番線（新增）：** 行駛中的站名框（`src/hud.ts` `#heads-up .next-stop`）多一個 `#next-track`：停車時顯示所在站番線，行駛／まもなく時顯示要進站的番線；「次は」那行附下一站番線。只在有番線資料的站顯示（`src/hud-tracks.ts`）。非環狀線終點站多半沒有可用的番線（只有降車専用或方向都指回頭），所以不顯示。
+- **出口站房車道測試轉綠：** 合入 Claude Code 的路寬資料（OSM width／lanes／sidewalk 標籤），出口點落在估計車道 121 → 83／2,011（4.1%，上限 5% 未改）。
+- **店面貼牆（`src/station-access/shopfronts.ts`、`exit-scene.ts`）：** 之前的縫隙不是幾何偏移，而是店面被放到面對另一棟建築的牆（共用牆、天井、256 m 分格切開的同一棟），站在兩棟中間的窄縫裡；全 30 站 620 個出口原本 28.6% 的店面是這樣，現在 0。店面只放在街側淨空的牆上，背面離牆 1 cm、跟著地面坡度；加了透明櫥窗、室內燈與貨架、內凹的門（單開／雙開／超商銀行用自動拉門）、門楣、雨遮。依店家 OSM id 和類別變化寬度、門型、門的位置、窗格數、框色、室內燈色、雨遮深度（42 家測試店有 32 種組合、21 種框色）。雨遮和招牌照舊可讀、不擋路。
+- **銀座沒有店面的原因：** 店家資料只有 Claude Code p33 調查的 30 站，沒有 `public/data/shops/銀座.json`，遊戲讀到 404 就是 0 家，跟篩選規則無關。`scripts/streets/station-shops.py` 已加 `--extra 銀座`，需要能連 Overpass 的環境（Claude Code）跑 `fetch` 再 `build`；本環境連不到。
+- **銀座 A9/A10 黑＋淺藍方塊：** 不是物件，是通道轉角的牆缺口。導覽通道每段各自畫牆，轉角外側沒有牆／地板／天花板，視線穿出車站：上半看到出口的淺藍天空罩，下半看到近黑色背景。新檔 `src/station-access/corridor-joints.ts` 在轉角外側、通道接樓梯的寬度落差、死路與折返處補上同材質的牆、地、天花板；路線、碰撞、閘門不變。順帶修正：閘前資訊螢幕原本可能掛到折返的那段通道上，現在只放在真正穿過閘門的那段，道具一律離通道兩端 1 m。新測試 `tests/corridor-joints.test.mjs`（銀座 A9/A10 視線不外漏、5 站 60+ 條出口步行）。剩下的缺口來自出口樓梯折回穿過自己來的通道（銀座 C4、大手町 D3），要改 `complex.ts` 的出口配置，本輪沒做。
+- **station-clearance-audit 記憶體：** 原本峰值約 7.9 GB（QA 6.4 GB 環境被系統中止），原因是三千多個導覽視圖在同一個不等待的迴圈裡建立又釋放，每個視圖的道具載入 Promise 要等事件迴圈轉一圈才放手，所以全部留在記憶體。`scripts/stations/clearance-lib.mjs` 每個視圖釋放後等一個 tick，峰值降到約 0.5 GB、時間 120 → 98 秒；斷言、案例都沒動。瀏覽器裡模型載入會正常完成，玩家不受影響。
+- **QA 傳送入口（只在 dev server）：** `http://127.0.0.1:5287/?qa-spawn=<id>`，19 個 id，清單與網址在 `docs/qa/dev-spawn.md`。走的是正常遊戲的入口（閘外著陸、搭車後按 G 下車、真的刷卡出閘、`toStreet()`），不會直接寫入已付費或刷卡狀態；被拒就停下並在左下角洋紅色標籤顯示原因。正式版 build 後搜尋不到任何 qa-spawn 字串。
+  - 新宿：`shinjuku-west-detour`、`busta-2f`、`busta-3f`、`busta-4f`、`keio-mall-exit3`、`isetan-b3`、`commerce-minimap`
+  - 東京／品川自由通道：`tokyo-north-marunouchi`、`tokyo-north-yaesu`、`shinagawa-takanawa`、`shinagawa-konan`
+  - 出口：`ikebukuro-exit-14`、`ikebukuro-exit-37`、`ueno-exit-8`、`ueno-exit-5b`、`shibuya-exit-a6b`
+  - 番線牌與道具：`shinjuku-yamanote-noriba-14`、`shinjuku-yamanote-noriba-15`、`ginza-a9-corridor`
+  - 「N番線　のりば」牌其實掛在改札內樓梯頂到閘門之間（轉乘看板背面），不在月台樓梯腳，所以這兩個入口站在樓梯頂往下看。
+  - 沒做：不經搭車直接出生在閘內、或在行駛中的車上（要手動寫入付費狀態，規則不允許）。
+- npm test 838/838、build 成功（正式版搜尋不到 qa-spawn）。
+- **本環境沒有瀏覽器，以上全部未實玩。** 傳送入口的實際走動（選哪扇門、月台行走、電梯、街區載入）只用 node 測過步驟；QA 若看到 `STOPPED at …` 請當成傳送入口的問題回報，不是遊戲問題。
