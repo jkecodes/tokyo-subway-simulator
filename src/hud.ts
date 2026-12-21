@@ -3,11 +3,12 @@ import {coachNumber,isGreen} from './train/green-layout.ts'
 import type {CameraType} from './game.ts'
 import {icon,action,badge,escape,basis,$,all,prefs,identityNotice,operatorLabel,type Icon} from './ui.ts'
 import {displayCode} from './identity.ts'
-import {isEnglish,lineName,modelName,stationName,tr,serviceType} from './i18n.ts'
+import {isEnglish,isTraditionalChinese,lineName,modelName,stationName,tr,serviceType} from './i18n.ts'
 import {type Simulation,type Phase,notchLabel} from './simulation.ts'
 import {clamp,jst,km} from './lines.ts'
 import {driveKeys,emergency,fullPower,notchPosition} from './mascon.ts'
 import {drivingSide} from './train/nose.ts'
+import {tripTracks} from './hud-tracks.ts'
 
 export const views:[CameraType,string,string,Icon][]=[
   ['cab','運転台','Cab','Gauge'],['passenger','客室','Interior','Armchair'],['window','窓際','Window','Eye'],
@@ -115,7 +116,7 @@ export class Hud {
           <div class="trip-context">
           <button class="trip glass" data-act="line" title="${tr('停車駅と走行位置','Stops and current position (L)')}">
             <div class="trip-title"></div>
-            <div class="next-stop"><span id="when">${tr('次は','Next')}</span><b id="next-name"></b><small id="next-id"></small><em id="meters"></em></div>
+            <div class="next-stop"><span id="when">${tr('次は','Next')}</span><b id="next-name"></b><small id="next-id"></small><span id="next-track" class="track-no" hidden></span><em id="meters"></em></div>
             <div id="journey-progress"><i></i></div>
           </button>
           <div class="identity-notice hud-identity"><span id="hud-operator"></span>${identityNotice()}</div>
@@ -269,7 +270,12 @@ export class Hud {
     const pass=sim.passing,passing=$('#passing',this.root)
     passing.hidden=!pass
     if(pass)this.put('passing',tr('通過　','Passing · ')+stationName(pass.stop))
-    this.put('meters',nearTerminus?tr('到着','Arrived'):stopped?tr('次は ','Next · ')+stationName(target):km(Math.abs(d)))
+    // Real 番線 at surveyed stations (hud-tracks.ts): the station named above, and while stopped the next stop's on arrival.
+    const tracks=tripTracks(sim,isEnglish()?'en':isTraditionalChinese()?'zh':'ja')
+    this.put('next-track',tracks.shown)
+    const track=this.text.get('next-track')!
+    if(track.hidden!==!tracks.shown)track.hidden=!tracks.shown
+    this.put('meters',nearTerminus?tr('到着','Arrived'):stopped?tr('次は ','Next · ')+stationName(target)+(tracks.next?' · '+tracks.next:''):km(Math.abs(d)))
     const progress=(nearTerminus?100:sim.progress*100)+'%'
     if(this.rail.style.width!==progress)this.rail.style.width=progress
     this.put('kmh',String(Math.round(v)))
