@@ -623,3 +623,8 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 - 現在牌子列出離月台最近的 6 個有編號的出口，依字母分組、連號寫成範圍（`src/wayfinding/exit-numbers.ts`）：銀座 銀座線 A1・A7〜A10・B1、丸ノ内線 B8・B10・C4〜C7、日比谷線 B4〜B8・B10；新橋 銀座線 1〜6；上野 銀座線 4〜8。沒有編號資料的車站照舊只寫「出口」。
 - 限制：一個月台只有一種出口牌，不分是哪一座樓梯（真實車站每座樓梯的牌子列的出口不同）；「最近」是以月台中心直線距離算的。
 - npm test 957/957、build 成功；**本環境沒有瀏覽器，未實玩**。
+
+### p50：站內大廳格局資料（branch `claude/p50-concourse-data`，基於 `claude/p49-exit-numbers@eab954a79f016b01bc68c340d57a24f35cbf9a38`）
+
+- 資料 commit `34443ebbff6fea095806b363f1618a84001c5c93`：`docs/stations/concourse/` 新增 銀座 + 165 站（兩條線以上、原本沒有資料；OSM indoor ＋ MLIT 歩行空間ネットワーク），各站有無資料見 `docs/stations/concourse-audit/p50-extra-summary.md`。`npm test` 957/957。
+- 接線 commit `5730341a86b31513036711e99fc67c528fc65de2`（最後一個）：銀座加進 `build-concourse-surveys.mjs`，更新 `concourse-surveys.generated.ts`。接上後 4 個既有測試失敗（銀座 C5／C7 出口步道自我交叉、日比谷線 B6／B7／B8 閘口後沒有顯示器）；不改 src／測試的前提下無法同時滿足，要保持測試全過就 revert 這個 commit。
