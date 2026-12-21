@@ -475,6 +475,20 @@ async function init(){
   enablePanelKeys(()=>!$('#loading').hidden?'loading':active?.onMap?'chart':active?.bindingContext(document.activeElement as HTMLElement|null)??'map',()=>active?.pausePointerForPanel()??(()=>{}))
   clock();setInterval(clock,500)
   renderCard();tools();void poll()
+  // Dev server only (docs/qa/dev-spawn.md): ?qa-spawn=<id> starts through the ordinary ride or commerce
+  // landing entry and lets Game.qaSpawn walk on. A production build replaces import.meta.env.DEV with false.
+  if(import.meta.env.DEV){
+    void (async()=>{
+      const qa=await import('./dev/qa-spawn.ts')
+      const spawn=qa.parseQaSpawn(location.search,import.meta.env.DEV)
+      if(!spawn){if(new URLSearchParams(location.search).has(qa.QA_SPAWN_PARAM))console.warn('[qa-spawn] unknown id; known ids:',qa.qaSpawns.map(s=>s.id).join(', '));return}
+      const start=qa.qaStart(net,spawn)
+      if(!start){console.warn('[qa-spawn] no such stop',spawn.id);return}
+      console.info('[qa-spawn]',spawn.id,'—',spawn.title)
+      await play('ride',start.plan,start.landing)
+      if(active)await active.qaSpawn(spawn)
+    })().catch(e=>console.error('[qa-spawn]',e))
+  }
 }
 init().catch(()=>{
   app.innerHTML=`<div id="boot" role="alert"><p>${tr('地図を読み込めませんでした。接続を確認してください。','Unable to load the map. Check your connection.')}</p>

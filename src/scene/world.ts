@@ -646,6 +646,11 @@ export class RailWorld extends ServiceStage {
     if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)return this.getOn()
     return false
   }
+  /** QA spawn driver (src/dev/qa-runner.ts, dev server only): walkPlatform with the step given along
+   * the track (+d) and across it instead of relative to the camera. Same collision, gates and entrances. */
+  walkPlatformAxis(along:number,lat:number){const y=this.rot.x;return this.walkPlatform(along*Math.cos(y)-lat*Math.sin(y),along*Math.sin(y)+lat*Math.cos(y))}
+  /** QA spawn driver: turn the platform camera (0 looks along +d, up the platform toward its stair). */
+  facePlatform(yaw:number){if(this.onPlatform)this.rot={x:yaw,y:0}}
   getOn(){
     const w=this.walker,st=this.footStation,t=this.train
     if(this.azabudai||this.kamata||this.toranomon||this.facilities.active||this.absent||!this.onPlatform||!w||!st||w.upper||!w.paid||this.sim.current.index!==st.index||Math.abs(this.sim.position-st.d)>1.25||!this.doorIsOpen(st.side)||w.x*st.side>st.edge+.65)return false
