@@ -2,6 +2,7 @@ import type {CommerceSite,Place} from '../commerce/registry.ts'
 import type {PublicLink} from '../commerce/public-links.ts'
 import {levels as L} from './levels.ts'
 import {stationInterior} from './scenery.ts'
+import {low,high,len,slopeAt,slopeRing,rise} from './slope.ts'
 type Label={ja:string;en:string;zh:string}
 const text=(ja:string,en:string,zh:string):Label=>({ja,en,zh})
 function poi(at:number[],label:Label,kind:Place['kind']='hall'){return {at,...label,kind}}
@@ -24,7 +25,7 @@ export function extendTerrace(original:CommerceSite):CommerceSite{
   poi(d.anchors.plaza,lift2),poi(d.anchors.lift,lift(lift3),'stairs'),poi(d.anchors.escalator,escalator,'stairs')],
   // The previous terrace decorator wrapped a rail all the way around the narrow
   // deck. Do not place that rail across the public plaza where the paths now join.
-  decorate:scene=>stationInterior(scene,'deck')}
+  viewFar:420,decorate:scene=>stationInterior(scene,'deck',slopeAt,rise,len)}
 }
 const join=(...ps:number[][][])=>ps.flatMap((path,i)=>i?path.slice(1):path)
 const arrivals:CommerceSite & {zh:string}={id:'busta-3f',title:'バスタ新宿 3F 到着階',en:'Busta Shinjuku · 3F arrivals',zh:'新宿巴士總站 3 樓抵達層',source:official,
@@ -32,13 +33,10 @@ const arrivals:CommerceSite & {zh:string}={id:'busta-3f',title:'バスタ新宿 
 const departures:CommerceSite & {zh:string}={id:'busta-4f',title:'バスタ新宿 4F 出発階',en:'Busta Shinjuku · 4F departures',zh:'新宿巴士總站 4 樓出發層',source:official,
  floor:b.floor,ends:[],guide:join(b.paths['lift:escalator'],b.paths['escalator:hall'],b.paths['hall:wait']),points:[poi(b.anchors.lift,lift(lift3),'stairs'),poi(b.anchors.escalator,lift4,'stairs'),poi(b.anchors.hall,entrance),poi(b.anchors.wait,wait)],
  elevation:()=>9,decorate:scene=>stationInterior(scene,'departures')}
-const low=d.anchors.escalator,high=b.anchors.escalator,dx=high[0]-low[0],dz=high[1]-low[1],len=Math.hypot(dx,dz),cx=dx/len,cz=dz/len
-export const slopeAt=(along:number,across=0)=>[low[0]+cx*along-cz*across,low[1]+cz*along+cx*across]
-const slopeRing=[slopeAt(-.65,-.76),slopeAt(len+.65,-.76),slopeAt(len+.65,.76),slopeAt(-.65,.76),slopeAt(-.65,-.76)]
-const rise=(x:number,z:number)=>9*Math.max(0,Math.min(1,((x-low[0])*cx+(z-low[1])*cz)/len))
+export {slopeAt} from './slope.ts'
 // On the moving stair itself the landing names stay HUD / mini-map labels: a hanging plaque over the
 // 1.5 m-wide step band sits in the passenger's head room (shinjuku-west-clearance). The 2F and 4F floors keep theirs.
-const slope:CommerceSite & {zh:string}={id:'busta-direct-escalator',title:'バスタ新宿 2F→4F 直通エスカレーター',en:'Busta Shinjuku · direct escalator up',zh:'新宿巴士總站：2 樓直達 4 樓上行手扶梯',source:official,openAir:true,
+const slope:CommerceSite & {zh:string}={id:'busta-direct-escalator',title:'バスタ新宿 2F→4F 直通エスカレーター',en:'Busta Shinjuku · direct escalator up',zh:'新宿巴士總站：2 樓直達 4 樓上行手扶梯',source:official,openAir:true,viewFar:420,
  floor:[[slopeRing]],ends:[],guide:[low,high],points:[poi(low,escalator,'junction'),poi(high,lift4,'junction')],elevation:rise,decorate:scene=>stationInterior(scene,'slope',slopeAt,rise,len)}
 export const bustaLevels:CommerceSite[]=[arrivals,departures,slope]
 const end=(site:string,at:number[])=>({site,at})

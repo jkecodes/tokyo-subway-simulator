@@ -22,3 +22,12 @@ The commerce inset uses the real walker position/heading in each scene.
 - [Busta official access and floor roles](https://www.shinjuku-busterminal.co.jp/access/)
 - Geometry import and transformation are in `scripts/shinjuku-busta/prepare.py`,
   `scripts/shinjuku-west/prepare.py`, and existing `scripts/shinjuku-commerce/import-geometry.py`.
+- Around the open 2F deck and the direct escalator (p44): `scripts/shinjuku-busta/context.py` writes
+  `src/shinjuku-busta/context.ts` from repository data only — the TMG floors above, the TMG Koshu-kaido
+  sidewalk line (the road's direction), OSM building footprints and heights from `public/data/urban` (ODbL;
+  among them Takashimaya Times Square, picked by the OSM Takashimaya node in `public/data/shops/新宿.json`, and
+  the 168 m JR Shinjuku Miraina Tower). The station building between the deck arms, Takashimaya's 2F entrance
+  block at the schematic terrace's end, the track bed ≈6.5 m below the deck and the road deck are massing
+  estimates, not surveys. The deck's six TMG obstacle rings (lift D, the escalator well, cores) are
+  filled, the strip between the schematic terrace and the TMG plaza edge (x 6–28) is planted: the walk there
+  is unchanged and still cannot cross it.
