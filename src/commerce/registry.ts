@@ -3,7 +3,7 @@ import {publicSites} from '../shinjuku-commerce/network.ts'
 import {oazoFloor,oazoGuide} from './oazo-footprint.ts'
 export interface CommerceEnd{zh?:string;gateZh?:string;gateEn?:string;code:string;line:string;name:string;en:string;gate:string;point:number[];facing:number}
 export interface Place{zh?:string;at:number[];ja:string;en:string;kind:'shop'|'junction'|'stairs'|'hall'}
-export interface CommerceSite{zh?:string;jstHours?:readonly [number,number];openAir?:boolean;decorate?:(scene:import('three').Scene)=>()=>void;id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
+export interface CommerceSite{zh?:string;jstHours?:readonly [number,number];openAir?:boolean;/** Camera far plane (default 135 m): open decks that show the city around them. */viewFar?:number;decorate?:(scene:import('three').Scene)=>()=>void;id:string;title:string;en:string;source:string;floor:number[][][][];guide:number[][];ends:CommerceEnd[];points:Place[];elevation:(x:number,z:number)=>number}
 export type CommerceLanding={commerce:string;site?:string;at:number}
 const pin=(at:number[],ja:string,en:string,kind:Place['kind']):Place=>({at,ja,en,kind})
 const portal=(code:string,line:string,name:string,en:string,gate:string,point:number[],facing:number):CommerceEnd=>({code,line,name,en,gate,point,facing})

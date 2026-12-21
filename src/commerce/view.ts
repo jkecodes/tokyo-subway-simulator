@@ -2,6 +2,23 @@ import * as T from 'three'
 import {finishMetres,finishTexture,worldUV} from '../scene/passage-finishes.ts'
 import {CommerceWalk} from './walk.ts'
 import type {CommerceSite,CommerceEnd} from './registry.ts'
+/** Floor (and ceiling) triangles of each floor polygon, in world metres: earcut per polygon, long edges
+ * split where the floor changes height. Exported so tests can check the drawn floor covers the walk. */
+export function floorTriangles(site:CommerceSite,height:number){
+ const vec=(p:number[])=>new T.Vector2(p[0],p[1]),xy=(v:T.Vector2,y:number)=>[v.x,y+site.elevation(v.x,v.y),v.y]
+ return site.floor.map(rings=>{
+  const r=rings.map(ring=>ring.slice(0,-1).map(vec)),points=r.flat(),floor:number[]=[],ceiling:number[]=[]
+  const infill=(a:T.Vector2,b:T.Vector2,c:T.Vector2)=>{
+   const edges=[[a,b,c],[b,c,a],[c,a,b]].sort((l,r)=>r[0].distanceToSquared(r[1])-l[0].distanceToSquared(l[1]))
+   if(edges[0][0].distanceToSquared(edges[0][1])>9&&new Set([a,b,c].map(p=>Math.round(site.elevation(p.x,p.y)*100))).size>1){
+    const [u,v,w]=edges[0],m=u.clone().lerp(v,.5);infill(u,m,w);infill(m,v,w);return
+   }
+   floor.push(...xy(a,0),...xy(b,0),...xy(c,0));ceiling.push(...xy(c,height),...xy(b,height),...xy(a,height))
+  }
+  for(const [i,j,k] of T.ShapeUtils.triangulateShape(r[0],r.slice(1)))infill(points[i],points[j],points[k])
+  return {floor,ceiling}
+ })
+}
 // Original procedural materials. No photographs, operator logos or copied map tiles.
 export class CommerceView{
  readonly walk:CommerceWalk
@@ -9,7 +26,7 @@ export class CommerceView{
  private scene=new T.Scene();private cam=new T.PerspectiveCamera(66,1,.055,135)
  private geos=new Set<T.BufferGeometry>();private mats=new Set<T.Material>();private textures:T.Texture[]=[];private meshes:T.InstancedMesh[]=[]
  constructor(site:CommerceSite,from:CommerceEnd){
-  this.walk=new CommerceWalk(site,from)
+  this.walk=new CommerceWalk(site,from);if(site.viewFar)this.cam.far=site.viewFar
   const oazo=site.id==='oazo',walls=oazo?0xc9b9a0:0xcec6b7,base=oazo?0xab9982:0x8b877d,height=oazo?3.55:3.1
   this.scene.background=new T.Color(0xbcb6a7);this.scene.fog=new T.FogExp2(0xb5aea0,.013)
   this.scene.add(new T.HemisphereLight(0xfff5df,0xaaa6a2,1.85))
@@ -22,7 +39,7 @@ export class CommerceView{
   }
   const vec=(p:number[])=>new T.Vector2(p[0],p[1])
   const xy=(v:T.Vector2,y:number)=>[v.x,y+site.elevation(v.x,v.y),v.y]
-  const tri=(col:number,pos:number[])=>{if(!pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const tri=(col:number,pos:number[],layer=0)=>{if(!pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
    // The stone slabs are physically scaled rather than stretched over an entire wing.
    if(col===(oazo?0xd1bea3:0xb4b2a8)){
     const uv=[];for(let i=0;i<pos.length;i+=3)uv.push(pos[i]/2.4,pos[i+2]/2.4)
@@ -35,18 +52,14 @@ export class CommerceView{
    // Wall and ceiling panels in world metres (passage-finishes.ts); the site colour tints them.
    const panel=col===walls?'wall-panel':col===(oazo?0xe1d8c4:0xd1d1c8)?'ceiling-panel':undefined
    if(panel){worldUV(g,finishMetres[panel]);const m=mat(col);if(!m.map){const t=finishTexture(panel);this.textures.push(t);m.map=t;m.color.multiplyScalar(1.12)}}
-   this.geos.add(g);this.scene.add(new T.Mesh(g,mat(col)))}
-  for(const rings of site.floor){
-   const r=rings.map(ring=>ring.slice(0,-1).map(vec)),points=r.flat(),f:number[]=[],ceiling:number[]=[],wall:number[]=[]
-   const infill=(a:T.Vector2,b:T.Vector2,c:T.Vector2)=>{
-    const edges=[[a,b,c],[b,c,a],[c,a,b]].sort((l,r)=>r[0].distanceToSquared(r[1])-l[0].distanceToSquared(l[1]))
-    if(edges[0][0].distanceToSquared(edges[0][1])>9&&new Set([a,b,c].map(p=>Math.round(site.elevation(p.x,p.y)*100))).size>1){
-     const [u,v,w]=edges[0],m=u.clone().lerp(v,.5);infill(u,m,w);infill(m,v,w);return
-    }
-    f.push(...xy(a,0),...xy(b,0),...xy(c,0));ceiling.push(...xy(c,height),...xy(b,height),...xy(a,height))
-   }
-   for(const [i,j,k] of T.ShapeUtils.triangulateShape(r[0],r.slice(1)))infill(points[i],points[j],points[k])
-   tri(oazo?0xd1bea3:0xb4b2a8,f);if(!site.openAir)tri(oazo?0xe1d8c4:0xd1d1c8,ceiling)
+   // Floor polygons of one site may overlap (the Busta deck joins the Takashimaya terrace): each later
+   // polygon is drawn with a larger depth offset, so the shared area resolves the same way every frame.
+   let m=mat(col);if(layer){m=m.clone();m.polygonOffset=true;m.polygonOffsetFactor=layer;m.polygonOffsetUnits=2*layer;this.mats.add(m)}
+   this.geos.add(g);this.scene.add(new T.Mesh(g,m))}
+  const surfaces=floorTriangles(site,height)
+  site.floor.forEach((rings,layer)=>{
+   const r=rings.map(ring=>ring.slice(0,-1).map(vec)),wall:number[]=[],{floor:f,ceiling}=surfaces[layer]
+   tri(oazo?0xd1bea3:0xb4b2a8,f,layer);if(!site.openAir)tri(oazo?0xe1d8c4:0xd1d1c8,ceiling,layer)
    for(const ring of r)for(let i=0;i<ring.length;i++){
     if(site.openAir)continue
     const a=ring[i],b=ring[(i+1)%ring.length],len=a.distanceTo(b);if(len<.03)continue
@@ -76,7 +89,7 @@ export class CommerceView{
     }
    }
    tri(walls,wall)
-  }
+  })
   const len=[0];for(let i=1;i<site.guide.length;i++)len.push(len[i-1]+Math.hypot(site.guide[i][0]-site.guide[i-1][0],site.guide[i][1]-site.guide[i-1][1]))
   const nearIndex=(p:number[])=>site.guide.reduce((best,c,i)=>Math.hypot(c[0]-p[0],c[1]-p[1])<Math.hypot(site.guide[best][0]-p[0],site.guide[best][1]-p[1])?i:best,0)
   const chain=(s:number)=>{const i=Math.max(1,len.findIndex((v,k)=>k>0&&v>=s)),a=site.guide[i-1],b=site.guide[i],u=(s-len[i-1])/(len[i]-len[i-1]);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
