@@ -599,3 +599,9 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 - **新增 13 個 dev 傳送點（共 32 個，`docs/qa/dev-spawn.md`）：** `ginza-a10-street`（最近的店面招牌約 27 m）、`shinjuku-west-temporary-sign`、`shinjuku-west-works-sign`、`shinjuku-west-closed-edge`、`tokyo-north-mid`、`shinagawa-mid`、`ginza-c4`、`ginza-c4-top`、`otemachi-d3`、`otemachi-d3-top`、`ginza-gate-props`（AED 前）、`speed-board`（秋葉原月台前端，55 km/h 牌在 17.7 m 前方；全遊戲月台端最近的限速牌是 16.6 m）、`ginza-fare-g09-g08`（錢包起始是現金 ¥2,000、IC ¥0，QA 要先在券売機儲值 ¥1,000，到 G08 出閘應扣 ¥178 剩 ¥822）。
 - **#11 類回歸：** `tests/qa-spawn-run.test.mjs` 用真的 runner 和步驟在 node 跑完全部 32 個傳送點，都到 ready；把舊的 6 cm 誤差放回去會失敗並出現和 QA 相同的訊息。正式版 build 搜尋不到 qa-spawn。
 - npm test 922/922、build 成功；**本環境沒有瀏覽器，以上全部未實玩**。
+
+### p47：品川 東西自由通路 両端の地上接続データ（branch `claude/p47-shinagawa-ends`，基於 `claude/p46-qa-fixes@fe4baf2c1e29d2b13cf8e3ea057ed0bc9f4e17c2`）
+
+- 新增資料のみ：`docs/stations/shinagawa/passage-ends.json`、`README.md`、`build-passage-ends.py`。`src/`、テスト、既存データ、`exits.csv` は変更なし。
+- OSM（Overpass）の階段／エスカレーター／エレベーター・橋・バス停と GSI DEM5A の地盤標高。上下端の高さ・幅は全件 null（出典なし）。詳細は README。
+- 実装 commit：`7f40600e062a7cec7603c4ec0affaa9ffcdbb967`。
