@@ -569,3 +569,4 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 - 只動資料：`public/data/shops/銀座.json`（550 家，站內 23，有名 525，有 front 20）、`index.json` 多銀座一列（另外頂層 osmBase／totalShops／totalBytes 隨之更新）。其他 30 站檔案不變。
 - 指令：`station-shops.py fetch|build --cache <資料夾> --extra 銀座`（快取先複製 p33 的 30 站，所以只抓了銀座）。Overpass 時間 2026-12-21T03:02:32Z。
 - A9／A10 180 m 內 148／143 家，其中有 front 8／8。`node --test tests/shopfronts.test.mjs` 15/15、`npm test` 838/838、`npm run build` 成功。
+- 實作 commit：`bbcb106eb68a8897bf5137c3340d5f2080f777ee`。
