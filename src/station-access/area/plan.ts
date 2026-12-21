@@ -346,14 +346,19 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       const shapes=[...runs.filter(r=>!(r.from==='K:'+line||r.to==='K:'+line)&&(Math.abs(r.a.y-K.y)<3.5||Math.abs(r.b.y-K.y)<3.5)).map(r=>r.kind==='stair'?inflate(rect(r.a,r.b,AREA.stairHalf+.3),1):rect(r.a,r.b,r.half+.5)),
         ...exitRects,...lines.filter(l=>l!==line&&Math.abs((nodes['K:'+l]?.y??NaN)-K.y)<.05).map(paidCore).filter(p=>p.length>=3).map(p=>inflate(p,1))]
       const base=Math.atan2(O.z-K.z,O.x-K.x),gap=(a:number,b:number)=>Math.abs(((a-b+Math.PI*3)%(Math.PI*2))-Math.PI)
+      // Never along the whole stub: unpaid floor on this level (it would be cut), an exit's stair or landing, a stair
+      // through this floor (its shaft would cut the stub).
+      const foreign=[...runs.filter(r=>r.zone==='unpaid'&&r.kind!=='stair'&&Math.abs(r.a.y-K.y)<.05).map(r=>rect(r.a,r.b,r.half+.3)),...exitRects,
+        ...runs.filter(r=>r.kind==='stair'&&passes(range(r),K.y)).map(r=>rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick+.3))]
       let best=base,bestScore=Infinity
       for(let k=0;k<24;k++){
         const t=base+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12
-        if(own.some(o=>gap(o,t)<Math.PI*50/180))continue
-        // Away from the gate: the transfer passage leaves the paid concourse on the platform side, not toward U.
-        const G=nodes['G:'+line];if(G&&gap(Math.atan2(G.z-K.z,G.x-K.x),t)<Math.PI*110/180)continue
+        // Clear of this line's own runs at K (50°), and away from the gate: the transfer passage leaves the paid
+        // concourse on the platform side, not toward U (110°). Where no direction keeps both, the least bad one.
+        const G=nodes['G:'+line],penalty=(own.some(o=>gap(o,t)<Math.PI*50/180)?1e6:0)+(G&&gap(Math.atan2(G.z-K.z,G.x-K.x),t)<Math.PI*110/180?2e6:0)
         const tip=rect({x:K.x+Math.cos(t)*(AREA.corridorHalf+.5),z:K.z+Math.sin(t)*(AREA.corridorHalf+.5)},{x:K.x+Math.cos(t)*AREA.stub,z:K.z+Math.sin(t)*AREA.stub},AREA.corridorHalf+.3)
-        const score=shapes.filter(o=>overlaps(o,tip)).length*1000+gap(t,base);if(score<bestScore){bestScore=score;best=t}
+        const whole=rect({x:K.x+Math.cos(t)*AREA.corridorHalf,z:K.z+Math.sin(t)*AREA.corridorHalf},{x:K.x+Math.cos(t)*(AREA.stub+.3),z:K.z+Math.sin(t)*(AREA.stub+.3)},AREA.corridorHalf)
+        const score=penalty+foreign.filter(o=>overlaps(o,whole)).length*1e7+shapes.filter(o=>overlaps(o,tip)).length*1000+gap(t,base);if(score<bestScore){bestScore=score;best=t}
       }
       const id=portals.length,door=node(`D:${line}:${toLine}`,K.x+Math.cos(best)*AREA.stub,K.y,K.z+Math.sin(best)*AREA.stub)
       add('corridor','K:'+line,door,AREA.corridorHalf,'paid',line,{portal:id})
@@ -413,12 +418,19 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       const shapes=runs.filter(r=>Math.abs(r.a.y-y)<3.5||Math.abs(r.b.y-y)<3.5).map(r=>rect(r.a,r.b,r.half+.4))
       // Other doorways' stubs: never share one (two doors in one place).
       const doors=runs.filter(r=>r.role&&'portal' in r.role&&Math.abs(r.a.y-y)<.5).map(r=>rect(r.a,r.b,r.half+.6))
+      // Floor of the other fare zone and stairs through this floor are never crossed by the whole stub (it would
+      // cut that floor, or be cut by the stair's shaft); a paid concourse's stub leaves away from its gate.
+      const foreign=[...runs.filter(r=>r.zone!==zone&&r.kind!=='stair'&&Math.abs(r.a.y-y)<.05&&Math.abs(r.b.y-y)<.05).map(r=>rect(r.a,r.b,r.half+.3)),
+        ...runs.filter(r=>r.kind==='stair'&&passes(range(r),y)).map(r=>rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick+.3))]
+      const G=end.startsWith('K:')?nodes['G:'+end.slice(2)]:undefined,gap=(a:number,b:number)=>Math.abs(((a-b+Math.PI*3)%(Math.PI*2))-Math.PI)
       // The stub's far part (and its door) must not lie in any other shape: a direction, and a length up to 13 m.
       let best=base,len:number=AREA.stub,bestScore=Infinity
       for(const L of [AREA.stub,10,13])for(let k=0;k<24&&bestScore>0;k++){
         const t=base+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,ux=Math.cos(t),uz=Math.sin(t)
         const tip=rect({x:E.x+ux*(AREA.corridorHalf+1),z:E.z+uz*(AREA.corridorHalf+1)},{x:E.x+ux*(L+1),z:E.z+uz*(L+1)},AREA.corridorHalf+.3)
-        const hits=shapes.filter(p=>overlaps(p,tip)).length+doors.filter(p=>overlaps(p,tip)).length*10,score=hits*100+k+L
+        const whole=rect({x:E.x+ux*(AREA.corridorHalf*.8),z:E.z+uz*(AREA.corridorHalf*.8)},{x:E.x+ux*(L+.3),z:E.z+uz*(L+.3)},AREA.corridorHalf)
+        const hits=shapes.filter(p=>overlaps(p,tip)).length+doors.filter(p=>overlaps(p,tip)).length*10+foreign.filter(p=>overlaps(p,whole)).length*100
+          +(G&&gap(Math.atan2(G.z-E.z,G.x-E.x),t)<Math.PI*100/180?1000:0),score=hits*100+k+L
         if(score<bestScore){bestScore=hits?score:0;best=t;len=L}
       }
       const own=end.startsWith('U:')||end.startsWith('K:')?end.slice(2):line

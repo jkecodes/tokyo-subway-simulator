@@ -109,14 +109,16 @@ export class AreaView{
     const floorPos:number[]=[],ceilPos:number[]=[]
     for(const s of plan.shapes){
       if(s.kind!=='floor'||s.slab)continue
-      let pieces:XZ[][]=[s.poly]
-      for(const id of s.shafts){const cut=shaftPoly(plan.shapes[id]);pieces=pieces.flatMap(p=>subtractPoly(p,cut))}
-      for(const p of pieces)for(let i=1;i<p.length-1;i++){
-        // CCW in (x, z) is clockwise seen from above (+y): wind the floor so its face looks up, the ceiling's down.
-        floorPos.push(p[0][0],s.y0,p[0][1],p[i+1][0],s.y0,p[i+1][1],p[i][0],s.y0,p[i][1])
-        const c=s.y0+AREA.ceiling+.08
-        ceilPos.push(p[0][0],c,p[0][1],p[i][0],c,p[i][1],p[i+1][0],c,p[i+1][1])
+      let pieces:XZ[][]=[s.poly],over:XZ[][]=[s.poly]
+      for(const id of s.shafts){
+        const o=plan.shapes[id],cut=shaftPoly(o);pieces=pieces.flatMap(p=>subtractPoly(p,cut))
+        // The ceiling is open only over a stair that rises through it; one that passes below this floor keeps it.
+        if(Math.max(o.y0,o.y1)>s.y0+.05)over=over.flatMap(p=>subtractPoly(p,cut))
       }
+      // CCW in (x, z) is clockwise seen from above (+y): wind the floor so its face looks up, the ceiling's down.
+      for(const p of pieces)for(let i=1;i<p.length-1;i++)floorPos.push(p[0][0],s.y0,p[0][1],p[i+1][0],s.y0,p[i+1][1],p[i][0],s.y0,p[i][1])
+      const c=s.y0+AREA.ceiling+.08
+      for(const p of over)for(let i=1;i<p.length-1;i++)ceilPos.push(p[0][0],c,p[0][1],p[i][0],c,p[i][1],p[i+1][0],c,p[i+1][1])
     }
     for(const [pos,kind] of [[floorPos,'floor-tile'],[ceilPos,'ceiling-panel']] as const){
       if(!pos.length)continue
@@ -153,7 +155,15 @@ export class AreaView{
       const exit=r.role&&'exit' in r.role?complex.exit(r.role.exit):undefined,top=exit?plan.exitTops[exit.key]:undefined
       const climbing=!!exit&&!staysBelow(exit)&&Math.abs(r.b.y)<.01&&r.a.y< -.1
       const lo=r.a.y<r.b.y?r.a:r.b
-      flightBoxes(r.a,r.b,{width:AREA.stairHalf*2,climbing,box,baseFloor:(_x,_z,floor)=>floor-.2})
+      flightBoxes(r.a,r.b,{width:AREA.stairHalf*2,climbing,box,wall:solid,baseFloor:(_x,_z,floor)=>floor-.2})
+      // A flight's side walls follow its pitch, so above its top step their ends lean back down the stair: a
+      // plumb wall piece on each side closes that wedge up to the bulkhead (not at a street opening).
+      if(!climbing){
+        const hi=r.a.y>r.b.y?r.a:r.b,o=hi===r.a?r.b:r.a,l=Math.hypot(o.x-hi.x,o.z-hi.z),vx=(o.x-hi.x)/l,vz=(o.z-hi.z)/l,yaw=Math.atan2(vx,vz)
+        const k=Math.min(2.4,l),bottom=hi.y-k*Math.abs(o.y-hi.y)/l-.3,top=hi.y+3.46
+        for(const side of [-1,1]){const lx=vz*side*(AREA.stairHalf+.1),lz=-vx*side*(AREA.stairHalf+.1)
+          solid(hi.x+vx*(k/2-.05)+lx,(top+bottom)/2,hi.z+vz*(k/2-.05)+lz,.12,top-bottom,k+.1,0xd8d4ca,yaw)}
+      }
       // At each level end the flight's ceiling stands higher than the floor's: a bulkhead across the mouth.
       for(const [m,o] of [[r.a,r.b],[r.b,r.a]] as const){
         if(climbing&&m===r.b)continue
@@ -189,7 +199,10 @@ export class AreaView{
     // ---- Transfer doorways: the passage beyond, closed by a dark door panel, its sign above.
     for(const p of plan.portals){
       const yaw=Math.atan2(p.ux,p.uz),px=-p.uz,pz=p.ux
-      solid(p.x+p.ux*.2,p.y+(AREA.ceiling+.2)/2-.1,p.z+p.uz*.2,p.half*2+.5,AREA.ceiling+.36,.14,0xd5d1c5,yaw)
+      solid(p.x+p.ux*.2,p.y+(AREA.ceiling+.2)/2-.3,p.z+p.uz*.2,p.half*2+.5,AREA.ceiling+.76,.14,0xd5d1c5,yaw)
+      // The floor and the ceiling carried on over the door line to the door wall (no gap under or over it).
+      solid(p.x+p.ux*.15,p.y-.06,p.z+p.uz*.15,p.half*2+.5,.12,.5,0x8e8a80,yaw)
+      solid(p.x+p.ux*.15,p.y+AREA.ceiling+.12,p.z+p.uz*.15,p.half*2+.5,.12,.5,0xe4e1d8,yaw)
       solid(p.x+p.ux*.1,p.y+1.2,p.z+p.uz*.1,2.6,2.4,.05,0x242a30,yaw)
       for(const side of [-1,1])solid(p.x+p.ux*.08+px*side*1.35,p.y+1.25,p.z+p.uz*.08+pz*side*1.35,.1,2.5,.1,0xb8c0c2,yaw)
       const s=signs.portal(p.toLine,p.zone==='paid'),sp=signPlaque(s.ja,s.en,s.accent,2.6,.58,keep)

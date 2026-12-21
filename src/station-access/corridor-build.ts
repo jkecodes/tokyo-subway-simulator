@@ -27,7 +27,9 @@ export function signPlaque(ja:string,en:string,accent:string,width:number,height
 /** One flight (stair or escalator) from a to b, width across: treads, the closed space under it (skirts down to
  * `baseFloor`, a floor under the flight, an end wall under its top step), and either walls up to the street slab
  * (`climbing`: a stair up to the street, open near the top) or side walls, handrails and a pitched ceiling. */
-export function flightBoxes(a:P3,b:P3,o:{width:number;escalator?:boolean;climbing:boolean;baseFloor:(x:number,z:number,floor:number,under:number)=>number;box:Box}){
+export function flightBoxes(a:P3,b:P3,o:{width:number;escalator?:boolean;climbing:boolean;baseFloor:(x:number,z:number,floor:number,under:number)=>number;box:Box;
+  /** The side walls of a flight down (default `box`): the station area draws them whole, as its other edge walls. */
+  wall?:Box}){
   const {width,box}=o,dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,run=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz)
   const x=(a.x+b.x)/2,z=(a.z+b.z)/2,y=(a.y+b.y)/2
   const n=Math.ceil(Math.abs(dy)/.18)
@@ -67,10 +69,11 @@ export function flightBoxes(a:P3,b:P3,o:{width:number;escalator?:boolean;climbin
     }
     return
   }
+  const wall=o.wall??box
   for(const side of [-1,1]){
     const ox=Math.cos(yaw)*side*(width*.5+.1),oz=-Math.sin(yaw)*side*(width*.5+.1)
     box(x+ox,y+.55,z+oz,.16,1.1,Math.hypot(run,dy)+.1,o.escalator?0x9aa3a6:0xc8c3b6,yaw,-Math.atan2(dy,run))
-    box(x+ox,y+1.9,z+oz,.12,4.6,Math.hypot(run,dy)+.1,0xd8d4ca,yaw,-Math.atan2(dy,run))
+    wall(x+ox,y+1.9,z+oz,.12,4.6,Math.hypot(run,dy)+.1,0xd8d4ca,yaw,-Math.atan2(dy,run))
   }
   box(x,y+3.3,z,width+.4,.16,Math.hypot(run,dy)+.2,0xe4e1d8,yaw,-Math.atan2(dy,run))
 }
