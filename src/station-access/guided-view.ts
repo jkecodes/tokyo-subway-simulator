@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {drawProps,placeProps} from './concourse-props.ts'
+import {drawProps,placeProps,propInfo,solidTest} from './concourse-props.ts'
 import {concourseFront,drawFronts,type Shop} from './shopfronts.ts'
 import {corridorFinish,finishMetres,finishTexture,tiledBoxes} from '../scene/passage-finishes.ts'
 import {WalkClearance} from './walk-clearance.ts'
@@ -174,7 +174,8 @@ export class GuidedView{
         continue
       }
       if(onPlatform)continue
-      if(run>=6)propRuns.push({a,b,width,d0:walk.metres[i-1]})
+      // Runs of 3 m and more: a gate-area display or AED fits on a short run by the gates (concourse-props.ts).
+      if(run>=3)propRuns.push({a,b,width,d0:walk.metres[i-1]})
       box(x,y-.1,z,width,.2,run+.2,0xcac7bc,yaw)
       box(x,y+3.1,z,width+.2,.16,run+.2,0xe4e1d8,yaw)
       for(const side of [-1,1]){
@@ -255,9 +256,9 @@ export class GuidedView{
     // real street, terrain and headhouse.
     for(const c of this.climbs)this.exitTop([c.b.x,c.b.z],{houses:[],ways:[],buildings:[],path:[[c.b.x,c.b.z]]},()=>0)
     // Posters, hydrant and AED cabinets, departure frames on the corridor walls (concourse-props.ts, Codex p36 models).
-    const places=placeProps(propRuns,walk.readers.map(r=>({...walk.sample(r),d:r})),(x,y,z,w,h,d,yaw)=>clear.blocks(x,y,z,w,h,d,yaw))
+    const places=placeProps(propRuns,walk.readers.map(r=>({...walk.sample(r),d:r})),(x,y,z,w,h,d,yaw)=>clear.blocks(x,y,z,w,h,d,yaw),solidTest([...buckets.values()].flat()))
     this.props=places.length
-    void drawProps(scene,places).then(d=>{if(this.disposed)d.forEach(x=>x.dispose());else this.extra.push(...d.map(m=>({m:m as T.Material})))})
+    void drawProps(scene,places,false,propInfo(walk as Parameters<typeof propInfo>[0],signs.gate)).then(d=>{if(this.disposed)d.forEach(x=>x.dispose());else this.extra.push(...d.map(m=>({m:m as T.Material})))})
     // Corridor floors, walls, ceilings and stairs get metre-scaled finishes (passage-finishes.ts) on one merged
     // mesh per finish; `userData.boxes` keeps the solid boxes for the clearance audit. Other parts stay plain.
     for(const [c,arr] of buckets){const kind=corridorFinish[c];if(!kind)continue;buckets.delete(c)
