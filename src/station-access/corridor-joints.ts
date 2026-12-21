@@ -22,6 +22,9 @@ export const JOINT={corridor:2.27,stair:1.4,lift:.004,thick:.13,facet:Math.PI/12
   ceiling:3.1,ceilingThick:.16,floor:-.1,floorThick:.2} as const
 
 const TAU=Math.PI*2
+/** Inner corners of a corridor meeting a narrower stair up to this turn (radians) get the step between their side
+ * walls closed; at larger turns the corridor's side wall runs across the stair mouth and closes it already. */
+export const INNER_STEP=Math.PI/3
 export function corridorJoints(segs:readonly JointSeg[]):JointBox[]{
   const out:JointBox[]=[]
   for(let j=0;j<=segs.length;j++){
@@ -39,6 +42,21 @@ export function corridorJoints(segs:readonly JointSeg[]):JointBox[]{
       const gap=d2.ang-d1.ang+(k===dirs.length-1?TAU:0)
       // The wall runs from d1's side wall (at d1 + 90°) round to d2's (at d2 − 90°): `turn` radians.
       const turn=gap-Math.PI,a0=d1.ang+Math.PI/2
+      if(turn< -.02&&Math.abs(d1.r-d2.r)>=.05&&turn>-INNER_STEP){
+        // An inner corner where a corridor meets a narrower stair at a small angle: the corridor's side wall ends at
+        // the node, the stair's starts at the node 0.87 m further in, and nothing closed the step between them (a
+        // view out past the stair's side wall). One wall from the one side-wall end to the other, with floor and
+        // ceiling over the wedge behind it.
+        const [px,pz]=[n.x+Math.cos(a0)*d1.r,n.z+Math.sin(a0)*d1.r],b=d2.ang-Math.PI/2,[qx,qz]=[n.x+Math.cos(b)*d2.r,n.z+Math.sin(b)*d2.r]
+        const l=Math.hypot(qx-px,qz-pz),yaw=Math.atan2(qx-px,qz-pz)
+        out.push({x:(px+qx)/2,y:n.y+JOINT.wallHeight/2,z:(pz+qz)/2,w:JOINT.thick,h:JOINT.wallHeight,d:l+JOINT.thick,yaw,part:'wall'})
+        // Wedge n–p–q: a rectangle on the wall's line reaching back to the node.
+        const ox=(px+qx)/2-n.x,oz=(pz+qz)/2-n.z,h=Math.abs(ox*Math.cos(yaw)-oz*Math.sin(yaw)),cx=Math.cos(yaw),cz=-Math.sin(yaw)
+        const sgn=Math.sign(ox*cx+oz*cz)||1,mx=(px+qx)/2-cx*sgn*h/2,mz=(pz+qz)/2-cz*sgn*h/2
+        out.push({x:mx,y:n.y+JOINT.floor-.002,z:mz,w:h+JOINT.thick,h:JOINT.floorThick,d:l+JOINT.thick,yaw,part:'floor'})
+        out.push({x:mx,y:n.y+JOINT.ceiling+.002,z:mz,w:h+JOINT.thick,h:JOINT.ceilingThick,d:l+JOINT.thick,yaw,part:'ceiling'})
+        continue
+      }
       if(turn< -.35)continue // an inner corner: the two side walls already meet
       if(turn<.02&&Math.abs(d1.r-d2.r)<.05)continue // straight on, same width
       const steps=turn<.02?1:Math.ceil(turn/JOINT.facet),pts:[number,number][]=[]

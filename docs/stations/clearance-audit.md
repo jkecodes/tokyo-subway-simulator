@@ -101,8 +101,24 @@ solid declarations added, so the same checks can run.
   display goes on the run the walk crosses the gate on (not a later run lying over the same point,
   銀座 from the platform turning back past its gate line), and every prop keeps 1 m from its run's
   ends. `tests/corridor-joints.test.mjs` casts horizontal rays from the corridors of 銀座 A9/A10 and
-  of every exit walk at five complexes; the only openings left are where an exit stair doubles back
-  across its own approach corridor (銀座 C4, raw plan before street orientation), a layout matter.
+  of every exit walk at six complexes.
+- **Exit stairs that doubled back over their own approach** (`src/station-access/complex.ts`, p46):
+  the stair runs from the exit (real position) in the direction the headhouse gives it, and the
+  corridor used to go to its foot from the concourse axis point level with the exit, wherever that
+  lay. Where the stair rose toward the concourse (an exit near the concourse axis, or one turned by
+  the street data, ComplexControl.orientExits), the corridor ran under, beside or across the stair,
+  and the walk clearance cut each through the other's walls (銀座 C4, 大手町 D3; 105 of 2014 exit
+  walks in the plan as first built, 421 once the exits are oriented from the street data, 74 of
+  those with rays leaving the station). `exitApproachClear` now checks each exit's approach; where
+  it fails, the corridor goes round to a landing behind the stair foot, in line with the stair
+  (directly, along the concourse, or after a turn to one side), the shortest clear one; a stair
+  whose direction is still free may be turned. Exits whose approach was clear keep their route.
+  The joints also close the step between a corridor's and a narrower stair's side walls on the
+  inner side of a small-angle turn (up to 60°), which was open at 7 oriented exits (岩本町 A4, 亀戸,
+  新宿 A18 …). Left, named in the test with the reason: 銀座 B5 (the exit top lies 1.3 m from the
+  walk's start, so the top of its stair passes over it) and 東白楽 OSM 9910876113 (at grade, 0.8 m
+  from the start: a 4 m level passage out and back). After: no exit walk with rays leaving the
+  station, in the first-built and the oriented plan alike.
 - **Ginza gate hall**: pilasters set 0.07 m further out, half into the side walls.
 
 ## Known exceptions

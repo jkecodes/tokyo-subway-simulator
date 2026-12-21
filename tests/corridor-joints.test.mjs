@@ -29,10 +29,12 @@ const {networkFrom}=await import('../src/lines.ts')
 const {Course}=await import('../src/course.ts')
 const {Ground}=await import('../src/infrastructure/ground.ts')
 const {stationSurvey}=await import('../src/station-access/atlas.ts')
-const {complexPlan,coursesAt}=await import('../src/station-access/complex-plan.ts')
-const {Complex}=await import('../src/station-access/complex.ts')
+const {complexPlan,coursesAt,handBuilt}=await import('../src/station-access/complex-plan.ts')
+const {Complex,ComplexWalk,exitApproachClear,staysBelow}=await import('../src/station-access/complex.ts')
 const {ComplexTrip}=await import('../src/station-access/complex-trip.ts')
-const {corridorJoints,JOINT}=await import('../src/station-access/corridor-joints.ts')
+const {corridorJoints,JOINT,INNER_STEP}=await import('../src/station-access/corridor-joints.ts')
+const ES=await import('../src/station-access/exit-street.ts')
+const {ComplexControl}=await import('../src/station-access/complex-control.ts')
 const {placeProps,propSize,RUN_END_MARGIN}=await import('../src/station-access/concourse-props.ts')
 
 const pub=p=>readFileSync(new URL('../public/data/'+p,import.meta.url))
@@ -42,10 +44,25 @@ const atlas=JSON.parse(pub('stations/passenger-atlas.json'))
 const courses=Object.keys(tracks).flatMap(code=>[1,-1].map(dir=>new Course(net[code],dir,tracks)))
 const byKey=new Map(courses.map(c=>[c.line.code+c.dir,c]))
 const ground=(x,z)=>dem.at(x,z)??0
-function complex(name){
+function complex(name,inward){
   const stop=Object.values(net).flatMap(l=>l.stops).find(s=>s.name===name),centre={x:stop.x,y:stop.y}
   const list=coursesAt(net,name,centre,(c,d)=>byKey.get(c+d))
-  return new Complex(complexPlan({name,centre,courses:list,origin:list[0],survey:stationSurvey({name,x:centre.x,y:centre.y},atlas),ground}))
+  const plan=complexPlan({name,centre,courses:list,origin:list[0],survey:stationSurvey({name,x:centre.x,y:centre.y},atlas),ground})
+  if(inward)plan.inward=inward
+  return Object.assign(new Complex(plan),{courses:list})
+}
+/** The complex as the game has it once its exits are oriented from the street data (ComplexControl.orientExits:
+ * each stair turned to the headhouse the street walk places, from the same urban map packs under public/). */
+async function oriented(name){
+  const c=complex(name),control=new ComplexControl(),g=ES.groundOf((x,z)=>dem.at(x,z)??null,0),o={}
+  for(const e of c.plan.exits){
+    if(staysBelow(e)||e.connects!=='street'&&e.connects!=='building'&&e.connects!=='pedestrian_deck'&&e.connects!=='other')continue
+    const data=await control.streetData(e.x,e.z),tracks=new ES.TrackIndex(c.courses.map(q=>q.course),{x:e.x,z:e.z,r:60})
+    const h=ES.placeHeadhouse(e,c.inward.get(e.key)??[1,0],(c.net.nodes['F:'+e.key]?.[2]??0)<0,data.buildings,tracks,g,ES.carriageways(data.ways))
+    if(h.kind!=='none'||h.osm!==undefined||h.doorway)o[e.key]=[h.ux,h.uz]
+  }
+  control.dispose()
+  return complex(name,o)
 }
 const sign={ja:'',en:'',accent:'#888'}
 const ctx={onCross(){},label:()=>sign,gate:()=>sign,exitLabel:e=>({title:e.label,sub:''}),ground,light:'day'}
@@ -136,24 +153,95 @@ test('銀座 A9 and A10: the corridor corner before the exit stair is closed (no
   }
 })
 
-test('exit walks of other complexes keep their corridors closed too',()=>{
+/** Where an exit's stair overlaps a corridor of its own walk farther than 6 m from it along the walk (the turn into
+ * the stair aside), in plan within the two half-widths (corridor 2.27 m, stair 1.42 m) and in height (corridor floor
+ * to ceiling, stair tread −0.3 m to +3.4 m): a stair doubling back over, beside or across its own approach. */
+function stairOverlap(w){
+  const foot=w.metres[w.path.findIndex(id=>id.startsWith('F:'))],P=[]
+  for(let d=0;d<=w.length+1e-9;d+=.25){const p=w.sample(d),q=w.sample(Math.min(w.length,d+.25)),r=w.sample(Math.max(0,d-.25));P.push({d,x:p.x,y:p.y,z:p.z,slope:Math.abs(q.y-r.y)>.05})}
+  for(const s of P){if(!s.slope||s.d<foot)continue
+    for(const c of P){if(Math.abs(c.d-s.d)<=6)continue
+      const lo=c.slope?c.y-.3:c.y-.2,hi=c.slope?c.y+3.4:c.y+3.18
+      if(s.y-.3>=hi||s.y+3.4<=lo)continue
+      if(Math.hypot(s.x-c.x,s.z-c.z)<(c.slope?2.84:3.69))return {corridor:+c.d.toFixed(1),stair:+s.d.toFixed(1)}
+    }}
+}
+/** Exit walks that cannot be laid out clear (complex.ts `selfCrossing`), each with the reason. Keyed by station and
+ * exit label. Nothing else may be listed. */
+const ALLOWED_SELF_CROSSING={
+  '銀座 B5':'the exit top lies 1.3 m from the 日比谷線 unpaid concourse node U where every exit walk starts: whichever way its 7.2 m stair runs, the top 1–2.4 m of it passes over the start of the walk (no view out: the ray test is clear)',
+  '東白楽 OSM 9910876113':'an at-grade exit 0.8 m from the unpaid concourse node U: its 4 m level passage goes out and comes back past U (no stair; the hairpin is closed by an end wall)',
+}
+test('exit walks of other complexes keep their corridors closed too, the stair never doubling back over its approach',()=>{
   // Generic complexes with surveyed (MLIT) and schematic concourses: every exit offered from each line's concourse.
+  // 銀座 C4 and 大手町 D3 used to be left open here: their stair doubled back across its own approach corridor.
   let walks=0;const open=[]
-  for(const name of ['銀座','日本橋','新橋','表参道','九段下']){
+  for(const name of ['銀座','日本橋','新橋','表参道','九段下','大手町']){
     const c=complex(name)
     for(const f of c.plan.faces.filter((f,i,a)=>a.findIndex(g=>g.line===f.line)===i))for(const e of c.exitsFor(f.line)){
       if(c.exitLine.get(e.key)!==f.line)continue
       let trip;try{trip=new ComplexTrip(c,'U:'+f.line,{kind:'exit',exit:e.key},ctx)}catch{continue}
       const l=leaks(trip.inside);walks++
-      if(l.length)open.push({walk:name+' '+e.label,crosses:crossesItself(trip.inside.walk),at:l.slice(0,4)})
+      if(l.length||crossesItself(trip.inside.walk))open.push({walk:name+' '+e.label,crosses:crossesItself(trip.inside.walk),at:l.slice(0,4)})
       trip.dispose()
     }
   }
-  assert.ok(walks>=60,walks+' walks')
-  // The only openings left are where the exit stair doubles back across its own approach corridor (raw plan,
-  // before street orientation; 銀座 C4): a layout matter the joints cannot close. Kept to that one kind and few.
-  for(const o of open)assert.ok(o.crosses,`${o.walk}: rays leave the corridor at ${JSON.stringify(o.at)}`)
-  assert.ok(open.length<=2,'walks with openings: '+open.map(o=>o.walk).join(', '))
+  assert.ok(walks>=100,walks+' walks')
+  assert.deepEqual(open,[],'walks with openings or a self-crossing: '+JSON.stringify(open))
+})
+test('銀座 C4 and 大手町 D3, as the game orients their exits from the street data: closed, and the stair clear of its approach',async()=>{
+  for(const [name,labels] of [['銀座',['C4']],['大手町',['D3','D4','D5']]]){
+    const c=await oriented(name)
+    let walks=0
+    for(const f of c.plan.faces.filter((f,i,a)=>a.findIndex(g=>g.line===f.line)===i))for(const e of c.plan.exits){
+      if(c.exitLine.get(e.key)!==f.line)continue
+      let trip;try{trip=new ComplexTrip(c,'U:'+f.line,{kind:'exit',exit:e.key},ctx)}catch{continue}
+      const w=trip.inside.walk,l=leaks(trip.inside);walks++
+      assert.deepEqual(l,[],`${name} ${e.label}: rays leave the corridor at ${JSON.stringify(l.slice(0,4))}`)
+      assert.ok(!crossesItself(w),`${name} ${e.label}: the walk crosses itself`)
+      if(!ALLOWED_SELF_CROSSING[name+' '+e.label])assert.equal(stairOverlap(w),undefined,`${name} ${e.label}: the stair overlaps its own approach`)
+      trip.dispose()
+    }
+    assert.ok(walks>=20,name+' '+walks+' walks')
+    for(const label of labels){
+      const e=c.plan.exits.find(e=>e.label===label);assert.ok(e,label)
+      // The exit top stays at the real exit position; the walk still reaches it.
+      const w=new ComplexWalk(c,'U:'+c.exitLine.get(e.key),'E:'+e.key),end=w.sample(w.length)
+      assert.ok(Math.hypot(end.x-e.x,end.z-e.z)<1e-6&&Math.abs(end.y)<1e-6,label+' ends at the exit')
+      assert.ok(!c.selfCrossing.has(e.key),label)
+    }
+  }
+})
+test('every exit walk of every generic complex: no stair doubles back over, beside or across its own approach',()=>{
+  // Geometric, no scene: the walk the game makes (from the line's unpaid concourse) for each exit, plan as built
+  // before street orientation (orientation is covered for 銀座 and 大手町 above). Only the named cases may remain.
+  let walks=0;const bad=[],unresolved=[]
+  const names=[...new Set(Object.values(net).flatMap(l=>l.stops.map(s=>s.name)))].filter(n=>!handBuilt.has(n))
+  for(const name of names){
+    const stop=Object.values(net).flatMap(l=>l.stops).find(s=>s.name===name),centre={x:stop.x,y:stop.y}
+    if(!coursesAt(net,name,centre,(c,d)=>byKey.get(c+d)).length)continue
+    const c=complex(name)
+    for(const key of c.selfCrossing)unresolved.push(name+' '+c.exit(key).label)
+    for(const f of c.plan.faces.filter((f,i,a)=>a.findIndex(g=>g.line===f.line)===i))for(const e of c.plan.exits){
+      if(c.exitLine.get(e.key)!==f.line)continue
+      let w;try{w=new ComplexWalk(c,'U:'+f.line,'E:'+e.key)}catch{continue}
+      walks++
+      const x=crossesItself(w),o=stairOverlap(w),id=name+' '+e.label
+      if((x||o)&&!ALLOWED_SELF_CROSSING[id])bad.push({walk:id,crosses:x,overlap:o})
+    }
+  }
+  assert.ok(walks>=2000,walks+' walks')
+  assert.deepEqual(bad,[])
+  assert.deepEqual(unresolved.sort(),Object.keys(ALLOWED_SELF_CROSSING).sort(),'exits left without a clear layout')
+})
+test('exitApproachClear: straight on and a side turn are clear; a hairpin back under the stair is not',()=>{
+  const stair={foot:[0,0],top:[0,-7.2],y0:-4,y1:0,inward:[0,1]}
+  assert.ok(exitApproachClear([[0,30],[0,0]],stair,-4),'straight on, from behind')
+  assert.ok(exitApproachClear([[30,0],[0,0]],stair,-4),'from the side, a 90° turn')
+  assert.ok(!exitApproachClear([[0,-30],[0,0]],stair,-4),'back from under the stair')
+  // Along the far side and round into the foot: the corridor passes beside the stair (銀座 C4's raw layout).
+  assert.ok(!exitApproachClear([[3,-20],[3,2],[0,0]],stair,-4),'beside the stair')
+  assert.ok(exitApproachClear([[12,-20],[12,8],[0,8],[0,0]],stair,-4),'round to a landing behind the foot')
 })
 
 const seg=(a,b,kind='corridor')=>({a:{x:a[0],y:0,z:a[1]},b:{x:b[0],y:0,z:b[1]},kind})
@@ -187,6 +275,21 @@ test('a corridor meeting a narrower stair gets the end-face strips beside the st
   assert.deepEqual(corridorJoints([seg([0,0],[0,10],'platform'),seg([0,10],[10,10])]).filter(b=>Math.hypot(b.x,b.z-10)<1e-6||Math.hypot(b.x,b.z-10)<3),[])
 })
 
+test('a corridor meeting a narrower stair at a small angle gets the step between their side walls closed on the inner side',()=>{
+  // 岩本町 A4, 亀戸, 新宿 A18 (oriented): the corridor came into the stair 20–30° off its line; the corridor's side
+  // wall ended at the node and the stair's began 0.87 m further in, with nothing between them on the inner side.
+  for(const deg of [10,25,45]){
+    const a=deg*Math.PI/180,j=corridorJoints([seg([0,-10],[0,0]),{a:{x:0,y:0,z:0},b:{x:Math.sin(a)*8,y:4,z:Math.cos(a)*8},kind:'stair'}])
+    const inner=walls(j).filter(b=>b.x>.5&&Math.hypot(b.x,b.z)<3)
+    assert.equal(inner.length,1,deg+'°: one wall on the inner side')
+    const b=inner[0];assert.ok(Math.hypot(b.x,b.z)>JOINT.stair&&Math.hypot(b.x,b.z)<JOINT.corridor+.1,deg+'°: between the two side walls')
+    assert.ok(j.some(q=>q.part==='floor'&&q.x>0)&&j.some(q=>q.part==='ceiling'&&q.x>0),deg+'°: floor and ceiling over the wedge')
+  }
+  // Straight on (strips on both sides) and at a right angle (the corridor wall closes it): unchanged.
+  assert.ok(INNER_STEP<Math.PI/2)
+  const right=corridorJoints([seg([0,-10],[0,0]),{a:{x:0,y:0,z:0},b:{x:8,y:4,z:0},kind:'stair'}])
+  assert.equal(walls(right).filter(b=>b.x>.5&&b.z<0&&Math.hypot(b.x,b.z)<3).length,0)
+})
 test('props keep clear of run ends; a gate display goes on the run the walk crosses the gate on',()=>{
   const run={a:{x:0,y:-4,z:0},b:{x:0,y:-4,z:30},width:4.4}
   for(const q of placeProps([run],[{x:0,y:-4,z:28}],()=>false)){
