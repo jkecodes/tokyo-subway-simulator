@@ -12,7 +12,9 @@ import type {QaSpawn} from './dev/qa-spawn.ts'
 import {parseTarget} from './shibuya/panel.ts'
 export type ShibuyaLanding={shibuya:ShibuyaFace;at:number}
 /** Arrival on another line's platform after a generic complex transfer (station-access/complex.ts). */
-export type ComplexLanding={complex:string;at:number}
+export type ComplexLanding={complex:string;at:number;
+  /** Arrived down this platform's stair from the free-walk station area (p50), not at the transfer landing. */
+  stair?:boolean}
 export type Landing={portal:StreetEnd;at:number}|KandaLanding|ShibuyaLanding|ComplexLanding|AzabudaiLanding|ToranomonLanding|KamataLanding|CommerceLanding
 import {parseComplexTarget} from './station-access/complex-trip.ts'
 import {COMPLEX_RADIUS} from './station-access/complex-plan.ts'
@@ -112,7 +114,7 @@ export class Game {
     this.install()
     await Promise.all([this.world.open(this.host.message),initAudio])
     if(landing&&!this.abort.signal.aborted){
-      if(!('commerce' in landing?this.world.enterCommerce(landing.commerce,landing.site):'azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):'complex' in landing?this.world.enterComplex(landing.complex):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
+      if(!('commerce' in landing?this.world.enterCommerce(landing.commerce,landing.site):'azabudai' in landing?this.world.enterAzabudai(landing.azabudai):'toranomon' in landing?this.world.enterTora(landing.toranomon):'kamata' in landing?this.world.enterKamata(landing.kamata):'kanda' in landing?this.world.enterKanda(landing.kanda):'shibuya' in landing?this.world.enterShibuya(landing.shibuya):'complex' in landing?this.world.enterComplex(landing.complex,!!landing.stair):this.world.enterLanding(landing.portal)))throw Error('This entrance does not serve the selected platform')
       this.hud.view('platform')
     }
   }
@@ -165,6 +167,8 @@ export class Game {
     this.world.kanda?.walk.tick(dt)
     this.world.shibuya?.tick(dt)
     this.world.complexTrip?.tick(dt)
+    this.world.tickArea()
+    this.areaChange()
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
     this.world.stepService(dt*this.rate)
@@ -177,6 +181,18 @@ export class Game {
       this.playAudio()
     }
     if(this.sim.phase==='end'&&!this.world.onPlatform&&!(this.sim.mode==='ride'&&this.world.atKamataTerminal))this.pause(true)
+  }
+  private lastPlace?:object
+  /** The station area (p50): name each place briefly on entering it; take another line's platform stair to its course. */
+  private areaChange(){
+    const w=this.world,p=w.inArea?w.areaPlace:undefined
+    if(p&&p!==this.lastPlace&&p.ja)toast(tr(p.ja,p.en,p.zh),2200)
+    this.lastPlace=p
+    const t=w.pendingTransfer,c=w.area?.complex;if(!t)return
+    w.pendingTransfer=undefined
+    const f=c?.face(t.face),line=f&&this.net[f.code],here=w.footStation?.stop
+    const i=here&&line?line.stops.findIndex(s=>s.name===c!.plan.station&&Math.hypot(s.x-here.x,s.y-here.y)<=COMPLEX_RADIUS):-1
+    if(f&&line&&i!==undefined&&i>=0){this.keys.clear();this.host.restart('ride',stationRun(line,i,f.dir),{complex:f.id,at:w.clockNow,stair:true})}
   }
   private playAudio(){
     if(this.stage!=='on'||this.world?.onPlatform)this.pa.silence()
@@ -419,8 +435,22 @@ export class Game {
       const dir=this.game.querySelector<HTMLSelectElement>('[name=kamata-direction]')?.value==='-1'?-1:1
       world.beginKamata(target,lift,target==='JK'?dir:kamataServices[target]?.dir);return
     }
+    const area=world.inArea?world.area:undefined
+    if(area&&(k==='access-tap'||k==='access-link'||k==='area-start')){
+      const s=area.street
+      if(k==='access-tap'){if(!s)area.walker.tap();return}
+      if(k==='area-start'){
+        const v=this.game.querySelector<HTMLSelectElement>('[name=area-target]')?.value??'',[kind,id]=[v.slice(0,v.indexOf(':')),v.slice(v.indexOf(':')+1)]
+        if(id&&area.travel(kind==='exit'?{exit:id}:{face:id}))this.keys.clear()
+        return
+      }
+      // F: on the street, back down this exit or down the far one; at an exit top, out onto its street.
+      if(s){if(s.view.walk.atEnd&&s.model.target)area.enter({exit:s.model.target.exit.key});else if(s.view.walk.atStart)area.enter({exit:s.exit});return}
+      const ev=area.walker.event;if(ev?.kind==='exit')area.toStreet(ev.exit)
+      return
+    }
     if(k.startsWith('fare-')){
-      const w=world.walker,code=world.footStation?.stop.code
+      const w=area?area.walker:world.walker,code=world.footStation?.stop.code
       if(!code||!w?.atReader||w.paid||w.permit||world.surface||world.facilities.active||kanda||world.shibuya||world.complexTrip||world.commerce)return
       const wallet=world.fares
       if(k==='fare-machine'){

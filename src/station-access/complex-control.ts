@@ -108,24 +108,32 @@ export class ComplexControl{
   /** Street line work, buildings and nearby track envelopes for the trip's exit. */
   private async prepareStreet(trip:ComplexTrip){
     const e=trip.exit,c=trip.complex;if(!e||trip.sealed)return
+    const got=await this.streetModel(e,c,q=>c.inward.get(q.key)??[1,0],()=>this.dead||this.trip!==trip)
+    if(!got||this.dead||this.trip!==trip)return
+    trip.inside.addShops(got.shops)
+    trip.model=got.model
+  }
+  /** The street walk model of exit `e` (map data, buildings, headhouse, nearby track envelopes) and the station's
+   * shops; undefined when the data cannot be loaded or `stale()` turns true while loading. `inward` gives each
+   * exit's direction into the station (its stair). Shared by the guided exit walk and the free-walk station area. */
+  async streetModel(e:RealExit,c:Complex,inward:(q:RealExit)=>[number,number],stale:()=>boolean=()=>this.dead){
     try{
       const [tracks,data,shops]=await Promise.all([loadTracks(),this.streetData(e.x,e.z),loadShops(c.plan.station)])
-      if(this.dead||this.trip!==trip)return
-      trip.inside.addShops(shops)
-      if(this.dead||this.trip!==trip)return
+      if(stale())return
       // Every course with a stop within 2 km: its envelope near the exit must stay clear.
       const near:Course[]=[]
       for(const [code,line] of Object.entries(this.net??{}))if(line.stops.some(s=>Math.hypot(s.x-e.x,s.y-e.z)<2000))for(const dir of [1,-1] as const){
         const k=code+dir
-        if(!this.courses.has(k)){await new Promise(r=>setTimeout(r,0));if(this.dead||this.trip!==trip)return;this.courses.set(k,tracks[code]?new Course(line,dir,tracks):null)}
+        if(!this.courses.has(k)){await new Promise(r=>setTimeout(r,0));if(stale())return;this.courses.set(k,tracks[code]?new Course(line,dir,tracks):null)}
         const course=this.courses.get(k);if(course)near.push(course)
       }
       const index=new TrackIndex(near,{x:e.x,z:e.z,r:600})
       const ground=groundOf((x,z)=>terrain?.at(x,z)??null,0)
-      trip.model=exitStreet({exit:e,others:c.plan.exits,ways:data.ways,buildings:data.buildings,data:data.data,tracks:index,ground,shops,
-        inward:q=>c.inward.get(q.key)??[1,0],rises:q=>!staysBelow(q)&&(c.net.nodes['F:'+q.key]?.[2]??0)<0,
+      const model=exitStreet({exit:e,others:c.plan.exits,ways:data.ways,buildings:data.buildings,data:data.data,tracks:index,ground,shops,
+        inward,rises:q=>!staysBelow(q)&&(c.net.nodes['F:'+q.key]?.[2]??0)<0,
         code:q=>c.plan.faces.find(f=>f.line===c.exitLine.get(q.key))?.code??'G'})
-    }catch{/* the panel keeps reporting that the street is loading */}
+      return {model,shops}
+    }catch{return undefined/* the panel keeps reporting that the street is loading */}
   }
   net?:Network
   private async streetData(x:number,z:number,radius=260){
@@ -155,6 +163,21 @@ export class ComplexControl{
     return landingNear(course,st,f.x,f.z)
   }
   dispose(){this.dead=true;this.end()}
+  /** Signs for the free-walk station area (area/view.ts): platform stairs, exits, gates and transfer doorways. */
+  static areaSigns(net:Network,c:Complex){
+    const g=ComplexControl.signs(net,c)
+    return {
+      face:(id:string)=>g.label({kind:'face',face:id}),
+      exit:(e:RealExit)=>g.label({kind:'exit',exit:e.key}),
+      gate:g.gate,exitLabel:g.exitLabel,
+      portal:(line:string,paid:boolean)=>{
+        if(line==='passage')return {ja:'地下連絡通路',en:'Underground passage',accent:'#6d7b84'}
+        if(line.startsWith('exit:')){const e=c.exit(line.slice(5));return {ja:'出口 '+(e?.label??'')+'　方面',en:'To exit '+(e?.label??''),accent:'#d8a23a'}}
+        const f=c.plan.faces.find(x=>x.line===line),name=f?lineName(f.code):line,accent=f?net[f.code]?.color??'#888888':'#888888'
+        return paid?{ja:name+'　のりかえ',en:'Transfer · '+name,accent}:{ja:name+'　改札方面',en:'To the '+name+' gates',accent}
+      },
+    }
+  }
   /** Signs for the guided view. */
   static signs(net:Network,c:Complex){
     return {

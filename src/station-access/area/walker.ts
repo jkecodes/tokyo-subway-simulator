@@ -163,9 +163,11 @@ export class AreaWalker{
       const t=this.plan.exitTops[r.role.exit]
       if(t&&Math.hypot(this.x-t.x,this.z-t.z)<AREA_WALK.exitReach+BODY_RADIUS&&Math.abs(this.y-t.y)<.5)return {kind:'exit',exit:r.role.exit}
     }
-    if(r.role&&'portal' in r.role){
-      const p=this.plan.portals[r.role.portal],along=(this.x-p.x)*p.ux+(this.z-p.z)*p.uz
-      if(along>-AREA_WALK.portalReach-BODY_RADIUS)return {kind:'portal',portal:p}
+    // A doorway: within reach of its door, in its stub (whichever floor shape the walker stands on there).
+    for(const p of this.plan.portals){
+      if(Math.abs(p.y-this.y)>.3||(p.zone==='paid')!==this.paid)continue
+      const dx=this.x-p.x,dz=this.z-p.z,along=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux
+      if(along>-AREA_WALK.portalReach-BODY_RADIUS&&along<.5&&Math.abs(lat)<p.half)return {kind:'portal',portal:p}
     }
   }
   /** Floor label like the guided walk's (B1, 1F, B1 ↔ B2 on a stair). */

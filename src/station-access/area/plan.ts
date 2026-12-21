@@ -86,6 +86,8 @@ export interface AreaPlan{
   exitTops:Record<string,{x:number;y:number;z:number;ux:number;uz:number;street:boolean;below:boolean;line:string}>
   /** Exits whose corridor could not be laid clear of other shapes (it keeps the straight line). */
   unrouted:string[]
+  /** Exits whose stair was turned about its top (it stood on a concourse or gate node, or a platform stair). */
+  turned:string[]
 }
 const unit=(x:number,z:number):XZ=>{const l=Math.hypot(x,z);return l>1e-9?[x/l,z/l]:[1,0]}
 const cross=(ax:number,az:number,bx:number,bz:number)=>ax*bz-az*bx
@@ -199,62 +201,117 @@ export function route(a:XZ,b:XZ,obstacles:readonly Obstacle[],window=90):XZ[]|un
   const path:XZ[]=[];for(let v=1;v>=0;v=prev[v])path.unshift(pts[v])
   return path
 }
-export function buildArea(c:Complex):AreaPlan{
+/** `passage`: the line whose unpaid concourse has a doorway to the station's public underground passages
+ * (passages.ts, walked in the platform scene's schematic passage): a portal with `to` −1 and `toLine` 'passage'. */
+export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
   const nodes:Record<string,V3>={}
   for(const [id,[x,z,f]] of Object.entries(c.net.nodes))if(!/^[XY]:/.test(id))nodes[id]={x,y:f*4,z}
-  const runs:Run[]=[],portals:Portal[]=[],unrouted:string[]=[]
+  const runs:Run[]=[],portals:Portal[]=[],unrouted:string[]=[],turned:string[]=[]
+  // An exit stair that would stand on a line's own concourse, gate or unpaid concourse node, or on a platform stair
+  // (complex.ts leaves a few: 銀座 B5 by the 日比谷線 U, C4 by the 丸ノ内線 concourse) is turned about its exit top to
+  // the nearest direction where it stands clear; the exit top (the real exit position) stays.
+  {
+    const hubs=Object.entries(nodes).filter(([k])=>/^[KGU]:/.test(k)).map(([,v])=>v)
+    const pstairs=c.plan.faces.map(f=>nodes['P:'+f.id]&&nodes['S:'+f.id]?rect(nodes['S:'+f.id],nodes['P:'+f.id],AREA.stairHalf+.4):undefined).filter((p):p is XZ[]=>!!p)
+    for(const e of c.plan.exits){
+      const E=nodes['E:'+e.key],F=nodes['F:'+e.key];if(!E||!F||Math.abs(E.y-F.y)<.05)continue
+      const run=Math.hypot(F.x-E.x,F.z-E.z),[ix,iz]=unit(F.x-E.x,F.z-E.z)
+      const conflicts=(ux:number,uz:number)=>{
+        const f={x:E.x+ux*run,z:E.z+uz*run},poly=rect({x:f.x+ux*(AREA.landing+1),z:f.z+uz*(AREA.landing+1)},E,AREA.stairHalf+1.2),big=inflate(poly,1.5)
+        const level=hubs.filter(h=>Math.abs(h.y-F.y)<.05)
+        return level.filter(h=>insidePoly(poly,h.x,h.z)).length*10+level.filter(h=>insidePoly(big,h.x,h.z)).length*2+pstairs.filter(p=>overlaps(p,poly)).length*5
+      }
+      let best=conflicts(ix,iz),dir:XZ=[ix,iz]
+      if(best)for(const deg of [90,-90,45,-45,135,-135,180]){
+        const t=deg*Math.PI/180,ux=ix*Math.cos(t)-iz*Math.sin(t),uz=ix*Math.sin(t)+iz*Math.cos(t),k=conflicts(ux,uz)
+        if(k<best){best=k;dir=[ux,uz];if(!k)break}
+      }
+      if(dir[0]!==ix||dir[1]!==iz){nodes['F:'+e.key]={x:E.x+dir[0]*run,y:F.y,z:E.z+dir[1]*run};turned.push(e.key)}
+    }
+  }
   const add=(kind:RunKind,from:string,to:string,half:number,zone:Zone,line?:string,role?:Run['role'])=>{
     const r:Run={id:runs.length,kind,zone,from,to,a:nodes[from],b:nodes[to],half,line,role};runs.push(r);return r}
   const node=(id:string,x:number,y:number,z:number)=>{nodes[id]={x,y,z};return id}
   const lines=c.lines,faces=c.plan.faces
-  /** A stair from its level end N (landing N' = N − u·landing) to its other end; the landing run N'–N. */
-  const stair=(top:string,other:string,zone:Zone,line:string,role:Run['role'])=>{
-    const N=nodes[top],O=nodes[other],[ux,uz]=unit(O.x-N.x,O.z-N.z),landing=node('L:'+top,N.x-ux*AREA.landing,N.y,N.z-uz*AREA.landing)
-    add('landing',landing,top,AREA.stairHalf,zone,line);add('stair',top,other,AREA.stairHalf,zone,line,role)
-    return landing
+  /** A stair from its level end N; its landing in line (N' = N − u·landing), or, where that landing would run into
+   * one of `avoid` (another exit's stair beside or behind this one), a short landing and a stair-wide side passage
+   * to the left or right. Returns the node the concourse joins: the landing's end, or the side passage's. */
+  const stair=(top:string,other:string,zone:Zone,line:string,role:Run['role'],avoid:XZ[][]=[],chosen?:XZ[][])=>{
+    const N=nodes[top],O=nodes[other],[ux,uz]=unit(O.x-N.x,O.z-N.z),px=-uz,pz=ux
+    const clear=(poly:XZ[])=>!avoid.some(o=>overlaps(o,poly))
+    const inLine=rect({x:N.x-ux*(AREA.landing+AREA.corridorHalf),z:N.z-uz*(AREA.landing+AREA.corridorHalf)},N,AREA.stairHalf+.3)
+    let end:string
+    if(!avoid.length||clear(inLine)){
+      end=node('L:'+top,N.x-ux*AREA.landing,N.y,N.z-uz*AREA.landing);add('landing',end,top,AREA.stairHalf,zone,line);chosen?.push(inLine)
+    }else{
+      const M={x:N.x-ux*AREA.stairHalf,z:N.z-uz*AREA.stairHalf}
+      const side=[1,-1].find(k=>clear(rect(M,{x:M.x+px*k*(3+AREA.corridorHalf),z:M.z+pz*k*(3+AREA.corridorHalf)},AREA.stairHalf+.3)))
+      if(side===undefined){end=node('L:'+top,N.x-ux*AREA.landing,N.y,N.z-uz*AREA.landing);add('landing',end,top,AREA.stairHalf,zone,line);chosen?.push(inLine)}
+      else{
+        const m=node('M:'+top,M.x,N.y,M.z);add('landing',m,top,AREA.stairHalf,zone,line)
+        end=node('L:'+top,M.x+px*side*3,N.y,M.z+pz*side*3);add('corridor',end,m,AREA.stairHalf,zone,line,role)
+        chosen?.push(rect(M,{x:M.x+px*side*(3+AREA.corridorHalf),z:M.z+pz*side*(3+AREA.corridorHalf)},AREA.stairHalf+.3))
+      }
+    }
+    add('stair',top,other,AREA.stairHalf,zone,line,role)
+    return end
   }
-  // Exit stairs and their landings, as placed (complex.ts): a platform stair keeps clear of them.
-  const exitRects:XZ[][]=[]
-  for(const e of c.plan.exits){
-    const E=nodes['E:'+e.key],F=nodes['F:'+e.key];if(!E||!F||Math.abs(E.y-F.y)<.05)continue
-    const [ux,uz]=unit(E.x-F.x,E.z-F.z);exitRects.push(rect({x:F.x-ux*(AREA.landing+2.3),z:F.z-uz*(AREA.landing+2.3)},E,AREA.stairHalf+1.2))
-  }
-  const placed:XZ[][]=[]
-  const exitObstacles:Obstacle[]=exitRects.map(r=>{const p=inflate(r,AREA.clearance-1.2);return {poly:p,box:boxOf(p)}})
   let seq=0
-  const layPaid=(from:string,to:string,line:string,role?:Run['role'],obs:Obstacle[]=exitObstacles)=>{
-    const a=nodes[from],b=nodes[to],pts=route([a.x,a.z],[b.x,b.z],obs,40)??[[a.x,a.z],[b.x,b.z]]
-    let prev=from
+  /** Lay a corridor along `pts` from node `from` to node `to` (new nodes R:n at the bends). */
+  const layPts=(from:string,to:string,pts:XZ[],zone:Zone,line:string,role?:Run['role'])=>{
+    const y=nodes[from].y;let prev=from
     for(let i=1;i<pts.length;i++){
-      const id=i===pts.length-1?to:node('R:'+(seq++),pts[i][0],a.y,pts[i][1])
+      const id=i===pts.length-1?to:node('R:'+(seq++),pts[i][0],y,pts[i][1])
       if(Math.hypot(nodes[id].x-nodes[prev].x,nodes[id].z-nodes[prev].z)<.05){prev=id;continue}
-      add('corridor',prev,id,AREA.corridorHalf,'paid',line,role);prev=id
+      add('corridor',prev,id,AREA.corridorHalf,zone,line,role);prev=id
     }
   }
+  const range=(r:Run)=>r.a.y<r.b.y?{y0:r.a.y,y1:r.b.y}:{y0:r.b.y,y1:r.a.y}
+  // ---- Exit stairs, as placed (complex.ts: the real exit, the stair the street data turns it to), each with its
+  // landing in line, or beside it where another exit's stair is behind it.
+  const exitStairRects=c.plan.exits.filter(e=>nodes['E:'+e.key]&&nodes['F:'+e.key]&&Math.abs(nodes['E:'+e.key].y-nodes['F:'+e.key].y)>.05)
+    .map(e=>({key:e.key,poly:rect(nodes['F:'+e.key],nodes['E:'+e.key],AREA.stairHalf+AREA.stairWallOff+AREA.wallThick)}))
+  const landed:XZ[][]=[]
+  const exitStair=new Map<string,{landing:string;foot:string}>()
+  for(const e of c.plan.exits){
+    const E='E:'+e.key,F='F:'+e.key,line=c.exitLine.get(e.key)!
+    if(!nodes[E]||!nodes[F])continue
+    if(Math.abs(nodes[E].y-nodes[F].y)>.05)exitStair.set(e.key,{landing:stair(F,E,'unpaid',line,{exit:e.key},[...exitStairRects.filter(r=>r.key!==e.key).map(r=>r.poly),...landed],landed),foot:F})
+    else exitStair.set(e.key,{landing:F,foot:F})
+  }
+  // What a platform stair keeps clear of: each exit stair with its landing, and a margin.
+  const exitRects:XZ[][]=[...exitStairRects.map(r=>inflate(r.poly,1)),...landed.map(r=>inflate(r,.6))]
+  const exitObstacles:Obstacle[]=exitRects.map(r=>{const p=inflate(r,AREA.clearance-1.2);return {poly:p,box:boxOf(p)}})
+  const placed:XZ[][]=[]
   const toConcourse:[string,string][]=[]
-  // ---- Paid side of every line.
+  // ---- Paid side of every line: platform stairs (slid clear of the exits), their landings, the gate run.
   for(const line of lines){
     for(const f of faces.filter(f=>f.line===line)){
       const P='P:'+f.id,S='S:'+f.id
       if(!nodes[P]||!nodes[S])continue
       // The platform stair's place along the platform is schematic (complex.ts: at the stop's centre): slide it
-      // along the platform, up to 30 m, to the nearest place clear of the exit stairs and the stairs placed so far.
+      // along the platform, up to 60 m, to the nearest place clear of the exit stairs and the stairs placed so far.
       {
         const p0=nodes[P],s0=nodes[S],[ux,uz]=unit(s0.x-p0.x,s0.z-p0.z)
         let best=0,bestHits=Infinity
         const K=nodes['K:'+line],G=nodes['G:'+line],[kx,kz]=G&&K?unit(G.x-K.x,G.z-K.z):[0,0]
-        for(const t of [0,6,-6,12,-12,18,-18,24,-24,30,-30]){
+        for(const t of [0,...Array.from({length:40},(_,i)=>(i%2?-1:1)*3*Math.ceil((i+1)/2))]){
           const a={x:s0.x+f.ax*t+ux*(AREA.landing+.5),z:s0.z+f.az*t+uz*(AREA.landing+.5)},b={x:p0.x+f.ax*t,z:p0.z+f.az*t},poly=rect(a,b,AREA.stairHalf+.6)
           // Never past the paid concourse toward the gate (its corridor would then run back across the gate).
-          if(t&&K&&((a.x-K.x)*kx+(a.z-K.z)*kz>-1||(b.x-K.x)*kx+(b.z-K.z)*kz>-1))continue
-          const hits=[...exitRects,...placed].filter(o=>overlaps(o,poly)).length
+          if(t&&K&&((a.x-K.x)*kx+(a.z-K.z)*kz>.5||(b.x-K.x)*kx+(b.z-K.z)*kz>.5))continue
+          // Its way on to the paid concourse too (straight, as it is laid where nothing is in the way).
+          const land={x:a.x-ux*.5,z:a.z-uz*.5},way=K?rect(land,K,AREA.corridorHalf+.3):undefined
+          // Other lines' concourse, gate and unpaid nodes on the stair's floor, and their gate runs.
+          const hubs=lines.filter(l=>l!==line).flatMap(l=>['K:','G:','U:'].map(k=>nodes[k+l]).filter(h=>h&&Math.abs(h.y-s0.y)<.05).map(h=>jointPoly(h,AREA.corridorHalf+.8)))
+          const hits=[...exitRects,...placed,...hubs].filter(o=>overlaps(o,poly)).length*2+(way?exitRects.filter(o=>overlaps(o,way)).length:0)
+            +exitObstacles.filter(o=>insidePoly(o.poly,land.x,land.z,-1e-3)).length*2
           if(hits<bestHits){bestHits=hits;best=t;if(!hits)break}
+          if(Math.abs(t)>=60)break
         }
         nodes[P]={x:p0.x+f.ax*best,y:p0.y,z:p0.z+f.az*best};nodes[S]={x:s0.x+f.ax*best,y:s0.y,z:s0.z+f.az*best}
         placed.push(rect({x:nodes[S].x+ux*(AREA.landing+.5),z:nodes[S].z+uz*(AREA.landing+.5)},nodes[P],AREA.stairHalf+.6))
       }
-      const landing=stair(S,P,'paid',line,{platform:[f.id]})
-      toConcourse.push([landing,line])
+      toConcourse.push([stair(S,P,'paid',line,{platform:[f.id]}),line])
       // The bottom landing on the platform, beyond the stair's platform end.
       const p=nodes[P],s=nodes[S],[ux,uz]=unit(p.x-s.x,p.z-s.z)
       node('Q:'+f.id,p.x+ux*AREA.platformLanding,p.y,p.z+uz*AREA.platformLanding)
@@ -262,11 +319,15 @@ export function buildArea(c:Complex):AreaPlan{
     }
     if(nodes['G:'+line]){add('corridor','K:'+line,'G:'+line,AREA.corridorHalf,'paid',line,{gate:line});add('corridor','G:'+line,'U:'+line,AREA.corridorHalf,'unpaid',line,{gate:line})}
   }
-  // Each platform stair's landing to its paid concourse, round the exit stairs (with their landings) and the
-  // other platform stairs where it can.
-  for(const [landing,line] of toConcourse){
-    const own=landing.slice(2),obs=[...exitObstacles,...runs.filter(r=>r.kind==='stair'&&r.from!==own).map(r=>stairObstacle(r))]
-    layPaid(landing,'K:'+line,line,undefined,obs)
+  const stairPolys=()=>runs.filter(r=>r.kind==='stair').map(r=>({r,poly:rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick)}))
+  const runPoly=(r:Run)=>rect(r.a,r.b,r.half+AREA.wallOff+AREA.wallThick)
+  /** A line's paid core: its platform stairs, their landings, the paid concourse K, the gate run, and the straight
+   * way from each landing to K (the paid corridors are laid after the unpaid ones, round them where they must). */
+  const paidCore=(line:string)=>{
+    const K=nodes['K:'+line];if(!K)return []
+    const pts=runs.filter(r=>r.line===line&&r.zone==='paid'&&r.kind!=='platform').flatMap(r=>runPoly(r))
+    for(const [l,ln] of toConcourse)if(ln===line)pts.push(...rect(nodes[l],K,AREA.corridorHalf+AREA.wallOff+AREA.wallThick))
+    return hull([...pts,...jointPoly(K,AREA.corridorHalf+AREA.wallOff+AREA.wallThick)])
   }
   // Paid links between lines (in-gate transfers: K–K, or a platform-level link): a transfer passage doorway each way.
   const paidPairs=new Set<string>()
@@ -275,35 +336,24 @@ export function buildArea(c:Complex):AreaPlan{
     const a=c.face(l.a),b=c.face(l.b);if(!a||!b||a.line===b.line)continue
     paidPairs.add([a.line,b.line].sort().join('|'))
   }
-  const paidShapes=()=>runs.filter(r=>r.zone==='paid')
-  const stairPolys=()=>runs.filter(r=>r.kind==='stair').map(r=>({r,poly:rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick)}))
-  // Exit stairs first (fixed by the exits): they and other lines' paid areas are what a stub keeps clear of.
-  const exitStair=new Map<string,{landing:string;foot:string}>()
-  for(const e of c.plan.exits){
-    const E='E:'+e.key,F='F:'+e.key,line=c.exitLine.get(e.key)!
-    if(!nodes[E]||!nodes[F])continue
-    if(Math.abs(nodes[E].y-nodes[F].y)>.05)exitStair.set(e.key,{landing:stair(F,E,'unpaid',line,{exit:e.key}),foot:F})
-    else exitStair.set(e.key,{landing:F,foot:F})
-  }
-  const runPoly=(r:Run)=>rect(r.a,r.b,r.half+AREA.wallOff+AREA.wallThick)
-  const linePaid=(line:string)=>hull(paidShapes().filter(r=>r.line===line&&r.kind!=='platform').flatMap(r=>r.kind==='stair'?runPoly(r):runPoly(r)).concat(jointPoly(nodes['K:'+line],AREA.corridorHalf+AREA.wallOff+AREA.wallThick)))
   for(const pair of paidPairs){
     const [A,B]=pair.split('|'),KA=nodes['K:'+A],KB=nodes['K:'+B];if(!KA||!KB)continue
     const ids:number[]=[]
     for(const [line,K,O,toLine] of [[A,KA,KB,B],[B,KB,KA,A]] as const){
-      // The stub leaves K toward the other line, turned as little as needed to keep clear of other lines' paid
-      // areas, exit stairs and the stubs already laid at this K; at least 50° from this line's own runs at K.
+      // The stub leaves K toward the other line, turned as little as needed to keep clear of every other shape
+      // (stubs already laid at this K included); at least 50° from this line's own runs at K.
       const own=runs.filter(r=>r.line===line&&(r.from==='K:'+line||r.to==='K:'+line)).map(r=>{const o=r.from==='K:'+line?r.b:r.a;return Math.atan2(o.z-K.z,o.x-K.x)})
-      const others=lines.filter(l=>l!==line).map(linePaid).filter(p=>p.length>=3).map(p=>inflate(p,AREA.clearance))
-      const stairs=[...stairPolys().filter(s=>s.r.line!==line&&passes(s.r.a.y<s.r.b.y?{y0:s.r.a.y,y1:s.r.b.y}:{y0:s.r.b.y,y1:s.r.a.y},K.y)).map(s=>inflate(s.poly,AREA.clearance)),...exitObstacles.map(o=>o.poly)]
+      const shapes=[...runs.filter(r=>!(r.from==='K:'+line||r.to==='K:'+line)&&(Math.abs(r.a.y-K.y)<3.5||Math.abs(r.b.y-K.y)<3.5)).map(r=>r.kind==='stair'?inflate(rect(r.a,r.b,AREA.stairHalf+.3),1):rect(r.a,r.b,r.half+.5)),
+        ...exitRects,...lines.filter(l=>l!==line&&Math.abs((nodes['K:'+l]?.y??NaN)-K.y)<.05).map(paidCore).filter(p=>p.length>=3).map(p=>inflate(p,1))]
       const base=Math.atan2(O.z-K.z,O.x-K.x),gap=(a:number,b:number)=>Math.abs(((a-b+Math.PI*3)%(Math.PI*2))-Math.PI)
       let best=base,bestScore=Infinity
       for(let k=0;k<24;k++){
         const t=base+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12
         if(own.some(o=>gap(o,t)<Math.PI*50/180))continue
-        const end={x:K.x+Math.cos(t)*AREA.stub,z:K.z+Math.sin(t)*AREA.stub},poly=rect(K,end,AREA.corridorHalf)
-        const hits=[...others,...stairs].filter(o=>poly.some(p=>insidePoly(o,p[0],p[1]))||insidePoly(o,end.x,end.z)).length
-        const score=hits*1000+gap(t,base);if(score<bestScore){bestScore=score;best=t}
+        // Away from the gate: the transfer passage leaves the paid concourse on the platform side, not toward U.
+        const G=nodes['G:'+line];if(G&&gap(Math.atan2(G.z-K.z,G.x-K.x),t)<Math.PI*110/180)continue
+        const tip=rect({x:K.x+Math.cos(t)*(AREA.corridorHalf+.5),z:K.z+Math.sin(t)*(AREA.corridorHalf+.5)},{x:K.x+Math.cos(t)*AREA.stub,z:K.z+Math.sin(t)*AREA.stub},AREA.corridorHalf+.3)
+        const score=shapes.filter(o=>overlaps(o,tip)).length*1000+gap(t,base);if(score<bestScore){bestScore=score;best=t}
       }
       const id=portals.length,door=node(`D:${line}:${toLine}`,K.x+Math.cos(best)*AREA.stub,K.y,K.z+Math.sin(best)*AREA.stub)
       add('corridor','K:'+line,door,AREA.corridorHalf,'paid',line,{portal:id})
@@ -312,24 +362,70 @@ export function buildArea(c:Complex):AreaPlan{
     }
     portals[ids[0]].to=ids[1];portals[ids[1]].to=ids[0]
   }
-  // ---- Unpaid corridors, laid clear of every paid area and every stair through their floor.
+  // ---- Unpaid corridors, laid before the paid ones: clear of every line's paid core and every stair through their floor.
   const obstaclesAt=(y:number)=>{
     const out:Obstacle[]=[]
-    for(const line of lines){if(Math.abs((nodes['K:'+line]?.y??NaN)-y)>.05)continue;const p=inflate(linePaid(line),AREA.clearance-AREA.wallOff-AREA.wallThick);out.push({poly:p,box:boxOf(p)})}
-    for(const {r} of stairPolys())if(passes(r.a.y<r.b.y?{y0:r.a.y,y1:r.b.y}:{y0:r.b.y,y1:r.a.y},y))out.push(stairObstacle(r))
+    for(const line of lines){if(Math.abs((nodes['K:'+line]?.y??NaN)-y)>.05)continue;const core=paidCore(line);if(core.length<3)continue;const p=inflate(core,AREA.clearance-AREA.wallOff-AREA.wallThick);out.push({poly:p,box:boxOf(p)})}
+    for(const {r} of stairPolys())if(passes(range(r),y))out.push(stairObstacle(r))
     return out
   }
   /** Out of the obstacles from `p` along `dir` (up to 40 m): the corridor leaves a node that stands in one (U next to
    * its own paid area, a landing beside another stair) straight along that direction first. */
-  const escape=(p:XZ,dir:XZ,obs:readonly Obstacle[]):XZ[]=>{
+  const escape=(p:XZ,dir:XZ,obs:readonly Obstacle[],y:number):XZ[]=>{
     if(!obs.some(o=>insidePoly(o.poly,p[0],p[1],-1e-3)))return [p]
-    for(let t=.5;t<=40;t+=.5){const q:XZ=[p[0]+dir[0]*t,p[1]+dir[1]*t];if(!obs.some(o=>insidePoly(o.poly,q[0],q[1],-1e-3)))return [p,q]}
-    return [p]
+    // Straight on first; else turned up to 90° either way, whichever gets out soonest without crossing a stair.
+    let best:XZ[]|undefined,bl=Infinity
+    for(const deg of [0,30,-30,60,-60,90,-90]){
+      const a=deg*Math.PI/180,dx=dir[0]*Math.cos(a)-dir[1]*Math.sin(a),dz=dir[0]*Math.sin(a)+dir[1]*Math.cos(a)
+      for(let t=.5;t<=40&&t<bl;t+=.5){
+        const q:XZ=[p[0]+dx*t,p[1]+dz*t];if(obs.some(o=>insidePoly(o.poly,q[0],q[1],-1e-3)))continue
+        if(!blocked([p,q],y,'unpaid',true)){best=[p,q];bl=t+(deg?3:0)}
+        break
+      }
+    }
+    return best??[p]
   }
   /** Direction a corridor leaves node `id` by: U along its gate (away from K), a landing end away from its stair. */
   const outward=(id:string):XZ|undefined=>{
     if(id.startsWith('U:')){const K=nodes['K:'+id.slice(2)],U=nodes[id];return K&&unit(U.x-K.x,U.z-K.z)}
-    if(id.startsWith('L:')){const N=nodes[id.slice(2)],L=nodes[id];return N&&unit(L.x-N.x,L.z-N.z)}
+    if(id.startsWith('L:')){const N=nodes['M:'+id.slice(2)]??nodes[id.slice(2)],L=nodes[id];return N&&unit(L.x-N.x,L.z-N.z)}
+  }
+  /** Does a corridor along `pts` (at floor y) run into floor of the other zone, or a stair through that floor? */
+  const blocked=(pts:XZ[],y:number,zone:Zone,stairsOnly=false)=>{
+    const other=stairsOnly?[]:[...runs.filter(r=>r.zone!==zone&&r.kind!=='stair'&&Math.abs(r.a.y-y)<.05).map(r=>rect(r.a,r.b,r.half+.2)),
+      ...(zone==='unpaid'?lines.map(l=>nodes['K:'+l]).filter(K=>K&&Math.abs(K.y-y)<.05).map(K=>jointPoly(K,AREA.corridorHalf+.2)):[])]
+    const st=runs.filter(r=>r.kind==='stair'&&passes(range(r),y)).map(r=>rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick))
+    for(let i=1;i<pts.length;i++){
+      const [p,q]=[pts[i-1],pts[i]],l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.ceil(l/.5))
+      for(let k=0;k<=n;k++){const f=k/n,x=p[0]+(q[0]-p[0])*f,z=p[1]+(q[1]-p[1])*f
+        for(const o of [-1.2,0,1.2]){const ox=x-(q[1]-p[1])/(l||1)*o,oz=z+(q[0]-p[0])/(l||1)*o
+          if(other.some(r=>insidePoly(r,ox,oz))||st.some(r=>insidePoly(r,ox,oz)))return true}}
+    }
+    return false
+  }
+  /** Two doorways for a link that cannot be laid as floor: off `from` and off `to`, each on a short stub clear of the
+   * shapes there (a landing's stub runs straight on from the landing, away from its stair). */
+  const doorways=(from:string,to:string,line:string,zone:Zone,label:(other:string)=>string)=>{
+    const ids:number[]=[]
+    for(const [end,other] of [[from,to],[to,from]] as const){
+      const E=nodes[end],O=nodes[other],out=outward(end),y=E.y
+      const base=out?Math.atan2(out[1],out[0]):Math.atan2(O.z-E.z,O.x-E.x)
+      const shapes=runs.filter(r=>Math.abs(r.a.y-y)<3.5||Math.abs(r.b.y-y)<3.5).map(r=>rect(r.a,r.b,r.half+.4))
+      let best=base,bestScore=Infinity
+      for(let k=0;k<24;k++){
+        const t=base+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,ux=Math.cos(t),uz=Math.sin(t)
+        const tip=rect({x:E.x+ux*(AREA.corridorHalf+1),z:E.z+uz*(AREA.corridorHalf+1)},{x:E.x+ux*AREA.stub,z:E.z+uz*AREA.stub},AREA.corridorHalf+.3)
+        const score=shapes.filter(p=>overlaps(p,tip)).length*10+k
+        if(score<bestScore){bestScore=score;best=t}
+        if(!score)break
+      }
+      const own=end.startsWith('U:')||end.startsWith('K:')?end.slice(2):line
+      const id=portals.length,door=node(`D:${end}:${other}`,E.x+Math.cos(best)*AREA.stub,y,E.z+Math.sin(best)*AREA.stub)
+      add('corridor',end,door,AREA.corridorHalf,zone,own,{portal:id})
+      portals.push({id,x:nodes[door].x,y,z:nodes[door].z,ux:Math.cos(best),uz:Math.sin(best),half:AREA.corridorHalf,zone,line:own,to:-1,toLine:label(other)})
+      ids.push(id)
+    }
+    portals[ids[0]].to=ids[1];portals[ids[1]].to=ids[0]
   }
   const lay=(from:string,to:string,line:string,role?:Run['role'],keep?:string[])=>{
     const a=nodes[from],b=nodes[to]
@@ -337,17 +433,16 @@ export function buildArea(c:Complex):AreaPlan{
     if(keep)pts=[[a.x,a.z],...keep.map(k=>[nodes[k].x,nodes[k].z] as XZ),[b.x,b.z]]
     else{
       const obs=obstaclesAt(a.y),da=outward(from),db=outward(to)
-      const head=da?escape([a.x,a.z],da,obs):[[a.x,a.z] as XZ],tail=(db?escape([b.x,b.z],db,obs):[[b.x,b.z] as XZ]).reverse()
+      const head=da?escape([a.x,a.z],da,obs,a.y):[[a.x,a.z] as XZ],tail=(db?escape([b.x,b.z],db,obs,b.y):[[b.x,b.z] as XZ]).reverse()
       const mid=route(head.at(-1)!,tail[0],obs)
       pts=mid&&[...head.slice(0,-1),...mid,...tail.slice(1)]
     }
     if(!pts){pts=[[a.x,a.z],[b.x,b.z]];unrouted.push(role&&'exit' in role?role.exit:from+'–'+to)}
-    let prev=from
-    for(let i=1;i<pts.length;i++){
-      const id=i===pts.length-1?to:node('R:'+(seq++),pts[i][0],a.y,pts[i][1])
-      if(Math.hypot(nodes[id].x-nodes[prev].x,nodes[id].z-nodes[prev].z)<.05){prev=id;continue}
-      add('corridor',prev,id,AREA.corridorHalf,'unpaid',line,role);prev=id
-    }
+    // A way that still runs through paid floor or a stair through this floor cannot be walked: a pair of doorways
+    // instead (one off U, one at the far end), walked through like an area edge.
+    const exit=role&&'exit' in role?role.exit:undefined
+    if(!keep&&blocked(pts,a.y,'unpaid')){doorways(from,to,line,'unpaid',o=>o.startsWith('U:')?o.slice(2):exit?'exit:'+exit:o);return}
+    layPts(from,to,pts,'unpaid',line,role)
   }
   for(const e of c.plan.exits){
     const s=exitStair.get(e.key);if(!s)continue
@@ -371,15 +466,36 @@ export function buildArea(c:Complex):AreaPlan{
     const p=nodes['U:'+a],q=nodes['U:'+b]
     if(Math.abs(p.y-q.y)<.05){lay('U:'+a,'U:'+b,a);continue}
     // Different concourse floors: a doorway each side (a link with its own stairs, not modelled as floor).
-    const ids:number[]=[]
-    for(const [line,P,Q,toLine] of [[a,p,q,b],[b,q,p,a]] as const){
-      const [ux,uz]=unit(Q.x-P.x,Q.z-P.z),id=portals.length,door=node(`D:${line}:${toLine}:u`,P.x+ux*AREA.stub,P.y,P.z+uz*AREA.stub)
-      add('corridor','U:'+line,door,AREA.corridorHalf,'unpaid',line,{portal:id})
-      portals.push({id,x:nodes[door].x,y:P.y,z:nodes[door].z,ux,uz,half:AREA.corridorHalf,zone:'unpaid',line,to:-1,toLine});ids.push(id)
-    }
-    portals[ids[0]].to=ids[1];portals[ids[1]].to=ids[0]
+    doorways('U:'+a,'U:'+b,a,'unpaid',o=>o.slice(2))
   }
-  return finish(c,nodes,runs,portals,unrouted)
+  // ---- Paid corridors: each platform stair's landing to its paid concourse, round the unpaid floor, the exit stairs
+  // and the other platform stairs; where that cannot be done, a doorway pair (the way on to the gates).
+  const unpaidAt=(y:number)=>runs.filter(r=>r.zone==='unpaid'&&r.kind!=='stair'&&Math.abs(r.a.y-y)<.05).map(r=>{const p=inflate(rect(r.a,r.b,r.half+AREA.wallOff+AREA.wallThick),AREA.clearance-AREA.wallOff-AREA.wallThick);return {poly:p,box:boxOf(p)}})
+  for(const [landing,line] of toConcourse){
+    const own=landing.slice(2),a=nodes[landing],K=nodes['K:'+line]
+    const obs=[...exitObstacles,...unpaidAt(a.y),...runs.filter(r=>r.kind==='stair'&&r.from!==own&&r.from!=='S:'+own.replace(/^S:/,'')).map(r=>stairObstacle(r))]
+    const pts=route([a.x,a.z],[K.x,K.z],obs,40)??[[a.x,a.z],[K.x,K.z]]
+    if(blocked(pts,a.y,'paid')){doorways(landing,'K:'+line,line,'paid',()=>line);continue}
+    layPts(landing,'K:'+line,pts,'paid',line)
+  }
+  // The doorway to the public underground passages, off the unpaid concourse of `passage`'s line: the way out of U
+  // that keeps clearest of the shapes already laid.
+  const pl=opts.passage,U=pl?nodes['U:'+pl]:undefined,K=pl?nodes['K:'+pl]:undefined
+  if(pl&&U&&K){
+    const shapes=runs.map(r=>({y:r.a.y,poly:rect(r.a,r.b,r.half+.4)}))
+    const [gx,gz]=unit(U.x-K.x,U.z-K.z),base=Math.atan2(gz,gx)
+    let best=base+Math.PI/2,bestScore=Infinity
+    for(let k=0;k<24;k++){
+      const t=base+Math.PI/2+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,ux=Math.cos(t),uz=Math.sin(t)
+      const end={x:U.x+ux*AREA.stub,z:U.z+uz*AREA.stub},tip=rect({x:U.x+ux*(AREA.corridorHalf+2.5),z:U.z+uz*(AREA.corridorHalf+2.5)},end,AREA.corridorHalf+.3)
+      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+Math.abs(Math.sin(t-base))*-1
+      if(score<bestScore){bestScore=score;best=t}
+    }
+    const id=portals.length,door=node(`D:${pl}:passage`,U.x+Math.cos(best)*AREA.stub,U.y,U.z+Math.sin(best)*AREA.stub)
+    add('corridor','U:'+pl,door,AREA.corridorHalf,'unpaid',pl,{portal:id})
+    portals.push({id,x:nodes[door].x,y:U.y,z:nodes[door].z,ux:Math.cos(best),uz:Math.sin(best),half:AREA.corridorHalf,zone:'unpaid',line:pl,to:-1,toLine:'passage'})
+  }
+  return {...finish(c,nodes,runs,portals,unrouted),turned}
 }
 /** Round a stair and past its far end by the clearance; back over its own landing only to just short of the
  * landing's end, where the corridor to it arrives. */
@@ -392,7 +508,7 @@ function jointPoly(N:{x:number;z:number},h:number):XZ[]{
   for(let k=0;k<AREA.facets;k++){const t=(k+.5)/AREA.facets*Math.PI*2;poly.push([N.x+Math.cos(t)*R,N.z+Math.sin(t)*R])}
   return poly
 }
-function finish(c:Complex,nodes:Record<string,V3>,runs:Run[],portals:Portal[],unrouted:string[]):AreaPlan{
+function finish(c:Complex,nodes:Record<string,V3>,runs:Run[],portals:Portal[],unrouted:string[]):Omit<AreaPlan,'turned'>{
   const shapes:Shape[]=[]
   for(const r of runs){
     const poly=rect(r.a,r.b,r.half),len=Math.hypot(r.b.x-r.a.x,r.b.z-r.a.z),[ax,az]=unit(r.b.x-r.a.x,r.b.z-r.a.z)
@@ -485,6 +601,9 @@ export function areaWalls(shapes:readonly Shape[]):WallSeg[]{
       const around=near([p,q],s.id)
       let keep:[number,number][]=[[0,1]]
       for(const id of around){const o=shapes[id];if(!sameLevel(s,o)||(o.zone!==s.zone&&!o.slab))continue;const t=clipInside(o.poly,p,q);if(t)keep=subtract(keep,t)}
+      // A stair's first tread where it leaves this floor (a joint just over its mouth): open, not a wall.
+      for(const id of around){const o=shapes[id];if(o.kind!=='slope')continue;const t=clipInside(o.poly,p,q);if(!t)continue
+        const m=(t[0]+t[1])/2,h=heightOf(o,p[0]+(q[0]-p[0])*m,p[1]+(q[1]-p[1])*m);if(Math.abs(h-s.y0)<.3)keep=subtract(keep,t)}
       const fence:[number,number][]=[]
       for(const id of around){
         const o=shapes[id];if(!sameLevel(s,o)||o.zone===s.zone||o.slab)continue

@@ -49,7 +49,7 @@ export function flood(index:AreaIndex,start:{x:number;z:number;y:number},paid:bo
       if(place(from)&&walkTo(mx,mz)&&walkTo(g.x-g.ux*side*2.3+px*lane,g.z-g.uz*side*2.3+pz*lane)){gates++;if(push(w.x,w.z,w.y,w.paid))more=true}
     }
     if(opts.portals)for(const pt of index.plan.portals){
-      const id='portal'+pt.id;if(done.has(id))continue
+      const id='portal'+pt.id;if(done.has(id)||pt.to<0)continue
       const mx=pt.x-pt.ux*1.2,mz=pt.z-pt.uz*1.2
       const from=all.find(c=>Math.abs(c.y-pt.y)<.5&&Math.hypot(c.x-mx,c.z-mz)<Q*1.3&&c.paid===(pt.zone==='paid'))
       if(!from)continue
