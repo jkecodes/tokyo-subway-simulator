@@ -139,6 +139,22 @@ export class GuidedView{
       return Math.abs(p.y-s.floor*4)<.05&&Math.abs(rx*s.ax+rz*s.az)<=s.length/2&&Math.abs(rx*s.az-rz*s.ax)<=s.width/2
     })
     const joints:JointSeg[]=[]
+    // Level corridor runs of the walk, for the base under a flight: where a flight passes over one of its own
+    // corridors higher than that corridor's ceiling, the base stands on the ceiling, not across the corridor.
+    const runs:{a:{x:number;y:number;z:number};ux:number;uz:number;run:number}[]=[]
+    for(let i=1;i<walk.metres.length;i++){
+      const a=walk.sample(walk.metres[i-1]),b=walk.sample(walk.metres[i]),run=Math.hypot(b.x-a.x,b.z-a.z)
+      if(Math.abs(b.y-a.y)>.12||run<.05||(!!level(a.y)&&!!level(b.y))||(onSlab(a)&&onSlab(b)))continue
+      runs.push({a,ux:(b.x-a.x)/run,uz:(b.z-a.z)/run,run})
+    }
+    const overCorridor=(x:number,z:number,y:number)=>runs.some(r=>{
+      if(Math.abs(r.a.y-y)>.05)return false
+      const u=(x-r.a.x)*r.ux+(z-r.a.z)*r.uz,v=(x-r.a.x)*r.uz-(z-r.a.z)*r.ux
+      return u>-.1&&u<r.run+.1&&Math.abs(v)<2.35
+    })
+    /** Bottom of the base under a flight at (x, z) whose underside is at `under`: the lower floor, or the
+     * ceiling of a corridor of that floor the flight crosses above. */
+    const baseFloor=(x:number,z:number,floor:number,under:number)=>under>floor+3.25&&overCorridor(x,z,floor)?floor+3.1:floor-.2
     for(let i=1;i<walk.metres.length;i++){
       const a=walk.sample(walk.metres[i-1]),b=walk.sample(walk.metres[i]),dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,run=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz)
       const x=(a.x+b.x)/2,z=(a.z+b.z)/2,y=(a.y+b.y)/2
@@ -149,6 +165,21 @@ export class GuidedView{
       if(slope){
         const n=Math.ceil(Math.abs(dy)/.18)
         for(let j=0;j<n;j++){const f=(j+.5)/n;box(a.x+dx*f,a.y+dy*f-.1,a.z+dz*f,width,.2,run/n+.05,kind==='escalator'?0x3e4448:0xb9b6ad,yaw)}
+        // The space under the flight is closed (p43 QA, 銀座 A9: a stair that rises back beside its own
+        // corridor showed the scene background under its treads). Skirts carry each side wall down to
+        // the lower floor, a floor runs under the flight and an end wall stands under its top step:
+        // stair wall panels and floor tiles, all below the treads, never in the walk.
+        const lo=dy>0?a:b,hi=dy>0?b:a,ux=(hi.x-lo.x)/(run||1),uz=(hi.z-lo.z)/(run||1),skirt=climbing(a,b)?.3:.4
+        if(run>.3)for(let j=0;j<n;j++){
+          const f=(j+.5)/n,ty=a.y+dy*f,px=a.x+dx*f,pz=a.z+dz*f,top=ty-skirt+.04
+          for(const side of [-1,1]){
+            const ox=Math.cos(yaw)*side*(width*.5+.1),oz=-Math.sin(yaw)*side*(width*.5+.1),bottom=baseFloor(px+ox,pz+oz,lo.y,top)
+            if(top-bottom>.05)box(px+ox,(top+bottom)/2,pz+oz,.12,top-bottom,run/n+.05,0xd8d4ca,yaw)
+          }
+        }
+        // Under a stair to the street the end wall reaches just under the pavement (the stair head's edge).
+        const bx=hi.x+ux*.15,bz=hi.z+uz*.15,bt=climbing(a,b)?-.02:hi.y-.2,bb=baseFloor(bx,bz,lo.y,bt)
+        if(run>.3){box(x,lo.y-.104,z,width+.36,.2,run,0xcac7bc,yaw);if(bt-bb>.05)box(bx,(bb+bt)/2,bz,width+.36,bt-bb,.3,0xd8d4ca,yaw)}
         if(climbing(a,b)){
           // A stair up to the street: side walls and the ceiling only below the street. The
           // ceiling is the street slab (flat, 0.35 m under the ground) where the stair is deep
@@ -157,8 +188,12 @@ export class GuidedView{
             const f=(j+.5)/n,ty=a.y+dy*f,px=a.x+dx*f,pz=a.z+dz*f,len=run/n+.05
             for(const side of [-1,1]){
               const ox=Math.cos(yaw)*side*(width*.5+.1),oz=-Math.sin(yaw)*side*(width*.5+.1)
-              const top=Math.min(ty+4.2,-.02),bottom=ty-.3
-              if(top-bottom>.05)box(px+ox,(top+bottom)/2,pz+oz,.12,top-bottom,len,0xd8d4ca,yaw)
+              // Up to the street slab or the street: no open band between a deep flight's walls and the slab.
+              // In two parts at the foot level's ceiling: where a corridor of the foot level runs through
+              // this wall (a flight that doubles back beside its corridor), only the part in that corridor
+              // gives way and the wall above the corridor ceiling stays.
+              const top=-.02,bottom=ty-.3,cut=Math.min(top,Math.max(bottom,lo.y+3.02))
+              for(const [b0,b1] of [[bottom,cut],[cut,top]])if(b1-b0>.05)box(px+ox,(b0+b1)/2,pz+oz,.12,b1-b0,len,0xd8d4ca,yaw)
               box(px+ox,ty+.95,pz+oz,.08,.06,len,kind==='escalator'?0x9aa3a6:0xc8c3b6,yaw)
             }
             if(ty+2.25< -.35)box(px,-.35-.08,pz,width+.4,.16,len,0xe4e1d8,yaw)
@@ -183,6 +218,21 @@ export class GuidedView{
       }
       for(let k=2;k<run-1;k+=5){const f=k/run;box(a.x+dx*f,y+2.98,a.z+dz*f,.22,.04,1.5,0xfffae2,yaw)}
       if(run>1.3)box(x,y+.014,z,.32,.024,run,0xcfa744,yaw)
+    }
+    // Where a flight meets a level corridor, the flight's own walls and ceiling stand higher than the
+    // corridor ceiling: a bulkhead across the stair mouth, from the corridor ceiling up to the flight's
+    // ceiling (the street slab or the street for a stair up to the street), closes the band above the
+    // corridor ceiling that a look back down the stair otherwise ran out through. Above head room.
+    for(let k=0;k<joints.length;k++){
+      const s=joints[k];if(s.kind!=='stair')continue
+      const up=climbing(s.a,s.b)
+      for(const [m,o,nb] of [[s.a,s.b,joints[k-1]],[s.b,s.a,joints[k+1]]] as const){
+        if(nb?.kind!=='corridor'||(up&&m.y>o.y))continue
+        const l=Math.hypot(o.x-m.x,o.z-m.z),vx=(o.x-m.x)/l,vz=(o.z-m.z)/l
+        if(l<.3)continue
+        const bottom=m.y+3.02,top=up?-.02:m.y+3.46
+        if(top-bottom>.05)box(m.x+vx*.08,(top+bottom)/2,m.z+vz*.08,2.6+.36,top-bottom,.12,0xd8d4ca,Math.atan2(vx,vz))
+      }
     }
     // Outer corners, width steps and dead ends of the corridors are closed (corridor-joints.ts): no view out
     // of the station into the background and the exit's sky dome.

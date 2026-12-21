@@ -103,6 +103,19 @@ solid declarations added, so the same checks can run.
   ends. `tests/corridor-joints.test.mjs` casts horizontal rays from the corridors of 銀座 A9/A10 and
   of every exit walk at five complexes; the only openings left are where an exit stair doubles back
   across its own approach corridor (銀座 C4, raw plan before street orientation), a layout matter.
+- **Under and around flights** (`src/station-access/guided-view.ts`, p46): with the exit stairs
+  turned to their street data as the game does (`ComplexControl.orientExits`), 銀座 A9's stair rises
+  back at ~127° beside the end of its corridor, and from the QA spawn (`?qa-spawn=ginza-a9-corridor`,
+  looking right) the space under its treads was open to the scene background (p43 QA: "a dark void
+  under the stair"). Every flight now stands on a closed base: skirts carry its side walls down to the
+  lower floor (or onto the ceiling of a corridor of that floor it crosses above), a floor runs under
+  it and an end wall stands under its top step. A bulkhead across each stair mouth closes the band
+  between the corridor ceiling and the flight's own ceiling (or the street), a stair to the street
+  keeps its side walls up to the street in two parts (the part in a crossing corridor gives way, the
+  part above that corridor's ceiling stays), and none of it is in the walk. `tests/corridor-joints.test.mjs`
+  now also casts rays in 3D (up, down, along flights) from eye height along whole walks, 銀座 A9/A10
+  raw and street-oriented (the QA spawn pose every 1°) and every exit walk at five more complexes as
+  the game orients them; a ray may only leave through a street opening.
 - **Ginza gate hall**: pilasters set 0.07 m further out, half into the side walls.
 
 ## Known exceptions
