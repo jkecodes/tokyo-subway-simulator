@@ -39,7 +39,9 @@ test('the parser maps every id to its spawn on the dev server only',()=>{
     'ginza-a10-street','shinjuku-west-temporary-sign','shinjuku-west-works-sign','shinjuku-west-closed-edge','tokyo-north-mid','shinagawa-mid',
     'ginza-c4','ginza-c4-top','otemachi-d3','otemachi-d3-top','ginza-gate-props','speed-board','ginza-fare-g09-g08',
     // p48
-    'shinagawa-takanawa-street','shinagawa-konan-deck','shinagawa-konan-street'])
+    'shinagawa-takanawa-street','shinagawa-konan-deck','shinagawa-konan-street',
+    // p50: the free-walk station area
+    'ginza-free-concourse','ginza-free-paid','otemachi-free-concourse'])
     assert.ok(parseQaSpawn('?qa-spawn='+want,true),want)
 })
 

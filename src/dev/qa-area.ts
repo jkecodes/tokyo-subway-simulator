@@ -1,0 +1,95 @@
+/**
+ * DEV-ONLY drivers for the free-walk station area (p50) in the QA spawn runner (docs/qa/dev-spawn.md). They only
+ * turn the camera (as the mouse does: StationArea's view yaw) and walk forward (RailWorld.walkPlatform, as W),
+ * and tap with the reader button's function (AreaWalker.tap); collision, gate lines and the wallet apply
+ * unchanged, and a gate that refuses the tap stops the walk there. Paths follow the area plan's own runs.
+ */
+import {AREA,type AreaPlan,type Run} from '../station-access/area/plan.ts'
+import type {StationArea} from '../station-access/area/control.ts'
+
+export interface AreaMover{readonly area:StationArea|undefined;walk(forward:number):void}
+type P={x:number;z:number}
+const STEP=.12,BATCH=10
+/** Camera yaw looking from `a` toward `b` (forward is (−sin, −cos)). */
+export const yawToward=(a:P,b:P)=>Math.atan2(-(b.x-a.x),-(b.z-a.z))
+/** Shortest way over the plan's runs between two nodes, in one fare zone (gate runs included both ways; doorway
+ * pairs as jumps). Waypoints in walking order; a `jump` waypoint is a doorway to walk into. */
+export function areaPath(plan:AreaPlan,from:string,to:string,zones:readonly ('paid'|'unpaid')[]):{x:number;z:number;node:string;jump?:boolean}[]|undefined{
+  const adj=new Map<string,{to:string;d:number;jump?:boolean}[]>()
+  const link=(a:string,b:string,d:number,jump?:boolean)=>{const l=adj.get(a)??[];l.push({to:b,d,jump});adj.set(a,l)}
+  const ok=(r:Run)=>zones.includes(r.zone)&&r.kind!=='platform'
+  for(const r of plan.runs)if(ok(r)){const d=Math.hypot(r.b.x-r.a.x,r.b.z-r.a.z,r.b.y-r.a.y);link(r.from,r.to,d);link(r.to,r.from,d)}
+  for(const p of plan.portals)if(p.to>=0&&zones.includes(p.zone)){
+    const a=plan.runs.find(r=>r.role&&'portal' in r.role&&r.role.portal===p.id),b=plan.runs.find(r=>r.role&&'portal' in r.role&&r.role.portal===p.to)
+    if(a&&b)link(a.to,b.to,1,true)
+  }
+  const dist=new Map([[from,0]]),prev=new Map<string,{n:string;jump?:boolean}>(),done=new Set<string>()
+  for(;;){
+    let v:string|undefined,bd=Infinity;for(const [n,d] of dist)if(!done.has(n)&&d<bd){bd=d;v=n}
+    if(!v)return;if(v===to)break;done.add(v)
+    for(const e of adj.get(v)??[]){const d=bd+e.d;if(d<(dist.get(e.to)??Infinity)){dist.set(e.to,d);prev.set(e.to,{n:v,jump:e.jump})}}
+  }
+  const out:{x:number;z:number;node:string;jump?:boolean}[]=[]
+  for(let n:string|undefined=to;n;){const p=plan.nodes[n],pr=prev.get(n);out.unshift({x:p.x,z:p.z,node:n,jump:pr?.jump});n=pr?.n}
+  return out
+}
+/** Where the last walk stopped making headway (for the runner's STOPPED message). */
+export const stuck={at:'',toward:''}
+/** Walk to (x, z): face it, step forward; false when the walker stops making headway. */
+export function* walkTo(m:AreaMover,x:number,z:number,tol=.12):Generator<void,boolean>{
+  let still=0
+  for(let i=0;i<4000;i++){
+    const a=m.area;if(!a||a.onStreet){stuck.at=a?'on the street':'out of the area';return false}
+    const w=a.walker,d=Math.hypot(x-w.x,z-w.z)
+    if(d<tol)return true
+    a.view.yaw=yawToward(w,{x,z});a.view.pitch=0
+    const was=[w.x,w.z];m.walk(Math.min(STEP,d))
+    const now=m.area?.walker;if(!now)return false
+    if(now!==w)return true // went through a doorway (a new walker at its other end)
+    if(Math.hypot(now.x-was[0],now.z-was[1])<.01){if(++still>40){stuck.at=now.x.toFixed(1)+','+now.z.toFixed(1)+','+now.y.toFixed(1);stuck.toward=x.toFixed(1)+','+z.toFixed(1);return false}}else still=0
+    if(i%BATCH===BATCH-1)yield
+  }
+  return false
+}
+/** Follow a path of waypoints (areaPath), walking into each doorway on it; stop `short` metres before its end. */
+export function* follow(m:AreaMover,path:readonly {x:number;z:number;jump?:boolean}[],short=0):Generator<void,boolean>{
+  let rest=0;for(let i=1;i<path.length;i++)rest+=Math.hypot(path[i].x-path[i-1].x,path[i].z-path[i-1].z)
+  for(let i=1;i<path.length;i++){
+    const p=path[i-1],q=path[i]
+    if(q.jump){
+      // Through the doorway at p (walking into it arrives at its other end, q): unless that already happened.
+      const near=()=>{const w=m.area?.walker;return !!w&&Math.hypot(w.x-q.x,w.z-q.z)<3}
+      const door=m.area?.plan.portals.find(d=>Math.hypot(d.x-p.x,d.z-p.z)<.01)
+      for(let k=0;k<200&&!near();k++){const a=m.area;if(!a||!door)return false;a.view.yaw=Math.atan2(-door.ux,-door.uz);m.walk(STEP);if(k%BATCH===BATCH-1)yield}
+      if(!near()){const w=m.area?.walker;stuck.at='doorway '+door?.id+' '+p.x.toFixed(1)+','+p.z.toFixed(1)+' walker '+w?.x.toFixed(1)+','+w?.z.toFixed(1)+','+w?.y.toFixed(1)+' '+w?.paid+' ev '+JSON.stringify(w?.event?.kind);stuck.toward='its other end '+q.x.toFixed(1)+','+q.z.toFixed(1)+' to '+door?.to;return false}
+      continue
+    }
+    const l=Math.hypot(q.x-p.x,q.z-p.z)
+    if(short>0&&rest-l<short){const f=Math.max(0,(rest-short)/l);return yield* walkTo(m,p.x+(q.x-p.x)*f,p.z+(q.z-p.z)*f)}
+    rest-=l
+    // A bend's node can stand in a corner the body cannot reach exactly (a shaft wall, a fence): close enough
+    // to it, go on to the next waypoint.
+    const okq=yield* walkTo(m,q.x,q.z,.15)
+    if(!okq){const w=m.area?.walker;if(!w||i===path.length-1||Math.hypot(w.x-q.x,w.z-q.z)>2.5)return false}
+  }
+  return true
+}
+/** From the platform stair's top landing to the line's gate, through a lane (a tap where the line stops the walker),
+ * and on to the unpaid concourse node U. */
+export function* areaTapOut(m:AreaMover,line:string,face:string):Generator<void,boolean>{
+  const a=m.area;if(!a)return false
+  const plan=a.plan,g=plan.gates.find(q=>q.line===line);if(!g)return false
+  const path=areaPath(plan,'L:S:'+face,'K:'+line,['paid'])??areaPath(plan,'S:'+face,'K:'+line,['paid'])
+  if(!path||!(yield* follow(m,path)))return false
+  const lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
+  if(!(yield* walkTo(m,g.x-g.ux*2.3+px*lane,g.z-g.uz*2.3+pz*lane)))return false
+  for(let attempt=0;attempt<3&&m.area?.walker.paid;attempt++){
+    const w=m.area!.walker
+    yield* walkTo(m,g.x+g.ux*2.3+px*lane,g.z+g.uz*2.3+pz*lane)
+    if(!w.paid)break
+    if(!w.tap())return false
+  }
+  if(m.area?.walker.paid)return false
+  const U=plan.nodes['U:'+line]
+  return yield* walkTo(m,U.x,U.z,.2)
+}

@@ -57,7 +57,7 @@ import {Rivers} from './rivers.ts'
 import {Trackside} from './trackside.ts'
 
 import {stationStairSpec,platformGap} from '../station-access/geometry.ts'
-import {doorAt,openAt,passageStart,Walker} from '../station-access/walker.ts'
+import {doorAt,flight,openAt,passageStart,Walker} from '../station-access/walker.ts'
 import {portalAt,streetPortals,type StreetData,type StreetEnd} from '../surface-transfer/corridor.ts'
 import {StreetScene} from '../surface-transfer/streetscape.ts'
 import {AccessScene} from '../station-access/scene.ts'
@@ -67,6 +67,10 @@ import {baseCode} from '../through.ts'
 import {ComplexControl} from '../station-access/complex-control.ts'
 import type {ComplexTarget} from '../station-access/complex-trip.ts'
 import {groundOf} from '../station-access/exit-street.ts'
+import {StationArea,type AreaExit,type AreaStart,type Name3} from '../station-access/area/control.ts'
+import {displayLine} from '../identity.ts'
+import {passageName} from '../wayfinding/hud.ts'
+import {handBuilt} from '../station-access/complex-plan.ts'
 
 const worldUp=new T.Vector3(0,1,0)
 const len=60
@@ -147,8 +151,9 @@ export class RailWorld extends ServiceStage {
   ticketBank?:TicketBank
   private atFareGate(code=this.course.line.code,name=this.footStation?.stop.name){const line=this.net[code],st=name&&line?.stops.find(s=>s.name===name);return line&&st?fareStop(line,st):undefined}
   fareMedium='auto'
-  private get insideFareGate(){return this.toranomon?.walk.paid??this.kamata?.walk.paid??this.kanda?.walk.paid??this.walker?.paid}
+  private get insideFareGate(){if(this.inArea)return this.area!.walker.paid;return this.toranomon?.walk.paid??this.kamata?.walk.paid??this.kanda?.walk.paid??this.walker?.paid}
   private readerLocation(){
+    if(this.inArea){const g=this.area!.onStreet?undefined:this.area!.walker.atReader;if(!g)return;return this.atFareGate(this.area!.complex.plan.faces.find(f=>f.line===g.line)?.code??this.course.line.code)}
     if(this.toranomon){const e=this.toranomon.walk.readerEnd;if(!e)return;const stop=toraEndpoints[e];return this.atFareGate(stop.line,stop.name)}
     if(this.kamata){const f=this.kamata.walk.readerFace;return f?this.atFareGate(f,kamataServices[f].station):undefined}
     if(this.azabudai||this.commerce)return
@@ -317,17 +322,91 @@ export class RailWorld extends ServiceStage {
     return this.complexes.begin(target,w,{...ComplexControl.signs(this.net,c),onCross:(entering,line)=>this.crossGate(entering,c.plan.faces.find(f=>f.line===line)?.code??this.course.line.code),
       ground:groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0),light:this.day})
   }
+  /** Free-walk station area of the generic complex (p50): everything past the platform stair top. */
+  area?:StationArea
+  /** A platform of another line, reached down its stair in the area: Game restarts that line's course there. */
+  pendingTransfer?:{face:string}
+  /** The place the area last named (Game shows it briefly on entering). */
+  areaPlace?:Name3
+  /** May the platform stair top hand over to the free-walk area here? A generic complex that is ready, at a stop
+   * where nothing else of the platform scene's upper level is needed (commerce sites, Azabudai, Toranomon,
+   * Kuramae's mapped street walk and lifts); Shibuya and Kanda keep their own walks. */
+  get areaReady(){
+    const st=this.footStation,c=this.complexes.complex
+    if(!st||!c||!this.complexes.face||handBuilt.has(st.stop.name)||c.plan.station!==st.stop.name)return false
+    if(this.streetPortal||this.toraEnd||this.azabudaiEnd||entrance(st.stop.code)||(st.stop.code==='E11'&&st.stop.name==='蔵前'))return false
+    return this.onPlatform&&!this.shibuya&&!this.kanda&&!this.kamata&&!this.toranomon&&!this.azabudai&&!this.commerce&&!this.complexTrip&&!this.surface&&!this.facilities.active
+  }
+  /** The area for this station, built once per stop (the same scene for every visit while the train stays). */
+  private areaFor(start:AreaStart){
+    const c=this.complexes.complex!,st=this.footStation!
+    if(this.area&&this.area.complex===c){this.area.enter(start);return this.area}
+    this.area?.dispose()
+    const name=(code:string):Name3=>{const l=displayLine(code);return {ja:l.name,en:l.en??l.name,zh:l.name}}
+    const hub=this.walker?.publicTrail[0]
+    const g=groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0)
+    this.area=new StationArea(c,{
+      signs:{...ComplexControl.areaSigns(this.net,c),code:e=>c.plan.faces.find(f=>f.line===c.exitLine.get(e.key))?.code??'G'},
+      light:this.day,ground:g,
+      cross:(enter,line)=>this.crossGate(enter,c.plan.faces.find(f=>f.line===line)?.code??this.course.line.code),
+      street:e=>this.complexes.streetModel(e,c,q=>{const t=this.area?.plan.exitTops[q.key];return t?[t.ux,t.uz]:c.inward.get(q.key)??[1,0]}),
+      station:{ja:st.stop.name,en:st.stop.en||st.stop.name,zh:st.stop.name},
+      line:l=>name(c.plan.faces.find(f=>f.line===l)?.code??l),
+    },start,{passage:hub?this.complexes.originFace?.line:undefined})
+    if(hub)this.areaPassage=passageName(hub)
+    return this.area
+  }
+  /** Name of the public passage the area's doorway leads to (platform scene's schematic passage). */
+  areaPassage?:string
+  /** Up the platform stair: hand the walker over to the area at this face's stair top, same view direction. */
+  enterArea(start:AreaStart,turn=0){
+    try{
+      const a=this.areaFor(start)
+      a.view.yaw+=turn;this.areaPlace=a.place;this.areaOpen=true
+      this.preview=undefined
+      return true
+    }catch{this.area?.dispose();this.area=undefined;return false}
+  }
+  /** Down a platform stair in the area, or through the passage doorway: back to the platform scene. */
+  private leaveArea(exit:AreaExit){
+    const a=this.area,w=this.walker,st=this.footStation;if(!a||!w||!st)return
+    if(exit.kind==='passage'){
+      // Into the platform scene's public passage branch, outside the gates (passages.ts).
+      w.upper=true;w.paid=false;w.d=w.top+8.2;w.x=w.stair.x+1.4;this.rot={x:-Math.PI/2*Math.sign(st.side||1),y:0}
+      this.closeArea();this.accessScene?.update(w);return
+    }
+    if(exit.face!==this.complexes.face){this.pendingTransfer={face:exit.face};return}
+    const t=a.plan.stairTops[exit.face],down=t?Math.atan2(-t.ux,-t.uz):0
+    w.upper=true;w.paid=true;w.permit=0;w.d=w.top-.6;w.x=w.stair.x
+    this.rot={x:Math.PI+(a.view.yaw-down),y:a.view.pitch}
+    this.closeArea();this.accessScene?.update(w)
+  }
+  /** Leave the area scene (it stays built for the next visit while the player is at this stop). */
+  private closeArea(){this.areaOpen=false}
+  areaOpen=false
+  get inArea(){return this.areaOpen&&!!this.area}
+  /** QA and fast travel: what the area's walker is doing. */
+  areaWalk(forward:number,across:number){
+    const a=this.area;if(!this.inArea||!a)return
+    const out=a.move(forward,across)
+    const placed=a.tick();if(placed)this.areaPlace=placed
+    if(out)this.leaveArea(out)
+  }
   /** Back where the trip started (concourse or platform): same train, same walker. */
   endComplex(){this.complexes.end();if(this.walker)this.accessScene?.update(this.walker)}
   /** Arrive on another line's platform after a generic transfer walk. */
-  enterComplex(face:string){
+  enterComplex(face:string,stair=false){
     const st=this.sim.current
     if(this.complexes.faceIdAt(this.course,st)!==face)return false
     this.switchTo('platform');this.footStation=st;this.absent=true;this.floorTime=this.clockNow;this.schedulePoll=-1
     const near=st.side*(st.edge+.21),far=st.side<0?-st.edge-clamp(st.width||5.3,4.1,7.7)+.21:platformGap(this.course,st)-st.edge-.21
-    this.makeFootWalker(st,this.complexes.landing(this.course,st),near+(far-near)*.55,near,far)
+    const w=this.makeFootWalker(st,this.complexes.landing(this.course,st),near+(far-near)*.55,near,far)
+    // Down this platform's stair from the station area (p50): just below its top, facing down, inside the gates.
+    if(stair){w.upper=true;w.paid=true;w.d=w.top-.6;w.x=w.stair.x;this.rot={x:Math.PI,y:0};this.accessScene?.update(w)}
     return true
   }
+  /** Once a frame while in the station area: name the place on entering it, load nearing exit streets. */
+  tickArea(){if(!this.inArea)return;const p=this.area!.tick();if(p)this.areaPlace=p}
   surface?:StreetScene
   streetState:'idle'|'loading'|'ready'|'unavailable'='idle'
   private streetData?:StreetData
@@ -564,6 +643,7 @@ export class RailWorld extends ServiceStage {
     if(this.kamata){this.kamata.look+=dx*.00435;this.kamata.pitch=clamp(this.kamata.pitch+dy*.0038,-1.18,1.18);return}
     if(this.shibuya){const v=this.shibuya.current;v.look+=dx*.00435;v.pitch=clamp(v.pitch+dy*.0038,-1.18,1.18);return}
     if(this.complexTrip){const v=this.complexTrip.current;v.look+=dx*.00435;v.pitch=clamp(v.pitch+dy*.0038,-1.18,1.18);return}
+    if(this.inArea){this.area!.look(dx,dy);return}
     if(this.kanda){this.kanda.look+=dx*.00435;this.kanda.pitch=clamp(this.kanda.pitch+dy*.0038,-1.18,1.18);return}
     if(this.surface){this.surface.look+=dx*.00435;this.surface.pitch=clamp(this.surface.pitch+dy*.0038,-1.18,1.18);return}
     // All first-person views turn fully; exterior collision-aware orbit has its own limits.
@@ -607,6 +687,7 @@ export class RailWorld extends ServiceStage {
     // A commerce public-passage branch and the Toranomon passage both take the stair's side branch.
     const w=this.walker=new Walker(d,x,{minD:st.d-st.half+.4,maxD:st.d+st.half-.4,minX:Math.min(near,far),maxX:Math.max(near,far)},stationStairSpec(c,st),this.toraEnd||entrance(st.stop.code)?undefined:passageStart(st.stop.name,baseCode(c.line.code)))
     this.accessScene?.dispose();this.accessScene=new AccessScene(c,this.kit,this.scene,w,st.stop,this.day,st);this.accessScene.update(w)
+    this.area?.dispose();this.area=undefined;this.areaOpen=false
     w.onCross=enter=>this.crossGate(enter);this.ticketBank?.dispose();this.ticketBank=new TicketBank(this.scene,c,st,w)
     void this.prepareStreet();void this.complexes.prepare(this.net,c,st);return w
   }
@@ -630,6 +711,7 @@ export class RailWorld extends ServiceStage {
     if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=across*.48;return false}
     if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=across*.48;return false}
     if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=across*.48;return false}
+    if(this.inArea){this.areaWalk(forward,across);return false}
     if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
     if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
     const w=this.walker,st=this.footStation
@@ -642,7 +724,12 @@ export class RailWorld extends ServiceStage {
     const nextX=w.x+lat
     if(this.azabudaiEntrance&&lat>0&&nextX>=w.stair.x+.96&&this.beginAzabudai())return false
     if(this.commerceEntrance&&lat>0&&nextX>=w.stair.x+.96&&this.beginCommerce())return false
+    const wasU=w.upper?w.u:-Infinity
     w.move(along,lat);this.accessScene?.update(w)
+    // At the top of the platform stair the station area takes over (the free-walk concourse, p50).
+    if(w.upper&&w.paid&&!w.inPassage&&w.u>=0&&wasU<0&&this.areaReady&&this.complexes.face&&this.enterArea({face:this.complexes.face},this.rot.x))return false
+    // Back from the public passage into the unpaid concourse: the area again, at its passage doorway.
+    if(w.upper&&!w.paid&&!w.inPassage&&this.area&&this.areaReady){const d=this.area.plan.portals.find(p=>p.to<0);if(d&&w.u>flight.gate+1&&this.enterArea({portal:d.id}))return false}
     if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)return this.getOn()
     return false
   }
@@ -660,6 +747,7 @@ export class RailWorld extends ServiceStage {
     if(doorAt(z,t.doorPositions(i),this.course.line.train.doorWidth)===undefined)return false
     const yaw=this.rot.x,pitch=this.rot.y+.089,fov=this.fov+viewSettings.platform-viewSettings.passenger
     this.ticketBank?.dispose();this.ticketBank=undefined;this.footStation=undefined;this.walker=undefined;this.accessScene?.dispose();this.accessScene=undefined
+    this.area?.dispose();this.area=undefined;this.areaOpen=false
     this.enterCar(i);this.switchTo('passenger');this.offset=z-t.passenger.z;this.seat=st.side*(t.width/2-.14)-t.passenger.x
     this.rot={x:yaw,y:pitch};this.fov=fov
     this.doorwayView.capture(this.camera,this.poseTime)
@@ -1066,6 +1154,7 @@ export class RailWorld extends ServiceStage {
     if(this.kamata&&this.onPlatform){this.kamata.render(this.renderer,this.camera.aspect);return}
     if(this.shibuya&&this.onPlatform){this.shibuya.current.render(this.renderer,this.camera.aspect);return}
     if(this.complexTrip&&this.onPlatform){this.complexTrip.current.render(this.renderer,this.camera.aspect);return}
+    if(this.inArea&&this.onPlatform){this.area!.render(this.renderer,this.camera.aspect);return}
     if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
     if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
     if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
@@ -1083,7 +1172,7 @@ export class RailWorld extends ServiceStage {
   dispose(){
     this.ticketBank?.dispose();this.ticketBank=undefined
     if(this.closed)return
-    this.commerce?.dispose();this.kamata?.dispose();this.toranomon?.dispose();this.azabudai?.dispose();this.kanda?.dispose();this.shibuya?.dispose();this.complexes.dispose();this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
+    this.commerce?.dispose();this.kamata?.dispose();this.toranomon?.dispose();this.azabudai?.dispose();this.kanda?.dispose();this.shibuya?.dispose();this.complexes.dispose();this.area?.dispose();this.area=undefined;this.closed=true;this.facilities.reset();this.signal.abort();this.surface?.dispose();this.accessScene?.dispose()
     for(const b of this.track.values())b.dispose()
     this.trackside.dispose()
     for(const b of this.stations.values())b.dispose()

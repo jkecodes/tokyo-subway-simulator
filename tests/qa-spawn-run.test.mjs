@@ -48,6 +48,9 @@ const {FareWallet,destination,icFare}=await import('../src/station-access/fares.
 const {FareLedger}=await import('../src/fares/ledger.ts')
 const {fareStop}=await import('../src/fares/adapter.ts')
 const {tracksidePlan}=await import('../src/scene/trackside.ts')
+const {StationArea}=await import('../src/station-access/area/control.ts')
+const {AREA}=await import('../src/station-access/area/plan.ts')
+const {handBuilt}=await import('../src/station-access/complex-plan.ts')
 const net=L.network
 const sign={ja:'',en:'',accent:'#888888'}
 
@@ -67,8 +70,31 @@ class World{
     else{this.riding=true;this.ledger.scenarioRide()}
   }
   get onPlatform(){return this.mode==='platform'}
+  // RailWorld's free-walk station area (p50): handed over at the platform stair top.
+  area;areaOpen=false;pendingTransfer
+  get inArea(){return this.areaOpen&&!!this.area}
+  get areaReady(){
+    const st=this.footStation,c=this.complexes.complex
+    if(!st||!c||!this.complexes.face||handBuilt.has(st.stop.name)||c.plan.station!==st.stop.name)return false
+    if(endAt(st.stop.code,this.course.line.code)||publicEnd(st.stop.code)||entrance(st.stop.code)||(st.stop.code==='E11'&&st.stop.name==='蔵前'))return false
+    return this.onPlatform&&!this.shibuya&&!this.kanda&&!this.commerce&&!this.complexTrip&&!this.surface
+  }
+  enterArea(start){
+    const c=this.complexes.complex,st=this.footStation
+    if(this.area&&this.area.complex===c)this.area.enter(start)
+    else this.area=new StationArea(c,{signs:{...ComplexControl.areaSigns(net,c),code:()=>'G'},light:'day',ground:groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0),
+      cross:(enter,line)=>this.crossGate(enter,c.plan.faces.find(f=>f.line===line)?.code??this.course.line.code),
+      street:e=>this.complexes.streetModel(e,c,q=>{const t=this.area?.plan.exitTops[q.key];return t?[t.ux,t.uz]:c.inward.get(q.key)??[1,0]}),
+      station:{ja:st.stop.name,en:st.stop.name,zh:st.stop.name},line:l=>({ja:l,en:l,zh:l})},start,{passage:this.walker?.publicTrail[0]?this.complexes.originFace?.line:undefined})
+    this.areaOpen=true;return true
+  }
+  areaWalk(forward,across){
+    const out=this.area.move(forward,across);this.area.tick()
+    if(out?.kind==='platform'){if(out.face!==this.complexes.face){this.pendingTransfer=out;return}const w=this.walker;w.upper=true;w.paid=true;w.permit=0;w.d=w.top-.6;w.x=w.stair.x;this.areaOpen=false}
+    if(out?.kind==='passage')this.areaOpen=false
+  }
   get complexTrip(){return this.complexes.trip}
-  frame(){this.clockNow+=.25;this.tickPublicLift();this.shibuya?.tick(.25);this.complexTrip?.tick(.25)}
+  frame(){this.clockNow+=.25;this.tickPublicLift();this.shibuya?.tick(.25);this.complexTrip?.tick(.25);if(this.inArea)this.area.tick()}
   // RailWorld.crossGate: the p8 practice wallet for its own two-stop sector, else the fare ledger.
   crossGate(enter,code=this.course.line.code,name=this.footStation?.stop.name){
     const line=net[code],stop=name&&line?.stops.find(s=>s.name===name);if(!line||!stop)return false
@@ -149,16 +175,20 @@ class World{
     if(this.commerce){if(this.ridingPublicLift)return false;this.commerce.walk.clock=this.clockNow;this.commerce.walk.move(forward,across);return false}
     if(this.shibuya){this.shibuya.move(forward);return false}
     if(this.complexTrip){this.complexTrip.move(forward);return false}
+    if(this.inArea){this.areaWalk(forward,across);return false}
     assert.fail('platform moves go through walkPlatformAxis here')
   }
   walkPlatformAxis(along,lat){
-    if(this.commerce||this.shibuya||this.complexTrip)return this.walkPlatform(along,lat)
+    if(this.commerce||this.shibuya||this.complexTrip||this.inArea)return this.walkPlatform(along,lat)
     const w=this.walker,st=this.footStation
     if(!this.onPlatform||!w||!st)return false
     const nextX=w.x+lat
     assert.ok(!publicEnd(st.stop.code),'no Azabudai entrance on a spawn platform')
     if(this.commerceEntrance&&lat>0&&nextX>=w.stair.x+.96&&this.beginCommerce())return false
+    const wasU=w.upper?w.u:-Infinity
     w.move(along,lat)
+    // RailWorld.walkPlatform: at the top of the platform stair the station area takes over.
+    if(w.upper&&w.paid&&!w.inPassage&&w.u>=0&&wasU<0&&this.areaReady&&this.enterArea({face:this.complexes.face}))return false
     // RailWorld.getOn: a step toward the open doors from the boarding line would board the train.
     if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)this.boarded=true
     return false
@@ -201,7 +231,61 @@ for(const spawn of qaSpawns){
       case 'stair-landing':
         assert.ok(w.upper&&w.paid&&Math.abs(w.u-last.u)<.1&&w.permit===0&&world.crossings.length===0,spawn.id)
         assert.equal(world.rot,Math.PI);break
+      case 'area-enter':{
+        // The free-walk station area (p50): handed over at the stair top; the camera faces what the spawn names.
+        assert.ok(world.inArea,'in the station area');const a=world.area,aw=a.walker,line=world.complexes.originFace.line
+        const yaw=a.view.yaw,fwd={x:-Math.sin(yaw),z:-Math.cos(yaw)}
+        if(last.toward==='concourse'){
+          assert.ok(aw.paid&&world.crossings.length===0,'inside the gates, no gate crossed');assert.equal(aw.permit,0)
+          const t=a.plan.stairTops[world.complexes.face];assert.ok(Math.hypot(aw.x-t.x,aw.z-t.z)<1,'on the stair-top landing')
+          const K=a.plan.nodes['K:'+line],l=Math.hypot(K.x-aw.x,K.z-aw.z);assert.ok((fwd.x*(K.x-aw.x)+fwd.z*(K.z-aw.z))/l>.99,'facing the paid concourse')
+        }else{
+          assert.ok(!aw.paid,'outside the gates');assert.deepEqual(world.crossings,[false],'tapped out once')
+          const U=a.plan.nodes['U:'+line],K=a.plan.nodes['K:'+line];assert.ok(Math.hypot(aw.x-U.x,aw.z-U.z)<.3,'at the unpaid concourse node')
+          const l=Math.hypot(U.x-K.x,U.z-K.z);assert.ok((fwd.x*(U.x-K.x)+fwd.z*(U.z-K.z))/l>.99,'facing away from the gate')
+        }
+        break
+      }
       case 'exit-walk':{
+        if(world.inArea){
+          // The free-walk station area (p50): the walker went out through its gate once and along the area's corridors.
+          const a=world.area,c=a.complex,e=c.plan.exits.find(x=>x.label===last.label),aw=a.walker,t=a.plan.exitTops[e.key]
+          assert.ok(e,'exit '+last.label);assert.deepEqual(world.crossings,[false],'tapped out once at the platform gate')
+          if(last.until==='street'){
+            assert.ok(a.onStreet,'out on the street');assert.equal(a.street.exit,e.key)
+            if(last.face==='shops'){
+              const {scenePoints}=await import('../src/dev/qa-runner.ts')
+              const st=a.street.view,eye=st.eye(),signs=scenePoints(st.scene,n=>n.startsWith('shop-sign:'))
+              assert.ok(signs.length>0,'shopfronts drawn at this exit')
+              const p=signs.sort((a,b)=>Math.hypot(a.x-eye.x,a.z-eye.z)-Math.hypot(b.x-eye.x,b.z-eye.z))[0]
+              assert.ok(Math.hypot(p.x-eye.x,p.z-eye.z)<40,'a shop sign within 40 m');assert.ok(faces(st,eye,1.2,p),'facing it')
+              assert.ok(st.walk.distance<st.walk.length,'still on the street walk, short of the far exit')
+            }
+            break
+          }
+          assert.equal(aw.paid,false)
+          if(last.until==='top'){
+            assert.ok(Math.hypot(aw.x-t.x,aw.z-t.z)<AREA.stairHalf+.3&&Math.abs(aw.y-t.y)<1,'just below the exit top')
+            // Walking on goes out once the street model is in.
+            const t0=performance.now();for(;!a.onStreet&&performance.now()-t0<60000;){world.walkPlatform(.05,0);await new Promise(r=>setTimeout(r,20))}
+            assert.ok(a.onStreet,spawn.id+': out onto the street from the top')
+          }
+          if(last.until==='stair-foot'){
+            const F=a.plan.nodes['F:'+e.key],E=a.plan.nodes['E:'+e.key],d=Math.hypot(aw.x-F.x,aw.z-F.z)
+            assert.ok(d>.9&&d<1.6,`${d.toFixed(2)} m from the stair foot`)
+            const yaw=a.view.yaw,fwd={x:-Math.sin(yaw),z:-Math.cos(yaw)},l=Math.hypot(E.x-F.x,E.z-F.z)
+            assert.ok((fwd.x*(E.x-F.x)+fwd.z*(E.z-F.z))/l>.99,'facing up the stair');assert.ok(E.y>F.y+1,'the exit stair rises from here')
+          }
+          if(last.until==='prop'){
+            const {scenePoints}=await import('../src/dev/qa-runner.ts')
+            const ps=scenePoints(a.view.scene,n=>n==='prop:'+last.prop),eye={x:aw.x,z:aw.z}
+            const p=ps.sort((a,b)=>Math.hypot(a.x-eye.x,a.z-eye.z)-Math.hypot(b.x-eye.x,b.z-eye.z))[0]
+            assert.ok(p,'the prop is drawn');assert.ok(Math.hypot(p.x-eye.x,p.z-eye.z)<4.5,'standing in front of it')
+            const yaw=a.view.yaw;assert.ok(angle(yaw,Math.atan2(-(p.x-eye.x),-(p.z-eye.z)))<.05,'facing the '+last.prop)
+          }
+          if(last.until==='corridor')assert.ok(aw.travel>5,'part-way along the corridor')
+          break
+        }
         const trip=world.complexTrip,e=trip.exit
         assert.equal(e.label,last.label);assert.equal(world.crossings.filter(x=>!x).length,1,'tapped out once at the platform gate')
         const walk=trip.inside.walk
@@ -268,8 +352,8 @@ for(const spawn of qaSpawns){
       }
       case 'reader':{
         const st=world.footStation
-        assert.ok(w.upper&&!w.paid&&w.atReader&&w.permit===0,'at the reader, outside the gate, not tapped')
-        assert.equal(world.rot,Math.PI)
+        if(world.inArea){const aw=world.area.walker;assert.ok(!aw.paid&&aw.atReader&&aw.permit===0,'at the reader, outside the gate, not tapped')}
+        else{assert.ok(w.upper&&!w.paid&&w.atReader&&w.permit===0,'at the reader, outside the gate, not tapped');assert.equal(world.rot,Math.PI)}
         // The practice machine (panel.ts `fare-machine`) is offered here: destination of this stop and direction.
         assert.equal(destination(st.stop.code,world.course.dir),'G08')
         assert.equal(world.ledger.ic,1000,'fare ledger IC as the game starts it')
@@ -289,9 +373,9 @@ test('ginza-fare-g09-g08 then plays the IC fare: top-up ¥1,000, tap in, ride to
   // After the spawn, what the player does (each call is what a button or key does), to prove the
   // check QA makes is reachable from this spawn point without any written wallet state.
   const {world}=await run(qaSpawns.find(s=>s.id==='ginza-fare-g09-g08'))
-  const w=world.walker
+  const area=world.inArea,w=area?world.area.walker:world.walker,g=area?world.area.plan.gates.find(q=>q.line===world.complexes.originFace.line):undefined
   assert.ok(world.fares.topUp(),'ticket machine top-up');assert.equal(world.fares.ic,1000);assert.equal(world.fares.cash,1000)
-  assert.ok(w.tap());for(let i=0;i<40&&!w.paid;i++)w.move(-.12,0)
+  assert.ok(w.tap());for(let i=0;i<40&&!w.paid;i++)area?w.move(-g.ux*.12,-g.uz*.12):w.move(-.12,0)
   assert.equal(w.paid,true,'tapped in');assert.deepEqual(world.fares.riding,{from:'G09',to:'G08',paper:false})
   // Off at 新橋 G08 (same direction), through its gate.
   const g08=world.course.stations.find(s=>s.stop.code==='G08');world.footStation=g08

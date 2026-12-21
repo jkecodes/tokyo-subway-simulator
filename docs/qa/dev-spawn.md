@@ -99,10 +99,37 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `otemachi-d3-top` | 大手町 出口D3 階段上（三田線） | ride I I09 dir +1 → alight → tap-out → exit-walk D3 (top) | Otemachi I: out through the gate (tap), up the exit D3 stair to its top; press F for the street. | <http://127.0.0.1:5287/?qa-spawn=otemachi-d3-top> |
 | `ginza-gate-props` | 銀座 改札外 AED（A9 方面通路の始め） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-aed) | Ginza G: through the gate (tap) onto the A9 exit corridor, stopped 2.5 m short of the AED cabinet just past the gate, facing it. No departure-display frame here: it hangs only before a gate line on a guided walk, and no Ginza walk has one. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-props> |
 | `speed-board` | 秋葉原 山手線ホーム端（速度制限標識） | ride J J03 dir +1 → alight → platform-end (front, 0.8 m in) | Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave. | <http://127.0.0.1:5287/?qa-spawn=speed-board> |
+| `ginza-free-paid` | 銀座 改札内（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter concourse | p50 free-walk station area: up the platform stair into the area, on the stair-top landing inside the gates, facing the paid concourse (transfer doorways to 丸ノ内線 / 日比谷線, the gate beyond). Walk anywhere with WASD. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-paid> |
+| `ginza-free-concourse` | 銀座 改札外（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter exits | Up into the area, through the 銀座線 gate (tap), on its unpaid concourse facing the exit corridors and their boards. Every exit can be walked to; up an exit stair goes out onto its street. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-concourse> |
+| `otemachi-free-concourse` | 大手町 改札外（自由歩行の駅構内・三田線） | ride I I09 dir +1 → alight → area-enter exits | Up into the area, through the 三田線 gate (tap), on its unpaid concourse; the other lines' gates are along the unpaid corridors. | <http://127.0.0.1:5287/?qa-spawn=otemachi-free-concourse> |
 | `ginza-fare-g09-g08` | 銀座 新橋方面 改札外（IC 運賃確認用） | ride G G09 dir -1 → alight → tap-out → reader | Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822. | <http://127.0.0.1:5287/?qa-spawn=ginza-fare-g09-g08> |
 | `shinagawa-takanawa-street` | 品川 高輪口 1F（国道15号 歩道・駅前） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-takanawa-stair-west-top:out → link shinagawa-takanawa-stair-west-foot:out → stand | Takanawa Exit street level: from the 2F passage down the Route 15 side stairs to the forecourt, facing the station (2F hall overhead, stairs and lift to the right). | <http://127.0.0.1:5287/?qa-spawn=shinagawa-takanawa-street> |
 | `shinagawa-konan-deck` | 品川 港南口 2F デッキ | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand | On the open Konan Exit deck past the East Building, facing north along the deck spine toward the NTT DATA Shinagawa Building annex (main stair down on the right). | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-deck> |
 | `shinagawa-konan-street` | 品川 港南口 1F（駅前広場・バスのりば） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-konan-stair-top:out → link shinagawa-konan-stair-foot:out → stand | Konan Exit street level: down the main stair from the 2F deck to the bus island, facing back west to the station, the deck and the stair. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-street> |
+
+## Free-walk station area (p50)
+
+At every generic complex (every station but 渋谷, 神田, the commerce entrances, 蔵前 E11, 虎ノ門ヒルズ and
+麻布台 ends, and the hand-built stations) walking up a platform stair no longer opens a guided walk: at the
+stair top the walker is handed to the station's free-walk area (`src/station-access/area/`), the whole
+complex as one walkable floor drawn as one scene. The spawns that start from a platform therefore run
+through it:
+
+- `area-enter` (new step): `RailWorld.walkPlatform` up the stair until the area takes over (u ≥ 0), as W
+  does. `toward:'concourse'` stops on the stair-top landing inside the gates; `toward:'exits'` walks the
+  area path to the line's gate, taps at the reader (`AreaWalker.tap`, then the world's `crossGate` with the
+  wallet, exactly as the HUD's tap button) and stops on the unpaid concourse.
+- `tap-out`, `exit-walk` and `reader` at a generic complex walk the area with the same moves: the gate is
+  tapped once, the exit corridor / stair foot / top / prop / street are reached by walking the area path
+  (`src/dev/qa-area.ts`, Dijkstra over the area runs and doorways, then straight moves; nothing is placed),
+  and the street is the exit's street walk once its model has loaded (as walking up the stair does).
+  `ginza-a9-corridor` stops 45 % along the A9 corridor of the area.
+- Fast travel (the station menu while in the area) only moves within the walker's fare zone: exits from
+  outside the gates, platform stair tops of the walker's line (or a line joined to it inside the gates) from
+  inside. It never crosses a gate.
+- `tests/station-area.test.mjs` checks the area headlessly: reach from a platform stair to every exit top
+  and stair at 銀座 / 大手町 / 日本橋 / 新橋, no gate crossing without a tap at any offset or angle, the
+  hand-offs, and that no sight line leaves those four areas except through a street opening.
 
 The commerce mini-map is the corner inset (`src/pov/location.ts`) in every commerce spawn when the
 POV map setting is on (the default); `commerce-minimap` is just a shop floor for it.
