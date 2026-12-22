@@ -103,6 +103,7 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `ginza-free-concourse` | 銀座 改札外（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter exits | Up into the area, through the 銀座線 gate (tap), on its unpaid concourse facing the exit corridors and their boards. Every exit can be walked to; up an exit stair goes out onto its street. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-concourse> |
 | `otemachi-free-concourse` | 大手町 改札外（自由歩行の駅構内・三田線） | ride I I09 dir +1 → alight → area-enter exits | Up into the area, through the 三田線 gate (tap), on its unpaid concourse; the other lines' gates are along the unpaid corridors. | <http://127.0.0.1:5287/?qa-spawn=otemachi-free-concourse> |
 | `ginza-fare-g09-g08` | 銀座 新橋方面 改札外（IC 運賃確認用） | ride G G09 dir -1 → alight → tap-out → reader | Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822. | <http://127.0.0.1:5287/?qa-spawn=ginza-fare-g09-g08> |
+| `ginza-board-door` | 銀座 新橋方面ホーム 乗車口の前（乗車確認用） | ride G G09 dir -1 → alight → board-door 0.4 m | On the G09 platform inside the gates (the map ride's admission, no fare), at the door nearest the stair 0.4 m from the edge, facing the track. The platform hint says what boarding needs; 「ここで乗車できます（G）」 means G boards now. Otherwise J brings the next train, G once its doors open. | <http://127.0.0.1:5287/?qa-spawn=ginza-board-door> |
 | `shinagawa-takanawa-street` | 品川 高輪口 1F（国道15号 歩道・駅前） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-takanawa-stair-west-top:out → link shinagawa-takanawa-stair-west-foot:out → stand | Takanawa Exit street level: from the 2F passage down the Route 15 side stairs to the forecourt, facing the station (2F hall overhead, stairs and lift to the right). | <http://127.0.0.1:5287/?qa-spawn=shinagawa-takanawa-street> |
 | `shinagawa-konan-deck` | 品川 港南口 2F デッキ | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand | On the open Konan Exit deck past the East Building, facing north along the deck spine toward the NTT DATA Shinagawa Building annex (main stair down on the right). | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-deck> |
 | `shinagawa-konan-street` | 品川 港南口 1F（駅前広場・バスのりば） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-konan-stair-top:out → link shinagawa-konan-stair-foot:out → stand | Konan Exit street level: down the main stair from the 2F deck to the bus island, facing back west to the station, the deck and the stair. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-street> |
@@ -183,6 +184,28 @@ Notes:
   ¥1,000 first with the 券売機 → IC チャージ buttons (offered at the reader where the spawn stops), then taps in, takes
   the next train toward 新橋, taps out at G08: IC −¥178, 残額 ¥822. (The fare ledger behind the
   ticket-machine dialog starts at IC ¥1,000; the practice wallet's foot panel is what shows ¥822.)
-  The headless test plays exactly that sequence after the spawn.
+  The headless test plays exactly that sequence after the spawn, and (p52) a second test walks it in full in node:
+  top-up, tap in, down the stair, to a door at the boarding lane, G (the real boarding test, `src/station-access/boarding.ts`,
+  on a berthed train), off at 新橋, tap out: IC ¥822, cash ¥1,000.
+- **Boarding after tapping in (p52; p48 QA could not board).** The step-by-step QA walk from `ginza-fare-g09-g08`:
+  1. At the reader: 券売機 → IC チャージ (cash ¥2,000 → ¥1,000, IC ¥0 → ¥1,000; the foot panel shows `→ 新橋 IC ¥178`).
+  2. X at the reader, then W through the gate (paid side). Walk back along the paid concourse to the **新橋方面** platform
+     stair (the one you came up) and down it. The other direction's stair starts a new trip on the 浅草 platform
+     (`Game.areaChange` → restart): a new trip builds a new practice wallet (cash ¥2,000, IC ¥0, no tap-in), so the
+     fare check has to start again from the spawn.
+  3. On the platform the hint line now starts with the boarding state and the nearest door, e.g.
+     `列車はまだ来ていません・待つ（J） · 乗車口まで ↑1.8 m · ホーム端へ 1.2 m`. Walk until neither distance is shown
+     (the door: within ±0.47 m of its centre along the track, the yellow platform-door opening; the edge: within 0.65 m
+     of the platform edge, i.e. right up against the platform doors).
+  4. Press J (`次の接近まで待つ`) to skip to the next train's approach; it runs in for about 40 s and opens its doors
+     for about 23 s (Ginza pattern: 30 s at the platform, doors fully open from 2 s after arrival until 4.5 s before departure).
+  5. When the hint reads `ここで乗車できます（G） · ドア閉まで N 秒`, press G (or keep walking into the open doorway with
+     W). If it says `ドアが開いています · 乗車口まで …` or `ホーム端へ …`, step that far first. A refused G now shows the
+     same reason as a notice. If the doors close first, press J again and wait for the next one.
+  6. Ride one stop to 新橋 (G08). At the stop, walk out through the open doorway (or G), up the stair, X at the reader and
+     through: the foot panel shows `IC −¥178 · 残額 ¥822`.
+  `ginza-board-door` starts at step 3's end on the same platform (no fare) to check boarding itself.
+- `ginza-board-door` never skips time (the J key is the player's); its ready note says whether the doors are open
+  (`doors open: G boards now, doors close in N s`) or when the next train is due.
 - Not available: spawning inside the gates without boarding, or on a train between stations. Those
   would need a paid state set by hand, which this tool does not do.

@@ -93,3 +93,31 @@ export function* areaTapOut(m:AreaMover,line:string,face:string):Generator<void,
   const U=plan.nodes['U:'+line]
   return yield* walkTo(m,U.x,U.z,.2)
 }
+/** The way back in (p52): from the unpaid concourse to the line's gate, tap at its reader (the wallet decides), through
+ * to the paid side, and down this face's platform stair until the area hands the walker back to the platform scene
+ * (`m.area` undefined). False if the gate refuses the tap or the walk stops. */
+export function* areaTapIn(m:AreaMover,line:string,face:string):Generator<void,boolean>{
+  const a=m.area;if(!a)return false
+  const plan=a.plan,g=plan.gates.find(q=>q.line===line);if(!g||!a.walker||a.walker.paid)return false
+  const lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
+  if(!(yield* walkTo(m,g.x+g.ux*2.3+px*lane,g.z+g.uz*2.3+pz*lane)))return false
+  for(let attempt=0;attempt<3&&m.area&&!m.area.walker.paid;attempt++){
+    const w=m.area.walker
+    yield* walkTo(m,g.x-g.ux*2.3+px*lane,g.z-g.uz*2.3+pz*lane)
+    if(w.paid)break
+    if(!w.tap())return false
+  }
+  if(!m.area?.walker.paid)return false
+  const path=areaPath(plan,'K:'+line,'P:'+face,['paid'])
+  if(!path)return false
+  // Along the paid concourse and down the stair: the area closes once the walker is far enough down it.
+  for(let i=1;i<path.length&&m.area;i++){
+    const ok=yield* walkTo(m,path[i].x,path[i].z,.15)
+    if(!m.area)return true
+    if(!ok){const w=m.area.walker;if(Math.hypot(w.x-path[i].x,w.z-path[i].z)>2.5)return false}
+  }
+  // Still in the area at the stair's foot node: keep walking on down the stair's line.
+  const S=plan.nodes['S:'+face],P=plan.nodes['P:'+face]
+  for(let k=0;k<400&&m.area;k++){const a2=m.area;a2.view.yaw=yawToward(S,P);a2.view.pitch=0;m.walk(STEP);if(k%BATCH===BATCH-1)yield}
+  return !m.area
+}

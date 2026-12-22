@@ -10,6 +10,8 @@ import type {RailWorld} from '../scene/world.ts'
 import {canStand} from '../commerce/walk.ts'
 import {stationStairSpec} from '../station-access/geometry.ts'
 import {flight} from '../station-access/walker.ts'
+import {doorLine} from '../station-access/boarding.ts'
+import {plateTime} from '../platform-service/dispatch.ts'
 import {shibuyaFaceAt,shibuyaLanding} from '../shibuya/plan.ts'
 import {linkEnds,lookToward,type QaSpawn,type QaStep} from './qa-spawn.ts'
 import {alongTo,backTo,climbTo,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
@@ -251,6 +253,24 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
         if(!await drive(backTo(platform,flight.gate+1)))return 'could not walk back to the reader'
         if(!w.atReader||w.paid)return 'not at the reader on the unpaid side'
         world.facePlatform(Math.PI);return true
+      }
+      case 'board-door':{
+        const w=world.walker,st=world.footStation,c=world.course,t=world.train;if(!w||w.upper||!w.paid||!st)return 'not on the platform inside the gates'
+        // The door nearest the stair foot, short of it, as this platform's train berths (at the stopping mark).
+        const stair=stationStairSpec(c,st),goal=stair.d-1.2
+        const doors=doorLine({halfTrain:c.halfTrain,carLength:t.length,cars:t.cars.length,doorPositions:i=>t.doorPositions(i),doorWidth:c.line.train.doorWidth},st.d)
+          .filter(q=>Math.abs(q.d-st.d)<=st.half-.3&&q.d<stair.d-.6).sort((a,b)=>Math.abs(a.d-goal)-Math.abs(b.d-goal))
+        const door=doors[0];if(!door)return 'no door short of the stair'
+        if(!await drive(platformTo(platform,door.d,w.x)))return 'could not walk along to the door'
+        if(!await drive(laneTo(platform,door.d,st.side*(st.edge+s.lane))))return 'could not step up to the door'
+        world.facePlatform(st.side*Math.PI/2)
+        // The spawn never skips time (J is the player's): it reports what the boarding test says here.
+        const b=world.boarding;if(!b)return 'no boarding state on this platform'
+        if(!b.inFront||b.toEdge>0)return 'not in front of the door within reach ('+b.why+')'
+        const next=world.upcoming
+        note=b.why==='ok'?'doors open: G boards now'+(b.closesIn!==undefined?', doors close in '+Math.ceil(b.closesIn)+' s':'')
+          :'at the door; '+b.why+(next?', next train '+plateTime(next.arr)+': J skips to its approach, G once the doors open':', J for the next train')
+        return true
       }
       case 'shibuya-exit':{
         if(!await until(()=>!!world.walker,5))return 'not on the platform'

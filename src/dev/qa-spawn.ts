@@ -62,6 +62,10 @@ export type QaStep=
    * stair's top landing facing the paid concourse (`toward:'concourse'`) or, past the gate, at the line's unpaid
    * concourse facing away from the gate, toward the exit corridors (`toward:'exits'`). */
   |{do:'area-enter';toward:'concourse'|'exits'}
+  /** On the platform floor inside the gates: to the door of this platform's train nearest the stair foot (short of
+   * it, where the train berths at its stopping mark), `lane` m in from the edge (within boarding reach), facing the
+   * track. It never skips time: with the doors open G boards from here, otherwise J (the player's) brings the next. */
+  |{do:'board-door';lane:number}
   /** RailWorld.beginShibuya({kind:'exit'}) from the arrival platform, through the gate (tap). */
   |{do:'shibuya-exit';exit:ShibuyaExit;until:'street'}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
@@ -191,6 +195,9 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'I',stop:'I09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
   {id:'ginza-fare-g09-g08',title:'銀座 新橋方面 改札外（IC 運賃確認用）',shows:'Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:-1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'reader'}]},
+  // p52: a door of the 新橋-bound train, for QA that could not board (fare QA: ginza-fare-g09-g08, docs/qa/dev-spawn.md).
+  {id:'ginza-board-door',title:'銀座 新橋方面ホーム 乗車口の前（乗車確認用）',shows:'Ginza G (direction 新橋): off the train at G09, on the platform inside the gates, at the door nearest the stair 0.4 m from the edge, facing the track. The platform hint names the boarding state: 「ここで乗車できます（G）」 when the doors are open (press G), otherwise press J for the next train and G once its doors open (about 23 s). No fare is involved: the map ride\'s admission.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:-1},steps:[{do:'alight',near:'stair'},{do:'board-door',lane:.4}]},
 ]
 
 /** The spawn named by the page query, only on the dev server. Anything else (no parameter, an

@@ -148,3 +148,14 @@ export function lookOffset(eye:XZ,a:XZ,b:XZ,target:XZ){
   while(l<=-Math.PI)l+=2*Math.PI
   return l
 }
+/** From the paid concourse or the stair (inside the gates), down the platform stair onto the platform floor. */
+export function* descend(m:PlatformMover):Generator<void,boolean>{
+  for(let tries=0;tries<1500;tries++){
+    const w=m.walker;if(!w||!w.paid)return false
+    if(!w.upper)return true
+    const was=w.d;m.move(-STEP,0)
+    if(w.d===was&&w.upper)return false
+    if(tries%BATCH===BATCH-1)yield
+  }
+  return false
+}
