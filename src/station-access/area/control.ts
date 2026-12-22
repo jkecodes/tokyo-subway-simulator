@@ -77,12 +77,12 @@ export class StationArea{
   enter(start:AreaStart){this.street?.view.dispose();this.street=undefined;const old=this.walker;this.walker=this.spawn(start);this.walker.permit=0;void old}
   get onStreet(){return !!this.street}
   /** Walk: forward / across (right) in metres, relative to the camera. Returns what the world must do, if anything. */
-  move(forward:number,across:number):AreaExit|undefined{
+  move(forward:number,across:number,turn=across):AreaExit|undefined{
     if(this.street){
       const s=this.street,walk=s.view.walk
       if(walk.atStart&&forward<0){this.enter({exit:s.exit});return}
       if(walk.atEnd&&forward>0&&s.model.target){this.enter({exit:s.model.target.exit.key});return}
-      walk.move(forward);s.view.look-=across*.48;return
+      walk.move(forward);s.view.look-=turn*.48;return
     }
     const y=this.view.yaw,dx=-Math.sin(y)*forward+Math.cos(y)*across,dz=-Math.cos(y)*forward-Math.sin(y)*across
     this.walker.move(dx,dz)

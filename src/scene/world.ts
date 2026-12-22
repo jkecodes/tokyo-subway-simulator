@@ -386,9 +386,9 @@ export class RailWorld extends ServiceStage {
   areaOpen=false
   get inArea(){return this.areaOpen&&!!this.area}
   /** QA and fast travel: what the area's walker is doing. */
-  areaWalk(forward:number,across:number){
+  areaWalk(forward:number,across:number,turn=across){
     const a=this.area;if(!this.inArea||!a)return
-    const out=a.move(forward,across)
+    const out=a.move(forward,across,turn)
     const placed=a.tick();if(placed)this.areaPlace=placed
     if(out)this.leaveArea(out)
   }
@@ -704,16 +704,19 @@ export class RailWorld extends ServiceStage {
   }
   get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
   /** Move in camera space, not relative to the moving body of the train. */
-  walkPlatform(forward:number,across:number){
+  /** `run` scales the walk itself; where A/D turn the view along a fixed route, the turn keeps its speed. */
+  walkPlatform(forward:number,across:number,run=1){
+    const turn=across
+    forward*=run;across*=run
     if(this.commerce){if(this.ridingPublicLift)return false;this.commerce.walk.clock=this.clockNow;this.commerce.walk.move(forward,across);return false}
     if(this.azabudai){this.azabudai.move(forward,across);return false}
-    if(this.toranomon){this.toranomon.walk.move(forward);this.toranomon.look-=across*.48;return false}
-    if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=across*.48;return false}
-    if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=across*.48;return false}
-    if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=across*.48;return false}
-    if(this.inArea){this.areaWalk(forward,across);return false}
-    if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
-    if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
+    if(this.toranomon){this.toranomon.walk.move(forward);this.toranomon.look-=turn*.48;return false}
+    if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=turn*.48;return false}
+    if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=turn*.48;return false}
+    if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=turn*.48;return false}
+    if(this.inArea){this.areaWalk(forward,across,turn);return false}
+    if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=turn*.48;return false}
+    if(this.surface){this.surface.walk.move(forward);this.surface.look-=turn*.48;return false}
     const w=this.walker,st=this.footStation
     if(!this.onPlatform||!w||!st)return false
     // Benches, columns, vending machines and sign stands as the station drew them (the list

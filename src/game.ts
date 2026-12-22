@@ -1,6 +1,7 @@
 import {prepareLighting} from './scene/station-lighting.ts'
 import {prepareStationModels} from './scene/station-models.ts'
 import {resolveBinding,type BindingContext} from './controls/bindings.ts'
+import {footStep,runKeys} from './controls/foot-step.ts'
 import {ends,type AzabudaiLanding} from './azabudai/walk.ts'
 import {endpoints,type ToranomonLanding} from './toranomon/walk.ts'
 import {services as kamataServices,type Face as KamataFace,type Landing as KamataLanding} from './kamata/walk.ts'
@@ -158,10 +159,10 @@ export class Game {
       s.observe(data.vehicles.find(v=>v.id===s.plan.train?.id),data.now,Date.now(),this.rate)
       this.lastObservation=t
     }
-    if(this.keys.size){
-      const n=(k:string)=>Number(this.keys.has(k))
-      if(this.world.onPlatform){if(this.world.walkPlatform((n('KeyW')-n('KeyS'))*dt*2.35,(n('KeyD')-n('KeyA'))*dt*2.35))this.hud.view(this.world.mode,this.world.car)}
-      else if(this.world.walk((n('KeyS')-n('KeyW'))*dt*1.57,(n('KeyD')-n('KeyA'))*dt))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
+    const step=footStep(this.keys,dt,this.world.onPlatform)
+    if(step){
+      if(this.world.onPlatform){if(this.world.walkPlatform(step.forward,step.across,step.run))this.hud.view(this.world.mode,this.world.car)}
+      else if(this.world.walk(-step.forward*step.run,step.across*step.run))this.hud.view(this.world.mode,this.world.car,this.world.sitting)
     }
     this.world.kamata?.walk.tick(dt)
     this.world.kanda?.walk.tick(dt)
@@ -212,6 +213,8 @@ export class Game {
     window.addEventListener('resize',resize,{signal})
     window.addEventListener('keyup',e=>{
       this.keys.delete(e.code)
+      // With both Shift keys down some systems report only one release.
+      if(!e.shiftKey&&e.code.startsWith('Shift'))for(const k of runKeys)this.keys.delete(k)
       if(e.code===this.repeatKey)this.repeatKey=''
       if(e.code===this.hornOwner)this.stopHorn()
     },{signal})
@@ -606,7 +609,8 @@ export class Game {
       this.world.onDrag();return
     }
     if(action==='zoom-in'||action==='zoom-out'){this.world.zoomBy(action==='zoom-in'?-3:3);return}
-    if(action.startsWith('walk-')){this.keys.add(code);return}
+    if(action==='run'){this.keys.add(code);return}
+    if(action.startsWith('walk-')){this.keys.add(code);if(ev.shiftKey)this.keys.add('ShiftLeft');return}
     if(action==='power'||action==='brake'){
       if(!this.sim.canSetNotch)return
       if(ev.repeat&&(code!==this.repeatKey||performance.now()-this.lastStep<105))return
