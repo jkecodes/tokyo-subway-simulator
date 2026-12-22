@@ -1,4 +1,4 @@
-import type {Painter} from '../scene/venue.ts'
+import {DECK,OUTDOOR,type Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {finishMetres,finishTexture,worldUV} from '../scene/passage-finishes.ts'
 import {CommerceWalk} from './walk.ts'
@@ -31,7 +31,9 @@ export class CommerceView{
   // site.look: a site's own finishes and sign colours (the free passages); the others keep these defaults.
   const look=site.look??{},oazo=site.id==='oazo',walls=look.wall??(oazo?0xc9b9a0:0xcec6b7),base=look.base??(oazo?0xab9982:0x8b877d),height=look.height??(oazo?3.55:3.1)
   const floorCol=look.floor??(oazo?0xd1bea3:0xb4b2a8),ceilCol=look.ceiling??(oazo?0xe1d8c4:0xd1d1c8)
-  if(site.openAir)this.scene.userData.venue='street'
+  // A roofed passage joined to an open deck (Shinagawa 2F and its 港南口 deck) is lit by the same sky as the
+  // street below it: without this its fog and background kept the bright colours set here at every hour.
+  if(site.openAir)this.scene.userData.venue=OUTDOOR;else if(site.openAirFloors?.length)this.scene.userData.venue=DECK
   this.scene.background=new T.Color(0xbcb6a7);this.scene.fog=new T.FogExp2(0xb5aea0,.013)
   this.scene.add(new T.HemisphereLight(0xfff5df,0xaaa6a2,1.85))
   const sun=new T.DirectionalLight(0xffeed7,1.22);sun.position.set(2,7,4);this.scene.add(sun)

@@ -8,10 +8,21 @@ import {finishColour,finishMetres,type PassageFinish} from './passage-finishes.t
 export type Painter=Pick<T.WebGLRenderer,'setRenderTarget'|'render'>
 /** Set on `scene.userData.venue` by scenes under the open sky. */
 export const OUTDOOR='street'
+/** Set on `scene.userData.venue` by scenes that join a roofed passage to an open deck (the Shinagawa 2F
+ * passage and its 港南口 deck): sky, fog and sun follow the time of day as on a street; finishes and
+ * fittings stay a passage's. */
+export const DECK='deck'
 /** Colours the scenes lay their light fittings in: these glow. */
 const fittings=new Set([0xfffae2,0xfff1d8,0xffedd1,0xfff2ce,0xfff1d1,0xfff6d6])
 const POOL=6
-interface Dressed{/** The light the scene was built in: like its own street data, it does not change while the scene is open. */mode:LightMode;origin:T.Vector3;objects:number;lamps:T.Vector3[];pool:T.PointLight[];sun?:T.DirectionalLight;outdoor:boolean}
+interface Dressed{
+  /** The light the scene is shown in now: it follows the game's light setting while the scene is open. */
+  mode:LightMode;origin:T.Vector3;objects:number;lamps:T.Vector3[];pool:T.PointLight[];sun?:T.DirectionalLight
+  outdoor:boolean;/** Some of the scene is under the open sky (a street, or a deck beside a roofed passage). */sky:boolean
+}
+/** What a venue has made of an open scene's light: for tests and QA (no renderer needed). */
+export interface VenueLight{mode:LightMode;exposure:number;background?:number;fog?:number;sun?:number;hemisphere?:number;windows:number;lamps:number;shadows:boolean}
+const by=<V>(mode:LightMode,night:V,dusk:V,day:V)=>mode==='night'?night:mode==='dusk'?dusk:day
 
 /** Walked scenes (passages, station areas, streets) drawn like the main scene: the same HDR film
  * pass, reflections, contact shading and surface photographs, instead of flat colours straight to the
@@ -23,60 +34,83 @@ export class Venue{
   private film:Film;private kit:Surfaces
   private env:(outdoor:boolean)=>T.Texture|undefined
   private mode:()=>LightMode;private high:()=>boolean
+  // Shared by every finished material and sky, so a change of light reaches them without recompiling.
+  private windows={value:0};private beyond={value:1};private skyMap:{value:T.Texture|null}={value:null}
   constructor(film:Film,kit:Surfaces,env:(outdoor:boolean)=>T.Texture|undefined,mode:()=>LightMode,high:()=>boolean){
     this.film=film;this.kit=kit;this.env=env;this.mode=mode;this.high=high
   }
   readonly painter:Painter={setRenderTarget:()=>{},render:(scene,camera)=>this.render(scene as T.Scene,camera as T.PerspectiveCamera)}
   dispose(){for(const s of this.shadowed.values())s.shadow.dispose();this.shadowed.clear()}
+  /** The light an open scene is shown in (undefined before its first frame). */
+  lightOf(scene:T.Scene):VenueLight|undefined{
+    const d=this.scenes.get(scene);if(!d)return
+    const fog=scene.fog as T.Fog|T.FogExp2|null,hemi=scene.children.find(o=>o instanceof T.HemisphereLight) as T.HemisphereLight|undefined
+    return {mode:d.mode,exposure:this.exposure(d),background:scene.background instanceof T.Color?scene.background.getHex():undefined,fog:fog?.color.getHex(),
+      sun:d.sun?.intensity,hemisphere:hemi?.intensity,windows:this.windows.value,lamps:d.pool.reduce((a,l)=>a+l.intensity,0),shadows:!!d.sun?.castShadow}
+  }
+  private exposure(d:Dressed){return d.outdoor?by(d.mode,1.05,.86,.66):d.sky?by(d.mode,.86,.78,.68):.70}
   private render(scene:T.Scene,camera:T.PerspectiveCamera){
     let d=this.scenes.get(scene)
     if(!d)this.scenes.set(scene,d=this.open(scene,camera))
+    // A new light setting (or Tokyo time passing into dusk or night) reaches the open scene at once.
+    const mode=this.mode();if(mode!==d.mode)this.tone(scene,d,mode)
     // Ids, not just a count: one street may replace another of the same size within a frame.
     let count=0;for(const o of scene.children){count+=o.id;for(const c of o.children)count+=c.id}
     if(count!==d.objects){d.objects=count;this.dress(scene,d)}
     this.light(d,camera.position)
-    const mode=d.mode
-    this.film.exposure=d.outdoor?(mode==='night'?1.05:mode==='dusk'?.86:.66):.70
+    this.film.exposure=this.exposure(d)
     this.film.render(scene,camera)
   }
   private open(scene:T.Scene,camera:T.Camera):Dressed{
     // A closed scene is emptied by its own view; the shadow map added here goes with it.
     for(const [s,sun] of this.shadowed)if(!s.children.length){sun.shadow.dispose();this.shadowed.delete(s)}
-    const outdoor=scene.userData.venue===OUTDOOR,mode=this.mode(),p=camera.position
-    const d:Dressed={mode,origin:new T.Vector3(Math.round(p.x/24)*24,Math.round(p.y/24)*24,Math.round(p.z/24)*24),objects:-1,lamps:[],pool:[],outdoor}
-    const env=this.env(outdoor);if(env)scene.environment=env
-    scene.environmentIntensity=outdoor?(mode==='night'?.05:mode==='dusk'?.5:.55):.42
-    if(outdoor){
-      scene.background=mode==='day'?this.kit.sky:this.kit.darkSky
-      scene.backgroundIntensity=mode==='night'?.03:mode==='dusk'?.72:.95
-      const fog=scene.fog as T.Fog|T.FogExp2|null
-      fog?.color.set(mode==='night'?0x101a28:mode==='dusk'?0x9a8583:0x9fb0ba)
-      if(fog instanceof T.FogExp2)fog.density=Math.min(fog.density,.0019)
-    }
-    for(const o of scene.children){
+    const outdoor=scene.userData.venue===OUTDOOR,sky=outdoor||scene.userData.venue===DECK,mode=this.mode(),p=camera.position
+    const d:Dressed={mode,origin:new T.Vector3(Math.round(p.x/24)*24,Math.round(p.y/24)*24,Math.round(p.z/24)*24),objects:-1,lamps:[],pool:[],outdoor,sky}
+    // Under a roof the scene's own lights are kept, only scaled to the film: once, as the scene opens.
+    if(!sky)for(const o of scene.children){
       if(o instanceof T.HemisphereLight){
-        if(outdoor){
-          o.intensity=mode==='night'?.62:mode==='dusk'?.62:.78
-          o.color.set(mode==='night'?0x8093b4:mode==='dusk'?0xffe2c8:0xfffaf0);o.groundColor.set(mode==='night'?0x4a4238:mode==='dusk'?0x8d7f70:0xc7bfad)
-        }else{
-          o.intensity*=.36
-          // Light returned by a pale floor: ceilings are never black in a tiled passage.
-          o.groundColor.lerp(new T.Color(0xd8d2c6),.6)
-        }
-      }else if(o instanceof T.DirectionalLight){
-        if(!outdoor){o.intensity*=.45;continue}
-        o.intensity=mode==='night'?.16:mode==='dusk'?1.3:2.6
-        o.color.set(mode==='night'?0x9db4e0:mode==='dusk'?0xffc796:0xfff1d2);d.sun=o
-      }
-    }
-    if(d.sun&&this.high()&&mode!=='night'){
-      const s=d.sun,c=s.shadow.camera
-      s.castShadow=true;s.shadow.mapSize.set(2048,2048);Object.assign(c,{left:-70,right:70,top:70,bottom:-70,near:1,far:420});c.updateProjectionMatrix()
-      s.shadow.bias=-.0004;s.shadow.normalBias=.05;s.shadow.radius=2.5
-      s.userData.offset=s.position.clone().normalize().multiplyScalar(200);scene.add(s.target);this.shadowed.set(scene,s)
-    }
-    if(!outdoor||mode!=='day')for(let i=0;i<POOL;i++){const l=outdoor?new T.PointLight(0xffe2b4,0,26,1.6):new T.PointLight(0xfff4e6,0,11,1.7);d.pool.push(l);scene.add(l)}
+        o.intensity*=.36
+        // Light returned by a pale floor: ceilings are never black in a tiled passage.
+        o.groundColor.lerp(new T.Color(0xd8d2c6),.6)
+      }else if(o instanceof T.DirectionalLight)o.intensity*=.45
+    }else d.sun=scene.children.find(o=>o instanceof T.DirectionalLight) as T.DirectionalLight|undefined
+    this.tone(scene,d,mode)
     return d
+  }
+  /** Everything in a scene that depends on the time of day. Each value is set outright, never scaled,
+   * so it can run again whenever the light setting changes while the scene is open. */
+  private tone(scene:T.Scene,d:Dressed,mode:LightMode){
+    d.mode=mode
+    const {sky,outdoor}=d
+    this.windows.value=by(mode,1,.62,0);this.beyond.value=by(mode,.10,.5,1)
+    this.skyMap.value=mode==='day'?this.kit.sky:this.kit.darkSky
+    scene.traverse(o=>{if(!(o instanceof T.Mesh))return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.userData.sky&&this.seen.has(m))(m as T.MeshBasicMaterial).color.setScalar(by(mode,.03,.6,.5))})
+    const env=this.env(sky);if(env)scene.environment=env
+    scene.environmentIntensity=sky?by(mode,.05,.5,.55):.42
+    if(sky){
+      scene.background=mode==='day'?this.kit.sky:this.kit.darkSky
+      scene.backgroundIntensity=by(mode,.03,.72,.95)
+      const fog=scene.fog as T.Fog|T.FogExp2|null
+      fog?.color.set(by(mode,0x101a28,0x9a8583,0x9fb0ba))
+      if(fog instanceof T.FogExp2)fog.density=Math.min(fog.density,.0019)
+      for(const o of scene.children)if(o instanceof T.HemisphereLight){
+        o.intensity=by(mode,.62,.62,.78)
+        o.color.set(by(mode,0x8093b4,0xffe2c8,0xfffaf0));o.groundColor.set(by(mode,0x4a4238,0x8d7f70,0xc7bfad))
+      }
+      if(d.sun){d.sun.intensity=by(mode,.16,1.3,2.6);d.sun.color.set(by(mode,0x9db4e0,0xffc796,0xfff1d2))}
+    }
+    const s=d.sun
+    if(s&&this.high()&&mode!=='night'){
+      if(!this.shadowed.has(scene)){
+        const c=s.shadow.camera
+        s.shadow.mapSize.set(2048,2048);Object.assign(c,{left:-70,right:70,top:70,bottom:-70,near:1,far:420});c.updateProjectionMatrix()
+        s.shadow.bias=-.0004;s.shadow.normalBias=.05;s.shadow.radius=2.5
+        s.userData.offset=s.position.clone().normalize().multiplyScalar(200);scene.add(s.target);this.shadowed.set(scene,s)
+      }
+      // Meshes are set to cast and take shadows when the scene is next dressed.
+      if(!s.castShadow){s.castShadow=true;d.objects=-1}
+    }else if(s)s.castShadow=false
+    if((!outdoor||mode!=='day')&&!d.pool.length)for(let i=0;i<POOL;i++){const l=outdoor?new T.PointLight(0xffe2b4,0,26,1.6):new T.PointLight(0xfff4e6,0,11,1.7);d.pool.push(l);scene.add(l)}
   }
   private dress(scene:T.Scene,d:Dressed){
     d.lamps=[]
@@ -119,16 +153,15 @@ export class Venue{
     if(named){if(!mat.map?.userData.metres)mat.color.multiply(new T.Color(finishColour[named]));mat.map=null}
     const std=(k:string)=>this.kit.material(k) as T.MeshStandardMaterial
     // The street beyond an exit stair is drawn inside the station's scene, under the station's lights.
-    const mode=d.mode,beyond=!d.outdoor&&!!mat.userData.bounce
+    const beyond=!d.outdoor&&!!mat.userData.bounce
     applyFinish(mat,{grain:std('bed').map!,grainNormal:std('bed').normalMap!,wall:std('cement').map!,wallNormal:std('cement').normalMap!,stone:std('stone').map!,facades:this.kit.facades},
-      {finish,uvMetres:facade?0:metres,outdoor:d.outdoor,origin:d.origin,dark:mode==='night'?1:mode==='dusk'?.62:0,relief:this.high(),dim:beyond?mode==='night'?.10:mode==='dusk'?.5:1:1})
+      {finish,uvMetres:facade?0:metres,outdoor:d.outdoor,origin:d.origin,dark:this.windows,relief:this.high(),dim:beyond?this.beyond:1})
   }
   /** The sky over an exit stair: the panorama the street outside has, not a flat colour. */
   private sky(m:T.MeshBasicMaterial,mode:LightMode){
-    const map=mode==='day'?this.kit.sky:this.kit.darkSky
-    m.color.setScalar(mode==='night'?.03:mode==='dusk'?.6:.5)
+    m.color.setScalar(by(mode,.03,.6,.5))
     m.onBeforeCompile=s=>{
-      s.uniforms.finSky={value:map}
+      s.uniforms.finSky=this.skyMap
       s.vertexShader='varying vec3 vSkyRay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSkyRay=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;')
       s.fragmentShader='varying vec3 vSkyRay;uniform sampler2D finSky;\n'+s.fragmentShader.replace('#include <map_fragment>',`
         vec3 ray=normalize(vSkyRay);
@@ -144,6 +177,8 @@ export class Venue{
       s.position.copy(s.target.position).add(s.userData.offset as T.Vector3)
     }
     if(!d.pool.length)return
+    // A street by day is lit by the sun alone (the pool stays from a dusk or night it was shown in).
+    if(d.outdoor&&d.mode==='day'){for(const l of d.pool)l.intensity=0;return}
     // The nearest fittings really light the passage. Each fades to nothing before it leaves the pool.
     const mode=d.mode,near=d.lamps.map(p=>({p,q:(p.x-eye.x)**2+(p.z-eye.z)**2+4*(p.y-eye.y-1)**2})).sort((a,b)=>a.q-b.q).slice(0,POOL+1)
     const edge=near.length>POOL?Math.sqrt(near[POOL].q):60

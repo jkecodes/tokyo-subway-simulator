@@ -11,7 +11,7 @@ const {westSite}=await import('../src/shinjuku-commerce/west.ts')
 const {westPlaza:W}=await import('../src/shinjuku-commerce/west-footprint.ts')
 const {CommerceWalk,canStand,within}=await import('../src/commerce/walk.ts')
 const {CommerceView}=await import('../src/commerce/view.ts')
-const {hoarding,worksSigns,inClosed,toClosed,CEILING}=await import('../src/shinjuku-west/works.ts')
+const {hoarding,worksSigns,inClosed,toClosed,CEILING,POST}=await import('../src/shinjuku-west/works.ts')
 const {boardHeight,mainTextHeight}=await import('../src/station-passages/boards.ts')
 
 const byCode=c=>westSite.ends.find(e=>e.code===c)
@@ -112,4 +112,23 @@ test('in the drawn plaza every text plane is single-sided and reads the right wa
  assert(notices.length>=10,'works notices along the hoarding: '+notices.length)
  for(const o of notices){const m=normal(o),p=[o.position.x+m.x*.4,o.position.z+m.z*.4];assert(within(westSite,...p),'notice faces the walkway')}
  view.dispose()
+})
+
+test('no hoarding post stands in front of a board on the hoarding; the boards stay over the walkway, the hoarding line unmoved',()=>{
+ const pieces=hoarding(),postFront=POST.offset+POST.depth/2;let behind=0
+ for(const s of worksSigns().filter(s=>s.hang===undefined)){
+  const along=[Math.cos(s.yaw),-Math.sin(s.yaw)],face=[Math.sin(s.yaw),Math.cos(s.yaw)]
+  const wall=pieces.filter(h=>segDist([s.x,s.z],h.a,h.b)<.3&&h.n[0]*face[0]+h.n[1]*face[1]>.999)
+  assert(wall.length,s.front.ja+' is on the hoarding')
+  for(const {a,n} of wall){
+   const off=(s.x-a[0])*n[0]+(s.z-a[1])*n[1],side=(a[0]-s.x)*along[0]+(a[1]-s.z)*along[1]
+   if(Math.abs(side)>s.width/2+.03+POST.depth/2)continue
+   behind++
+   // The board's backing (0.03 m deep, boards.ts) clears the post at the joint behind it.
+   assert(off-.015>postFront,`${s.front.ja}: post at ${a.map(v=>v.toFixed(2))} reaches ${postFront.toFixed(3)} m, board back at ${(off-.015).toFixed(3)} m`)
+   assert(off<.3,s.front.ja+' stays on the hoarding, not out in the walkway')
+  }
+  assert(within(westSite,s.x,s.z)&&!inClosed(s.x,s.z))
+ }
+ assert(behind>=4,'posts behind boards checked: '+behind)
 })

@@ -16,6 +16,11 @@ type P=[number,number]
 export interface HoardingPiece{a:P;b:P;n:P}
 export interface WorksSign extends BoardSpec{kind:'works'|'detour';seenFrom:P[]}
 export const CEILING=3.1
+/** The hoarding's steel posts at each panel joint: centre off the wall line, and depth (decorateWorks). */
+export const POST={offset:.105,depth:.06}
+/** Boards on the hoarding stand off the wall on brackets, just clear of the posts' front faces, so no
+ * post at a joint behind a board stands in front of its words (Gemini QA, p52). */
+export const ON_HOARDING=POST.offset+POST.depth/2+.015+.006
 const closedRings=W.closed as P[][]
 function segDist(p:P,a:P,b:P){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0;return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz)}
 function inRing(x:number,z:number,ring:P[]){let yes=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes}return yes}
@@ -51,15 +56,15 @@ export function worksSigns():WorksSign[]{
  const plaza=mid(W.paths['e01:plaza'],9),e01=W.anchors.e01 as P,junction=mid(W.paths['e01:plaza'],1)
  const wallY=2.0,hangY=2.58,out:WorksSign[]=[]
  // On the hoarding, facing the plaza centre (south face of the closed block, at the 工事中 mark).
- out.push({kind:'works',x:-30,y:wallY,z:-16+.115,yaw:0,width:3.6,style:'works',
+ out.push({kind:'works',x:-30,y:wallY,z:-16+ON_HOARDING,yaw:0,width:3.6,style:'works',
   front:{ja:'工事中・通行止め',en:'Works · the JR-side passage is closed from 19 Dec',sub:'← 丸ノ内線・大江戸線へは仮設通路をご利用ください'},
   seenFrom:[plaza,[-31.1,5.4],[-20,-2.4]]})
  // On the hoarding across the Oedo E01 corridor where it used to run on into the plaza (north face).
- out.push({kind:'works',x:e01[0],y:wallY,z:-101-.115,yaw:Math.PI,width:3.6,style:'works',
+ out.push({kind:'works',x:e01[0],y:wallY,z:-101-ON_HOARDING,yaw:Math.PI,width:3.6,style:'works',
   front:{ja:'工事中・通行止め',en:'Works · no way through to the West Plaza from 19 Dec',sub:'西口地下広場・JR線へは → 仮設通路'},
   seenFrom:[junction,[e01[0],-120],[e01[0],-112]]})
  // On the hoarding along the temporary route (west face), halfway.
- out.push({kind:'works',x:-60.8-.115,y:wallY,z:-56,yaw:-Math.PI/2,width:3.2,style:'works',
+ out.push({kind:'works',x:-60.8-ON_HOARDING,y:wallY,z:-56,yaw:-Math.PI/2,width:3.2,style:'works',
   front:{ja:'工事中',en:'Works area · keep to the temporary passage',sub:'ご迷惑をおかけしております'},
   seenFrom:[[-64,-56],[-66,-52],[-66,-60]]})
  // Projecting from the hoarding at the north end of that face, across the walkers' line of sight.
@@ -100,7 +105,7 @@ export function decorateWorks(scene:T.Scene){
   const cx=(a[0]+q[0])/2+n[0]*o,cz=(a[1]+q[1])/2+n[1]*o
   b.box(0xeeeeea,cx,1.5,cz,len-.05,2.9,.035,yaw)                                   // panel
   b.box(0x8c9194,cx+n[0]*.01,.08,cz+n[1]*.01,len,.16,.05,yaw)                       // kick plate
-  b.box(0xb3b8ba,a[0]+n[0]*(o+.02),1.5,a[1]+n[1]*(o+.02),.06,2.96,.06,yaw)          // post at the joint
+  b.box(0xb3b8ba,a[0]+n[0]*POST.offset,1.5,a[1]+n[1]*POST.offset,POST.depth,2.96,POST.depth,yaw)  // post at the joint
   b.box(0x2f7a55,cx+n[0]*.01,2.8,cz+n[1]*.01,len-.05,.08,.04,yaw)                   // printed top band
  }
  // Printed A2 works notices along the hoarding, at eye height, every ~9 m (one face, on the panel).

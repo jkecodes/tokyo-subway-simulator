@@ -458,7 +458,10 @@ export class RailWorld extends ServiceStage {
   private reflectionAt=-1
   private shadowPlane=new T.PlaneGeometry()
   private contacts:T.Mesh[]=[]
+  /** The one light every scene is drawn in: the main scene, each walk scene as it is built, and the venue
+   * that lights an open walk scene (venue.ts follows it live). */
   private day:LightMode='day'
+  private phaseAt=0
   private rot={x:0,y:0}
   private fov=0
   private eyeDistance=0
@@ -1166,6 +1169,8 @@ export class RailWorld extends ServiceStage {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
+    // 東京の時刻 follows the clock: dusk and night come while the game is open, to every scene at once.
+    if(prefs.light==='real'&&Math.abs(now-this.phaseAt)>20000){this.phaseAt=now;if(lightingMode(prefs.light)!==this.day)this.updateSettings()}
     if(this.commerce&&this.onPlatform){this.commerce.render(this.venue.painter,this.camera.aspect);return}
     if(this.azabudai&&this.onPlatform){this.azabudai.render(this.venue.painter,this.camera.aspect);return}
     if(this.toranomon&&this.onPlatform){this.toranomon.render(this.venue.painter,this.camera.aspect);return}
