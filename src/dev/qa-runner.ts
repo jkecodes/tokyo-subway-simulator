@@ -12,7 +12,7 @@ import {stationStairSpec} from '../station-access/geometry.ts'
 import {flight} from '../station-access/walker.ts'
 import {shibuyaFaceAt,shibuyaLanding} from '../shibuya/plan.ts'
 import {linkEnds,lookToward,type QaSpawn,type QaStep} from './qa-spawn.ts'
-import {alongTo,backTo,climbTo,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
+import {alongTo,backTo,climbTo,drive as driveFrames,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
 import {areaPath,areaTapOut,follow,stuck,walkTo,yawToward,type AreaMover} from './qa-area.ts'
 import {AREA} from '../station-access/area/plan.ts'
 
@@ -24,6 +24,8 @@ export interface QaHost{
   running:()=>boolean
   /** Refresh the HUD for the camera mode, as Game does after getting off. */
   view:()=>void
+  /** If the game paused itself after a frame hitch (not the player's pause), resume it and say true. */
+  resumeAfterHitch?:()=>boolean
 }
 const frame=()=>new Promise<void>(r=>requestAnimationFrame(()=>r()))
 class Stop extends Error{}
@@ -56,10 +58,30 @@ function tag(){
 
 export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
   const el=tag(),world=host.world
-  const say=(text:string)=>{el.textContent='DEV QA spawn: '+spawn.id+' · '+text;el.dataset.qaSpawn=spawn.id;el.dataset.state=text;console.info('[qa-spawn]',spawn.id,text)}
-  /** One frame, waiting through a pause; throws if the game went away. */
-  const tick=async()=>{do{await frame();if(!host.alive())throw new Stop('game closed')}while(!host.running())}
-  const drive=async(g:Generator<void,boolean>)=>{let r=g.next();while(!r.done){await tick();r=g.next()}return r.value}
+  let state='',extra=''
+  const show=()=>{el.textContent='DEV QA spawn: '+spawn.id+' · '+state+(extra?' · '+extra:'')}
+  const say=(text:string)=>{state=text;extra='';show();el.dataset.qaSpawn=spawn.id;el.dataset.state=text;console.info('[qa-spawn]',spawn.id,text)}
+  /** How far the walk of the step in progress has come, so a long walk under a slow frame rate reads as moving. */
+  const progress=()=>{
+    if(world.inArea&&world.area){const a=world.area;return a.onStreet?'on the street':a.walker.travel.toFixed(0)+' m walked'}
+    const t=world.complexTrip??world.shibuya;if(t)return t.walk.distance.toFixed(0)+'/'+t.walk.length.toFixed(0)+' m'
+    return ''
+  }
+  let hitches=0
+  /** One frame, waiting through a pause; throws if the game went away. A pause the game made by itself after a
+   * frame hitch over 2 s (Game.frame's autoPause, frequent under SwiftShader when a big scene is built) is resumed:
+   * the spawn would otherwise wait at its step for ever. A pause the player made is waited out, and the tag says so. */
+  const tick=async()=>{
+    let paused=false
+    do{
+      await frame();if(!host.alive())throw new Stop('game closed')
+      if(!host.running()&&host.resumeAfterHitch?.()){hitches++;console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause)')}
+      if(!host.running()&&!paused){paused=true;extra='game paused: resume to go on';show()}
+    }while(!host.running())
+    const p=progress();if(paused||p!==extra){extra=p;show()}
+    el.dataset.progress=extra
+  }
+  const drive=(g:Generator<unknown,boolean>)=>driveFrames(g,tick)
   const until=async(ok:()=>boolean,seconds:number)=>{const end=performance.now()+seconds*1000;while(!ok()){if(performance.now()>end)return false;await tick()}return true}
   const platform:PlatformMover={get walker(){return world.walker},move:(a,l)=>world.walkPlatformAxis(a,l),
     tap:()=>!world.surface&&!world.fares.open&&!!world.walker?.tap()}
@@ -272,6 +294,7 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
       const r=await step(s)
       if(r!==true){say('STOPPED at '+s.do+': '+r);return false}
     }
+    if(hitches)console.info('[qa-spawn]',spawn.id,hitches+' frame hitch pause(s) resumed on the way')
     say('ready'+(note?' ('+note+')':''))
     return true
   }catch(e){

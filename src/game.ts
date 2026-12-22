@@ -124,7 +124,8 @@ export class Game {
     if(import.meta.env.DEV){
       const {runQaSpawn}=await import('./dev/qa-runner.ts')
       return runQaSpawn(spawn,{world:this.world,alive:()=>!this.abort.signal.aborted&&this.stage!=='off',running:()=>this.stage==='on',
-        view:()=>{this.keys.clear();this.hud.view(this.world.mode,this.world.car)}})
+        view:()=>{this.keys.clear();this.hud.view(this.world.mode,this.world.car)},
+        resumeAfterHitch:()=>{if(this.stage!=='pause'||!this.hitchPaused)return false;this.resume();return true}})
     }
     return false
   }
@@ -151,7 +152,7 @@ export class Game {
     // The integrator already substeps at 60 Hz. Consume the entire visible
     // frame interval, including a loading hitch. A long OS suspension is
     // a real pause, never an unseen drive past a station.
-    if(dt>2){this.autoPause();return}
+    if(dt>2){this.autoPause();this.hitchPaused=true;return}
     const s=this.sim
     if(s.plan.train?.basis==='live'&&t-this.lastObservation>=300){
       const data=this.host.vehicles()
@@ -645,7 +646,10 @@ export class Game {
       if(this.stage==='station-map')this.resume()
     }
   }
+  /** The current pause is the one Game.frame made after a frame hitch over 2 s (cleared by any other pause or a resume). */
+  private hitchPaused=false
   private pause(end=false,restoreOnResume=false){
+    this.hitchPaused=false
     if(this.hud.hidden)this.hud.toggle()
     const fareRestore=this.restoreFarePov
     this.closePracticeFare(false)
@@ -681,6 +685,7 @@ export class Game {
     this.restorePanelPov=this.pausePointerForPanel();this.stage='route';this.clearInput();this.hud.route();this.playAudio()
   }
   private resume(){
+    this.hitchPaused=false
     $('#route-layer').hidden=true;$('#pause-layer').hidden=true
     this.stage='on';this.last=performance.now()
     const restore=this.restorePanelPov;this.restorePanelPov=undefined;restore?.()
