@@ -4,6 +4,7 @@ import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {random} from './geometry.ts'
 import type {Preferences} from '../ui.ts'
 import {plainBack} from './sign-back.ts'
+import {applyFinish,type Finish} from './finish-shader.ts'
 export const font='"Noto Sans JP Variable","Yu Gothic UI",sans-serif'
 export const latin='"Inter Variable",Arial,sans-serif'
 export function canvasMap(w:number,h:number,draw:(ctx:CanvasRenderingContext2D,w:number,h:number)=>void,readBack=false){
@@ -26,6 +27,8 @@ export function lightingMode(choice:Preferences['light']):LightMode{
   const dawn=5.4+1.15*k,dusk=17.6-1.11*k
   return hour<dawn-.55||hour>dusk+.58?'night':hour<dawn+.52||hour>dusk-.64?'dusk':'day'
 }
+/** Finishes of the concourse and exit stair at a platform, in metres on boxes of any size (finish-shader.ts). */
+const passageKeys:Readonly<Record<string,Finish>>={'passage-floor':'floor-tile','passage-wall':'wall-tile','passage-ceiling':'ceiling-panel','passage-tread':'stair'}
 type Mat=T.MeshStandardMaterial|T.MeshBasicMaterial
 /** Tactile paving and edge lines lie 3–14 mm above the floor; keep them in front of it in depth. */
 export function floorDecal<M extends T.Material>(m:M):M{
@@ -108,6 +111,7 @@ export class Surfaces{
   material(key:string,vertex=false):Mat{
     if(!this.released&&!this.items.has(key)&&isStationSurface(key))
       this.set(key,createStationSurface(key,t=>this.keep(t)))
+    if(!this.released&&!this.items.has(key)&&Object.hasOwn(passageKeys,key))this.passage(key)
     const mat=this.items.get(key)
     if(!mat)throw Error('Unknown material '+key)
     if(!vertex)return mat
@@ -116,6 +120,14 @@ export class Surfaces{
       m.vertexColors=true;this.copies.set(key,m)
     }
     return this.copies.get(key)!
+  }
+  /** Near the passage being walked; its tiles are measured from here. */
+  readonly passageOrigin=new T.Vector3()
+  private passage(key:string){
+    const m=new T.MeshStandardMaterial({roughness:.6}),std=(k:string)=>this.items.get(k) as T.MeshStandardMaterial
+    applyFinish(m,{grain:std('bed').map!,grainNormal:std('bed').normalMap!,wall:std('cement').map!,wallNormal:std('cement').normalMap!,stone:std('stone').map!,facades:this.facades},
+      {finish:passageKeys[key],outdoor:false,origin:this.passageOrigin,dark:0,relief:true})
+    this.set(key,m)
   }
   private tactile(){
     for(const bump of [true,false]){

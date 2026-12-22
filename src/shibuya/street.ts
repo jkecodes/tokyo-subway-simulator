@@ -1,3 +1,5 @@
+import type {Painter} from '../scene/venue.ts'
+import {buildingMaterials,buildingSeed,skinBuilding} from '../scene/building-skin.ts'
 import * as T from 'three'
 import type {StreetTile} from '../streets/geometry.ts'
 import {unpackCells,footwayGraph,footwayPath,type XY,type Way,type Footprint} from './footways.ts'
@@ -91,16 +93,16 @@ export class ShibuyaStreetView{
   readonly model:StreetModel
   look=0;pitch=0
   private disposables:{dispose():void}[]=[]
-  private mats=new Map<number,T.MeshLambertMaterial>();private geom=new T.BoxGeometry()
+  private mats=new Map<number,T.MeshStandardMaterial>();private geom=new T.BoxGeometry()
   readonly ground:(x:number,z:number)=>number
   constructor(model:StreetModel,from:ShibuyaExit,to:ShibuyaExit,sample:Sampler,labels:Record<ShibuyaExit,{ja:string;en:string}>,light:Light='day'){
     this.from=from;this.to=to;this.model=model;this.walk=new PathWalk(model.path)
     const ground=this.ground=groundOf(sample,19.4),scene=this.scene,lit=outdoorLight(light)
-    scene.background=new T.Color(lit.sky);scene.fog=new T.Fog(lit.fog,80,260)
+    scene.userData.venue='street';scene.background=new T.Color(lit.sky);scene.fog=new T.Fog(lit.fog,80,260)
     scene.add(new T.HemisphereLight(lit.hemi.sky,lit.hemi.ground,lit.hemi.i))
     const sun=new T.DirectionalLight(0xfff1d2,lit.sun);sun.position.set(-80,130,-32);scene.add(sun)
     const houseMats=new HouseMaterials({light,fog:true});this.disposables.push(houseMats)
-    const mat=(c:number)=>{let m=this.mats.get(c);if(!m){m=new T.MeshLambertMaterial({color:c});this.mats.set(c,m)}return m}
+    const mat=(c:number)=>{let m=this.mats.get(c);if(!m){m=new T.MeshStandardMaterial({color:c});this.mats.set(c,m)}return m}
     const buckets=new Map<number,T.Matrix4[]>(),tmp=new T.Object3D()
     const box=(x:number,y:number,z:number,w:number,h:number,d:number,c:number,yaw=0)=>{
       tmp.position.set(x,y,z);tmp.rotation.set(0,yaw,0);tmp.scale.set(w,h,d);tmp.updateMatrix()
@@ -128,6 +130,7 @@ export class ShibuyaStreetView{
       }
     }
     // Building footprints: founded below the lowest ground under them, mapped height above the highest.
+    const facade=buildingMaterials(this.disposables)
     model.buildings.forEach((b,n)=>{
       if(b.ring.length<3||shelters.has(b))return
       const cx=b.ring.reduce((s,p)=>s+p[0],0)/b.ring.length,cz=b.ring.reduce((s,p)=>s+p[1],0)/b.ring.length
@@ -135,7 +138,7 @@ export class ShibuyaStreetView{
       const hs=b.ring.map(([x,z])=>ground(x,z)),low=Math.min(...hs)-.5,high=Math.max(...hs)+Math.max(3,b.height)
       const shape=new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z)))
       const g=new T.ExtrudeGeometry(shape,{depth:high-low,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,low,0)
-      this.disposables.push(g);scene.add(new T.Mesh(g,mat([0xd5c9b8,0xc0c4bb,0xaabac1,0xd9cec6][n%4])))
+      this.disposables.push(g);scene.add(new T.Mesh(skinBuilding(g,low+.5,high,buildingSeed(b.ring)),facade[n%4]))
     })
     // Exit structures: the mapped headhouse outline as walls and a roof, open where the entrance
     // node meets it, with the stair or escalator well descending inside it.
@@ -166,7 +169,7 @@ export class ShibuyaStreetView{
     }
     for(const [c,arr] of buckets){const mesh=new T.InstancedMesh(this.geom,mat(c),arr.length);arr.forEach((m,i)=>mesh.setMatrixAt(i,m));this.disposables.push(mesh);scene.add(mesh)}
   }
-  render(renderer:T.WebGLRenderer,aspect:number){
+  render(renderer:Painter,aspect:number){
     const p=this.walk.sample(),camera=this.camera
     camera.aspect=aspect;camera.updateProjectionMatrix();camera.position.set(p.x,this.ground(p.x,p.z)+1.64,p.z)
     const a=this.walk.sample(this.walk.distance-1.2),b=this.walk.sample(this.walk.distance+1.2)

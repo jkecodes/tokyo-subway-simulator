@@ -7,10 +7,14 @@
  */
 import * as T from 'three'
 
-export type PassageFinish='floor-tile'|'wall-panel'|'ceiling-panel'|'stair'|'asphalt'|'paver'|'paving'|'facade'
+export type PassageFinish='floor-tile'|'wall-panel'|'wall-tile'|'ceiling-panel'|'stair'|'asphalt'|'paver'|'paving'|'facade'
 /** How many metres one copy of each texture covers. */
 export const finishMetres:Record<PassageFinish,number>={
-  'floor-tile':1.2,'wall-panel':1.2,'ceiling-panel':1.2,'stair':1,'asphalt':2,'paver':1.2,'paving':2,'facade':3.2,
+  'floor-tile':1.2,'wall-panel':1.2,'wall-tile':1.2,'ceiling-panel':1.2,'stair':1,'asphalt':2,'paver':1.2,'paving':2,'facade':3.2,
+}
+/** The colour each finish has on average, for drawing it without its pixels (scene/venue.ts); facades take the material's own colour. */
+export const finishColour:Record<PassageFinish,number>={
+  'floor-tile':0xc8c5ba,'wall-panel':0xd9d5c9,'wall-tile':0xdcdad2,'ceiling-panel':0xe2e0d8,'stair':0xbab7ae,'asphalt':0x50565a,'paver':0xbdb4a5,'paving':0xb2afa4,'facade':0xffffff,
 }
 const SIZE=128
 function hash(x:number,y:number,seed=0){
@@ -38,6 +42,9 @@ export function finishPixels(kind:PassageFinish){
         const row=Math.floor(v*2),uu=u+(row%2)*.5,tone=(hash(Math.floor(frac(uu)*1),row,13)-.5)*6
         const seam=Math.min(joint(uu,1),joint(v,2))<px1*1.1
         rgb=seam?[170,167,158]:[219+tone+grain*3,215+tone+grain*3,203+tone+grain*3];break}
+      case 'wall-tile':{ // glazed tiles 200 × 100 mm
+        const tone=(hash(Math.floor(u*6),Math.floor(v*12),41)-.5)*12,g=Math.min(joint(u,6),joint(v,12))<px1*1.1
+        rgb=g?[176,174,166]:[222+tone+grain*4,220+tone+grain*4,212+tone+grain*4];break}
       case 'ceiling-panel':{ // 600 mm aluminium panels with a fine perforation grid
         const seam=Math.min(joint(u,2),joint(v,2))<px1*1.1,hole=(x%4===1)&&(y%4===1)
         rgb=seam?[176,175,170]:hole?[200,199,194]:[232,230,222];break}
@@ -67,7 +74,7 @@ export function finishTexture(kind:PassageFinish){
   const t=new T.DataTexture(finishPixels(kind),SIZE,SIZE,T.RGBAFormat)
   t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping
   t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4
-  t.needsUpdate=true
+  t.needsUpdate=true;t.userData.finish=kind // scene/venue.ts draws the same finish at full detail
   return t
 }
 
@@ -116,6 +123,6 @@ export function tiledBoxes(matrices:readonly T.Matrix4[],metres:number){
 /** Colour → finish for the guided corridors (the colours guided-view.ts lays its boxes in). */
 export const corridorFinish:Readonly<Record<number,PassageFinish>>={
   0xcac7bc:'floor-tile',0xc9c6bd:'floor-tile',0xb9b6ad:'stair',
-  0xd5d1c5:'wall-panel',0xd8d4ca:'wall-panel',
+  0xd5d1c5:'wall-panel',0xd8d4ca:'wall-tile',
   0xe4e1d8:'ceiling-panel',0xe9e6de:'ceiling-panel',
 }

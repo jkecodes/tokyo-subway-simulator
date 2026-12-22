@@ -1,3 +1,4 @@
+import type {Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {ends,length,PublicWalk,sample,section,type End} from './walk.ts'
 
@@ -96,6 +97,6 @@ export class AzabudaiView {
     for(const d of [4,32,62,98,128,167,210,253,301,347,385,421,458,489,530,572,606,647,683,696])for(const e of ['H05','N05'] as const)sign(d,e,section(d))
   }
   move(forward:number,across:number){this.walk.move(forward*Math.cos(this.look)+across*Math.sin(this.look),across*Math.cos(this.look)-forward*Math.sin(this.look))}
-  render(renderer:T.WebGLRenderer,aspect:number){const e=this.walk.eye,c=this.camera;c.aspect=aspect;c.updateProjectionMatrix();c.position.set(e.x,1.62,e.z);c.rotation.set(this.pitch,e.yaw+this.look,0,'YXZ');renderer.setRenderTarget(null);renderer.render(this.scene,c)}
+  render(renderer:Painter,aspect:number){const e=this.walk.eye,c=this.camera;c.aspect=aspect;c.updateProjectionMatrix();c.position.set(e.x,1.62,e.z);c.rotation.set(this.pitch,e.yaw+this.look,0,'YXZ');renderer.setRenderTarget(null);renderer.render(this.scene,c)}
   dispose(){for(const i of this.inst)i.dispose();for(const g of this.geometry)g.dispose();for(const m of this.mats)m.dispose();for(const m of this.maps)m.dispose();this.scene.clear()}
 }

@@ -169,7 +169,7 @@ export class StationArea{
   }
   /** Exits that leave the street walk somewhere else: none is sealed with `connects` other than the street. */
   streetExit(key:string){const e=this.complex.exit(key);return !!e&&e.connects==='street'&&!staysBelow(e)}
-  render(r:import('three').WebGLRenderer,aspect:number){
+  render(r:import('../../scene/venue.ts').Painter,aspect:number){
     if(this.street)this.street.view.render(r,aspect);else this.view.render(r,aspect,this.walker)
   }
   look(dx:number,dy:number){

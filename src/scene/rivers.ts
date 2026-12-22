@@ -130,7 +130,7 @@ export class Rivers{
     this.material=new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterPixel,uniforms:{
       phase:{value:0},tint:{value:new T.Color(0xffffff)}
     }})
-    this.landscape=new CorridorLandscape(c,scene,this.material)
+    this.landscape=new CorridorLandscape(c,scene,this.material,kit)
     for(const [a,z] of c.track.infra?[]:c.track.water??[]){
       if(arakawa(c,(a+z)/2))continue
       this.sections.push([a,z])

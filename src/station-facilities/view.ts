@@ -1,3 +1,4 @@
+import type {Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {VerticalSession,flights,liftRise} from './model.ts'
 
@@ -87,7 +88,7 @@ export class FacilityView{
     this.sign(0,2.7,.05,'A6   ↑   1F');this.sign(0,4.35,7.38,'A6   →   ↑');this.sign(0,5.7,14.62,'A6   ·   1F')
     for(const side of [-1,1])this.box(side*1.9,2.2,6,.14,5.2,18.1,0xd2cbb8)
   }
-  render(v:VerticalSession,renderer:T.WebGLRenderer,aspect:number,yaw:number,pitch:number){
+  render(v:VerticalSession,renderer:Painter,aspect:number,yaw:number,pitch:number){
     if(v.escalator)for(const {mesh,index,start,end,base} of this.treads){
       const t=(end-start)/16
       const s=start+index*t+(v.beltTime*.7%t)-t/2

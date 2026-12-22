@@ -1,3 +1,4 @@
+import {skinWalls} from '../scene/building-skin.ts'
 import * as T from 'three'
 import {finishMetres,finishTexture,worldUV,type PassageFinish} from '../scene/passage-finishes.ts'
 import {Boards,type BoardSpec,type Face} from '../station-passages/boards.ts'
@@ -236,7 +237,7 @@ export function drawShinagawaEnds(scene:T.Scene,v:EndsView){
  }
  for(const [k,b] of buckets){if(!b.pos.length)continue
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.nor,3))
-  const {m,metres}=material(k);if(metres)worldUV(g,metres);g.computeBoundingSphere();geos.push(g)
+  const {m,metres}=material(k);if(m.map?.userData.finish==='facade')skinWalls(g,k);else if(metres)worldUV(g,metres);g.computeBoundingSphere();geos.push(g)
   const mesh=new T.Mesh(g,m);mesh.name='shinagawa-'+k;if((m as T.MeshStandardMaterial).transparent)mesh.renderOrder=2;group.add(mesh)}
  for(const [k,ms] of blocks){const {m}=material(k),im=new T.InstancedMesh(unit,m,ms.length);ms.forEach((mm,i)=>im.setMatrixAt(i,mm));im.computeBoundingSphere();im.name='shinagawa-'+k
   if((m as T.MeshStandardMaterial).transparent)im.renderOrder=2;group.add(im)}

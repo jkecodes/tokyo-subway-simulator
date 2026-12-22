@@ -1,3 +1,4 @@
+import type {Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {WalkClearance} from '../station-access/walk-clearance.ts'
 import {KandaWalk,type Face,type Access} from './walk.ts'
@@ -94,7 +95,7 @@ export class KandaView{
     }
     for(const [c,arr] of buckets){const m=new T.MeshStandardMaterial({color:c});this.mats.set(c,m);const mesh=new T.InstancedMesh(this.geom,m,arr.length);arr.forEach((v,i)=>mesh.setMatrixAt(i,v));scene.add(mesh);this.inst.push(mesh)}
   }
-  render(r:T.WebGLRenderer,aspect:number){
+  render(r:Painter,aspect:number){
     const p=this.walk.sample(),a=this.walk.sample(this.walk.distance-.55),b=this.walk.sample(this.walk.distance+.55)
     const lift=this.walk.cabin
     for(const {deck,i,car,doors} of this.cabins){

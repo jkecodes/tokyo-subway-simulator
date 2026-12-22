@@ -1,3 +1,4 @@
+import {Venue} from './venue.ts'
 import {configureLighting,prepareLighting} from './station-lighting.ts'
 import {PassageView} from '../toranomon/view.ts'
 import {endAt,endpoints as toraEndpoints,type End} from '../toranomon/walk.ts'
@@ -81,6 +82,7 @@ export class RailWorld extends ServiceStage {
   readonly fares=new FareWallet()
   renderer:T.WebGLRenderer
   film:Film
+  private venue:Venue
   scene=new T.Scene()
   camera=new T.PerspectiveCamera(65,16/9,.035,2410)
   train!:Train
@@ -496,6 +498,7 @@ export class RailWorld extends ServiceStage {
     this.renderer.toneMapping=T.NoToneMapping
     this.renderer.outputColorSpace=T.SRGBColorSpace
     this.film=new Film(this.renderer)
+    this.venue=new Venue(this.film,this.kit,outdoor=>outdoor?this.prepareSky(this.day==='day'?this.kit.sky:this.kit.darkSky).texture:this.env?.texture,()=>this.day,()=>prefs.quality!=='low')
     this.sim=sim;this.course=sim.course;this.net=net;this.mode=mode;this.cursor()
     for(const [i,[at,under]] of sim.course.track.zones.entries()){
       if(i&&sim.course.track.zones[i-1][1]!==under)this.portals.push({at,out:under?-1:1})
@@ -1151,16 +1154,16 @@ export class RailWorld extends ServiceStage {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
-    if(this.commerce&&this.onPlatform){this.commerce.render(this.renderer,this.camera.aspect);return}
-    if(this.azabudai&&this.onPlatform){this.azabudai.render(this.renderer,this.camera.aspect);return}
-    if(this.toranomon&&this.onPlatform){this.toranomon.render(this.renderer,this.camera.aspect);return}
-    if(this.kamata&&this.onPlatform){this.kamata.render(this.renderer,this.camera.aspect);return}
-    if(this.shibuya&&this.onPlatform){this.shibuya.current.render(this.renderer,this.camera.aspect);return}
-    if(this.complexTrip&&this.onPlatform){this.complexTrip.current.render(this.renderer,this.camera.aspect);return}
-    if(this.inArea&&this.onPlatform){this.area!.render(this.renderer,this.camera.aspect);return}
-    if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
-    if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
-    if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
+    if(this.commerce&&this.onPlatform){this.commerce.render(this.venue.painter,this.camera.aspect);return}
+    if(this.azabudai&&this.onPlatform){this.azabudai.render(this.venue.painter,this.camera.aspect);return}
+    if(this.toranomon&&this.onPlatform){this.toranomon.render(this.venue.painter,this.camera.aspect);return}
+    if(this.kamata&&this.onPlatform){this.kamata.render(this.venue.painter,this.camera.aspect);return}
+    if(this.shibuya&&this.onPlatform){this.shibuya.current.render(this.venue.painter,this.camera.aspect);return}
+    if(this.complexTrip&&this.onPlatform){this.complexTrip.current.render(this.venue.painter,this.camera.aspect);return}
+    if(this.inArea&&this.onPlatform){this.area!.render(this.venue.painter,this.camera.aspect);return}
+    if(this.kanda&&this.onPlatform){this.kanda.render(this.venue.painter,this.camera.aspect);return}
+    if(this.surface&&this.onPlatform){this.surface.render(this.venue.painter,this.camera.aspect);return}
+    if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.venue.painter,this.camera.aspect,this.rot.x,this.rot.y);return}
     this.advance();this.locate(now);this.lights()
     // Opposite traffic is judged from the camera, not from the own train (which may be far away
     // while the player walks a platform), and runs on the service clock: a simulation's own

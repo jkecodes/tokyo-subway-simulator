@@ -1,3 +1,4 @@
+import {skinWalls} from '../scene/building-skin.ts'
 import * as T from 'three'
 import {context as C} from './context.ts'
 import {levels as L} from './levels.ts'
@@ -134,7 +135,7 @@ export function drawContext(scene:T.Scene,view:View){
  }
  for(const [k,b] of buckets){if(!b.pos.length)continue
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.nor,3))
-  const {m,metres}=material(k);if(metres)worldUV(g,metres);g.computeBoundingSphere();geos.push(g)
+  const {m,metres}=material(k);if(m.map?.userData.finish==='facade')skinWalls(g,k);else if(metres)worldUV(g,metres);g.computeBoundingSphere();geos.push(g)
   const mesh=new T.Mesh(g,m);mesh.name='busta-'+k;if((m as T.MeshStandardMaterial).transparent)mesh.renderOrder=2;group.add(mesh)}
  for(const [k,ms] of blocks){const {m,metres}=material(k)
   let mesh:T.Object3D

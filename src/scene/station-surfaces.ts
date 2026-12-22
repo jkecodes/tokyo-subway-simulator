@@ -112,7 +112,7 @@ export function createStationSurface(key:StationSurfaceKey,keep:(map:T.DataTextu
     const t=new T.DataTexture(bytes,size,size,T.RGBAFormat)
     t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace
     t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter
-    t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4
+    t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8
     t.needsUpdate=true
     return keep(t)
   }
