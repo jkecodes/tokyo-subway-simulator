@@ -22,6 +22,7 @@ import {COMPLEX_RADIUS} from './station-access/complex-plan.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
 import {showAccess} from './station-access/panel.ts'
+import {practiceDestination} from './station-access/fare-strip.ts'
 import {trainForRun} from './station-picker/formation.ts'
 import type {Network,Journey,Vehicle} from './lines.ts'
 import type {Mode} from './simulation.ts'
@@ -443,7 +444,7 @@ export class Game {
     const area=world.inArea?world.area:undefined
     if(area&&(k==='access-tap'||k==='access-link'||k==='area-start')){
       const s=area.street
-      if(k==='access-tap'){if(!s)area.walker.tap();return}
+      if(k==='access-tap'){if(!s&&!world.fares.open)area.walker.tap();return}
       if(k==='area-start'){
         const v=this.game.querySelector<HTMLSelectElement>('[name=area-target]')?.value??'',[kind,id]=[v.slice(0,v.indexOf(':')),v.slice(v.indexOf(':')+1)]
         if(id&&area.travel(kind==='exit'?{exit:id}:{face:id}))this.keys.clear()
@@ -455,8 +456,10 @@ export class Game {
       return
     }
     if(k.startsWith('fare-')){
-      const w=area?area.walker:world.walker,code=world.footStation?.stop.code
-      if(!code||!w?.atReader||w.paid||w.permit||world.surface||world.facilities.active||kanda||world.shibuya||world.complexTrip||world.commerce)return
+      // At a reader of the practice line, outside the gates, before a tap: the platform walker's or the area's (p53).
+      const code=world.footStation?.stop.code
+      if(!code||world.surface||world.facilities.active||kanda||world.shibuya||world.complexTrip||world.commerce)return
+      if(!practiceDestination(world))return
       const wallet=world.fares
       if(k==='fare-machine'){
         if(wallet.open)this.closePracticeFare()

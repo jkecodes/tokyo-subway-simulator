@@ -40,6 +40,17 @@ An unknown id does nothing (the map opens as usual; the console lists the known 
   browser: 未實測). Now the runner resumes such a pause (`resumeAfterHitch`, dev server only) and logs
   `resumed after a frame hitch` in the console. A pause the player makes (Esc, the pause button) is not resumed:
   the tag adds `game paused: resume to go on` until the game runs again.
+- **After `ready` the runner settles for a moment (p53).** Gemini QA (real Chrome) saw the game's own hitch pause
+  (一時停止) come up on the frame right after `ready` for `ikebukuro-exit-14`, `shinagawa-takanawa-stair-top`,
+  `shinagawa-mid`, `ginza-board-door`, `ginza-fare-g09-g08`, `ginza-c4` and `ginza-free-paid`: the first frames after a
+  spawn draw the scene it built, one took over 2 s, and the runner had already stopped, so nothing resumed it and the
+  pause layer covered the screenshot. Now, after `ready`, the runner keeps resuming that pause only (the same
+  `resumeAfterHitch` hook: `Game.hitchPaused`, set by `Game.frame` and cleared by any other pause) until 90 frames in a
+  row have run, each under 2 s, or 10 s have passed (`QA_SETTLE` in `src/dev/qa-runner.ts`). A pause the player makes
+  (Esc, the pause button, the map) is never resumed: it ends the settle window at once. The tag then sets
+  `data-settled` to `settled`, `paused` (the player paused) or `timeout`; for a clean screenshot wait for
+  `document.querySelector('#qa-spawn-tag').dataset.settled==='settled'`. Dev server only (the runner is imported under
+  `import.meta.env.DEV`); in a browser 未實測.
 - **The tag shows progress.** While a step walks, the tag (and `data-progress`) adds how far it has come:
   `<n> m walked` in the station area, `<distance>/<length> m` on a guided walk, `on the street` once out. A
   number that grows means the spawn is moving, however slowly frames come.
@@ -128,7 +139,10 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `otemachi-d3-top` | 大手町 出口D3 階段上（三田線） | ride I I09 dir +1 → alight → tap-out → exit-walk D3 (top) | Otemachi I: out through the gate (tap), up the exit D3 stair to its top; press F for the street. | <http://127.0.0.1:5287/?qa-spawn=otemachi-d3-top> |
 | `ginza-gate-props` | 銀座 改札外 AED（A9 方面通路の始め） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-aed) | Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), on toward A9, stopped about 2.5 m from the AED cabinet just past the gate, facing it. The gate's departure displays hang on the walls before and past the gate line (within 12 m). | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-props> |
 | `speed-board` | 秋葉原 山手線ホーム端（速度制限標識） | ride J J03 dir +1 → alight → platform-end (front, 0.8 m in) | Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave. | <http://127.0.0.1:5287/?qa-spawn=speed-board> |
-| `ginza-free-paid` | 銀座 改札内（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter concourse | p50 free-walk station area: up the platform stair into the area, on the stair-top landing inside the gates, facing the paid concourse (transfer doorways to 丸ノ内線 / 日比谷線, the gate beyond). Walk anywhere with WASD. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-paid> |
+| `ginza-free-paid` | 銀座 改札内（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter concourse | p50 free-walk station area: up the platform stair into the area, on the stair-top landing inside the gates, facing along the way into the paid concourse (p53: down the landing toward its doorway to the 中央改札 paid concourse; before, it faced a slanted wall 1.3 m off). Walk anywhere with WASD. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-paid> |
+| `ginza-free-m` | 銀座 丸ノ内線 改札内 改札の手前（自由歩行） | ride M M16 dir +1 → alight → area-enter gate | p53: off a 丸ノ内線 train, up its platform stair into the area, along the 丸ノ内線 paid side (through its doorway pair) to 2.3 m before the 丸ノ内線's own gate, in a lane, facing it, not tapped. X taps, W walks through to the 丸ノ内線 unpaid concourse. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-m> |
+| `ginza-free-h` | 銀座 日比谷線 改札内 改札の手前（B2 中二階経由） | ride H H09 dir +1 → alight → area-enter gate | p53: off a 日比谷線 train, up its platform stair to the 日比谷線 paid mezzanine on B2 (schematic), along it and through its doorway up to the 中央改札 paid concourse (B1), then to 2.3 m before the 日比谷線's own gate, in a lane, facing it, not tapped. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-h> |
+| `ginza-free-h-mezzanine` | 銀座 日比谷線 B2 中二階（模式） | ride H H09 dir +1 → alight → area-enter mezzanine | p53: up the 日比谷線 platform stair onto its B2 paid mezzanine (schematic), along it to 2.5 m short of its doorway up to the 中央改札 paid concourse, facing it. W into the doorway arrives on B1. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-h-mezzanine> |
 | `ginza-free-concourse` | 銀座 改札外（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter exits | Up into the area, through the 銀座線 gate (tap), on its unpaid concourse facing the exit corridors and their boards. Every exit can be walked to; up an exit stair goes out onto its street. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-concourse> |
 | `otemachi-free-concourse` | 大手町 改札外（自由歩行の駅構内・三田線） | ride I I09 dir +1 → alight → area-enter exits | Up into the area, through the 三田線 gate (tap), on its unpaid concourse; the other lines' gates are along the unpaid corridors. | <http://127.0.0.1:5287/?qa-spawn=otemachi-free-concourse> |
 | `ginza-fare-g09-g08` | 銀座 新橋方面 改札外（IC 運賃確認用） | ride G G09 dir -1 → alight → tap-out → reader | Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822. | <http://127.0.0.1:5287/?qa-spawn=ginza-fare-g09-g08> |
@@ -204,6 +218,14 @@ through it:
   (`src/dev/qa-area.ts`, Dijkstra over the area runs and doorways, then straight moves; nothing is placed),
   and the street is the exit's street walk once its model has loaded (as walking up the stair does).
   `ginza-a9-corridor` stops 45 % along the A9 corridor of the area.
+- p53: `toward:'gate'` walks the area path inside the gates from the stair-top landing to the line's own gate (through
+  any doorway pair on the way) and stops 2.3 m before the gate line in a lane, facing it, not tapped: press X, then W
+  through it (the wallet decides at the line, as in play). `toward:'mezzanine'` stops on the line's own paid mezzanine
+  (a floor below the gate's), 2.5 m short of its doorway up, facing it; it stops the spawn if the line has none.
+- p53: every area spawn ends facing at least 1.5 m of floor (`openYaw` in `src/dev/qa-area.ts`: the wanted facing, or
+  the nearest yaw that has that much floor ahead). Only the `prop` spawns face their wall prop on purpose (2.5 m off).
+  The headless run (`tests/qa-spawn-run.test.mjs`) checks it for every spawn that ends in an area. The check is floor
+  in plan, not the drawn walls: what the screen shows is 未實測.
 - Fast travel (the station menu while in the area) only moves within the walker's fare zone: exits from
   outside the gates, platform stair tops of the walker's line (or a line joined to it inside the gates) from
   inside. It never crosses a gate.
@@ -299,6 +321,22 @@ Notes:
   6. Ride one stop to 新橋 (G08). At the stop, walk out through the open doorway (or G), up the stair, X at the reader and
      through: the foot panel shows `IC −¥178 · 残額 ¥822`.
   `ginza-board-door` starts at step 3's end on the same platform (no fare) to check boarding itself.
+- **The ticket machine in the free-walk area (p53).** Gemini QA at `ginza-fare-g09-g08`: Q and the 券売機 button at the
+  reader outside the gates never showed the 普通券 / IC チャージ buttons or the wallet balance. The HUD worked out whether
+  the machine was at hand from the platform walker only (who, in the area, stands at the stair top inside the gates),
+  so it closed the machine again every frame; and the area's strip had no button texts, no balance and no tap-out
+  receipt. Now both strips share `src/station-access/fare-strip.ts`: at the 銀座線 reader outside the gates the strip
+  shows `練習用現金 ¥2000 · IC ¥0 · → 新橋 無料プレイ可`, Q / 券売機 opens the machine (button `閉じる`, then
+  `普通券 ¥180` and `IC チャージ ¥1000`; the tap button is hidden while it is open), after a top-up
+  `✓ IC チャージ +¥1000 · 練習用現金 ¥1000 · IC ¥1000 · → 新橋 IC ¥178`; inside the gates at 新橋 `IC −¥178`, and after
+  tapping out there `IC −¥178 · 残額 ¥822`. Another line's gate in the area (丸ノ内線, 日比谷線) offers no practice
+  machine: its tap goes to the fare ledger, as before. Fares unchanged. `tests/area-fare-panel.test.mjs` drives the real
+  HUD (`showAccess`) over the real panel markup; the look in a browser is 未實測.
+- **丸ノ内線 / 日比谷線 at 銀座 (p53).** QA steps from `ginza-free-m`: X at the 丸ノ内線 reader, W through the gate, on to the
+  丸ノ内線 unpaid concourse (the fare ledger's IC, not the practice wallet). From `ginza-free-h`: the same at the
+  日比谷線 gate. From `ginza-free-h-mezzanine`: W into the doorway ahead arrives on the 中央改札 paid concourse (B1);
+  walking back into that doorway returns to B2. The B2 mezzanine (its depth, the two stair landings and the doorway up) is
+  schematic: the real 日比谷線 銀座 levels are not in the survey.
 - `ginza-board-door` never skips time (the J key is the player's); its ready note says whether the doors are open
   (`doors open: G boards now, doors close in N s`) or when the next train is due.
 - Not available: spawning inside the gates without boarding, or on a train between stations. Those

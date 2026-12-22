@@ -53,7 +53,7 @@ const {StationArea}=await import('../src/station-access/area/control.ts')
 const {AREA}=await import('../src/station-access/area/plan.ts')
 const {handBuilt}=await import('../src/station-access/complex-plan.ts')
 const {boardingState,doorLine}=await import('../src/station-access/boarding.ts')
-const {areaTapIn}=await import('../src/dev/qa-area.ts')
+const {areaTapIn,areaPath,floorAhead,openYaw,yawAlong,OPEN_AHEAD}=await import('../src/dev/qa-area.ts')
 const {descend,laneTo,platformTo}=await import('../src/dev/qa-walk.ts')
 const net=L.network
 const sign={ja:'',en:'',accent:'#888888'}
@@ -275,11 +275,30 @@ for(const spawn of qaSpawns){
         if(last.toward==='concourse'){
           assert.ok(aw.paid&&world.crossings.length===0,'inside the gates, no gate crossed');assert.equal(aw.permit,0)
           const t=a.plan.stairTops[world.complexes.face];assert.ok(Math.hypot(aw.x-t.x,aw.z-t.z)<1,'on the stair-top landing')
-          const K=a.plan.nodes['K:'+line],l=Math.hypot(K.x-aw.x,K.z-aw.z);assert.ok((fwd.x*(K.x-aw.x)+fwd.z*(K.z-aw.z))/l>.99,'facing the paid concourse')
+          // p53: along the way in as far as the landing sees it (ginza-free-paid faced a wall 1.3 m off, straight at K).
+          const face=world.complexes.face,path=areaPath(a.plan,'L:S:'+face,'K:'+line,['paid'])??areaPath(a.plan,'S:'+face,'K:'+line,['paid'])
+          const along=yawAlong(a,path);assert.ok(along!==undefined,'a point of the way in is in sight')
+          assert.ok(angle(yaw,openYaw(a,along))<1e-9,'facing along the way into the paid concourse')
+          // (Not simply toward K: at 銀座 the 銀座線 landing reaches its paid concourse through a doorway pair, K is 130 m off.)
+          const t2=a.plan.stairTops[face];assert.ok(fwd.x*-t2.ux+fwd.z*-t2.uz>-.2,'not back down the platform stair')
+        }else if(last.toward==='gate'){
+          // p53: the line's own gate, 2.3 m ahead in a lane, from the paid side, not tapped (through any doorway pair).
+          const g=a.plan.gates.find(q=>q.line===line),lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
+          assert.ok(aw.paid&&aw.permit===0&&world.crossings.length===0,'inside the gates, no gate crossed, no tap')
+          const along=(aw.x-g.x)*g.ux+(aw.z-g.z)*g.uz,lat=(aw.x-g.x)*px+(aw.z-g.z)*pz
+          assert.ok(Math.abs(along+2.3)<.2&&Math.abs(lat-lane)<.2,`${along.toFixed(2)} m along, ${lat.toFixed(2)} m across the ${line} gate`)
+          assert.ok(Math.abs(aw.y-g.y)<.3,'on the gate floor');assert.ok(fwd.x*g.ux+fwd.z*g.uz>.95,'facing through the gate')
+          assert.equal(aw.atReader,undefined,'short of its reader: X there taps, W walks up to the gate line')
+        }else if(last.toward==='mezzanine'){
+          // p53: the line's own paid mezzanine below the gate floor, short of its doorway up, facing it.
+          const g=a.plan.gates.find(q=>q.line===line),top=a.plan.stairTops[world.complexes.face]
+          assert.ok(aw.paid&&world.crossings.length===0,'inside the gates');assert.ok(Math.abs(aw.y-top.y)<.3&&g.y-aw.y>=2,`on the mezzanine (${aw.floor}), below the gate floor`)
+          const d=a.plan.portals.filter(p=>p.zone==='paid'&&Math.abs(p.y-aw.y)<.3).sort((p,q)=>Math.hypot(p.x-aw.x,p.z-aw.z)-Math.hypot(q.x-aw.x,q.z-aw.z))[0]
+          assert.ok(d&&Math.hypot(d.x-aw.x,d.z-aw.z)<6,'its doorway up is a few metres ahead');assert.ok(fwd.x*(d.x-aw.x)+fwd.z*(d.z-aw.z)>0,'facing it')
         }else{
           assert.ok(!aw.paid,'outside the gates');assert.deepEqual(world.crossings,[false],'tapped out once')
           const U=a.plan.nodes['U:'+line],K=a.plan.nodes['K:'+line];assert.ok(Math.hypot(aw.x-U.x,aw.z-U.z)<.3,'at the unpaid concourse node')
-          const l=Math.hypot(U.x-K.x,U.z-K.z);assert.ok((fwd.x*(U.x-K.x)+fwd.z*(U.z-K.z))/l>.99,'facing away from the gate')
+          assert.ok(angle(yaw,openYaw(a,Math.atan2(-(U.x-K.x),-(U.z-K.z))))<1e-9,'facing away from the gate')
         }
         break
       }
@@ -421,6 +440,12 @@ for(const spawn of qaSpawns){
       }
       default:assert.fail(last.do)
     }
+    // p53: a spawn left in the station area faces at least 1.5 m of floor (not a wall at arm's length), except one that
+    // faces a wall prop on purpose (it stands 2.5 m from it).
+    if(world.inArea&&!world.area.onStreet&&!(last.do==='exit-walk'&&last.until==='prop')){
+      const ahead=floorAhead(world.area,world.area.view.yaw,OPEN_AHEAD);t.diagnostic('floor ahead '+ahead.toFixed(1)+' m')
+      assert.ok(ahead>=OPEN_AHEAD-1e-9,`${spawn.id}: a wall ${ahead.toFixed(1)} m ahead`)
+    }
     covered.push(spawn.id)
   })
 }
@@ -514,6 +539,14 @@ test('a pause the game makes after a frame hitch does not hold a spawn; a player
   assert.match(seen,/game paused: resume to go on/)
   // While walking, the tag shows how far the walk has come (so a slow walk reads as moving).
   assert.equal(typeof elements.get('qa-spawn-tag').dataset.progress,'string')
+  // p53: a hitch pause on the frame right after ready (the built scene's first frames) is resumed too, then the runner
+  // settles (src/dev/qa-runner.ts QA_SETTLE); the spawn's end state is untouched.
+  let late=false,lateResumed=0,lateStage='on'
+  const after={running:()=>{if(!late&&/^ready/.test(elements.get('qa-spawn-tag')?.dataset.state??'')){late=true;lateStage='pause'}return lateStage==='on'},
+    resumeAfterHitch:()=>{if(lateStage!=='pause')return false;lateStage='on';lateResumed++;return true}}
+  const c=await run(qaSpawns.find(s=>s.id==='ginza-board-door'),after)
+  assert.ok(late,'the hitch came after ready');assert.ok(c.ok,c.state);assert.match(c.state,/^ready/)
+  assert.equal(lateResumed,1,'resumed after ready');assert.equal(lateStage,'on');assert.equal(elements.get('qa-spawn-tag').dataset.settled,'settled')
 })
 
 test('the G09 → G08 fare journey in node: top-up, tap in, down to a door, G boards, 新橋 tap out → IC ¥822',async()=>{

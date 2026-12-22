@@ -63,8 +63,12 @@ export type QaStep=
   |{do:'reader'}
   /** Up the platform stair into the free-walk station area (p50: the stair top hands over), standing on the
    * stair's top landing facing the paid concourse (`toward:'concourse'`) or, past the gate, at the line's unpaid
-   * concourse facing away from the gate, toward the exit corridors (`toward:'exits'`). */
-  |{do:'area-enter';toward:'concourse'|'exits'}
+   * concourse facing away from the gate, toward the exit corridors (`toward:'exits'`). p53: or along the paid side to
+   * 2.3 m before the line's own gate, in a lane, facing it, not tapped (`toward:'gate'`: through any doorway pair on
+   * the way, as a line's own mezzanine below the shared concourse has); or on that mezzanine, 2.5 m short of its doorway
+   * up to the concourse, facing it (`toward:'mezzanine'`; the spawn stops if the line has none). Every area spawn ends
+   * facing at least 1.5 m of floor (the runner turns it off a wall: qa-area.ts openYaw). */
+  |{do:'area-enter';toward:'concourse'|'exits'|'gate'|'mezzanine'}
   /** On the platform floor inside the gates: to the door of this platform's train nearest the stair foot (short of
    * it, where the train berths at its stopping mark), `lane` m in from the edge (within boarding reach), facing the
    * track. It never skips time: with the doors open G boards from here, otherwise J (the player's) brings the next. */
@@ -208,8 +212,15 @@ export const qaSpawns:readonly QaSpawn[]=[
   {id:'speed-board',title:'秋葉原 山手線ホーム端（速度制限標識）',shows:'Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave.',
     entry:{kind:'ride',line:'J',stop:'J03',dir:1},steps:[{do:'alight',near:'stair'},{do:'platform-end',end:1,lane:.8}]},
   // p50: the free-walk station area (one walkable concourse per station complex).
-  {id:'ginza-free-paid',title:'銀座 改札内（自由歩行の駅構内）',shows:'Ginza G: off the train and up the platform stair into the free-walk station area, on the stair-top landing inside the gates, facing the paid concourse (transfer doorways to the 丸ノ内線 and 日比谷線, the gate beyond). Walk anywhere with WASD; down a platform stair returns to its platform.',
+  {id:'ginza-free-paid',title:'銀座 改札内（自由歩行の駅構内）',shows:'Ginza G: off the train and up the platform stair into the free-walk station area, on the stair-top landing inside the gates, facing along the way into the paid concourse (p53: down the landing toward its doorway to the 中央改札 paid concourse, not the wall straight ahead). Walk anywhere with WASD; down a platform stair returns to its platform.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'concourse'}]},
+  // p53: 丸ノ内線 and 日比谷線 at 銀座 up into the area (Gemini QA could not walk either line's paid side to its gate).
+  {id:'ginza-free-m',title:'銀座 丸ノ内線 改札内 改札の手前（自由歩行）',shows:'Ginza M: off a 丸ノ内線 train at M16, up its platform stair into the free-walk station area, along the 丸ノ内線 paid side (through its doorway pair) to 2.3 m before the 丸ノ内線\'s own gate, in a lane, facing it, not tapped. X taps, W walks through it to the 丸ノ内線 unpaid concourse.',
+    entry:{kind:'ride',line:'M',stop:'M16',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'gate'}]},
+  {id:'ginza-free-h',title:'銀座 日比谷線 改札内 改札の手前（B2 中二階経由）',shows:'Ginza H: off a 日比谷線 train at H09, up its platform stair to the 日比谷線 paid mezzanine on B2 (schematic), along it and through its doorway up to the 中央改札 paid concourse, then to 2.3 m before the 日比谷線\'s own gate, in a lane, facing it, not tapped.',
+    entry:{kind:'ride',line:'H',stop:'H09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'gate'}]},
+  {id:'ginza-free-h-mezzanine',title:'銀座 日比谷線 B2 中二階（模式）',shows:'Ginza H: off a 日比谷線 train at H09, up its platform stair onto the 日比谷線 paid mezzanine on B2 (schematic: the assignment of the stairs and the doorway up is not surveyed), along it to 2.5 m short of its doorway up to the 中央改札 paid concourse, facing it. Walking into the doorway arrives on B1.',
+    entry:{kind:'ride',line:'H',stop:'H09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'mezzanine'}]},
   {id:'ginza-free-concourse',title:'銀座 改札外（自由歩行の駅構内）',shows:'Ginza G: up into the station area, through the gate (tap), at the 銀座線 unpaid concourse facing the exit corridors and their direction boards. Every exit can be walked to; walking up an exit stair goes out onto its street.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
   {id:'otemachi-free-concourse',title:'大手町 改札外（自由歩行の駅構内・三田線）',shows:'Otemachi I: up into the station area, through the 三田線 gate (tap), at its unpaid concourse facing the exit corridors; the other lines\' gates are reached along the unpaid corridors.',
