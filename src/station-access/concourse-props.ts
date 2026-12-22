@@ -242,17 +242,24 @@ export const FACE:Partial<Record<PropName,[number,number,number]>>={'concourse-p
  * (headless) or a 2D context the faces are left out. */
 /** Pause before a prop model whose load failed is fetched once more (ms). */
 export const RETRY_MS=1500
+/** Fetch timeouts (ms) of the tries of one prop model (p55): each longer than the last, so a model that comes in
+ * slowly while a big scene is built (SwiftShader: ginza-gate-props "no concourse-aed in the area" on 2 of 4 runs, two
+ * 4.5 s tries timing out) is drawn on a later try rather than left out. */
+export const PROP_TRIES=[4500,9000,18000,30000] as const
 export async function drawProps(target:T.Object3D,places:readonly PropPlace[],low=false,info?:PropInfo){
   const disposables:{dispose():void}[]=[]
   const byName=new Map<PropName,PropPlace[]>()
   for(const p of places){const l=byName.get(p.name)??[];l.push(p);byName.set(p.name,l)}
   const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),s=new T.Vector3()
-  // All models at once (one slow model no longer holds back the others), each tried a second time after a pause when
-  // its first load fails. A prop whose model does not load is left out with its face: no AED sign or poster artwork
-  // hanging on a bare wall (p52 QA: the AED's green sign without its cabinet).
+  // All models at once (one slow model no longer holds back the others), each tried again after a pause when a load
+  // fails, with a longer timeout each time (PROP_TRIES). A prop whose model does not load is left out with its face:
+  // no AED sign or poster artwork hanging on a bare wall (p52 QA: the AED's green sign without its cabinet).
   const load=async(name:PropName)=>{
     const file=name+(low?'-low':'')
-    return await loadStationAsset(file)??await new Promise<void>(r=>setTimeout(r,RETRY_MS)).then(()=>loadStationAsset(file))
+    for(let i=0;i<PROP_TRIES.length;i++){
+      if(i)await new Promise<void>(r=>setTimeout(r,RETRY_MS))
+      const parts=await loadStationAsset(file,PROP_TRIES[i]);if(parts)return parts
+    }
   }
   const models=new Map(await Promise.all([...byName.keys()].map(async n=>[n,await load(n)] as const)))
   places=places.filter(p=>models.get(p.name))

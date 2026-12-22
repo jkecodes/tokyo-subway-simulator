@@ -34,6 +34,9 @@ const frame=()=>new Promise<void>(r=>requestAnimationFrame(()=>r()))
  * row ran, each under the game's 2 s hitch limit, or for at most this many seconds (p53: the first frames after a spawn
  * build the area or the street, the hitch pause came up over the screenshot, and nothing resumed it). */
 export const QA_SETTLE={frames:90,seconds:10,hitch:2000} as const
+/** Wall-time bounds (s) of the free-walk area spawns (p55): the complex settling before the area is built, and the
+ * concourse prop models drawing once the area is (placement itself is synchronous: AreaView.propPlaces). */
+export const QA_AREA={settle:240,props:120} as const
 class Stop extends Error{}
 
 /** World positions of the instances of every mesh named `name` (a model has one mesh per part: deduplicated). */
@@ -127,7 +130,11 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
   // Waits for the complex to settle (every line in, every exit turned to its street data): ComplexControl rebuilds it as
   // those come in, and a spawn that climbed into the area before then walked a different (provisional) layout from one
   // run to the next (p52: 銀座 spawns passed alone and stopped at the gate after other spawns had run).
-  const areaStop=async()=>{await until(()=>!!world.complexes.complex&&!!world.complexes.face&&world.complexes.settled,40);return world.areaReady}
+  // p55 (ginza-gate-props STOPPED 2 of 4 runs under SwiftShader: "no concourse-aed in the area"): a 40 s bound was too
+  // short where the main thread is slow (the exits' street data is fetched and placed one exit after another), so the
+  // area could still be built from a provisional complex, a layout with no AED by the gates. Bounded by wall time
+  // (QA_AREA.settle s); a frame count would end it early under a slow or bursty frame rate.
+  const areaStop=async()=>{await until(()=>!!world.complexes.complex&&!!world.complexes.face&&world.complexes.settled,QA_AREA.settle);return world.areaReady}
   async function step(s:QaStep):Promise<string|true>{
     switch(s.do){
       case 'enter-commerce':return world.beginCommerce()||'beginCommerce refused (not at the entrance, or the site is closed)'
@@ -229,9 +236,17 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
             look(a,yawToward(path[i],path[i+1]));return true
           }
           if(s.until==='prop'){
-            const name='prop:'+s.prop
-            if(!await until(()=>scenePoints(a.view.scene,n=>n===name).length>0,20))return 'no '+s.prop+' in the area'
-            const ps=scenePoints(a.view.scene,n=>n===name),pts=path.slice(0,path.findIndex(p=>p.node==='F:'+e.key)+1)
+            // p55: where the props stand is the area's own placement (AreaView.propPlaces, made with the scene, the same
+            // for every build of this complex), not the models drawn so far (they load asynchronously, and under a slow
+            // frame rate they were not in after 20 s: "no concourse-aed in the area"). The models are waited for at the end.
+            const ps=a.view.propPlaces.filter(p=>p.name===s.prop).map(p=>({x:p.x,y:p.y,z:p.z})),pts=path.slice(0,path.findIndex(p=>p.node==='F:'+e.key)+1)
+            if(!ps.length)return 'no '+s.prop+' placed in the area'
+            const drawn=async():Promise<true>=>{
+              const name='prop:'+s.prop
+              if(!await until(()=>world.area===a&&a.view.propsDrawn,QA_AREA.props))note='the '+s.prop+' model is still loading'
+              else if(!scenePoints(a.view.scene,n=>n===name).length)note='the '+s.prop+' model did not load (left out with its sign)'
+              return true
+            }
             // The first prop the way to the exit passes (within 4 m of it), stopping at the first point of the way within
             // 3.3 m of it (2.5 m short of it along a corridor whose wall it hangs on), facing it. Where the prop hangs past
             // a bend, the stop is on the next leg, not short of the bend.
@@ -250,7 +265,7 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
             }
             if(best){
               if(!await drive(follow(areaMover,[...pts.slice(0,best.i),{...best.at,node:''}])))return 'corridor walk stopped short of the '+s.prop
-              a.view.yaw=yawToward(a.walker,best.p);a.view.pitch=0;return true
+              a.view.yaw=yawToward(a.walker,best.p);a.view.pitch=0;return await drawn()
             }
             // Not on the way to the exit (the area hangs gate-area props by the gates, not per walk): the one nearest the
             // line's unpaid concourse, from 2.5 m in front of it across its corridor.
@@ -260,7 +275,7 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
             if(!run||nd>4||Math.hypot(p.x-U.x,p.z-U.z)>30)return 'no '+s.prop+' near the gates'
             const k=2.5/(nd||1),stand={x:p.x+(near.x-p.x)*k,z:p.z+(near.z-p.z)*k},way=areaPath(a.plan,'U:'+world.complexes.originFace!.line,run.from,['unpaid'])
             if(!way||!await drive(follow(areaMover,way))||!await drive(walkTo(areaMover,stand.x,stand.z,.15)))return 'could not walk up to the '+s.prop
-            a.view.yaw=yawToward(a.walker,p);a.view.pitch=0;return true
+            a.view.yaw=yawToward(a.walker,p);a.view.pitch=0;return await drawn()
           }
           if(!t)return 'exit '+s.label+' has no top'
           if(!t.street&&!t.below&&s.until!=='top'){note='walk ends inside (exit does not reach the street)'}

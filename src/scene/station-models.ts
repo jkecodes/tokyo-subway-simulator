@@ -37,9 +37,9 @@ export async function decodeStationAsset(bytes:ArrayBuffer,name:string){
   return parts
 }
 
-async function readAsset(file:string){
+async function readAsset(file:string,timeout=4500){
   try{
-    const r=await fetch('/models/'+file+'.glb',{signal:AbortSignal.timeout(4500)})
+    const r=await fetch('/models/'+file+'.glb',{signal:AbortSignal.timeout(timeout)})
     if(!r.ok) return
     return await decodeStationAsset(await r.arrayBuffer(),file)
   }catch{ /* Missing, malformed or timed out: leave the original builder in charge. */ }
@@ -60,13 +60,14 @@ export async function prepareStationModels(low:boolean){
 
 export function stationMesh(name:string,part='body'){return active.get(name)?.get(part)}
 
-/** One model by file name (no '.glb'), loaded once; undefined when missing, malformed or timed out. A failed load is
+/** One model by file name (no '.glb'), loaded once; undefined when missing, malformed or timed out (`timeout` ms, for
+ * the fetch and its body). A failed load is
  * not kept: the next call fetches it again (p52: one fetch that ran past its 4.5 s timeout while a station loaded left
  * that model, the AED cabinet, out of every later view of the session). */
-export function loadStationAsset(file:string){
+export function loadStationAsset(file:string,timeout=4500){
   let job=cache.get(file)
   if(!job){
-    const next=readAsset(file);job=next;cache.set(file,next)
+    const next=readAsset(file,timeout);job=next;cache.set(file,next)
     void next.then(parts=>{if(!parts&&cache.get(file)===next)cache.delete(file)})
   }
   return job

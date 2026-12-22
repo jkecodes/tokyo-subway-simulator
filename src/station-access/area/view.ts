@@ -9,7 +9,7 @@
  */
 import type {Painter} from '../../scene/venue.ts'
 import * as T from 'three'
-import {drawProps,placeProps,propInfo,solidTest} from '../concourse-props.ts'
+import {drawProps,placeProps,propInfo,solidTest,type PropPlace} from '../concourse-props.ts'
 import {concourseFront,drawFronts,type Shop} from '../shopfronts.ts'
 import {finishMetres,finishTexture,worldUV} from '../../scene/passage-finishes.ts'
 import {drawSlabs,exitTopGroup,flightBoxes,mergeBuckets,signPlaque,type Box,type Climb,type Keep,type Slab} from '../corridor-build.ts'
@@ -112,6 +112,10 @@ export class AreaView{
   readonly boardsLeftOut:string[]=[]
   /** Concourse props placed (drawn once their models load). */
   props=0
+  /** Where they stand: placed with the scene, synchronously, from the plan alone (the same for every build of a plan). */
+  readonly propPlaces:readonly PropPlace[]
+  /** Their models are in (or left out where one did not load): drawProps has finished. */
+  propsDrawn=false
   readonly buildMs:number
   constructor(plan:AreaPlan,complex:Complex,signs:AreaSigns,light:Light='day',index=new AreaIndex(plan)){
     const t0=performance.now()
@@ -280,8 +284,8 @@ export class AreaView{
     const runs=plan.runs.filter(r=>r.kind==='corridor'&&Math.hypot(r.b.x-r.a.x,r.b.z-r.a.z)>=3).map(r=>({a:r.a,b:r.b,width:4.4}))
     const readers=plan.gates.map(g=>({x:g.x,y:g.y,z:g.z,ux:g.ux,uz:g.uz}))
     const places=placeProps(runs,readers,(x,y,z,w,h,d,yaw)=>clear.blocks(x,y,z,w,h,d,yaw)||this.offWall(x,y,z,w,d,yaw),solidTest([...buckets.values()].flat()))
-    this.props=places.length
-    void drawProps(scene,places,false,propInfo({path:plan.gates.map(g=>g.node),complex})).then(d=>{if(this.disposed)d.forEach(x=>x.dispose());else this.extra.push(...d.map(m=>({m:m as T.Material})))})
+    this.props=places.length;this.propPlaces=places
+    void drawProps(scene,places,false,propInfo({path:plan.gates.map(g=>g.node),complex})).then(d=>{if(this.disposed)d.forEach(x=>x.dispose());else{this.extra.push(...d.map(m=>({m:m as T.Material})));this.propsDrawn=true}})
     const merged=mergeBuckets(scene,buckets,keep,'area-');this.geom=merged.geom;this.mats=[...merged.mats.values()];this.inst=merged.inst
     this.buildMs=performance.now()-t0
   }

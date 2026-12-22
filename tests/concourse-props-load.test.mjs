@@ -17,7 +17,7 @@ globalThis.fetch=async p=>{
 const ctx=()=>new Proxy({},{get(t,k){if(k in t)return t[k];if(k==='createLinearGradient')return ()=>({addColorStop(){}});return ()=>{}},set(t,k,v){t[k]=v;return true}})
 globalThis.document={createElement:()=>({width:0,height:0,style:{},getContext:ctx})}
 const {loadStationAsset}=await import('../src/scene/station-models.ts')
-const {drawProps,propSize}=await import('../src/station-access/concourse-props.ts')
+const {drawProps,propSize,PROP_TRIES}=await import('../src/station-access/concourse-props.ts')
 
 const wall=(name,z,extra={})=>({name,x:2.2-propSize[name][2]/2-.01,y:-4+({'concourse-poster':1.5,'concourse-display':2,'concourse-aed':1.25,'concourse-hydrant':.65})[name],z,yaw:-Math.PI/2,...extra})
 const places=[wall('concourse-poster',4),wall('concourse-poster',10),wall('concourse-display',16,{reader:0}),wall('concourse-aed',20,{reader:0})]
@@ -30,8 +30,8 @@ test('a model whose fetch fails is fetched again later, not left out for the ses
   assert.ok(await loadStationAsset('concourse-hydrant-low'),'fetched again and loaded')
   assert.equal(await loadStationAsset('concourse-hydrant-low'),await loadStationAsset('concourse-hydrant-low'),'then kept')
 })
-test('drawProps retries a failed prop model once: the AED cabinet is drawn with its sign',async()=>{
-  fail=new Map([['concourse-aed.glb',1]])
+test('drawProps retries a failed prop model: the AED cabinet is drawn with its sign (p55: after three failures too)',async()=>{
+  fail=new Map([['concourse-aed.glb',3]])
   const g=new T.Group(),d=await drawProps(g,places,false,info)
   assert.ok(named(g,'prop:concourse-aed').length>0,'the cabinet model')
   assert.equal(named(g,'prop-face:aed-sign').length,1,'its sign')
@@ -39,7 +39,9 @@ test('drawProps retries a failed prop model once: the AED cabinet is drawn with 
   for(const x of d)x.dispose()
 })
 test('a prop model that never loads leaves the prop out with its face: no sign or artwork on a bare wall',async()=>{
-  fail=new Map([['concourse-aed-low.glb',2],['concourse-poster-low.glb',2]])
+  // Every try fails (PROP_TRIES: four).
+  assert.equal(PROP_TRIES.length,4)
+  fail=new Map([['concourse-aed-low.glb',4],['concourse-poster-low.glb',4]])
   const g=new T.Group(),d=await drawProps(g,places,true,info)
   assert.equal(named(g,'prop:concourse-aed').length,0)
   assert.equal(named(g,'prop-face:aed-sign').length,0,'no AED sign without its cabinet')
