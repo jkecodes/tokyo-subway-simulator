@@ -21,12 +21,14 @@ export interface FinishOptions{
   outdoor:boolean
   /** Scene origin the shader measures from (large map coordinates lose millimetres in a shader). */
   origin:T.Vector3
-  /** 0 by day … 1 at night: how many windows are lit. */
-  dark:number
+  /** 0 by day … 1 at night: how many windows are lit. A uniform object is shared as is, so a venue can
+   * change it while the scene is open (a new time of day in settings). */
+  dark:number|{value:number}
   relief:boolean
   /** Daylight reaching the surface, where the scene's own lights do not follow the time of day. */
-  dim?:number
+  dim?:number|{value:number}
 }
+const uniform=(v:number|{value:number})=>typeof v==='number'?{value:v}:v
 
 const vertexHead=`
 varying vec3 vFinP;varying vec3 vFinN;varying vec3 vFinV;
@@ -219,7 +221,7 @@ export function applyFinish(m:T.MeshStandardMaterial,maps:FinishMaps,o:FinishOpt
     before?.call(m,s,r)
     const defs=(useUv?'#define FIN_UV\n':'')+(facade?'#define FIN_FACADE\n':'')
     Object.assign(s.uniforms,{finGrain:{value:maps.grain},finGrainNor:{value:maps.grainNormal},finWall:{value:maps.wall},finWallNor:{value:maps.wallNormal},finStone:{value:maps.stone},
-      finOrigin:{value:o.origin},finKind:{value:finishIndex(o.finish)},finOutdoor:{value:Number(o.outdoor)},finDark:{value:o.dark},finDim:{value:o.dim??1},finUv:{value:o.uvMetres??1},...(facade?{finFacades:{value:maps.facades}}:{})})
+      finOrigin:{value:o.origin},finKind:{value:finishIndex(o.finish)},finOutdoor:{value:Number(o.outdoor)},finDark:uniform(o.dark),finDim:uniform(o.dim??1),finUv:{value:o.uvMetres??1},...(facade?{finFacades:{value:maps.facades}}:{})})
     s.vertexShader=defs+vertexHead+s.vertexShader.replace('#include <begin_vertex>',vertexBody)
     s.fragmentShader=defs+s.fragmentShader
       .replace('void main() {',fragmentHead+'\nvoid main() {')
