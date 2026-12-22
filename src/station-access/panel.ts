@@ -98,6 +98,14 @@ export function showAccess(root:HTMLElement,world:RailWorld){
     door.hidden=true;tap.hidden=true;link.hidden=!!cw&&!opts.length;link.disabled=!!lift||(!cw&&!open)
     link.textContent=cw?(routeSelect.selectedOptions[0]?.text??'')+' (F)':tr('公共通路へ（F）','Enter public passage (F)','進入公共通道（F）')
     if(!cw&&!open)link.textContent=tr('通行時間外','Passage closed','目前非開放時段')
+    // p52: a stair head, lift door or escalator landing a few metres off is named before it is in reach, with the
+    // way to it; the button stays disabled until the walker stands in its zone (then F as above).
+    const ahead=cw&&!opts.length?world.commercialApproach:undefined
+    if(ahead){
+     const way={ahead:tr('↑ 前方','↑ ahead','↑ 前方'),right:tr('→ 右','→ right','→ 右側'),left:tr('← 左','← left','← 左側'),behind:tr('↓ 後方','↓ behind','↓ 後方')}[ahead.bearing]
+     link.hidden=false;link.disabled=true
+     link.textContent=local(ahead.name)+' · '+way+' '+Math.max(1,Math.round(ahead.metres))+tr(' m（近づいて F）',' m (walk up, then F)',' m（走近後按 F）')
+    }
     return
   }
   const street=world.surface?.walk

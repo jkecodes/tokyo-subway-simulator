@@ -14,6 +14,7 @@ type Poly=readonly Ring[]
 export type Solid={kind:string;polys:readonly Poly[];y0:number;y1:number;top:boolean;bottom:boolean;walls:boolean;skip?:(x:number,z:number)=>boolean}
 export type Block={kind:string;x:number;z:number;w:number;d:number;yaw:number;y0:number;y1:number}
 export const DECK_T=1.0      // ≈ deck structure depth (girder and slab)
+export const TACTILE_H=.006 // raised tactile strip above the floor it lies on
 export const MASS_TOP=4.8    // ≈ roof of the 2F passage mass seen from outside (ceiling 4.2)
 export const inRing=(x:number,z:number,r:Ring)=>{let yes=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes}return yes}
 export const inPoly=(x:number,z:number,p:Poly)=>inRing(x,z,p[0])&&!p.slice(1).some(h=>inRing(x,z,h))
@@ -109,6 +110,26 @@ export function endsBlocks(v:EndsView):Block[]{
    out.push({kind:'frame',x:cx,z,w:2.2,d:.08,yaw:0,y0:y+2.1,y1:y+2.3})}
   door(l.door2f,0);door(l.doorGround,g)
  }
+ // Warning tactile strips (点状ブロック, yellow, 0.3 m deep: JIS T 9251 manner, placement generic, not surveyed) across
+ // every stair head and foot, before each lift door and at both escalator landings (p52): they also show where F works.
+ const strip=(o:readonly number[],u:readonly number[],d0:number,d1:number,half:number,y:number)=>{
+  const ang=-Math.atan2(u[1],u[0]),m=(d0+d1)/2
+  out.push({kind:'tactile',x:o[0]+u[0]*m,z:o[1]+u[1]*m,w:Math.abs(d1-d0),d:half*2,yaw:ang,y0:y-.01,y1:y+TACTILE_H})
+ }
+ for(const s of C.stairs){
+  const p=stairPlan(s),side=sideOf(s.top[0])
+  strip(s.top,p.u,-.6,-.3,s.width/2,0)
+  const f=[s.top[0]+p.u[0]*(p.L+.45),s.top[1]+p.u[1]*(p.L+.45)]
+  strip(s.top,p.u,p.L+.3,p.L+.6,s.width/2,Math.max(s.rise,streetY(side,f[0],f[1])))
+ }
+ for(const l of C.lifts){
+  const [x0,z0,x1,z1]=l.shaft,cx=(x0+x1)/2,g=streetY('takanawa',cx,(z0+z1)/2)
+  const at=(face:string,y:number)=>face==='south'?strip([cx,z1],[0,1],.3,.6,.6,y):strip([cx,z0],[0,-1],.3,.6,.6,y)
+  at(l.door2f,0);at(l.doorGround,g)
+ }
+ {const e=escPlan(),f=[esc.top[0]+e.u[0]*(e.L+1.05),esc.top[1]+e.u[1]*(e.L+1.05)]
+  strip(esc.top,e.u,-.8,-.5,.55,0)
+  strip(esc.top,e.u,e.L+.9,e.L+1.2,.55,Math.max(esc.rise,streetY('konan',f[0],f[1])))}
  // Bus stop poles at the kerb (outside the walk).
  for(const side of ['takanawa','konan'] as Side[])for(const b of C.bus[side]){const [x,z]=b.at;out.push({kind:'pole',x,z,w:.09,d:.09,yaw:0,y0:streetY(side,x,z),y1:streetY(side,x,z)+2.75})}
  void v
@@ -181,7 +202,7 @@ const LOOK:Record<string,{color:number;finish?:PassageFinish;glass?:boolean;roug
  'paving-takanawa':{color:0xb7b4ad,finish:'paver'},'paving-konan':{color:0xc7b9a6,finish:'paver'},
  road:{color:0xffffff,finish:'asphalt'},ground:{color:0xc9c6be,finish:'paving'},zebra:{color:0xeeeeea},
  upstand:{color:0xb3b0a7,finish:'stair'},glass:{color:0xa8c3c8,glass:true},handrail:{color:0xc9cdcd,rough:.35},
- pier:{color:0xb1ada3,finish:'stair'},tread:{color:0x8f8c86,finish:'stair'},nosing:{color:0xd9b21c,rough:.5},
+ pier:{color:0xb1ada3,finish:'stair'},tread:{color:0x8f8c86,finish:'stair'},nosing:{color:0xd9b21c,rough:.5},tactile:{color:0xe4b417,rough:.72},
  'esc-step':{color:0x5d6468,rough:.45},'esc-truss':{color:0x9da3a4,rough:.5},'esc-rail':{color:0x1f2324,rough:.3},well:{color:0xd3d1ca,finish:'wall-panel'},
  lift:{color:0x9fb6bd,glass:true},frame:{color:0x6d7676,rough:.4},door:{color:0xb9bfc1,rough:.25},pole:{color:0x7b8282,rough:.4},
 }

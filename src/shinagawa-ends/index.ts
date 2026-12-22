@@ -1,5 +1,5 @@
 import type {CommerceSite,Place,SiteLook} from '../commerce/registry.ts'
-import type {Name3,PublicLink} from '../commerce/public-links.ts'
+import type {Name3,PublicLink,Threshold} from '../commerce/public-links.ts'
 import {ctx as C,streetY,stairPlan,stairById,bandRing,escPlan,esc,th,type Stair} from './geometry.ts'
 import {drawShinagawaEnds} from './scenery.ts'
 /** 品川 2F 東西自由通路: its two ends down to the street (p48). The 2F floors (the roofed passage with the
@@ -70,19 +70,23 @@ const escalator:CommerceSite={id:'shinagawa-konan-escalator',title:names.escalat
 export const shinagawaEndSites:CommerceSite[]=[takanawaStreet,stairW,stairE,konanStreet,stairK,escalator]
 
 const at=(site:string,p:readonly number[])=>({site,at:[p[0],p[1]]})
-const link=(id:string,from:{site:string;at:number[]},to:{site:string;at:number[]},label:Name3,reverseLabel:Name3|undefined,o:{both?:boolean;liftSeconds?:number}={}):PublicLink=>
+/** A stair head or foot threshold across the whole flight (p52): the F zone covers the stair's width, not only
+ * its centre line (the 港南口 stair is 8 m wide; a 1.65 m disc on its axis left both side lanes without F). */
+const STAIR_SPAN_INSET=.3
+const across=(site:string,p:readonly number[],s:Stair)=>({...at(site,p),span:{axis:stairPlan(s).a as number[],half:s.width/2-STAIR_SPAN_INSET}})
+const link=(id:string,from:Threshold,to:Threshold,label:Name3,reverseLabel:Name3|undefined,o:{both?:boolean;liftSeconds?:number}={}):PublicLink=>
  ({id,from,to,both:o.both??true,label,...reverseLabel?{reverseLabel}:{},...o.liftSeconds?{liftSeconds:o.liftSeconds}:{}})
 /** Lift travel: 2F ↔ 1F, about 6.5 m (Busta lift D takes 4 s a 4.5 m floor). */
 export const LIFT_SECONDS=6
 export const shinagawaLinks:PublicLink[]=[
- link('shinagawa-takanawa-stair-west-top',at(PASSAGE,th.w686575955.top),at(stairW.id,th.w686575955.top),down(names.takanawaStreet),names.passageWest),
- link('shinagawa-takanawa-stair-west-foot',at(stairW.id,th.w686575955.bottom),at(takanawaStreet.id,th.w686575955.bottom),names.takanawaStreet,up(n3('2F 自由通路・JR線・京急線','2F free passage · JR / Keikyu','2F 自由通道、JR 線、京急線'))),
- link('shinagawa-takanawa-stair-east-top',at(PASSAGE,th.w686575951.top),at(stairE.id,th.w686575951.top),down(n3('高輪口 バスのりば・タクシー','Takanawa buses / taxis','高輪口公車站、計程車')),names.passageWest),
- link('shinagawa-takanawa-stair-east-foot',at(stairE.id,th.w686575951.bottom),at(takanawaStreet.id,th.w686575951.bottom),names.takanawaStreet,up(n3('2F 京急線・JR線','2F · Keikyu / JR','2F 京急線、JR 線'))),
+ link('shinagawa-takanawa-stair-west-top',across(PASSAGE,th.w686575955.top,w955),across(stairW.id,th.w686575955.top,w955),down(names.takanawaStreet),names.passageWest),
+ link('shinagawa-takanawa-stair-west-foot',across(stairW.id,th.w686575955.bottom,w955),across(takanawaStreet.id,th.w686575955.bottom,w955),names.takanawaStreet,up(n3('2F 自由通路・JR線・京急線','2F free passage · JR / Keikyu','2F 自由通道、JR 線、京急線'))),
+ link('shinagawa-takanawa-stair-east-top',across(PASSAGE,th.w686575951.top,w951),across(stairE.id,th.w686575951.top,w951),down(n3('高輪口 バスのりば・タクシー','Takanawa buses / taxis','高輪口公車站、計程車')),names.passageWest),
+ link('shinagawa-takanawa-stair-east-foot',across(stairE.id,th.w686575951.bottom,w951),across(takanawaStreet.id,th.w686575951.bottom,w951),names.takanawaStreet,up(n3('2F 京急線・JR線','2F · Keikyu / JR','2F 京急線、JR 線'))),
  link('shinagawa-takanawa-lift-west',at(PASSAGE,th.n6435373301['2f']),at(takanawaStreet.id,th.n6435373301.ground),liftTo('↓ 1F',names.takanawaStreet),liftTo('↑ 2F',names.passageWest),{liftSeconds:LIFT_SECONDS}),
  link('shinagawa-takanawa-lift-east',at(PASSAGE,th.n6435373302['2f']),at(takanawaStreet.id,th.n6435373302.ground),liftTo('↓ 1F',names.takanawaStreet),liftTo('↑ 2F',n3('京急線・JR線（自由通路）','Keikyu / JR · free passage','京急線、JR 線（自由通道）')),{liftSeconds:LIFT_SECONDS}),
- link('shinagawa-konan-stair-top',at(PASSAGE,th.w686588779.top),at(stairK.id,th.w686588779.top),down(names.konanStreet),names.passageDeck),
- link('shinagawa-konan-stair-foot',at(stairK.id,th.w686588779.bottom),at(konanStreet.id,th.w686588779.bottom),names.konanStreet,up(names.passageDeck)),
+ link('shinagawa-konan-stair-top',across(PASSAGE,th.w686588779.top,w779),across(stairK.id,th.w686588779.top,w779),down(names.konanStreet),names.passageDeck),
+ link('shinagawa-konan-stair-foot',across(stairK.id,th.w686588779.bottom,w779),across(konanStreet.id,th.w686588779.bottom,w779),names.konanStreet,up(names.passageDeck)),
  // Up only (OSM w1503807250 has no direction; the passage's walking route down is the stairs).
  link('shinagawa-konan-escalator-foot',at(konanStreet.id,th.w1503807250.bottom),at(escalator.id,th.w1503807250.bottom),n3('エスカレーター ↑ 2F 自由通路・JR線（上り専用）','Escalator up · 2F passage / JR gates (up only)','手扶梯 ↑ 2F 自由通道、JR 線（僅上行）'),undefined,{both:false}),
  link('shinagawa-konan-escalator-top',at(escalator.id,th.w1503807250.top),at(PASSAGE,th.w1503807250.top),n3('2F 東西自由通路','2F East–West Free Passage','2F 東西自由通道'),undefined,{both:false}),

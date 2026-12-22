@@ -226,6 +226,12 @@ for(const spawn of qaSpawns){
         const c=world.commerce.walk
         assert.equal(c.site.id,last.site);assert.deepEqual([c.x,c.z],[...last.at]);assert.ok(canStand(c.site,c.x,c.z))
         assert.equal(w.paid,false,'a commerce spawn stays outside the gates')
+        if(last.offers){
+          // p52: standing in the link's F zone, facing through it (the HUD button reads its label).
+          const l=publicLinks.find(q=>q.id===last.offers.split(':')[0]),t=last.offers.endsWith(':out')?l.from:l.to
+          assert.ok(world.commercialChoices.some(q=>q.key===last.offers),spawn.id+' offers '+last.offers)
+          assert.ok(-Math.sin(c.look)*(t.at[0]-c.x)-Math.cos(c.look)*(t.at[1]-c.z)>0,spawn.id+' faces the threshold')
+        }
         break
       }
       case 'stair-landing':
@@ -364,6 +370,34 @@ for(const spawn of qaSpawns){
     covered.push(spawn.id)
   })
 }
+
+// p52: from each of the four Shinagawa vertical-move spawns, what the player then does — F at the threshold,
+// (for a stair or the escalator) W along the flight to its far end, F again — lands one storey away.
+const shinagawaMoves={
+  'shinagawa-takanawa-stair-top':{then:'shinagawa-takanawa-stair-west-foot:out',site:'shinagawa-takanawa-street',down:true},
+  'shinagawa-takanawa-lift':{site:'shinagawa-takanawa-street',down:true},
+  'shinagawa-konan-stair-top':{then:'shinagawa-konan-stair-foot:out',site:'shinagawa-konan-street',down:true},
+  'shinagawa-konan-escalator':{then:'shinagawa-konan-escalator-top:out',site:'shinagawa-east-west-2f',down:false},
+}
+for(const [id,m] of Object.entries(shinagawaMoves))test('p52 '+id+': F (and W along the flight, F) lands on the expected level',async()=>{
+  const spawn=qaSpawns.find(s=>s.id===id),{ok,world,state}=await run(spawn);assert.ok(ok,state)
+  const key=spawn.steps.at(-1).offers,start=world.commerce.walk.elevation
+  assert.ok(world.usePublicLink(key),key)
+  const lift=world.commerceLift
+  if(lift){assert.ok(lift.liftSeconds>0);world.clockNow+=lift.liftSeconds;world.tickPublicLift()}
+  if(m.then){
+    const l=publicLinks.find(q=>q.id===m.then.split(':')[0]),goal=l.from.at
+    let w=world.commerce.walk;assert.equal(w.site.id,l.from.site,'on the flight')
+    for(let i=0;i<300&&!world.commercialChoices.some(c=>c.key===m.then);i++){w.look=Math.atan2(w.x-goal[0],w.z-goal[1]);world.walkPlatform(.2,0)}
+    assert.ok(world.commercialChoices.some(c=>c.key===m.then),'walked to the far end: '+m.then+' offered')
+    assert.ok(world.usePublicLink(m.then),m.then)
+  }
+  const end=world.commerce.walk
+  assert.equal(end.site.id,m.site);assert.ok(canStand(end.site,end.x,end.z))
+  const dy=end.elevation-start
+  if(m.down)assert.ok(dy<-5.5,id+' one storey down: '+dy.toFixed(2));else assert.ok(dy>5.5&&Math.abs(end.elevation)<.05,id+' up on the 2F floor: '+dy.toFixed(2))
+  assert.equal(world.walker.paid,false,'still outside the gates');assert.equal(world.fares.ic,0)
+})
 
 test('every spawn id was run to its final state headless',()=>{
   assert.deepEqual([...covered].sort(),qaSpawns.map(s=>s.id).sort())

@@ -83,7 +83,9 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
         if(!w||w.site.id!==s.site)return 'not in '+s.site
         if(!canStand(w.site,s.at[0],s.at[1]))return 'point is not on the '+s.site+' floor'
         // A public commerce floor: the whole site is outside the gates, so this changes no fare zone.
-        ;[w.x,w.z]=s.at;w.look=lookToward(s.at,s.toward);w.pitch=0;return true
+        ;[w.x,w.z]=s.at;w.look=lookToward(s.at,s.toward);w.pitch=0
+        if(s.offers&&!world.commercialChoices.some(c=>c.key===s.offers))return 'the HUD does not offer '+s.offers+' here'
+        return true
       }
       case 'link':{
         const ends=linkEnds(s.key),w=world.commerce?.walk
