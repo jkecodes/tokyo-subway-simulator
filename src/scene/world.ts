@@ -1,3 +1,4 @@
+import {Venue} from './venue.ts'
 import {configureLighting,prepareLighting} from './station-lighting.ts'
 import {PassageView} from '../toranomon/view.ts'
 import {endAt,endpoints as toraEndpoints,type End} from '../toranomon/walk.ts'
@@ -82,6 +83,7 @@ export class RailWorld extends ServiceStage {
   readonly fares=new FareWallet()
   renderer:T.WebGLRenderer
   film:Film
+  private venue:Venue
   scene=new T.Scene()
   camera=new T.PerspectiveCamera(65,16/9,.035,2410)
   train!:Train
@@ -389,9 +391,9 @@ export class RailWorld extends ServiceStage {
   areaOpen=false
   get inArea(){return this.areaOpen&&!!this.area}
   /** QA and fast travel: what the area's walker is doing. */
-  areaWalk(forward:number,across:number){
+  areaWalk(forward:number,across:number,turn=across){
     const a=this.area;if(!this.inArea||!a)return
-    const out=a.move(forward,across)
+    const out=a.move(forward,across,turn)
     const placed=a.tick();if(placed)this.areaPlace=placed
     if(out)this.leaveArea(out)
   }
@@ -499,6 +501,7 @@ export class RailWorld extends ServiceStage {
     this.renderer.toneMapping=T.NoToneMapping
     this.renderer.outputColorSpace=T.SRGBColorSpace
     this.film=new Film(this.renderer)
+    this.venue=new Venue(this.film,this.kit,outdoor=>outdoor?this.prepareSky(this.day==='day'?this.kit.sky:this.kit.darkSky).texture:this.env?.texture,()=>this.day,()=>prefs.quality!=='low')
     this.sim=sim;this.course=sim.course;this.net=net;this.mode=mode;this.cursor()
     for(const [i,[at,under]] of sim.course.track.zones.entries()){
       if(i&&sim.course.track.zones[i-1][1]!==under)this.portals.push({at,out:under?-1:1})
@@ -707,16 +710,19 @@ export class RailWorld extends ServiceStage {
   }
   get adjoiningPortal(){const walk=this.surface?.walk;return walk?.atEnd?streetPortals[walk.start].target:undefined}
   /** Move in camera space, not relative to the moving body of the train. */
-  walkPlatform(forward:number,across:number){
+  /** `run` scales the walk itself; where A/D turn the view along a fixed route, the turn keeps its speed. */
+  walkPlatform(forward:number,across:number,run=1){
+    const turn=across
+    forward*=run;across*=run
     if(this.commerce){if(this.ridingPublicLift)return false;this.commerce.walk.clock=this.clockNow;this.commerce.walk.move(forward,across);return false}
     if(this.azabudai){this.azabudai.move(forward,across);return false}
-    if(this.toranomon){this.toranomon.walk.move(forward);this.toranomon.look-=across*.48;return false}
-    if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=across*.48;return false}
-    if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=across*.48;return false}
-    if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=across*.48;return false}
-    if(this.inArea){this.areaWalk(forward,across);return false}
-    if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=across*.48;return false}
-    if(this.surface){this.surface.walk.move(forward);this.surface.look-=across*.48;return false}
+    if(this.toranomon){this.toranomon.walk.move(forward);this.toranomon.look-=turn*.48;return false}
+    if(this.kamata){this.kamata.walk.move(forward);this.kamata.look-=turn*.48;return false}
+    if(this.shibuya){this.shibuya.move(forward);this.shibuya.current.look-=turn*.48;return false}
+    if(this.complexTrip){this.complexTrip.move(forward);this.complexTrip.current.look-=turn*.48;return false}
+    if(this.inArea){this.areaWalk(forward,across,turn);return false}
+    if(this.kanda){this.kanda.walk.move(forward);this.kanda.look-=turn*.48;return false}
+    if(this.surface){this.surface.walk.move(forward);this.surface.look-=turn*.48;return false}
     const w=this.walker,st=this.footStation
     if(!this.onPlatform||!w||!st)return false
     // Benches, columns, vending machines and sign stands as the station drew them (the list
@@ -1160,16 +1166,16 @@ export class RailWorld extends ServiceStage {
   render(now=performance.now()){
     if(!this.loaded||this.closed)return
     if(prefs.quality==='auto'&&this.resolution.sample(now))this.resize()
-    if(this.commerce&&this.onPlatform){this.commerce.render(this.renderer,this.camera.aspect);return}
-    if(this.azabudai&&this.onPlatform){this.azabudai.render(this.renderer,this.camera.aspect);return}
-    if(this.toranomon&&this.onPlatform){this.toranomon.render(this.renderer,this.camera.aspect);return}
-    if(this.kamata&&this.onPlatform){this.kamata.render(this.renderer,this.camera.aspect);return}
-    if(this.shibuya&&this.onPlatform){this.shibuya.current.render(this.renderer,this.camera.aspect);return}
-    if(this.complexTrip&&this.onPlatform){this.complexTrip.current.render(this.renderer,this.camera.aspect);return}
-    if(this.inArea&&this.onPlatform){this.area!.render(this.renderer,this.camera.aspect);return}
-    if(this.kanda&&this.onPlatform){this.kanda.render(this.renderer,this.camera.aspect);return}
-    if(this.surface&&this.onPlatform){this.surface.render(this.renderer,this.camera.aspect);return}
-    if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.renderer,this.camera.aspect,this.rot.x,this.rot.y);return}
+    if(this.commerce&&this.onPlatform){this.commerce.render(this.venue.painter,this.camera.aspect);return}
+    if(this.azabudai&&this.onPlatform){this.azabudai.render(this.venue.painter,this.camera.aspect);return}
+    if(this.toranomon&&this.onPlatform){this.toranomon.render(this.venue.painter,this.camera.aspect);return}
+    if(this.kamata&&this.onPlatform){this.kamata.render(this.venue.painter,this.camera.aspect);return}
+    if(this.shibuya&&this.onPlatform){this.shibuya.current.render(this.venue.painter,this.camera.aspect);return}
+    if(this.complexTrip&&this.onPlatform){this.complexTrip.current.render(this.venue.painter,this.camera.aspect);return}
+    if(this.inArea&&this.onPlatform){this.area!.render(this.venue.painter,this.camera.aspect);return}
+    if(this.kanda&&this.onPlatform){this.kanda.render(this.venue.painter,this.camera.aspect);return}
+    if(this.surface&&this.onPlatform){this.surface.render(this.venue.painter,this.camera.aspect);return}
+    if(this.onPlatform&&this.facilities.active&&this.facilities.view){this.facilities.view.render(this.facilities.active,this.venue.painter,this.camera.aspect,this.rot.x,this.rot.y);return}
     this.advance();this.locate(now);this.lights()
     // Opposite traffic is judged from the camera, not from the own train (which may be far away
     // while the player walks a platform), and runs on the service clock: a simulation's own
@@ -1192,7 +1198,7 @@ export class RailWorld extends ServiceStage {
     this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();for(const g of this.ghosts.values())g.train.dispose();this.ghosts.clear();this.env?.dispose();this.skyEnv?.dispose();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
-    this.kit.dispose();this.film.dispose();this.renderer.dispose()
+    this.kit.dispose();this.venue.dispose();this.film.dispose();this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.scene.clear()
   }

@@ -1,3 +1,4 @@
+import type {Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {finishMetres,finishTexture,worldUV} from '../scene/passage-finishes.ts'
 import {CommerceWalk} from './walk.ts'
@@ -30,6 +31,7 @@ export class CommerceView{
   // site.look: a site's own finishes and sign colours (the free passages); the others keep these defaults.
   const look=site.look??{},oazo=site.id==='oazo',walls=look.wall??(oazo?0xc9b9a0:0xcec6b7),base=look.base??(oazo?0xab9982:0x8b877d),height=look.height??(oazo?3.55:3.1)
   const floorCol=look.floor??(oazo?0xd1bea3:0xb4b2a8),ceilCol=look.ceiling??(oazo?0xe1d8c4:0xd1d1c8)
+  if(site.openAir)this.scene.userData.venue='street'
   this.scene.background=new T.Color(0xbcb6a7);this.scene.fog=new T.FogExp2(0xb5aea0,.013)
   this.scene.add(new T.HemisphereLight(0xfff5df,0xaaa6a2,1.85))
   const sun=new T.DirectionalLight(0xffeed7,1.22);sun.position.set(2,7,4);this.scene.add(sun)
@@ -49,7 +51,7 @@ export class CommerceView{
     ct.fillStyle='#f2eee9';ct.fillRect(0,0,128,128)
     for(let i=0;i<1500;i++){const px=(i*91+Math.floor(i/43)*33)%128,py=(i*73+Math.floor(i/31)*7)%128;ct.fillStyle=i%7?'#ece7e0':'#dedbd5';ct.fillRect(px,py,1,1)}
     ct.fillStyle='#aba393';ct.fillRect(0,0,128,1.3);ct.fillRect(0,64,128,1.3);ct.fillRect(0,0,1.4,64);ct.fillRect(64,64,1.4,64)
-    const m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;this.textures.push(m);mat(col).map=m
+    const m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;m.userData.finish=site.openAir?'paving':'floor-tile';m.userData.metres=2.4;this.textures.push(m);mat(col).map=m
    }
    // Wall and ceiling panels in world metres (passage-finishes.ts); the site colour tints them.
    const panel=col===walls?'wall-panel':col===ceilCol?'ceiling-panel':undefined
@@ -142,6 +144,6 @@ export class CommerceView{
   this.cleanup=site.decorate?.(this.scene)
   for(const [col,ms] of batches){const obj=new T.InstancedMesh(unit,mat(col),ms.length);ms.forEach((m,i)=>obj.setMatrixAt(i,m));obj.computeBoundingSphere();this.scene.add(obj);this.meshes.push(obj)}
  }
- render(renderer:T.WebGLRenderer,aspect:number){const w=this.walk,c=this.cam;c.aspect=aspect;c.updateProjectionMatrix();c.position.set(w.x,w.elevation+1.6,w.z);c.rotation.set(w.pitch,w.look,0,'YXZ');renderer.setRenderTarget(null);renderer.render(this.scene,c)}
+ render(renderer:Painter,aspect:number){const w=this.walk,c=this.cam;c.aspect=aspect;c.updateProjectionMatrix();c.position.set(w.x,w.elevation+1.6,w.z);c.rotation.set(w.pitch,w.look,0,'YXZ');renderer.setRenderTarget(null);renderer.render(this.scene,c)}
  dispose(){this.cleanup?.();for(const m of this.meshes)m.dispose();for(const g of this.geos)g.dispose();for(const m of this.mats)m.dispose();for(const t of this.textures)t.dispose();this.scene.clear()}
 }

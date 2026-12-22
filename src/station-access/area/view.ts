@@ -7,6 +7,7 @@
  * same tile (no visible flicker); walls, fences and shaft walls stand on the plan's wall segments. Everything
  * of one finish is one merged mesh; plain colours are one instanced mesh each.
  */
+import type {Painter} from '../../scene/venue.ts'
 import * as T from 'three'
 import {drawProps,placeProps,propInfo,solidTest} from '../concourse-props.ts'
 import {concourseFront,drawFronts,type Shop} from '../shopfronts.ts'
@@ -305,7 +306,7 @@ export class AreaView{
     this.scene.add(group)
     return fronts.length
   }
-  render(r:T.WebGLRenderer,aspect:number,w:AreaWalker){
+  render(r:Painter,aspect:number,w:AreaWalker){
     this.eye={x:w.x,y:w.y,z:w.z}
     this.camera.aspect=aspect;this.camera.updateProjectionMatrix();this.camera.position.set(w.x,w.y+1.64,w.z)
     this.camera.rotation.set(this.pitch,this.yaw,0,'YXZ')

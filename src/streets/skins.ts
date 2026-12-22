@@ -3,18 +3,20 @@
 // so these motifs don't split a street cell into one draw call per building.
 import * as T from 'three'
 import type {LightMode} from '../scene/materials.ts'
-const size=128, layers=13
+// Motifs are drawn on a 128-unit sheet, rasterised `fine` times denser.
+const unit=128, fine=3, size=unit*fine, layers=13
 const wallBG=['#bbb5a9','#d5d0c3','#c1b5a6','#bbaba3','#657883','#b0b7b2']
 const roofBG=['#536064','#5e5853','#92908b','#848780','#777e7e','#808e93']
 function makeSheets(){
  const data=new Uint8Array(size*size*4*layers)
  const canvas=document.createElement('canvas');canvas.width=canvas.height=size
  const ctx=canvas.getContext('2d',{willReadFrequently:true})!
+ ctx.scale(fine,fine)
  for(let layer=0;layer<layers;layer++){
-  const light=new Uint8Array(size*size)
+  const light=new Uint8Array(unit*unit)
   const box=(x:number,y:number,w:number,h:number,c:string,glow=0)=>{
    ctx.fillStyle=c;ctx.fillRect(x,y,w,h)
-   for(let j=Math.max(0,y);j<Math.min(size,y+h);j++)light.fill(glow,j*size+Math.max(0,x),j*size+Math.min(size,x+w))
+   for(let j=Math.max(0,y);j<Math.min(unit,y+h);j++)light.fill(glow,j*unit+Math.max(0,x),j*unit+Math.min(unit,x+w))
   }
   const pane=(x:number,y:number,w:number,h:number,glow=205)=>{
    box(x-2,y-2,w+4,h+5,'#637075');box(x,y,w,h,'#627c88',glow)
@@ -34,7 +36,7 @@ function makeSheets(){
    box(x+10,y+2,2,3,'#b6b9aa');box(x+12,y+7,2,8,'#ada99c')
   }
   if(layer<6||layer===12){
-   box(0,0,size,size,wallBG[layer===12?3:layer])
+   box(0,0,unit,unit,wallBG[layer===12?3:layer])
    switch(layer){
    case 0: // lapped board, asymmetric domestic windows and eave shadow
     for(let j=0;j<128;j+=9){box(0,j,128,1,'#a7a498');box(0,j+2,128,1,'#c6c3b7')}
@@ -80,13 +82,13 @@ function makeSheets(){
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const j=(size-1-y)*size+x,k=(layer*size*size+y*size+x)*4
    const hash=Math.imul(x+367*y+8461*layer,73129)^(Math.imul(y+463*x,1031)>>>3)
-   const n=((hash&15)-7)*.49+1.35*Math.cos((x+layer*8)*Math.PI/32)*Math.sin(y*Math.PI/64)
-   for(let c=0;c<3;c++)data[k+c]=Math.max(0,Math.min(255,pix[j*4+c]+n));data[k+3]=light[j]
+   const ux=x/fine,uy=y/fine,n=((hash&15)-7)*.62+1.35*Math.cos((ux+layer*8)*Math.PI/32)*Math.sin(uy*Math.PI/64)
+   for(let c=0;c<3;c++)data[k+c]=Math.max(0,Math.min(255,pix[j*4+c]+n));data[k+3]=light[Math.floor((size-1-y)/fine)*unit+Math.floor(ux)]
   }
  }
  const tex=new T.DataArrayTexture(data,size,size,layers)
  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping
- tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true
+ tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.generateMipmaps=true;tex.anisotropy=8;tex.needsUpdate=true
  return tex
 }
 export class StreetSkins{

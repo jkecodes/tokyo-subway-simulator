@@ -36,7 +36,8 @@ export class AccessScene{
     this.w=w
     w.onChoice=()=>this.update(w)
     const b=this.shell=new Batch(privateCourse,kit,'Passenger concourse'),s=w.stair,x=s.x,d=w.top,atGrade=s.rise<0,h=s.floor+s.rise+(atGrade?0:.36)
-    const floor=(a:number,z:number,y:number)=>b.box('base',d+(a+z)/2,x,y-.09,2.64,.18,z-a,0xc4c3b6)
+    const at=b.coord(d,x,h);if(kit.passageOrigin instanceof T.Vector3)kit.passageOrigin.set(Math.round(at.x/24)*24,Math.round(at.y/24)*24,Math.round(at.z/24)*24)
+    const floor=(a:number,z:number,y:number)=>b.box('passage-floor',d+(a+z)/2,x,y-.09,2.64,.18,z-a,0xc4c3b6)
     // Shared sign grammar, styled by this platform's operator; Japanese / English / zh-Hant rows
     // are fitted by size and wrap, never squeezed or cut (src/wayfinding).
     const code=stop?.code??privateCourse.line.code
@@ -56,7 +57,7 @@ export class AccessScene{
     // Three shallow treads bring the landing above the roof slab.
     if(atGrade)floor(-.16,1.2,h);else for(let i=0;i<3;i++)floor(.4*i,.4*(i+1),h-.24+.12*i)
     floor(1.2,flight.exit,h)
-    b.box('base',d+flight.exit/2,x,h+2.8,2.73,.12,flight.exit,0xe0ded4)
+    b.box('passage-ceiling',d+flight.exit/2,x,h+2.8,2.73,.12,flight.exit,0xe0ded4)
     for(let i=1;i<flight.exit;i+=2.4)b.box('strip',d+i,x,h+2.72,.18,.035,1.8,0xe8f1ec)
     b.box('base',d+flight.gate,x,h+2.29,2.21,.54,.14,0x18272b)
     placard(jrExit?{...gateExitSign(code),text:jrExit}:gateExitSign(code,exitRef),d+flight.gate-.081,h+2.29,0)
@@ -75,22 +76,22 @@ export class AccessScene{
     const az=publicEnd(stop?.code),cp=entrance(stop?.code)
     if(az){
       placard({...gateExitSign(code,ends[az].exit),text:{ja:'麻布台ヒルズ',en:'Azabudai Hills · public walk',zh:'麻布台 Hills 公共步道'}},d+flight.branch+1.04,h+2.18,0)
-      b.box('base',d+flight.branch,x+1.67,h-.065,.99,.13,2.16,0xc8beac)
-      b.box('base',d+flight.branch,x+1.67,h+2.69,.99,.10,2.16,0xddd3bb)
+      b.box('passage-floor',d+flight.branch,x+1.67,h-.065,.99,.13,2.16,0xc8beac)
+      b.box('passage-ceiling',d+flight.branch,x+1.67,h+2.69,.99,.10,2.16,0xddd3bb)
     }else if(cp){
       // Public passage plaque in the shared sign grammar (public-walkway style, no operator art).
       const zh=(cp.site as {zh?:string}).zh??cp.site.title
       placard({kind:'direction',style:operatorSignStyle('public'),text:{ja:cp.site.title+'　連絡通路',en:cp.site.en+' · public walk',zh:zh+'　公共通道'},key:{type:'arrow',arrow:'→'}},d+flight.branch+1.04,h+2.18,0)
-      b.box('base',d+flight.branch,x+1.67,h-.065,.99,.13,2.16,0xc8beac)
-      b.box('base',d+flight.branch,x+1.67,h+2.69,.99,.10,2.16,0xddd3bb)
+      b.box('passage-floor',d+flight.branch,x+1.67,h-.065,.99,.13,2.16,0xc8beac)
+      b.box('passage-ceiling',d+flight.branch,x+1.67,h+2.69,.99,.10,2.16,0xddd3bb)
     }
     for(const dir of [-1,1]){
       const xx=x+dir*1.28
       for(const [a,z] of [[0,flight.branch-1.1],[flight.branch+1.1,flight.exit]]){
-        b.box('porcelain',d+(a+z)/2,xx,h+1.34,.12,2.68,z-a,0xc5c7bf)
+        b.box('passage-wall',d+(a+z)/2,xx,h+1.34,.12,2.68,z-a,0xc5c7bf)
         b.pipe('steel',d+a,d+z,xx,h+1.04,.035,0x979b98)
       }
-      if(dir<0||(!w.hub&&!az&&!cp))b.box('porcelain',d+flight.branch,xx,h+1.34,.12,2.68,2.2,0xc5c7bf)
+      if(dir<0||(!w.hub&&!az&&!cp))b.box('passage-wall',d+flight.branch,xx,h+1.34,.12,2.68,2.2,0xc5c7bf)
       if(!b.model('gate',d+flight.gate,x+dir*.83,h+.5175,.50,1.035,1.68)){
         b.box('steel',d+flight.gate,x+dir*.83,h+.47,.50,.94,1.68,0xc1c5c7)
         b.box('rubber',d+flight.gate,x+dir*.83,h+.98,.49,.11,1.62,0x273333)
@@ -105,7 +106,7 @@ export class AccessScene{
     if(atGrade)floor(flight.exit,endOfExit+.30,h)
     else for(let i=0;i<flight.steps;i++){
       const y=(i+1)*flight.riser,cd=d+flight.exit+(i+.5)*flight.tread
-      b.box('base',cd,x,h+y/2,2.64,y,flight.tread+.01,0xbfb6a3)
+      b.box('passage-tread',cd,x,h+y/2,2.64,y,flight.tread+.01,0xbfb6a3)
       b.box('paint',cd-flight.tread*.43,x,h+y+.006,2.53,.012,.033,0xe9b956)
     }
     const h2=h+(atGrade?0:flight.steps*flight.riser),start=d+flight.exit,end=start+flight.steps*flight.tread
@@ -148,15 +149,15 @@ function exitTop(b:Batch,scene:T.Scene,w:Walker,h2:number,stop:{name:string;code
   // the stair is near the top, then open to the headhouse) and its light strips.
   for(let i=0;i<n;i++){
     const ty=h2+(i+1)*riser,cd=d0+(i+.5)*tread
-    b.box('base',cd,x,ty-.17,2.64,.34,tread+.01,0xbfb6a3)
+    b.box('passage-tread',cd,x,ty-.17,2.64,.34,tread+.01,0xbfb6a3)
     b.box('paint',cd-tread*.43,x,ty+.006,2.53,.012,.033,0xe9b956)
     const wallTop=Math.min(ty+3.3,yTop-.03)
-    for(const dir of [-1,1]){if(wallTop>ty-.3)b.box('porcelain',cd,x+dir*1.38,(wallTop+ty-.3)/2,.12,wallTop-ty+.3,tread+.02,0xc5c7bf);b.box('steel',cd,x+dir*1.22,ty+.92,.05,.05,tread+.02,0xc6c9c6)}
-    if(ty+2.3<yTop-.4){const cy=Math.min(ty+3,yTop-.4);b.box('base',cd,x,cy+.08,2.9,.16,tread+.02,0xe0ded4);if(i%8===4)b.box('strip',cd,x,cy-.01,1.8,.035,.18,0xe8f1ec)}
+    for(const dir of [-1,1]){if(wallTop>ty-.3)b.box('passage-wall',cd,x+dir*1.38,(wallTop+ty-.3)/2,.12,wallTop-ty+.3,tread+.02,0xc5c7bf);b.box('steel',cd,x+dir*1.22,ty+.92,.05,.05,tread+.02,0xc6c9c6)}
+    if(ty+2.3<yTop-.4){const cy=Math.min(ty+3,yTop-.4);b.box('passage-ceiling',cd,x,cy+.08,2.9,.16,tread+.02,0xe0ded4);if(i%8===4)b.box('strip',cd,x,cy-.01,1.8,.035,.18,0xe8f1ec)}
   }
   // Street level beyond the top of the flight (rise 0: the landing is already at street level).
   const dDoor=n?d1:dEnd+2.1,dx=f.dx,dz=f.dz
-  const pave=n?d1:dEnd;b.box('base',(pave+dDoor+7)/2,x,yTop-.09,6,.18,dDoor+7-pave,0xb7ae9e)
+  const pave=n?d1:dEnd;b.box('passage-floor',(pave+dDoor+7)/2,x,yTop-.09,6,.18,dDoor+7-pave,0xb7ae9e)
   const p=b.coord(dDoor,x,yTop),fd=b.frame(dDoor)
   const exit={x:p.x,z:p.z},house=provisionalHouse(exit,[-fd.dx,-fd.dz],n>0)
   const style=exitStyle({exit:{key:stop.code+':'+c.dir+':landing',id:'',connects:'street'},code:stop.code,rises:n>0,house})

@@ -1,3 +1,4 @@
+import type {Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {drawProps,placeProps,propInfo,solidTest} from './concourse-props.ts'
 import {concourseFront,drawFronts,type Shop} from './shopfronts.ts'
@@ -195,7 +196,7 @@ export class GuidedView{
     this.scene.add(group);this.tops.set(key,{group,mats,disposables})
     return true
   }
-  render(r:T.WebGLRenderer,aspect:number){
+  render(r:Painter,aspect:number){
     const p=this.walk.sample(),a=this.walk.sample(this.walk.distance-.55),b=this.walk.sample(this.walk.distance+.55)
     this.camera.aspect=aspect;this.camera.updateProjectionMatrix();this.camera.position.set(p.x,p.y+1.64,p.z)
     this.camera.rotation.set(this.pitch*.75+Math.atan2(b.y-a.y,Math.hypot(a.x-b.x,a.z-b.z))*.35,Math.atan2(a.x-b.x,a.z-b.z)+this.look,0,'YXZ')

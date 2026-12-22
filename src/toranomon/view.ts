@@ -1,3 +1,4 @@
+import type {Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {displayCode} from '../identity.ts'
 import {font} from '../scene/materials.ts'
@@ -83,6 +84,6 @@ export class PassageView{
   }
   for(const [col,matrices] of mats){const material=new T.MeshStandardMaterial({color:col,roughness:.78,metalness:col===0x738a91?.42:.09,...(col===0xffedd1?{emissive:0xffe7bb,emissiveIntensity:.55}:{})});this.mats.push(material);const mesh=new T.InstancedMesh(this.cube,material,matrices.length);matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));s.add(mesh);this.batches.push(mesh)}
  }
- render(r:T.WebGLRenderer,aspect:number){const p=this.walk.pose(),c=this.camera;c.position.set(p.x,p.y+1.59,p.z);c.rotation.set(this.pitch,p.yaw+this.look,0,'YXZ');c.aspect=aspect;c.updateProjectionMatrix();r.setRenderTarget(null);r.render(this.scene,c)}
+ render(r:Painter,aspect:number){const p=this.walk.pose(),c=this.camera;c.position.set(p.x,p.y+1.59,p.z);c.rotation.set(this.pitch,p.yaw+this.look,0,'YXZ');c.aspect=aspect;c.updateProjectionMatrix();r.setRenderTarget(null);r.render(this.scene,c)}
  dispose(){for(const b of this.batches)b.dispose();this.cube.dispose();for(const m of this.mats)m.dispose();for(const s of this.signs){s.geometry.dispose();s.material.map?.dispose();s.material.dispose()}this.scene.clear()}
 }

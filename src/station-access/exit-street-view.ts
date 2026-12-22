@@ -1,3 +1,4 @@
+import type {Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {PathWalk} from '../shibuya/street.ts'
 import type {ExitStreet,Ground,TerrainGrid} from './exit-street.ts'
@@ -23,7 +24,7 @@ export class ExitStreetView{
   constructor(model:ExitStreet,ground:Ground,label:(e:RealExit)=>{title:string;sub:string},light:Light='day'){
     this.model=model;this.ground=ground;this.light=light;this.walk=new PathWalk(model.path)
     const scene=this.scene,lit=outdoorLight(light)
-    scene.background=new T.Color(lit.sky);scene.fog=new T.Fog(lit.fog,80,260)
+    scene.userData.venue='street';scene.background=new T.Color(lit.sky);scene.fog=new T.Fog(lit.fog,80,260)
     scene.add(new T.HemisphereLight(lit.hemi.sky,lit.hemi.ground,lit.hemi.i))
     const sun=new T.DirectionalLight(0xfff1d2,lit.sun);sun.position.set(-80,130,-32);scene.add(sun)
     const mats=this.mats=new HouseMaterials({light,fog:true})
@@ -42,7 +43,7 @@ export class ExitStreetView{
   }
   /** Eye position (exposed for tests): on the drawn ground, 1.64 m up. */
   eye(distance=this.walk.distance){const p=this.walk.sample(distance);return {x:p.x,y:this.ground(p.x,p.z)+1.64,z:p.z}}
-  render(renderer:T.WebGLRenderer,aspect:number){
+  render(renderer:Painter,aspect:number){
     const p=this.eye(),camera=this.camera
     camera.aspect=aspect;camera.updateProjectionMatrix();camera.position.set(p.x,p.y,p.z)
     const a=this.walk.sample(this.walk.distance-1.2),b=this.walk.sample(this.walk.distance+1.2)

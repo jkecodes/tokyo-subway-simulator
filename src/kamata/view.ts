@@ -1,3 +1,4 @@
+import type {Painter} from '../scene/venue.ts'
 import * as T from 'three'
 import {frame,KamataWalk,type Face} from './walk.ts'
 import {buildKamataStreetBackdrop} from '../surface/kamata-street-backdrop.ts'
@@ -10,7 +11,7 @@ export class KamataView{
  private box=new T.BoxGeometry();private resources:{dispose():void}[]=[this.box];private street?:T.Group
  private liftFloor?:T.Mesh
  constructor(from:Face,to:Face,lift:boolean,mode:LightMode='day'){const w=this.walk=new KamataWalk(from,to,lift),night=mode==='night'
-  this.scene.background=new T.Color(night?0x222b42:0xb4cbd6);this.scene.fog=new T.FogExp2(night?0x222b42:0xb4cbd6,.0035)
+  this.scene.userData.venue='street';this.scene.background=new T.Color(night?0x222b42:0xb4cbd6);this.scene.fog=new T.FogExp2(night?0x222b42:0xb4cbd6,.0035)
   this.scene.add(new T.HemisphereLight(night?0xc9d8f9:0xeaf6ff,0xbbad99,1.8))
   const sun=new T.DirectionalLight(night?0xa9bdff:0xffe7c4,1.45);sun.position.set(-80,120,30);this.scene.add(sun)
   if(w.pts.some(n=>n.out)){this.street=buildKamataStreetBackdrop(frame,{mode});this.scene.add(this.street)}
@@ -43,7 +44,7 @@ export class KamataView{
     box(x,v.y+.48,z,.48,.96,1.6,v.yaw,0,0x898f90);box(x,v.y+.99,z,.36,.08,.49,v.yaw,0,0x478d9e)}}
   for(const [color,ts] of buckets){const mat=new T.MeshStandardMaterial({color}),mesh=new T.InstancedMesh(this.box,mat,ts.length);ts.forEach((t,i)=>mesh.setMatrixAt(i,t));this.scene.add(mesh);this.resources.push(mat,mesh)}
  }
- render(r:T.WebGLRenderer,aspect:number){const w=this.walk,p=w.sample(),a=w.sample(w.distance-.4),b=w.sample(w.distance+.4),ang=Math.hypot(b.x-a.x,b.z-a.z)>.02?Math.atan2(a.x-b.x,a.z-b.z):p.yaw
+ render(r:Painter,aspect:number){const w=this.walk,p=w.sample(),a=w.sample(w.distance-.4),b=w.sample(w.distance+.4),ang=Math.hypot(b.x-a.x,b.z-a.z)>.02?Math.atan2(a.x-b.x,a.z-b.z):p.yaw
   if(this.liftFloor&&w.lift!==undefined){const a=w.pts[w.lift],b=w.pts[w.lift+1];this.liftFloor.position.y=Math.max(Math.min(a.y,b.y),Math.min(Math.max(a.y,b.y),p.y))-.07}
   // Exterior shells are context only: never draw a closed shop wall across a modeled indoor passage.
   if(this.street)this.street.visible=w.pts[p.segment].out===true&&w.pts[p.segment+1].out===true

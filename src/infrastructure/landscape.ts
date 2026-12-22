@@ -5,6 +5,8 @@ import {mappedFormation,terrain,waterAtlas,type Ground,type XY,type Water} from 
 import {nearPortal} from './portals.ts'
 import {arakawa} from '../scene/riverside.ts'
 import {gapAt} from '../scene/way.ts'
+import {groundCover} from '../scene/ground-cover.ts'
+import type {Surfaces} from '../scene/materials.ts'
 const matColor=new T.Color()
 /** Subdivisions of a 64 m DEM cell inside a portal patch: 4 m triangles. */
 const FINE=16
@@ -48,7 +50,8 @@ export class CorridorLandscape{
  /** Highest permitted ground at a fine-grid node (coarse node i,j = fine i*FINE,j*FINE). */
  private caps=new Map<number,number>()
  private disabled=false
- constructor(c:Course,scene:T.Scene,water:T.Material){
+ constructor(c:Course,scene:T.Scene,water:T.Material,kit?:Surfaces){
+  if(kit)groundCover(this.land,kit)
   this.c=c;this.scene=scene;this.river=water
   const zone=(d:number)=>nearPortal(c,d)
   // DEM is bare earth, not an obstacle/cut survey. Keep local coarse terrain

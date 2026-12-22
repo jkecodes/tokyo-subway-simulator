@@ -22,6 +22,7 @@ export const bindings=[
   row('seat',['KeyB','KeyE'],r),row('emergency',['KeyB'],d),
   row('walk-forward',['KeyW'],[...r,'platform']),row('walk-back',['KeyS'],[...r,'platform']),
   row('walk-left',['KeyA'],['ride','platform']),row('walk-right',['KeyD'],['ride','platform']),
+  row('run',['ShiftLeft','ShiftRight'],['ride','platform']),
   row('seat-left',['KeyA','ArrowLeft'],['seated']),row('seat-right',['KeyD','ArrowRight'],['seated']),
   row('prev-car',['PageUp'],r),row('next-car',['PageDown'],r),
   row('horn',['KeyK'],running),row('neutral',['KeyN'],d),row('door',['Space'],d),

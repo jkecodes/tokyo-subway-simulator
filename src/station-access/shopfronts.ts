@@ -236,8 +236,8 @@ export function drawFronts(target:T.Object3D,fronts:readonly Front[],opts:{fog?:
     const glow=k.endsWith('g'),glass=k.endsWith('t'),c=Number(glow||glass?k.slice(0,-1):k)
     // Lit interiors glow; glass is a tinted see-through pane, so the lit shop shows through it.
     const m=glow?new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(1.05),fog:opts.fog??true})
-      :glass?new T.MeshLambertMaterial({color:c,transparent:true,opacity:.32,depthWrite:false,fog:opts.fog??true})
-      :new T.MeshLambertMaterial({color:c,fog:opts.fog??true})
+      :glass?new T.MeshStandardMaterial({color:c,roughness:.08,transparent:true,opacity:.32,depthWrite:false,fog:opts.fog??true})
+      :new T.MeshStandardMaterial({color:c,roughness:.6,fog:opts.fog??true})
     m.name=glow?'shopfront-lit':glass?'shopfront-glass':'shopfront';disposables.push(m)
     const mesh=new T.InstancedMesh(unit,m,list.length);mesh.name='shopfronts'
     list.forEach((b,i)=>{m4.compose(v.set(b.x,b.y,b.z),q.setFromEuler(e.set(0,b.yaw,0)),s.set(b.w,b.h,b.d));mesh.setMatrixAt(i,m4)})

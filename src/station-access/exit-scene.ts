@@ -8,6 +8,7 @@ import {terrainGrid,wellContains,WELL_DEPTH,type Ground,type Headhouse} from './
 import {headhouseGeometry,type HouseGeometry,type Part} from './headhouse-parts.ts'
 import {patternKey,type HouseStyle,type Pattern,type Slot} from './headhouse-style.ts'
 import {plainBack} from '../scene/sign-back.ts'
+import {buildingSeed,skinBuilding} from '../scene/building-skin.ts'
 
 /** Three.js side of the exit tops (docs/stations/exits-system.md, "Exit tops and headhouses").
  * One builder draws the street around an exit — DEM terrain, mapped ways and buildings, the
@@ -25,8 +26,9 @@ const hexCss=(c:number)=>'#'+c.toString(16).padStart(6,'0')
  * only (no gradients), so headless tests with a stub canvas build the same scene. */
 function patternTexture(p:Pattern){
   if(p.kind==='plain'||typeof document==='undefined')return
-  const c=document.createElement('canvas'),n=128;c.width=n;c.height=n
+  const c=document.createElement('canvas'),n=128;c.width=c.height=n*4
   const ctx=c.getContext('2d') as CanvasRenderingContext2D|null;if(!ctx)return
+  ctx.scale?.(4,4)
   let seed=p.base^p.line;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)|0)>>>0)/4294967296
   ctx.fillStyle=hexCss(p.base);ctx.fillRect(0,0,n,n);ctx.fillStyle=hexCss(p.line)
   switch(p.kind){
@@ -39,7 +41,7 @@ function patternTexture(p:Pattern){
   case 'steel-rib':for(let x=0;x<n;x+=n/4){ctx.globalAlpha=.6;ctx.fillRect(x,0,6,n);ctx.globalAlpha=.25;ctx.fillRect(x+6,0,3,n)}break
   case 'brick':for(let r=0;r<8;r++){ctx.fillRect(0,r*16,n,2);for(let k=0;k<4;k++)ctx.fillRect(((k*32)+(r%2)*16)%n,r*16,2,16)}break
   }
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/p.cell,1/p.cell);return t
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/p.cell,1/p.cell);t.anisotropy=8;return t
 }
 /** One material per pattern and slot (glass and lamps behave differently). */
 export class HouseMaterials{
@@ -55,12 +57,12 @@ export class HouseMaterials{
       const c=new T.Color(p.base).multiplyScalar(lit.lamps?2.2:1.15);m=new T.MeshBasicMaterial({color:c,fog})
     }else if(slot==='glass'||(slot==='wall'&&p.kind==='glass-grid')||(slot==='roof'&&p.kind==='glass-grid')){
       const map=patternTexture(p);if(map)this.textures.push(map)
-      m=new T.MeshLambertMaterial({color:p.base,map,transparent:true,opacity:slot==='roof'?.55:.42,depthWrite:false,side:T.DoubleSide,fog})
+      m=new T.MeshStandardMaterial({roughness:.8,color:p.base,map,metalness:.1,transparent:true,opacity:slot==='roof'?.55:.42,depthWrite:false,side:T.DoubleSide,fog});m.name='glazing'
     }else{
       const map=patternTexture(p);if(map)this.textures.push(map)
-      const mat=new T.MeshLambertMaterial({color:map?0xffffff:p.base,map,fog})
+      const mat=new T.MeshStandardMaterial({roughness:.8,color:map?0xffffff:p.base,map,fog})
       if(slot==='accent'||slot==='sign'){mat.color.set(p.base);mat.map=null;mat.emissive.set(p.base);mat.emissiveIntensity=lit.lamps?.55:.12}
-      else{mat.emissive.set(p.base);mat.emissiveIntensity=lit.glow}
+      else{mat.emissive.set(p.base);mat.emissiveIntensity=lit.glow;mat.userData.bounce=true}
       m=mat
     }
     this.items.set(key,m);return m
@@ -108,7 +110,7 @@ export function addHouse(target:T.Object3D,h:HouseInput,ground:Ground,mats:House
     const l=bySlot.get(p.slot)??[];l.push(p);bySlot.set(p.slot,l)
   }
   for(const [shape,list] of fitted){
-    const mat=new T.MeshLambertMaterial({vertexColors:true,fog:mats.opts.fog})
+    const mat=new T.MeshStandardMaterial({roughness:.8,vertexColors:true,fog:mats.opts.fog})
     const mesh=new T.InstancedMesh(shape,mat,list.length)
     const pose=new T.Object3D()
     list.forEach((p,i)=>{
@@ -179,7 +181,7 @@ export function addWell(target:T.Object3D,h:HouseInput,ground:Ground,mats:HouseM
 /** A sky hemisphere that ignores fog (seen through an exit opening, or as the street's sky). */
 export function skyDome(light:Light,centre:{x:number;y:number;z:number},radius:number,disposables:Disposable[]){
   const g=new T.SphereGeometry(radius,24,10,0,Math.PI*2,0,Math.PI/2),m=new T.MeshBasicMaterial({color:outdoorLight(light).sky,side:T.BackSide,fog:false,depthWrite:false})
-  disposables.push(g,m);const s=new T.Mesh(g,m);s.position.set(centre.x,centre.y-.5,centre.z);s.renderOrder=-1;return s
+  disposables.push(g,m);const s=new T.Mesh(g,m);s.position.set(centre.x,centre.y-.5,centre.z);s.renderOrder=-1;m.userData.sky=true;return s
 }
 export interface StreetInput{houses:HouseInput[];ways:Way[];buildings:Footprint[];path:XY[];shops?:Shop[]}
 /** Terrain, mapped ways, buildings, headhouses and street lamps around an exit walk. `radius`
@@ -188,9 +190,9 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
   const open=(x:number,z:number,m:number)=>input.houses.some(h=>wellContains(h.house,h.exit.x,h.exit.z,x,z,m))
   const grid=terrainGrid(input.path,ground,(x,z)=>open(x,z,.75)||!!opts.cut?.(x,z),opts.radius??150,opts.step??1.5)
   const lit=outdoorLight(mats.opts.light),fog=mats.opts.fog
-  const lambert=(c:number)=>{const m=new T.MeshLambertMaterial({color:c,fog,emissive:c,emissiveIntensity:lit.glow});disposables.push(m);return m}
+  const lambert=(c:number)=>{const m=new T.MeshStandardMaterial({roughness:.8,color:c,fog,emissive:c,emissiveIntensity:lit.glow});m.userData.bounce=true;disposables.push(m);return m}
   // Paving, asphalt, sidewalk blocks and window bands in world metres (passage-finishes.ts); `tint` multiplies the texture.
-  const finished=(kind:PassageFinish,glow:number,tint=0xffffff)=>{const t=finishTexture(kind),m=new T.MeshLambertMaterial({color:tint,map:t,fog,emissive:glow,emissiveIntensity:lit.glow});m.name='street-'+kind;disposables.push(m,t);return m}
+  const finished=(kind:PassageFinish,glow:number,tint=0xffffff)=>{const t=finishTexture(kind),m=new T.MeshStandardMaterial({roughness:.8,color:tint,map:t,fog,emissive:glow,emissiveIntensity:lit.glow});m.name='street-'+kind;m.userData.bounce=true;disposables.push(m,t);return m}
   {
     const {x0,z0,nx,nz,step,heights}=grid,pos:number[]=[],index:number[]=[]
     for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++)pos.push(x0+i*step,heights[j*(nx+1)+i],z0+j*step)
@@ -228,7 +230,7 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
   }
   for(const [list,kind,c] of [[road,'asphalt',0x51585b],[walk,'paver',0xc4bbac]] as const)if(list.length){const g=worldUV(boxesGeometry(list),finishMetres[kind]);disposables.push(g);target.add(new T.Mesh(g,finished(kind,c)))}
   if(poles.length){const g=boxesGeometry(poles);disposables.push(g);target.add(new T.Mesh(g,lambert(0x59626a)))}
-  if(lamps.length){const g=boxesGeometry(lamps),m=new T.MeshBasicMaterial({color:new T.Color(0xfff0cf).multiplyScalar(2.4),fog});disposables.push(g,m);target.add(new T.Mesh(g,m))}
+  if(lamps.length){const g=boxesGeometry(lamps),m=new T.MeshBasicMaterial({color:new T.Color(0xfff0cf).multiplyScalar(2.4),fog});m.userData.lamp=true;disposables.push(g,m);target.add(new T.Mesh(g,m))}
   const shelters=new Set(input.houses.filter(h=>h.house.kind==='osm').map(h=>h.house.osm))
   const cx=grid.x0+grid.nx*grid.step/2,cz=grid.z0+grid.nz*grid.step/2
   const facade=[0xd5c9b8,0xc0c4bb,0xaabac1,0xd9cec6].map(c=>finished('facade',c,c)),drawn=new Set<Footprint>()
@@ -238,7 +240,7 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
     const bx=b.ring.reduce((s,p)=>s+p[0],0)/b.ring.length,bz=b.ring.reduce((s,p)=>s+p[1],0)/b.ring.length
     if(Math.abs(bx-cx)>grid.nx*grid.step/2+40||Math.abs(bz-cz)>grid.nz*grid.step/2+40)return
     const hs=b.ring.map(([x,z])=>ground(x,z)),low=Math.min(...hs)-.5,high=Math.max(...hs)+Math.max(3,b.height)
-    const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:high-low,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,low,0);worldUV(g,finishMetres.facade)
+    const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:high-low,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,low,0);skinBuilding(g,low+.5,high,buildingSeed(b.ring,osm))
     disposables.push(g);target.add(new T.Mesh(g,facade[n%4]));drawn.add(b)
   })
   // Real shops: ground-floor fronts on the walls of the mapped buildings they are in (shopfronts.ts).

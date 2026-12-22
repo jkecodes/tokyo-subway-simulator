@@ -34,7 +34,7 @@ export function showArea(el:HTMLElement,world:RailWorld){
     :a.notice==='tap'?tr('改札：レーンに入って IC タッチ（X）','Fare gate: step into a lane and tap (X)','閘門：走進通道按 X 刷卡')
     :a.notice==='loading'?tr('地上の地図を読み込み中…','Loading the street…','載入地面地圖中…')
     :a.notice==='inside'?tr('この出口は建物・地下街などに通じています（内部は未実装）','This exit leads into a building or mall (not modelled)','此出口通往建築或地下街（內部未實作）')
-    :tr('WASD で歩く・マウスで見回す・ホーム階段を下りるとホームへ・出口の階段を上ると地上へ','WASD walk · mouse look · down a platform stair to its platform · up an exit stair to the street','WASD 步行・滑鼠環顧・下月台樓梯到月台・上出口樓梯到地面')
+    :tr('WASD で歩く・Shift で走る・マウスで見回す・ホーム階段を下りるとホームへ・出口の階段を上ると地上へ','WASD walk · Shift run · mouse look · down a platform stair to its platform · up an exit stair to the street','WASD 步行・Shift 跑步・滑鼠環顧・下月台樓梯到月台・上出口樓梯到地面')
   label('#foot-directions',hint+tr(' · 通路は模式・出口位置は実測',' · corridors schematic, exit positions mapped',' · 通道為示意・出口位置為實測'))
   tap.hidden=!reader;tap.textContent=tr('IC タッチ（X）','Tap IC (X)','刷卡 (X)')
   const ev=w.event

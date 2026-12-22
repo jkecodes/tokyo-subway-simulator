@@ -77,12 +77,12 @@ export class StationArea{
   enter(start:AreaStart){this.street?.view.dispose();this.street=undefined;const old=this.walker;this.walker=this.spawn(start);this.walker.permit=0;void old}
   get onStreet(){return !!this.street}
   /** Walk: forward / across (right) in metres, relative to the camera. Returns what the world must do, if anything. */
-  move(forward:number,across:number):AreaExit|undefined{
+  move(forward:number,across:number,turn=across):AreaExit|undefined{
     if(this.street){
       const s=this.street,walk=s.view.walk
       if(walk.atStart&&forward<0){this.enter({exit:s.exit});return}
       if(walk.atEnd&&forward>0&&s.model.target){this.enter({exit:s.model.target.exit.key});return}
-      walk.move(forward);s.view.look-=across*.48;return
+      walk.move(forward);s.view.look-=turn*.48;return
     }
     const y=this.view.yaw,dx=-Math.sin(y)*forward+Math.cos(y)*across,dz=-Math.cos(y)*forward-Math.sin(y)*across
     this.walker.move(dx,dz)
@@ -169,7 +169,7 @@ export class StationArea{
   }
   /** Exits that leave the street walk somewhere else: none is sealed with `connects` other than the street. */
   streetExit(key:string){const e=this.complex.exit(key);return !!e&&e.connects==='street'&&!staysBelow(e)}
-  render(r:import('three').WebGLRenderer,aspect:number){
+  render(r:import('../../scene/venue.ts').Painter,aspect:number){
     if(this.street)this.street.view.render(r,aspect);else this.view.render(r,aspect,this.walker)
   }
   look(dx:number,dy:number){
