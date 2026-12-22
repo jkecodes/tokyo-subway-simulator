@@ -312,8 +312,8 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
         }
         if(s.until==='prop'){
           const name='prop:'+s.prop
-          // The prop models load after the corridor is built.
-          if(!await until(()=>scenePoints(view.scene,n=>n===name).length>0,20))return 'no '+s.prop+' on this walk'
+          // The prop models load after the corridor is built (p55: up to four tries, PROP_TRIES; waited for as long).
+          if(!await until(()=>scenePoints(view.scene,n=>n===name).length>0,QA_AREA.props))return 'no '+s.prop+' on this walk'
           const hit=scenePoints(view.scene,n=>n===name).map(p=>({p,...nearestAlong(d=>walk.sample(d),walk.length,p)})).filter(q=>q.off<4).sort((a,b)=>a.d-b.d)[0]
           if(!hit)return 'no '+s.prop+' beside the walk'
           if(!await drive(guidedTo(g,Math.max(0,hit.d-2.5))))return 'corridor walk stopped short of the '+s.prop
