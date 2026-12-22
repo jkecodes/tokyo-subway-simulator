@@ -30,6 +30,9 @@ export const RUN_END_MARGIN=1
 /** How far along the walk (metres either side of a gate line) its AED cabinet and departure displays may
  * hang: within sight of the gates, as at a real station's fare-gate area. */
 export const GATE_REACH=12
+/** On a run that lies over or beside a gate line without being the run the walk crosses it on, a gate-area prop
+ * hangs at least this far (metres, plan) from the reader: never on the gate line's own stretch of corridor. */
+export const GATE_CLEAR=4.5
 /** Space kept between two props on a wall (metres, edge to edge). */
 export const PROP_GAP=.25
 /** The AED's green-white sign hangs flush on the wall above its cabinet (drawn in drawProps): kept clear too. */
@@ -52,7 +55,7 @@ type Run={a:P;b:P;width:number;
  * approaches from first, 3 m from the gates where it can). A walk with no gate gets one AED near its start
  * (it starts or ends in the unpaid concourse by the gates). Posters and hydrant cabinets then fill the rest,
  * never overlapping a placed prop. */
-export function placeProps(runs:readonly Run[],readers:readonly (P&{d?:number})[],blocks:Blocks,solid?:Blocks):PropPlace[]{
+export function placeProps(runs:readonly Run[],readers:readonly (P&{d?:number;ux?:number;uz?:number})[],blocks:Blocks,solid?:Blocks):PropPlace[]{
   const out:PropPlace[]=[]
   let hydrantGap=20,side=1
   /** Another prop already there: centres closer than their half widths plus the gap, heights overlapping. */
@@ -106,7 +109,12 @@ export function placeProps(runs:readonly Run[],readers:readonly (P&{d?:number})[
       for(const run of runs){
         if(run.d0===undefined)continue
         const l=len(run);if(at<run.d0||at>run.d0+l)continue
-        if((r.d<run.d0||r.d>run.d0+l)&&across(r,run))continue
+        // A run the walk passes before or after crossing the gate line that lies over or beside it (a walk turning back,
+        // or a surveyed gate that opens sideways onto a passage, 銀座 中央改札): only well clear of the gate line itself.
+        if((r.d<run.d0||r.d>run.d0+l)&&across(r,run)){
+          const u=at-run.d0,px=run.a.x+(run.b.x-run.a.x)*u/l,pz=run.a.z+(run.b.z-run.a.z)*u/l
+          if(Math.hypot(px-r.x,pz-r.z)<GATE_CLEAR)continue
+        }
         for(const s of sides)if(put(name,run,at-run.d0,s,centre,extra))return true
       }
     }
@@ -114,7 +122,31 @@ export function placeProps(runs:readonly Run[],readers:readonly (P&{d?:number})[
   }
   // Gate areas: departure displays (2.0 m centre) and AED cabinets (1.25 m), within reach of each gate line.
   let aed=false
+  /** A gate line given as a point with its direction (the free-walk area's gates, area/plan.ts: (ux, uz) from the paid
+   * side to the unpaid side) and no walk through it: its props go on any level corridor within GATE_REACH of it in
+   * plan, a departure display on each side (at least 1.5 m off the gate line, nearest 3.5 m from it first) and an AED,
+   * on the unpaid side first, nearest 5 m from it first (one AED for gates closer together than the reach). */
+  const gateArea=(r:P&{ux:number;uz:number},i:number)=>{
+    const cands:{run:Run;u:number;dist:number;along:number}[]=[]
+    for(const run of runs){
+      if(Math.abs(run.a.y-r.y)>.2||Math.abs(run.b.y-r.y)>.2)continue
+      const l=len(run);if(l<2*RUN_END_MARGIN+.6)continue
+      for(let u=RUN_END_MARGIN+.3;u<=l-RUN_END_MARGIN-.3+1e-9;u+=.5){
+        const x=run.a.x+(run.b.x-run.a.x)*u/l,z=run.a.z+(run.b.z-run.a.z)*u/l,dist=Math.hypot(x-r.x,z-r.z)
+        if(dist<=GATE_REACH-.5)cands.push({run,u,dist,along:(x-r.x)*r.ux+(z-r.z)*r.uz})
+      }
+    }
+    for(const side of [-1,1]){
+      const list=cands.filter(c=>c.along*side>=1.5&&c.dist>=2.5).sort((a,b)=>Math.abs(a.dist-3.5)-Math.abs(b.dist-3.5))
+      for(const c of list)if(put('concourse-display',c.run,c.u,1,2.0,{reader:i})||put('concourse-display',c.run,c.u,-1,2.0,{reader:i}))break
+    }
+    if(out.some(q=>q.name==='concourse-aed'&&Math.hypot(q.x-r.x,q.z-r.z)<=GATE_REACH-.5))return
+    const score=(c:{dist:number;along:number})=>(c.along>0?0:100)+Math.abs(c.dist-5)
+    for(const c of cands.filter(c=>c.dist>=2.5).sort((a,b)=>score(a)-score(b)))
+      if(put('concourse-aed',c.run,c.u,-1,1.25,{reader:i})||put('concourse-aed',c.run,c.u,1,1.25,{reader:i})){aed=true;break}
+  }
   readers.forEach((r,i)=>{
+    if(r.d===undefined&&r.ux!==undefined&&r.uz!==undefined){gateArea({...r,ux:r.ux,uz:r.uz},i);return}
     if(r.d===undefined){
       // A reader given as a point only: its display 3 m before it on the run that holds it.
       for(const run of runs){
@@ -208,13 +240,24 @@ export const FACE:Partial<Record<PropName,[number,number,number]>>={'concourse-p
 /** Instanced meshes for the placements, once the models load (missing models: nothing is drawn). Posters
  * get their artwork, departure displays their board, AEDs their sign (prop-art.ts); without a document
  * (headless) or a 2D context the faces are left out. */
+/** Pause before a prop model whose load failed is fetched once more (ms). */
+export const RETRY_MS=1500
 export async function drawProps(target:T.Object3D,places:readonly PropPlace[],low=false,info?:PropInfo){
   const disposables:{dispose():void}[]=[]
   const byName=new Map<PropName,PropPlace[]>()
   for(const p of places){const l=byName.get(p.name)??[];l.push(p);byName.set(p.name,l)}
   const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),s=new T.Vector3()
+  // All models at once (one slow model no longer holds back the others), each tried a second time after a pause when
+  // its first load fails. A prop whose model does not load is left out with its face: no AED sign or poster artwork
+  // hanging on a bare wall (p52 QA: the AED's green sign without its cabinet).
+  const load=async(name:PropName)=>{
+    const file=name+(low?'-low':'')
+    return await loadStationAsset(file)??await new Promise<void>(r=>setTimeout(r,RETRY_MS)).then(()=>loadStationAsset(file))
+  }
+  const models=new Map(await Promise.all([...byName.keys()].map(async n=>[n,await load(n)] as const)))
+  places=places.filter(p=>models.get(p.name))
   for(const [name,list] of byName){
-    const parts=await loadStationAsset(name+(low?'-low':''));if(!parts)continue
+    const parts=models.get(name);if(!parts)continue
     const [w,h,d]=propSize[name]
     for(const g of parts.values()){
       const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.6});disposables.push(mat)

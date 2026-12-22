@@ -53,6 +53,19 @@ export function surveyRoute(s:ConcourseSurvey,a:[number,number],b:[number,number
   const from=nearest(a),to=nearest(b);if(from<0||to<0)return
   const adj=pts.map(()=>[] as number[]);for(const [p,q] of edges){adj[p].push(q);adj[q].push(p)}
   const dist=pts.map(()=>Infinity),prev=pts.map(()=>-1),done=pts.map(()=>false);dist[from]=0
+  // The start may join a walkway part-way along it: where the nearest point of a link is over 1 m nearer than the
+  // nearest node, the walk joins there and goes either way along that link (p52: the 丸ノ内線 gate lane at 銀座 opens
+  // beside the passage, 4.8 m from its junction; snapped to the junction, the walk went back past the gate).
+  let join:[number,number]|undefined
+  {
+    const nd=Math.hypot(pts[from][0]-a[0],pts[from][1]-a[1]);let bd=nd-1,be:[number,number,number,number]|undefined
+    for(const [p,q] of edges){
+      const [px,pz]=pts[p],[qx,qz]=pts[q],dx=qx-px,dz=qz-pz,l2=dx*dx+dz*dz;if(l2<1e-9)continue
+      const t=((a[0]-px)*dx+(a[1]-pz)*dz)/l2;if(t<=.02||t>=.98)continue
+      const x=px+dx*t,z=pz+dz*t,d=Math.hypot(x-a[0],z-a[1]);if(d<bd){bd=d;be=[p,q,x,z]}
+    }
+    if(be){const [p,q,x,z]=be;join=[x,z];dist[from]=Infinity;dist[p]=Math.hypot(pts[p][0]-x,pts[p][1]-z);dist[q]=Math.hypot(pts[q][0]-x,pts[q][1]-z)}
+  }
   for(;;){
     let v=-1;for(let i=0;i<pts.length;i++)if(!done[i]&&dist[i]<Infinity&&(v<0||dist[i]<dist[v]))v=i
     if(v<0||v===to)break;done[v]=true
@@ -60,6 +73,7 @@ export function surveyRoute(s:ConcourseSurvey,a:[number,number],b:[number,number
   }
   if(dist[to]===Infinity)return
   const path:[number,number][]=[];for(let v=to;v>=0;v=prev[v])path.unshift(pts[v])
+  if(join)path.unshift(join)
   const out:[number,number][]=[]
   for(const p of path){
     const n=out.length
@@ -68,6 +82,45 @@ export function surveyRoute(s:ConcourseSurvey,a:[number,number],b:[number,number
     out.push(p)
   }
   return out
+}
+/** Plan distance from (x, z) to the segment a–b. */
+function segmentDistance(a:readonly number[],b:readonly number[],x:number,z:number){
+  const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz,t=l2>1e-12?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2)):0
+  return Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)
+}
+/** Spacing (m) of the gate lines of lines that share one surveyed gate: a 4.4 m corridor with its walls each. */
+export const GATE_LANE=4.8
+/** Unit plan direction from a surveyed gate to the unpaid side (and the link's length), where the gate is a node of the survey network (within
+ * 0.5 m) with exactly one link, to a node within 10 m: the walkway network holds the unpaid side only, so that link
+ * leaves the gate on it. Undefined otherwise (the caller then faces the paid side toward the line's platforms). */
+export function gateOut(s:ConcourseSurvey,g:{x:number;z:number}):[number,number,number]|undefined{
+  let at=-1,bd=.5;s.net.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-g.x,p[1]-g.z);if(d<bd){bd=d;at=i}});if(at<0)return
+  const links=s.net.edges.filter(e=>e[0]===at||e[1]===at);if(links.length!==1)return
+  const q=s.net.pts[links[0][0]===at?links[0][1]:links[0][0]],l=Math.hypot(q[0]-g.x,q[1]-g.z)
+  return l>.5&&l<10?[(q[0]-g.x)/l,(q[1]-g.z)/l,l]:undefined
+}
+/** A plan polyline with its loops cut out: wherever a segment crosses (or comes within `reach` of crossing,
+ * past either end) a segment two or more before it, the stretch between is replaced by the crossing point.
+ * Ends stay. The MLIT walkway centre lines fold at a switchback stair or a landing (several links at one
+ * level once flattened to the concourse floor); followed as they are, a corridor crossed its own earlier
+ * run there (p52: 銀座 C5 and C7 along the surveyed walkways). Points then closer than `min` merge. */
+export function untangle(pts:readonly XZ[],reach=.3,min=.5):XZ[]{
+  let out=pts.map(p=>[p[0],p[1]] as XZ)
+  for(let guard=0;guard<pts.length;guard++){
+    let cut:{i:number;j:number;x:XZ}|undefined
+    for(let i=0;i<out.length-1&&!cut;i++){
+      const [ax,az]=out[i],[bx,bz]=out[i+1],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);if(l<1e-9)continue
+      for(let j=out.length-2;j>=i+2;j--){
+        const [cx,cz]=out[j],[ex,ez]=out[j+1],qx=ex-cx,qz=ez-cz,den=dx*qz-dz*qx;if(Math.abs(den)<1e-9)continue
+        const t=((cx-ax)*qz-(cz-az)*qx)/den,s=((cx-ax)*dz-(cz-az)*dx)/den
+        if(t>=-reach/l&&t<=1+reach/l&&s>=0&&s<=1){cut={i,j,x:[ax+dx*t,az+dz*t]};break}
+      }
+    }
+    if(!cut)break
+    out=[...out.slice(0,cut.i+1),cut.x,...out.slice(cut.j+1)]
+  }
+  const ends=out.length-1
+  return out.filter((p,i,a)=>i===0||i===ends||(Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>=min&&Math.hypot(p[0]-a[ends][0],p[1]-a[ends][1])>=min))
 }
 /** Plan half-widths (m) of a corridor and of an exit stair with their walls (guided-view.ts: 4.4 m corridor,
  * walls at ±2.27; 2.6 m stair, walls at ±1.42). */
@@ -123,7 +176,7 @@ export class Complex{
    * does not double back over, beside or across the corridor that leads to it. */
   readonly turned=new Set<string>()
   /** Exits left without a clear approach (none found, even turning a free stair): tests/corridor-joints.test.mjs
-   * names each with the reason (銀座 B5, 東白楽 OSM 9910876113: the exit top within 1.3 m of the walk's start U). */
+   * names each with the reason (東白楽 OSM 9910876113: the exit top within 0.8 m of the walk's start U; 銀座 B5 was one until the surveyed 中央改札 moved its U). */
   readonly selfCrossing=new Set<string>()
   constructor(plan:ComplexPlan){
     this.plan=plan
@@ -156,10 +209,30 @@ export class Complex{
       if(real){
         // Surveyed gate (docs/stations/concourse): the paid side faces the line's platforms.
         const fs=plan.faces.filter(f=>f.line===line),cx=fs.reduce((s,f)=>s+f.x,0)/fs.length,cz=fs.reduce((s,f)=>s+f.z,0)/fs.length
-        const [dx,dz]=unit(real.x-cx,real.z-cz)
-        N('K:'+line,real.x-dx*4,real.z-dz*4,g.concourse)
-        gates.push(N('G:'+line,real.x,real.z,g.concourse))
-        N('U:'+line,real.x+dx*4,real.z+dz*4,g.concourse)
+        // Where the gate node ends the surveyed walkway network (MLIT links: the public, unpaid walkways), its one link
+        // leaves on the unpaid side. Lines sharing that gate (銀座 中央改札, one paid area) then all pass it the same way;
+        // before, each line's paid side faced its own platforms, so 銀座線 went through it westward and 丸ノ内線 and
+        // 日比谷線 eastward, one line's unpaid concourse on another's paid side (p52).
+        // U then stands on that link (at most 4 m out), so the walk does not go past the junction and back.
+        const out=gateOut(survey!,real),[dx,dz]=out??unit(real.x-cx,real.z-cz),reach=Math.min(4,out?.[2]??4)
+        // Lines that leave through the same surveyed gate onto its walkway link each get their own stretch of its gate line,
+        // GATE_LANE apart, one gate node per line, never two on one spot (the free-walk area tells gate lines apart by
+        // place). The surveyed gate is the first lane; the others follow on along the gate line to the side where the
+        // walkways keep clear of it (at 銀座 the passage toward 銀座四丁目 runs along the gate front, 2.4 m out; the way
+        // toward 数寄屋橋 turns across the other side), in the order the lines' platforms lie along it. Which line uses
+        // which lane is not in any source: schematic.
+        let px=-dz,pz=dx
+        const sharing=out?lines.filter(l=>{const o=survey!.gates[l];return !!o&&Math.hypot(o.x-real.x,o.z-real.z)<.05}):[line]
+        if(sharing.length>1){
+          const clearance=(sx:number,sz:number)=>{let m=Infinity;for(let k=1;k<sharing.length;k++){const x=real.x+sx*k*GATE_LANE,z=real.z+sz*k*GATE_LANE;for(const [p,q] of survey!.net.edges)m=Math.min(m,segmentDistance(survey!.net.pts[p],survey!.net.pts[q],x,z))}return m}
+          if(clearance(-px,-pz)>clearance(px,pz)){px=-px;pz=-pz}
+        }
+        const proj=(l:string)=>{const q=plan.faces.filter(f=>f.line===l);return q.reduce((s,f)=>s+(f.x-real.x)*px+(f.z-real.z)*pz,0)/q.length}
+        sharing.sort((a,b)=>proj(a)-proj(b)||lines.indexOf(a)-lines.indexOf(b))
+        const lane=sharing.indexOf(line)*GATE_LANE,gx=real.x+px*lane,gz=real.z+pz*lane
+        N('K:'+line,gx-dx*4,gz-dz*4,g.concourse)
+        gates.push(N('G:'+line,gx,gz,g.concourse))
+        N('U:'+line,gx+dx*reach,gz+dz*reach,g.concourse)
         this.realGate.set(line,real.name)
       }else{
         N('K:'+line,g.x+g.ax*(reach+4),g.z+g.az*(reach+4),g.concourse)
@@ -197,7 +270,7 @@ export class Complex{
       // the point on the concourse axis level with `level` (or straight when that point is within 1 m of either end).
       const approach=(to:XZ,level=to):{pts:XZ[];real:boolean}=>{
         const route=survey&&C<0?surveyRoute(survey,U,to):undefined
-        if(route)return {pts:route,real:true}
+        if(route)return {pts:untangle([U,...route,to]).slice(1,-1),real:true}
         const s=Math.max(-90,Math.min(90,(level[0]-g.x)*g.ax+(level[1]-g.z)*g.az)),p:XZ=[g.x+g.ax*s,g.z+g.az*s]
         return {pts:Math.hypot(p[0]-U[0],p[1]-U[1])>1&&Math.hypot(p[0]-to[0],p[1]-to[1])>1?[p]:[],real:false}
       }
@@ -215,11 +288,27 @@ export class Complex{
       const at=(id:string):XZ=>[nodes[id][0],nodes[id][1]]
       const branches=plan.faces.filter(f=>f.line===best).map(f=>at('S:'+f.id)),lead=[at('K:'+best),at('G:'+best)]
       const length=(pts:XZ[])=>pts.reduce((s,p,i)=>s+Math.hypot(p[0]-(pts[i-1]??U)[0],p[1]-(pts[i-1]??U)[1]),0)
+      // At a surveyed station (the gates crowd the real exits there: 銀座 中央改札), a way from U to the stair foot that
+      // runs back through a gate line onto a paid concourse (within 6 m behind any gate, across its corridor) is taken
+      // only when nothing else is clear: the exit corridor would pass the gates on their paid side (p52, 銀座 B4).
+      const gated=(pts:XZ[],F:XZ)=>{
+        if(!survey)return false
+        const way:XZ[]=[U,...pts,F]
+        for(const l of lines){
+          const G=nodes['G:'+l],K=nodes['K:'+l];if(!G||!K||G[2]!==C)continue
+          const [gx,gz]=unit(G[0]-K[0],G[1]-K[1])
+          for(let i=1;i<way.length;i++){
+            const [a0,a1]=way[i-1],[b0,b1]=way[i],n=Math.max(1,Math.ceil(Math.hypot(b0-a0,b1-a1)/.25))
+            for(let k=0;k<=n;k++){const x=a0+(b0-a0)*k/n-G[0],z=a1+(b1-a1)*k/n-G[1],along=x*gx+z*gz;if(along<-.3&&along>-6&&Math.abs(x*gz-z*gx)<CORRIDOR_HALF)return true}
+          }
+        }
+        return false
+      }
       const layout=(ux:number,uz:number)=>{
         const F:XZ=[e.x+ux*run,e.z+uz*run],stair={foot:F,top:[e.x,e.z] as XZ,y0:C*4,y1:floor*4,inward:[ux,uz] as XZ}
         const clear=(pts:XZ[],strict:boolean)=>strict?exitApproachClear([...lead,U,...pts,F],stair,C*4,branches):exitApproachClear([U,...pts,F],stair,C*4)
         const first=approach(F,[ax,az])
-        if(clear(first.pts,false))return {F,...first,turned:false}
+        if(clear(first.pts,false)&&!gated(first.pts,F))return {F,...first,turned:false}
         let bestOption:{pts:XZ[];real:boolean}|undefined,bestScore=Infinity
         // Ways to the landing (or to the turn before it): along the concourse as before (or the surveyed walkways),
         // straight from U, or first out of U sideways (across the concourse axis). The last leg comes into the stair
@@ -233,13 +322,15 @@ export class Complex{
           const [lx,lz]=pts.at(-1)??U,ll=Math.hypot(lx-F[0],lz-F[1]);if(ll<1e-6||((lx-F[0])*ux+(lz-F[1])*uz)/ll<Math.SQRT1_2)continue
           // Strictly clear options first (1e6 m penalty otherwise), then the shortest.
           const l=length([...pts,F]);if(l>=bestScore||!clear(pts,false))continue
-          const score=l+(clear(pts,true)?0:1e6);if(score<bestScore){bestOption={pts,real:a.real};bestScore=score}
+          const score=l+(clear(pts,true)?0:1e6)+(gated(pts,F)?1e5:0);if(score<bestScore){bestOption={pts,real:a.real};bestScore=score}
         }}
         consider([])
         for(const back of [3,5,8,12,16]){
           const L:XZ=[F[0]+ux*back,F[1]+uz*back]
           for(const side of [0,5,-5,9,-9,14,-14]){const M:XZ=[L[0]-uz*side,L[1]+ux*side];consider(side?[M,L]:[L])}
         }
+        // Only ways back through a gate were found: the straight approach as before, if it is clear.
+        if(clear(first.pts,false)&&(!bestOption||bestScore>=1e5))return {F,...first,turned:false}
         return bestOption&&{F,...bestOption,turned:true}
       }
       let chosen=layout(ux,uz)

@@ -245,7 +245,7 @@ export class AreaView{
     for(let i=0;i<2;i++){const s=new T.SpotLight(lit.spot.color,0,30,.75,.7,1.1);scene.add(s,s.target);this.spots.push(s)}
     // ---- Props on the corridor walls (posters, hydrant and AED cabinets, departure frames: concourse-props.ts).
     const runs=plan.runs.filter(r=>r.kind==='corridor'&&Math.hypot(r.b.x-r.a.x,r.b.z-r.a.z)>=3).map(r=>({a:r.a,b:r.b,width:4.4}))
-    const readers=plan.gates.map(g=>({x:g.x,y:g.y,z:g.z}))
+    const readers=plan.gates.map(g=>({x:g.x,y:g.y,z:g.z,ux:g.ux,uz:g.uz}))
     const places=placeProps(runs,readers,(x,y,z,w,h,d,yaw)=>clear.blocks(x,y,z,w,h,d,yaw)||this.offWall(x,y,z,w,d,yaw),solidTest([...buckets.values()].flat()))
     this.props=places.length
     void drawProps(scene,places,false,propInfo({path:plan.gates.map(g=>g.node),complex})).then(d=>{if(this.disposed)d.forEach(x=>x.dispose());else this.extra.push(...d.map(m=>({m:m as T.Material})))})

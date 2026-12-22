@@ -169,7 +169,8 @@ function stairOverlap(w){
 /** Exit walks that cannot be laid out clear (complex.ts `selfCrossing`), each with the reason. Keyed by station and
  * exit label. Nothing else may be listed. */
 const ALLOWED_SELF_CROSSING={
-  '銀座 B5':'the exit top lies 1.3 m from the 日比谷線 unpaid concourse node U where every exit walk starts: whichever way its 7.2 m stair runs, the top 1–2.4 m of it passes over the start of the walk (no view out: the ray test is clear)',
+  // 銀座 B5 was listed here (its exit top 1.3 m from the schematic 日比谷線 U); with the surveyed 中央改札 (p50/p52) U moved
+  // and B5 has a clear layout, so it may no longer self-cross.
   '東白楽 OSM 9910876113':'an at-grade exit 0.8 m from the unpaid concourse node U: its 4 m level passage goes out and comes back past U (no stair; the hairpin is closed by an end wall)',
 }
 test('exit walks of other complexes keep their corridors closed too, the stair never doubling back over its approach',()=>{
