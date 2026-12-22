@@ -168,10 +168,12 @@ function stairOverlap(w){
 }
 /** Exit walks that cannot be laid out clear (complex.ts `selfCrossing`), each with the reason. Keyed by station and
  * exit label. Nothing else may be listed. */
+/** An exit's key here: its label, or for an exit with no number its Japanese plain label (exits.ts, any UI language). */
+const tag=e=>e.names?.ja??e.label
 const ALLOWED_SELF_CROSSING={
   // 銀座 B5 was listed here (its exit top 1.3 m from the schematic 日比谷線 U); with the surveyed 中央改札 (p50/p52) U moved
   // and B5 has a clear layout, so it may no longer self-cross.
-  '東白楽 OSM 9910876113':'an at-grade exit 0.8 m from the unpaid concourse node U: its 4 m level passage goes out and comes back past U (no stair; the hairpin is closed by an end wall)',
+  '東白楽 南側 約40m（番号なし）':'an at-grade exit 0.8 m from the unpaid concourse node U: its 4 m level passage goes out and comes back past U (no stair; the hairpin is closed by an end wall)',
 }
 test('exit walks of other complexes keep their corridors closed too, the stair never doubling back over its approach',()=>{
   // Generic complexes with surveyed (MLIT) and schematic concourses: every exit offered from each line's concourse.
@@ -200,7 +202,7 @@ test('銀座 C4 and 大手町 D3, as the game orients their exits from the stree
       const w=trip.inside.walk,l=leaks(trip.inside);walks++
       assert.deepEqual(l,[],`${name} ${e.label}: rays leave the corridor at ${JSON.stringify(l.slice(0,4))}`)
       assert.ok(!crossesItself(w),`${name} ${e.label}: the walk crosses itself`)
-      if(!ALLOWED_SELF_CROSSING[name+' '+e.label])assert.equal(stairOverlap(w),undefined,`${name} ${e.label}: the stair overlaps its own approach`)
+      if(!ALLOWED_SELF_CROSSING[name+' '+tag(e)])assert.equal(stairOverlap(w),undefined,`${name} ${e.label}: the stair overlaps its own approach`)
       trip.dispose()
     }
     assert.ok(walks>=20,name+' '+walks+' walks')
@@ -222,12 +224,12 @@ test('every exit walk of every generic complex: no stair doubles back over, besi
     const stop=Object.values(net).flatMap(l=>l.stops).find(s=>s.name===name),centre={x:stop.x,y:stop.y}
     if(!coursesAt(net,name,centre,(c,d)=>byKey.get(c+d)).length)continue
     const c=complex(name)
-    for(const key of c.selfCrossing)unresolved.push(name+' '+c.exit(key).label)
+    for(const key of c.selfCrossing)unresolved.push(name+' '+tag(c.exit(key)))
     for(const f of c.plan.faces.filter((f,i,a)=>a.findIndex(g=>g.line===f.line)===i))for(const e of c.plan.exits){
       if(c.exitLine.get(e.key)!==f.line)continue
       let w;try{w=new ComplexWalk(c,'U:'+f.line,'E:'+e.key)}catch{continue}
       walks++
-      const x=crossesItself(w),o=stairOverlap(w),id=name+' '+e.label
+      const x=crossesItself(w),o=stairOverlap(w),id=name+' '+tag(e)
       if((x||o)&&!ALLOWED_SELF_CROSSING[id])bad.push({walk:id,crosses:x,overlap:o})
     }
   }

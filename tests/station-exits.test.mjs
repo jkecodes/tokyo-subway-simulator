@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {parseCsv,exitTable,transferTable,render,read,exitsCsv,transfersCsv,outFile,EXIT_HEADER,TRANSFER_HEADER} from '../scripts/stations/build-exits.mjs'
-import {stationExits,transferRow,project} from '../src/station-access/exits.ts'
+import {stationExits,transferRow,project,exitName,NEAR_NUMBERED} from '../src/station-access/exits.ts'
+import {networkFrom} from '../src/lines.ts'
+import {setLanguage} from '../src/i18n.ts'
 import {stationSurvey} from '../src/station-access/atlas.ts'
 
 // A tiny survey in the exact format docs/stations/exits/*.csv uses (quoted fields included).
@@ -48,9 +50,9 @@ test('survey exits win over the atlas; the atlas fills stations the survey has n
   const rows=exitTable(exitsFixture).filter(r=>r.id)
   const surveyed=stationExits('表参道',centre,survey,rows)
   assert.deepEqual(surveyed.map(e=>e.id),['A1','B2'])
-  // A ref-less OSM node in the survey is shown the way the atlas shows it, and one node is one exit.
+  // A ref-less OSM node in the survey gets a plain label (never its node id), and one node is one exit.
   const all=stationExits('表参道',centre,survey,exitTable(exitsFixture))
-  assert.deepEqual(all.map(e=>e.label).sort(),['A1','B2 表参道ヒルズ方面','OSM 1234567'])
+  assert.deepEqual(all.map(e=>e.label).sort(),['A1','B2 表参道ヒルズ方面','北西側（番号なし）'])
   assert.ok(all.some(e=>e.id==='#1234567'&&e.osm===1234567&&e.confidence==='low'))
   assert.equal(stationExits('表参道',centre,survey,[...rows,{...rows[0],id:'A1x'}]).length,2,'a second row on the same OSM node is dropped')
   assert.ok(surveyed.every(e=>e.source==='survey'))
@@ -75,4 +77,52 @@ test('the generated exit table matches the committed survey CSVs (node scripts/s
   const e=tracked(exitsCsv)?read(exitsCsv):null,tr=tracked(transfersCsv)?read(transfersCsv):null
   if(e===null&&tr===null&&read(exitsCsv)!==undefined)t.diagnostic('exits.csv present but untracked: not compared')
   assert.equal(readFileSync(outFile,'utf8'),render(e,tr))
+})
+
+// Gemini browser QA (p52): the 移動先 list and the hanging signs at 銀座, 池袋, 大手町, 品川 and 東京 read
+// 「出口 OSM 2900870463 →」. An exit with no number and no name in the data now gets a plain label built from the data.
+test('an unnumbered exit is named after the nearest numbered exit, else its side of the station; never its OSM id',()=>{
+  const row=(id,lat,lon,osm)=>({station:'X',codes:['X01'],id,lat,lon,connects:'street',osm,confidence:'low'})
+  const [cx,cz]=project(35.68,139.75),centre={x:cx,y:cz}
+  const [ax,az]=project(35.6805,139.7505)
+  const rows=[row('A1',35.6805,139.7505,1),row('',35.68052,139.75052,2900870463),row('',35.6780,139.7500,2900870464),row('',35.6800,139.7480,2900870465),row('',35.68,139.7481,2900870466)]
+  const ex=stationExits('X',centre,undefined,rows),by=Object.fromEntries(ex.map(e=>[e.osm,e]))
+  assert.ok(Math.hypot(by[2900870463].x-ax,by[2900870463].z-az)<NEAR_NUMBERED)
+  assert.deepEqual(by[2900870463].names,{ja:'A1付近（番号なし）',en:'near A1 (unnumbered)',zh:'A1附近（無編號）'})
+  assert.equal(by[2900870463].label,'A1付近（番号なし）')
+  assert.equal(by[2900870464].label,'南側（番号なし）')
+  // Two on the same side add their distance from the centre (10 m steps) to stay apart.
+  assert.match(by[2900870465].label,/^西側 約\d+m（番号なし）$/);assert.match(by[2900870466].label,/^西側 約\d+m（番号なし）$/)
+  assert.notEqual(by[2900870465].label,by[2900870466].label)
+  assert.equal(by[1].label,'A1');assert.equal(by[1].names,undefined,'a numbered exit keeps its number')
+  assert.equal(by[2900870463].id,'#2900870463','the internal id is kept')
+  assert.equal(exitName(by[2900870463],'en'),'near A1 (unnumbered)');assert.equal(exitName(by[1],'en'),'A1')
+})
+test('no player-visible exit label at any station shows an OSM id or a long number, in ja, en or zh-Hant',()=>{
+  const net=networkFrom(JSON.parse(readFileSync(new URL('../public/data/rail.json',import.meta.url))))
+  const atlas=JSON.parse(readFileSync(new URL('../public/data/stations/passenger-atlas.json',import.meta.url)))
+  const bad=[],seen=new Set();let exits=0,plain=0
+  for(const l of Object.values(net))for(const s of l.stops){
+    const k=s.name+'@'+Math.round(s.x/500)+','+Math.round(s.y/500);if(seen.has(k))continue;seen.add(k)
+    for(const e of stationExits(s.name,{x:s.x,y:s.y},stationSurvey({name:s.name,x:s.x,y:s.y},atlas))){
+      exits++;if(e.names)plain++
+      const texts=[e.label,...(e.names?[e.names.ja,e.names.en,e.names.zh]:[])]
+      for(const t of texts)if(!t||/OSM|#|\d{5,}/.test(t))bad.push(s.name+' '+JSON.stringify(t))
+    }
+  }
+  assert.deepEqual(bad,[]);assert.ok(exits>2000&&plain>500,exits+' exits, '+plain+' with a plain label')
+  try{
+    for(const lang of ['en','zh-Hant']){setLanguage(lang)
+      const s=Object.values(net).flatMap(l=>l.stops).find(s=>s.name==='銀座')
+      const e=stationExits('銀座',{x:s.x,y:s.y},stationSurvey({name:'銀座',x:s.x,y:s.y},atlas)).find(e=>e.osm===2900870463)
+      assert.equal(e.label,lang==='en'?e.names.en:e.names.zh);assert.doesNotMatch(e.label,/OSM|\d{5,}/)
+    }
+  }finally{setLanguage('ja')}
+})
+test('signs, panels and the station map name an exit by its label, never by a raw OSM id',()=>{
+  const src=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8')
+  for(const f of ['station-access/exits.ts','station-access/complex-panel.ts','station-access/complex-control.ts','station-access/area/panel.ts','station-access/area/control.ts','station-map/ui.ts','station-map/render2d.ts'])
+    assert.doesNotMatch(src(f),/'OSM '|'（OSM）'/,f)
+  assert.match(src('station-access/complex-control.ts'),/exitName\(e,'ja'\)/)
+  assert.match(src('station-map/ui.ts'),/e\.names\?tr\(/);assert.match(src('station-map/render2d.ts'),/e\.names\?tr\(/)
 })

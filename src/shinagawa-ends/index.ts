@@ -28,9 +28,12 @@ export const names={
  stairKonan:n3('港南口 階段','Konan Exit stairs','港南口樓梯'),
  escalator:n3('港南口 エスカレーター（上り）','Konan Exit escalator (up)','港南口手扶梯（上行）'),
 }
-const down=(to:Name3)=>n3('階段 ↓ 1F '+to.ja,'Stairs down · 1F '+to.en,'樓梯 ↓ 1F '+to.zh)
+/** `to` without a leading floor (「2F 東西自由通路」 → 「東西自由通路」) when the label already names that floor: the
+ * 高輪口 lift read 「エレベーター ↑ 2F 2F 東西自由通路（高輪口）」 (Gemini QA, p52). */
+export const dropFloor=(floor:string,to:string)=>{const f=floor.replace(/^[↑↓]\s*/,'');return to.startsWith(f+' ')?to.slice(f.length+1):to}
+const down=(to:Name3)=>n3('階段 ↓ 1F '+dropFloor('1F',to.ja),'Stairs down · 1F '+dropFloor('1F',to.en),'樓梯 ↓ 1F '+dropFloor('1F',to.zh))
 const up=(to:Name3)=>n3('階段 ↑ '+to.ja,'Stairs up · '+to.en,'樓梯 ↑ '+to.zh)
-const liftTo=(floor:string,to:Name3)=>n3('エレベーター '+floor+' '+to.ja,'Lift · '+floor+' '+to.en,'電梯 '+floor+' '+to.zh)
+const liftTo=(floor:string,to:Name3)=>n3('エレベーター '+floor+' '+dropFloor(floor,to.ja),'Lift · '+floor+' '+dropFloor(floor,to.en),'電梯 '+floor+' '+dropFloor(floor,to.zh))
 
 function stairSite(s:Stair,id:string,name:Name3,look:SiteLook,side:'takanawa'|'konan',topName:Name3,footName:Name3):CommerceSite{
  const p=stairPlan(s),half=s.width/2

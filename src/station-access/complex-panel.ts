@@ -7,7 +7,7 @@ import {unverified,type Complex} from './complex.ts'
 export const complexControls='<label id="complex-select" hidden><span></span><select name="complex-target"></select></label><button data-act="complex-start" hidden></button>'
 const exitTitle=(c:Complex,key:string)=>{
   const e=c.exit(key)!,where=e.connects==='street'?'':' → '+(e.detail??{building:tr('建物','building','建築物'),underground_mall:tr('地下街','underground mall','地下街'),station_concourse:tr('他駅の通路','station concourse','車站通道'),pedestrian_deck:tr('ペデストリアンデッキ','pedestrian deck','人行天橋'),other:tr('その他の施設','other facility','其他設施')}[e.connects]??'')
-  return tr('出口 ','Exit ','出口 ')+e.label+where+(e.source==='atlas'?tr('（OSM）',' (OSM)','（OSM）'):e.confidence==='low'?tr('（要確認）',' (unverified)','（待確認）'):'')
+  return tr('出口 ','Exit ','出口 ')+e.label+where+(e.confidence==='low'?tr('（要確認）',' (unverified)','（待確認）'):'')
 }
 const faceTitle=(c:Complex,id:string)=>{
   const f=c.face(id)!

@@ -213,7 +213,8 @@ export class SurroundView{
       this.label(g,text,x,y,placed,{fill:e.linked?PALETTE.paper:PALETTE.ink,ink:e.linked?PALETTE.ink:PALETTE.paper,edge:PALETTE.ink,size:11,dash:!e.linked},[[0,-21],[27,-4],[-27,-4],[0,21],[28,13],[-28,13],[0,-37],[0,37]])
     }
   }
-  exitTitle(e:MapExit){return tr('出口 '+e.id,'Exit '+e.id,'出口 '+e.id)}
+  /** "出口 A1"; an unnumbered exit by its plain label (station-access/exits.ts), never its internal '#node' id. */
+  exitTitle(e:MapExit){return e.names?tr('出口 '+e.names.ja,'Exit '+e.names.en,'出口 '+e.names.zh):tr('出口 '+e.id,'Exit '+e.id,'出口 '+e.id)}
   private drawPlayer(g:CanvasRenderingContext2D,p:Player,time:number,placed:Box[]){
     const [x,y]=this.screen(p.x,p.z),pulse=(time/900)%1
     g.save();g.strokeStyle=`rgba(229,18,45,${1-pulse})`;g.lineWidth=3;g.beginPath();g.arc(x,y,10+pulse*22,0,Math.PI*2);g.stroke()
