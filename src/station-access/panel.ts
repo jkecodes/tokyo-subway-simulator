@@ -16,7 +16,7 @@ import {markSvg} from '../identity.ts'
 import {hudSign,passageName,type HudSign} from '../wayfinding/hud.ts'
 import {streetPortals} from '../surface-transfer/corridor.ts'
 import {facilityButtons,facilityPanel,facilityDirections} from '../station-facilities/panel.ts'
-import {destination,charge,icFare,paperFare} from './fares.ts'
+import {practiceDestination,showFareStrip} from './fare-strip.ts'
 import {trackLabel,tracksFor} from './tracks.ts'
 import {boardingHint} from './boarding-text.ts'
 import './panel.css'
@@ -56,8 +56,9 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const paper=el.querySelector<HTMLButtonElement>('[data-act=fare-paper]')!
   const topUp=el.querySelector<HTMLButtonElement>('[data-act=fare-charge]')!
   const fares=world.fares
-  const available=!world.commerce&&w?.atReader&&!w.paid&&!w.permit&&st&&!world.kanda&&!world.shibuya&&!world.complexTrip&&!world.surface&&!world.facilities.active
-    ?destination(st.stop.code,world.course.dir):undefined
+  // Whichever walker stands at the reader (the platform walker's concourse, or the station area's gate of this line):
+  // reset only when no reader of the practice line is at hand, or the area's machine would close every frame (p53).
+  const available=practiceDestination(world)
   if(!available)fares.open=false
   machine.hidden=!available
   paper.hidden=topUp.hidden=!fares.open
@@ -153,33 +154,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   label('#foot-directions',[hint,facilities,tag].filter(Boolean).join(' · '))
   door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')
   tap.hidden=!w?.atReader;tap.textContent=tr('乗車券／IC（X）','Use ticket / IC (X)','使用車票／IC（X）')
-  if(w?.atReader&&st){
-    const code=st.stop.code,to=available
-    const ticket=w.paid?fares.riding?.paper:fares.ticket?.from===code
-    if(ticket)tap.textContent=tr('きっぷを通す（X）','Insert ticket (X)','插入車票（X）')
-    if(!w.permit&&!w.paid&&to){
-      if(fares.open)label('#foot-zone',tr('普通券・IC チャージ','Tickets & IC top-up','普通券與 IC 加值')+' · '+stationName(st.stop))
-      const dest=to==='G09'?tr('銀座','Ginza','銀座'):tr('新橋','Shimbashi','新橋')
-      machine.textContent=fares.open?tr('閉じる','Close','關閉'):tr('券売機','Ticket machine','售票機')
-      const done=fares.done&&Date.now()-fares.done.at<2500?fares.done.kind:undefined
-      const ok=done==='paper'?'✓ '+tr('普通券を購入 −¥','Single bought −¥','已購普通券 −¥')+paperFare+' · '
-        :done==='charge'?'✓ '+tr('IC チャージ +¥','IC topped up +¥','IC 已加值 +¥')+charge+' · ':''
-      label('#foot-directions',ok+tr('練習用現金','Practice cash','模擬現金')+' ¥'+fares.cash+' · IC ¥'+fares.ic+' · → '+dest+' '+(ticket?tr('購入済み','Ticket ready','已購票'):fares.ic>=icFare?'IC ¥'+icFare:tr('無料プレイ可','Free play available','可免費遊玩')))
-      if(fares.open){
-        tap.hidden=true
-        paper.disabled=!!fares.ticket||fares.cash<paperFare
-        topUp.disabled=fares.cash<charge
-        paper.textContent=tr('普通券','Single','普通券')+' ¥'+paperFare
-        topUp.textContent=tr('IC チャージ','Top up IC','IC 加值')+' ¥'+charge
-      }
-    }else if(!w.paid&&!w.permit&&fares.receipt?.to===code){
-      const result=fares.receipt.paper?tr('きっぷ回収済み','Ticket collected','已回收車票')
-        :'IC −¥'+icFare+' · '+tr('残額','Balance','餘額')+' ¥'+fares.ic
-      label('#foot-directions',result)
-    }else if(w.paid&&fares.riding&&!w.permit){
-      label('#foot-directions',fares.riding.to!==code?tr('練習区間外','Outside practice route','超出練習區間'):ticket?tr('きっぷで出場','Exit with ticket','持票出站'):'IC −¥'+icFare)
-    }
-  }
+  if(w?.atReader&&st)showFareStrip(el,world,w,label)
   if(world.streetPortal&&w?.positionName==='exit-top'&&!w.paid){
     const p=world.streetPortal
     label('#foot-zone','蔵前 · '+tr('出口踊り場（模式）','Exit landing (schematic)'))

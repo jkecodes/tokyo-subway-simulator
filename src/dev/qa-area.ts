@@ -6,12 +6,43 @@
  */
 import {AREA,type AreaPlan,type Run} from '../station-access/area/plan.ts'
 import type {StationArea} from '../station-access/area/control.ts'
+import {AREA_WALK} from '../station-access/area/walker.ts'
 
 export interface AreaMover{readonly area:StationArea|undefined;walk(forward:number):void}
 type P={x:number;z:number}
 const STEP=.12,BATCH=10
 /** Camera yaw looking from `a` toward `b` (forward is (−sin, −cos)). */
 export const yawToward=(a:P,b:P)=>Math.atan2(-(b.x-a.x),-(b.z-a.z))
+/** Metres of walkable floor straight ahead of the walker along camera yaw `yaw` (up to `max`): where it ends stands a
+ * wall, a fence or a doorway (p53: a spawn left facing a wall 1 m off). Floor of either fare zone (a gate line is floor
+ * on both sides), each sample within a stair step of the last, so a stair up or down ahead counts as floor. */
+export function floorAhead(a:Pick<StationArea,'walker'|'index'>,yaw:number,max=6){
+  const w=a.walker,dx=-Math.sin(yaw),dz=-Math.cos(yaw);let h=w.y
+  for(let k=1;k*.1<=max+1e-9;k++){
+    const d=k*.1,q=a.index.at(w.x+dx*d,w.z+dz*d).filter(c=>Math.abs(c.h-h)<=AREA_WALK.step).sort((p,r)=>Math.abs(p.h-h)-Math.abs(r.h-h))[0]
+    if(!q)return d-.1
+    h=q.h
+  }
+  return max
+}
+/** Where a spawn should look: toward the farthest of `points` (in walking order) that the floor reaches from the walker
+ * in a straight line, so it faces the way on rather than the wall at the next bend. Undefined if none is in sight. */
+export function yawAlong(a:Pick<StationArea,'walker'|'index'>,points:readonly P[]){
+  const w=a.walker;let best:number|undefined
+  for(const p of points){
+    const d=Math.hypot(p.x-w.x,p.z-w.z);if(d<1)continue
+    const y=yawToward(w,p);if(floorAhead(a,y,d)+.2>=d)best=y;else break
+  }
+  return best
+}
+/** Where an area spawn ends looking (p53): `want` if at least `min` metres of floor lie ahead that way, else the yaw
+ * nearest to it (of 72 around) that has them; `want` itself if none does. Props faced on purpose are not turned. */
+export const OPEN_AHEAD=1.5
+export function openYaw(a:Pick<StationArea,'walker'|'index'>,want:number,min=OPEN_AHEAD){
+  if(floorAhead(a,want,min)>=min-1e-9)return want
+  for(let k=1;k<=36;k++)for(const s of [1,-1]){const y=want+s*k*Math.PI/36;if(floorAhead(a,y,min)>=min-1e-9)return y}
+  return want
+}
 /** Shortest way over the plan's runs between two nodes, in one fare zone (gate runs included both ways; doorway
  * pairs as jumps). Waypoints in walking order; a `jump` waypoint is a doorway to walk into. */
 export function areaPath(plan:AreaPlan,from:string,to:string,zones:readonly ('paid'|'unpaid')[]):{x:number;z:number;node:string;jump?:boolean}[]|undefined{

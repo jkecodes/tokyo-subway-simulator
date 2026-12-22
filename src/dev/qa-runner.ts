@@ -15,7 +15,7 @@ import {plateTime} from '../platform-service/dispatch.ts'
 import {shibuyaFaceAt,shibuyaLanding} from '../shibuya/plan.ts'
 import {linkEnds,lookToward,type QaSpawn,type QaStep} from './qa-spawn.ts'
 import {alongTo,backTo,climbTo,drive as driveFrames,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
-import {areaPath,areaTapOut,follow,stuck,walkTo,yawToward,type AreaMover} from './qa-area.ts'
+import {areaPath,areaTapOut,follow,openYaw,stuck,walkTo,yawAlong,yawToward,type AreaMover} from './qa-area.ts'
 import {AREA} from '../station-access/area/plan.ts'
 
 export interface QaHost{
@@ -30,6 +30,10 @@ export interface QaHost{
   resumeAfterHitch?:()=>boolean
 }
 const frame=()=>new Promise<void>(r=>requestAnimationFrame(()=>r()))
+/** After `ready`: the runner keeps resuming the game's own hitch pause (never the player's) until this many frames in a
+ * row ran, each under the game's 2 s hitch limit, or for at most this many seconds (p53: the first frames after a spawn
+ * build the area or the street, the hitch pause came up over the screenshot, and nothing resumed it). */
+export const QA_SETTLE={frames:90,seconds:10,hitch:2000} as const
 class Stop extends Error{}
 
 /** World positions of the instances of every mesh named `name` (a model has one mesh per part: deduplicated). */
@@ -83,6 +87,23 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
     const p=progress();if(paused||p!==extra){extra=p;show()}
     el.dataset.progress=extra
   }
+  /** The settle window after `ready` (QA_SETTLE): resumes only a pause the game made after a frame hitch; a pause the
+   * player made (Esc, the map) ends the window at once and stays. `data-settled` on the tag says how it ended. */
+  const settle=async()=>{
+    const end=performance.now()+QA_SETTLE.seconds*1000
+    let calm=0,last=performance.now(),how='timeout'
+    while(performance.now()<end){
+      await frame();if(!host.alive())return
+      const now=performance.now(),slow=now-last>QA_SETTLE.hitch;last=now
+      if(!host.running()){
+        if(!host.resumeAfterHitch?.()){how='paused';break}
+        hitches++;calm=0;console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause) after ready');continue
+      }
+      calm=slow?0:calm+1
+      if(calm>=QA_SETTLE.frames){how='settled';break}
+    }
+    el.dataset.settled=how
+  }
   const drive=(g:Generator<unknown,boolean>)=>driveFrames(g,tick)
   const until=async(ok:()=>boolean,seconds:number)=>{const end=performance.now()+seconds*1000;while(!ok()){if(performance.now()>end)return false;await tick()}return true}
   const platform:PlatformMover={get walker(){return world.walker},move:(a,l)=>world.walkPlatformAxis(a,l),
@@ -90,6 +111,8 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
   const guided=(trip:()=>{walk:GuidedMover['walk'];tap:()=>boolean}|undefined):GuidedMover=>({get walk(){return trip()?.walk},move:m=>{world.walkPlatform(m,0)},tap:()=>trip()?.tap()??false})
   let note=''
   const areaMover:AreaMover={get area(){return world.inArea?world.area:undefined},walk:f=>{world.walkPlatform(f,0)}}
+  /** Turn the area camera to `yaw`, or the nearest yaw that sees at least 1.5 m of floor (never a wall at arm's length). */
+  const look=(a:NonNullable<RailWorld['area']>,yaw:number)=>{a.view.yaw=openYaw(a,yaw);a.view.pitch=0}
   /** Climb the platform stair until the station area takes over at its top (p50). */
   const climbIntoArea=async()=>{
     const w=world.walker;if(!w)return false
@@ -149,10 +172,34 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
       case 'area-enter':{
         if(!await areaStop())return 'no free-walk station area at this stop'
         if(!await climbIntoArea())return 'the station area did not take over at the stair top'
-        const a=world.area!,face=world.complexes.face!,line=world.complexes.originFace!.line
-        if(s.toward==='concourse'){const K=a.plan.nodes['K:'+line];a.view.yaw=yawToward(a.walker,K);a.view.pitch=0;return true}
+        const a=world.area!,face=world.complexes.face!,line=world.complexes.originFace!.line,plan=a.plan
+        const inside=areaPath(plan,'L:S:'+face,'K:'+line,['paid'])??areaPath(plan,'S:'+face,'K:'+line,['paid'])
+        if(s.toward==='concourse'){
+          // Along the way into the paid concourse as far as the floor is seen from the landing (p53: straight at K, the
+          // 銀座線 landing at 銀座 faced a wall 1.3 m off).
+          const K=plan.nodes['K:'+line];look(a,(inside&&yawAlong(a,inside))??yawToward(a.walker,K));return true
+        }
+        if(s.toward==='gate'||s.toward==='mezzanine'){
+          const g=plan.gates.find(q=>q.line===line);if(!g||!inside)return 'no way to the '+line+' gate inside the gates'
+          if(s.toward==='mezzanine'){
+            // The line's own paid mezzanine: the stair top's floor, below the gate's, up to its doorway (a jump in the path).
+            const top=plan.stairTops[face],j=inside.findIndex(p=>p.jump)
+            if(!top||j<1||g.y-top.y<2)return 'the '+line+' platform stairs come up to the gate\'s floor: no mezzanine'
+            const door=inside[j-1]
+            if(!await drive(walkTo(areaMover,inside[0].x,inside[0].z,.3))||!await drive(follow(areaMover,inside.slice(0,j),2.5)))return 'mezzanine walk stopped at '+stuck.at+' toward '+stuck.toward
+            if(Math.abs(world.area!.walker.y-top.y)>.3)return 'not on the mezzanine floor'
+            look(a,yawToward(world.area!.walker,door));note='on the '+line+' paid mezzanine ('+world.area!.walker.floor+', schematic), facing its doorway up to the gate floor'
+            return true
+          }
+          const lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
+          if(!await drive(walkTo(areaMover,inside[0].x,inside[0].z,.3))||!await drive(follow(areaMover,inside)))return 'paid walk to the '+line+' gate stopped at '+stuck.at+' toward '+stuck.toward
+          if(!await drive(walkTo(areaMover,g.x-g.ux*2.3+px*lane,g.z-g.uz*2.3+pz*lane)))return 'could not walk up to the '+line+' gate lane'
+          const w=world.area!.walker;if(!w.paid)return 'not inside the gates'
+          look(world.area!,yawToward(w,{x:g.x+px*lane,z:g.z+pz*lane}));note=line+' gate 2.3 m ahead ('+w.floor+'), not tapped'
+          return true
+        }
         if(!await drive(areaTapOut(areaMover,line,face)))return 'the gate did not let the walker out (see the HUD fare message)'
-        const U=a.plan.nodes['U:'+line],K=a.plan.nodes['K:'+line];a.view.yaw=yawToward(K,U);a.view.pitch=0;return true
+        const U=plan.nodes['U:'+line],K=plan.nodes['K:'+line];look(world.area!,yawToward(K,U));return true
       }
       case 'tap-out':{
         if(await areaStop()){
@@ -176,7 +223,7 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
           if(s.until==='stair-foot'){
             const i=path.findIndex(p=>p.node==='F:'+e.key);if(i<0)return 'the way to '+s.label+' has no stair foot'
             if(!await drive(follow(areaMover,path.slice(0,i+1),1.2)))return 'corridor walk stopped short of the stair at '+stuck.at+' toward '+stuck.toward
-            a.view.yaw=yawToward(path[i],path[i+1]);a.view.pitch=0;return true
+            look(a,yawToward(path[i],path[i+1]));return true
           }
           if(s.until==='prop'){
             const name='prop:'+s.prop
@@ -286,7 +333,7 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
           if(!await drive(walkTo(areaMover,g.x+g.ux*2.3+px*lane,g.z+g.uz*2.3+pz*lane)))return 'could not walk back to the gate'
           if(!await drive(walkTo(areaMover,g.x+g.ux*.5+px*lane,g.z+g.uz*.5+pz*lane)))return 'could not walk up to the reader'
           if(!a.walker.atReader||a.walker.paid)return 'not at the reader on the unpaid side'
-          a.view.yaw=yawToward(a.walker,{x:g.x+px*lane,z:g.z+pz*lane});a.view.pitch=0;return true
+          look(a,yawToward(a.walker,{x:g.x+px*lane,z:g.z+pz*lane}));return true
         }
         const w=world.walker;if(!w||!w.upper||w.paid)return 'not on the unpaid concourse'
         if(!await drive(backTo(platform,flight.gate+1)))return 'could not walk back to the reader'
@@ -333,6 +380,7 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
     }
     if(hitches)console.info('[qa-spawn]',spawn.id,hitches+' frame hitch pause(s) resumed on the way')
     say('ready'+(note?' ('+note+')':''))
+    await settle()
     return true
   }catch(e){
     if(e instanceof Stop)return false
