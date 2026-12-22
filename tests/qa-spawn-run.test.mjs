@@ -289,6 +289,13 @@ for(const spawn of qaSpawns){
           assert.ok(Math.abs(along+2.3)<.2&&Math.abs(lat-lane)<.2,`${along.toFixed(2)} m along, ${lat.toFixed(2)} m across the ${line} gate`)
           assert.ok(Math.abs(aw.y-g.y)<.3,'on the gate floor');assert.ok(fwd.x*g.ux+fwd.z*g.uz>.95,'facing through the gate')
           assert.equal(aw.atReader,undefined,'short of its reader: X there taps, W walks up to the gate line')
+          // p55 (ginza-free-m QA: exit B4's stair rising through the passage doorway's wall at 1 o'clock, 11 m off): no
+          // stair treads (flightBoxes, colour 0xb9b6ad) hit by a fan of rays from the eye within 20 m. Geometry only.
+          {const sc=a.view.scene,ray=new T.Raycaster(),o=new T.Vector3(aw.x,aw.y+1.64,aw.z),seen=[];ray.far=20;sc.updateMatrixWorld(true)
+            for(let d=-60;d<=60;d+=3)for(let p=-24;p<=33;p+=3){const t=yaw-d*Math.PI/180,q=p*Math.PI/180
+              ray.set(o,new T.Vector3(-Math.sin(t)*Math.cos(q),Math.sin(q),-Math.cos(t)*Math.cos(q)))
+              const h=ray.intersectObjects(sc.children,true).find(h=>h.object.isMesh&&h.object.visible);if(h?.object.userData.color===0xb9b6ad)seen.push(d+'° '+h.distance.toFixed(1)+' m')}
+            assert.deepEqual(seen,[],'stair treads in sight from the gate pose')}
         }else if(last.toward==='mezzanine'){
           // p53: the line's own paid mezzanine below the gate floor, short of its doorway up, facing it.
           const g=a.plan.gates.find(q=>q.line===line),top=a.plan.stairTops[world.complexes.face]

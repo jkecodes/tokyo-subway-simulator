@@ -699,6 +699,10 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     // Paid floor of this level along the whole stub (it would be cut by it): never, where a way can be found (stations
     // with surveyed gates only; p52, 銀座: the passage door off the 銀座線 U ran onto the 日比谷線 mezzanine's door stub).
     const paidHere=!c.realGate.size?[]:runs.filter(r=>r.zone==='paid'&&r.kind!=='stair'&&Math.abs(r.a.y-U.y)<.05&&Math.abs(r.b.y-U.y)<.05).map(r=>rect(r.a,r.b,r.half+.3))
+    // A stair through this floor (an exit stair at its foot, a stair passing up or down through it) never along the
+    // stub (p55, 銀座 from a 丸ノ内線 train: the door off the 丸ノ内線 U was laid across exit B4's stair foot, its flight
+    // rising through the passage corridor and out through the doorway's wall, seen from the 丸ノ内線 gate).
+    const stairsHere=runs.filter(r=>r.kind==='stair'&&passes(range(r),U.y)).map(r=>rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick+.3))
     const [gx,gz]=unit(U.x-K.x,U.z-K.z),base=Math.atan2(gz,gx)
     let best=base+Math.PI/2,bestScore=Infinity
     for(let k=0;k<24;k++){
@@ -707,7 +711,7 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       // Never on the spot of another door outside the gates (p52, 銀座: on the 銀座線 U's doorway to the 丸ノ内線 one).
       const crowd=!c.realGate.size?0:portals.filter(q=>q.zone==='unpaid'&&Math.abs(q.y-U.y)<.5&&Math.hypot(q.x-end.x,q.z-end.z)<2*AREA.corridorHalf+.4).length
       const whole=rect({x:U.x+ux*AREA.corridorHalf*.8,z:U.z+uz*AREA.corridorHalf*.8},{x:end.x+ux*.3,z:end.z+uz*.3},AREA.corridorHalf)
-      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+crowd*1000+paidHere.filter(p=>overlaps(p,whole)).length*5000+Math.abs(Math.sin(t-base))*-1
+      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+crowd*1000+paidHere.filter(p=>overlaps(p,whole)).length*5000+stairsHere.filter(p=>overlaps(p,whole)).length*20000+Math.abs(Math.sin(t-base))*-1
       if(score<bestScore){bestScore=score;best=t}
     }
     const id=portals.length,door=node(`D:${pl}:passage`,U.x+Math.cos(best)*AREA.stub,U.y,U.z+Math.sin(best)*AREA.stub)
