@@ -295,3 +295,36 @@ test('no public link label names its floor twice or repeats a word (every link t
  }
  assert.deepEqual(bad,[]);assert.ok(n>=90,n+' labels')
 })
+
+// p55 (QA, ?qa-spawn=shinagawa-takanawa-lift): the 2F lift front read as a plain tiled wall: the passage wall stood
+// between the walk and the lift's glass face, the door, frame and plate behind it. Rays from eye height at each lift's
+// threshold, 2F and street, toward its door: past the glass the first thing met is a door leaf (not a wall), and at
+// the height of the sign above the frame the lift sign. Headless ray test on the scene the game builds (CommerceView);
+// nothing here is a claim about rendered pixels (未實測 in a browser).
+test('高輪口 lifts: a visible front at both levels, door leaves in a frame and the lift sign, no wall in front of it',async()=>{
+ const T=await import('three')
+ const {liftFronts,liftOpenings}=await import('../src/shinagawa-ends/geometry.ts')
+ const fronts=liftFronts();assert.equal(fronts.length,ctx.lifts.length*2)
+ assert.equal(liftOpenings().length,ctx.lifts.length);assert.equal(passage.openings.length,ctx.openings.length+ctx.lifts.length)
+ const first=(scene,o,d)=>{scene.updateMatrixWorld(true);const r=new T.Raycaster(o,d,0,8)
+  return r.intersectObjects(scene.children,true).find(h=>h.object.isMesh&&!h.object.material?.transparent)}
+ for(const f of fronts){
+  const id=f.level==='2f'?P:'shinagawa-takanawa-street',s=site(id),t=th[f.id][f.level==='2f'?'2f':'ground']
+  assert.ok(canStand(s,...t),f.id+' '+f.level+' threshold on the floor')
+  const v=new CommerceView(s,{point:s.guide[0],facing:0,code:'',line:'',name:'',en:'',gate:''})
+  try{
+   const names=[]
+   for(const [dx,y] of [[-.25,1],[.25,1.6],[-.6,1.3],[.6,1.3],[0,LIFT_SIGN_Y]]){   // (the two leaves meet at the centre)
+    const o=new T.Vector3(t[0],f.y+1.6,t[1]),to=new T.Vector3(f.x+dx,f.y+y,y===LIFT_SIGN_Y?f.z-f.n[1]*(f.wall-.02):f.z),h=first(v.scene,o,to.clone().sub(o).normalize())
+    names.push(h?.object.name??'nothing')
+    assert.ok(h,`${f.id} ${f.level}: something at the door`)
+    assert.ok(h.distance<=o.distanceTo(to)+.05,`${f.id} ${f.level}: met at the lift, ${h.distance.toFixed(2)} m (${h.object.name||'unnamed'})`)
+   }
+   assert.deepEqual(names,['shinagawa-door','shinagawa-door','shinagawa-door','shinagawa-door','lift-sign'],f.id+' '+f.level)
+   // The frame round it: jambs and head of the lift's own frame, the plate above.
+   assert.ok(endsBlocks(viewOf(id)).filter(b=>b.kind==='lift-frame'&&Math.abs(b.x-f.x)<1.2&&Math.abs(b.z-f.z)<.3&&Math.abs(b.y0-f.y)<2.4).length>=3,f.id+' '+f.level+' frame')
+   let plate=false;v.scene.traverse(o=>{if(o.name==='lift-plate'&&Math.abs(o.position.x-f.x)<.05&&Math.abs(o.position.z-f.z)<.3&&o.position.y>f.y+LIFT_SIGN_Y)plate=true});assert.ok(plate,f.id+' '+f.level+' plate')
+  }finally{v.dispose()}
+ }
+})
+const LIFT_SIGN_Y=2.52

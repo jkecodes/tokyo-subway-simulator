@@ -38,3 +38,38 @@ export function escPlan(){
  return {u,a:[-u[1],u[0]] as P,L,y,along:(x:number,z:number)=>(x-esc.top[0])*u[0]+(z-esc.top[1])*u[1],angle:Math.atan2(-esc.rise,L-2*f)}
 }
 export const th=C.thresholds
+/** The face of each 高輪口 lift where people board it (p55: on 2F the passage wall stood in front of the door, a plain
+ * tiled wall with the lift behind it): at 2F and at the street, the door's glass face (centre `face`, z of that face),
+ * `n` the plan direction from the walk into the shaft, `wall` how far the walk's own edge (the 2F passage wall line,
+ * C.enclosed) stands in front of the glass (0 at the street, open air). The lift's place and door sides are
+ * context.py's (OSM nodes; door sides estimated, docs/stations/shinagawa/README.md); the front built on them is
+ * generic (a stainless frame, two leaves, a sign), not a survey of the real lift. */
+export type LiftFront={id:string;level:'2f'|'ground';x:number;z:number;y:number;n:P;wall:number}
+export function liftFronts():LiftFront[]{
+ const out:LiftFront[]=[]
+ for(const l of C.lifts){
+  const [x0,z0,x1,z1]=l.shaft,cx=(x0+x1)/2
+  for(const level of ['2f','ground'] as const){
+   const south=(level==='2f'?l.door2f:l.doorGround)==='south',z=south?z1:z0,n:P=south?[0,-1]:[0,1]
+   let wall=0
+   if(level==='2f'){
+    // The passage edge crossed going from the glass face out to the lift's 2F threshold.
+    const t=th[l.id as keyof typeof th] as unknown as Record<string,number[]>,tz=t['2f'][1],ring=C.enclosed[0]
+    let best=Infinity
+    for(let i=1;i<ring.length;i++){const a=ring[i-1],b=ring[i];if((a[0]-cx)*(b[0]-cx)>0||Math.abs(b[0]-a[0])<1e-9)continue
+     const zc=a[1]+(b[1]-a[1])*(cx-a[0])/(b[0]-a[0]),d=(zc-z)*-n[1];if(d>=-1e-6&&d<=Math.abs(tz-z)&&d<best)best=d}
+    wall=Number.isFinite(best)?Math.max(0,best):0
+   }
+   out.push({id:l.id,level,x:cx,z,y:level==='2f'?0:streetY('takanawa',cx,(z0+z1)/2),n,wall})
+  }
+ }
+ return out
+}
+/** Half the width (m) of the opening cut in the 2F passage wall at a lift door: the wall's pieces are up to 0.8 m
+ * (CommerceView), so the gap is at least LIFT_GAP − 0.4 m to each side of the door's centre. */
+export const LIFT_GAP=1.5
+/** Openings in the 2F passage wall in front of each lift's 2F door (CommerceView leaves no wall where one covers it). */
+export const liftOpenings=():number[][][]=>liftFronts().filter(f=>f.level==='2f').map(f=>{
+ const zw=f.z-f.n[1]*f.wall,z0=zw-.4,z1=zw+.4
+ return [[f.x-LIFT_GAP,z0],[f.x+LIFT_GAP,z0],[f.x+LIFT_GAP,z1],[f.x-LIFT_GAP,z1],[f.x-LIFT_GAP,z0]]
+})

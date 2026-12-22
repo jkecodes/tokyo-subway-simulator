@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Boards,posterAtlas,boardHeight,type BoardSpec} from './boards.ts'
 import {context as SE} from '../shinagawa-ends/context.ts'
+import {liftOpenings} from '../shinagawa-ends/geometry.ts'
 /** What the two JR free passages show besides their walls and floor (src/commerce/view.ts draws those
  * with each site's own `look`). Original drawings in the JR East wayfinding manner: yellow exit
  * boards with black text, black gate and line boards with white text, a yellow tactile guide line;
@@ -56,7 +57,7 @@ export function passagePlan(id:string,guide:readonly P[],half:number,ceiling:num
   while(within(p[0]+v[0]*(d+.005),p[1]+v[1]*(d+.005)))d+=.005
   if(d<half-1.5||d>=half+2)continue          // no wall within reach: a side hall opens there (Shinagawa 高輪口 2F)
   const wx=p[0]+v[0]*(d-.07),wz=p[1]+v[1]*(d-.07)
-  if(shinagawa&&[-.7,0,.7].some(k=>SE.openings.some(r=>inRing(wx+u[0]*k,wz+u[1]*k,r))))continue   // the wall is open there
+  if(shinagawa&&[-.7,0,.7].some(k=>[...SE.openings,...liftOpenings()].some(r=>inRing(wx+u[0]*k,wz+u[1]*k,r))))continue   // the wall is open there (a lift door too)
   lightBoxes.push({x:p[0]+v[0]*(d-.07),z:p[1]+v[1]*(d-.07),yaw:yawOf([-v[0],-v[1]]),w:size,h:size,y:1.55,n:n++})
  }
  return {signs,lightBoxes,tactile:[...guide]}
