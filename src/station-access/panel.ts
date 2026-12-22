@@ -93,7 +93,10 @@ export function showAccess(root:HTMLElement,world:RailWorld){
     routeLabel.hidden=!!lift||opts.length<2;routeLabel.querySelector('span')!.textContent=tr('行き先（U）','Destination (U)','目的地（U）')
     el.dataset.zone=cw?'commerce-public-walk':'unpaid-concourse'
     const streetName=local(siteName(site))
-    const nearby=place?tr(place.ja,place.en,place.zh??place.ja):(cp?local(gateName(cp.end)):'')
+    // The gate arrived at first (issue #8: CommerceWalk.gate, the end in reach or whose approach the walker stands in),
+    // then the nearest marked point; at a commerce entrance on the platform side, its gate.
+    const arrived=cw?.gate
+    const nearby=arrived?local(gateName(arrived)):place?tr(place.ja,place.en,place.zh??place.ja):(cp?local(gateName(cp.end)):'')
     label('#foot-zone',streetName+(nearby?' · '+nearby:''))
     const names=site.ends.map(e=>local(gateName(e))).join(' ↔ ')
     label('#foot-directions',(lift?tr('エレベーター移動中','Elevator in motion','電梯運行中')+' → '+local(lift.name):tr('改札外の公共通路','Public walk outside the gates','閘外公共步道')+(names?' · '+names:''))+(cw?' · '+Math.round(cw.travel)+' m':''))

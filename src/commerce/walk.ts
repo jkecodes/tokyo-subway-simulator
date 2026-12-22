@@ -9,16 +9,29 @@ const inside=(x:number,z:number,ring:number[][])=>{
  }return yes
 }
 export const within=(site:CommerceSite,x:number,z:number)=>site.floor.some(([outer,...holes])=>inside(x,z,outer)&&!holes.some(h=>inside(x,z,h)))
+/** How far from a gate end (m) the HUD still names that gate on arriving there, when no marked point is nearer (issue #8). */
+export const GATE_TITLE=12
 export const canStand=(s:CommerceSite,x:number,z:number)=>[[0,0],[.2,0],[-.2,0],[0,.2],[0,-.2]].every(([a,b])=>within(s,x+a,z+b))
 export class CommerceWalk{
  readonly site:CommerceSite;readonly origin:CommerceEnd
  x:number;z:number;look:number;pitch=0;travel=0;clock=12*3600
  constructor(site:CommerceSite,origin:CommerceEnd){this.site=site;this.origin=origin;[this.x,this.z]=origin.point;this.look=origin.facing}
  get near(){return this.site.ends.find(e=>Math.hypot(this.x-e.point[0],this.z-e.point[1])<1.9)}
- // At a gate end the HUD names that gate, not the nearest marked point: the JR west gate sits
+ /** The gate end the walker has arrived at (issue #8): the one in reach (`near`, where F leaves), or the nearest one
+  * within GATE_TITLE m of the walker when no marked point of the site is nearer than it. Arriving at the JR west or
+  * central-west gate from E01, the walker stands in front of its gate row a few metres from the end point, and the
+  * nearest marked points (the Keio plaza gate, the works board) are tens of metres off: the HUD names the JR gate. */
+ get gate():CommerceEnd|undefined{
+  const end=this.near;if(end)return end
+  let best:CommerceEnd|undefined,bd=GATE_TITLE
+  for(const e of this.site.ends){const d=this.dist(e.point);if(d<=bd){bd=d;best=e}}
+  if(!best||this.site.points.some(p=>this.dist(p.at)<bd))return
+  return best
+ }
+ // At (and arriving at) a gate end the HUD names that gate, not the nearest marked point: the JR west gate sits
  // closer to the Keio plaza mark than to any mark of its own (issue #8).
  get place():Place{
-  const end=this.near
+  const end=this.gate
   if(end)return {at:end.point,ja:end.gate,en:end.gateEn??end.gate,zh:end.gateZh,kind:'hall'}
   return this.site.points.reduce((a,b)=>this.dist(a.at)<this.dist(b.at)?a:b)
  }

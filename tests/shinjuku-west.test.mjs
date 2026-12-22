@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {entrance,atEntrance,sites,isSiteOpen} from '../src/commerce/registry.ts'
-import {CommerceWalk,canStand,within} from '../src/commerce/walk.ts'
+import {CommerceWalk,canStand,within,GATE_TITLE} from '../src/commerce/walk.ts'
 import {westSite} from '../src/shinjuku-commerce/west.ts'
 import {westPlaza as W} from '../src/shinjuku-commerce/west-footprint.ts'
 const rail=JSON.parse(readFileSync(new URL('../public/data/rail.json',import.meta.url)))
@@ -85,6 +85,31 @@ test('issue #8: at the JR west / central-west gates the HUD place names that gat
  }
  // Away from any gate the nearest marked point still names the spot.
  const w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=[-44,0];assert.equal(w.near,undefined);assert.equal(w.place.ja,'新宿駅西口地下広場')
+})
+test('issue #8 (p55): arriving at a JR west gate from E01, the HUD title names that gate over the last metres, not the nearest mark',()=>{
+ for(const [code,path,ja] of [['JC05','plaza:jrw','JR 西改札'],['J17','plaza:jrcw','JR 中央西改札（京王口）']]){
+  const end=byCode(code),w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=W.paths[path][0]
+  const pts=W.paths[path].slice(1),last=pts.at(-1)
+  // Walked along the plaza's documented way to the gate, one small step at a time: from GATE_TITLE m out, every step
+  // (and the end, in reach) is titled with the JR gate; before then a marked point of the plaza is nearer.
+  let named=0,seenBefore=false
+  for(const p of pts){
+   while(w.dist(p)>.05){
+    w.look=Math.atan2(w.x-p[0],w.z-p[1]);w.move(Math.min(.25,w.dist(p)),0)
+    const d=w.dist(last)
+    if(d<=GATE_TITLE-.01&&!westSite.points.some(q=>w.dist(q.at)<d)){assert.equal(w.gate,end,code+' at '+d.toFixed(1)+' m');assert.equal(w.place.ja,ja);named++}
+    if(d>GATE_TITLE+.5){assert.notEqual(w.gate,end);seenBefore=true}
+   }
+  }
+  assert.ok(named>=40,code+': '+named+' steps titled with the gate');assert.ok(seenBefore)
+  assert.equal(w.near,end,'in reach at the end');assert.equal(w.gate,end)
+ }
+ // The panel titles the arrived gate first (src/station-access/panel.ts), not the nearest place.
+ const panel=readFileSync(new URL('../src/station-access/panel.ts',import.meta.url),'utf8')
+ assert.match(panel,/const arrived=cw\?\.gate\s*const nearby=arrived\?local\(gateName\(arrived\)\):place\?/)
+ // Away from the gates the plaza's marks still name the spot (the plaza centre, the Keio mark by its own gate).
+ const w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=[-44,0];assert.equal(w.gate,undefined)
+ ;[w.x,w.z]=[6.1,63];assert.equal(w.gate,undefined);assert.match(w.place.ja,/^京王線/)
 })
 test('walking back up from a platform reached through a west-plaza JR gate returns to the west plaza, not Subnade',()=>{
  for(const code of ['JC05','J17','M08']){
