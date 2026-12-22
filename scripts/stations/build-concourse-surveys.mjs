@@ -13,6 +13,20 @@ const use={
   '銀座':{gates:{G:'gate:中央改札:3',M:'gate:中央改札:3',H:'gate:中央改札:3'},
     source:'docs/stations/concourse/銀座.json (OSM indoor, MLIT underground links and gates); ja.wikipedia 銀座駅'},
 }
+// p52: stations from the p50 survey (docs/stations/concourse-audit/p50-extra-summary.md) wired with their MLIT
+// underground walkways only. No source found says which gate each line uses, so no gate is claimed: each line keeps
+// its schematic gate, and exits of an underground concourse follow the surveyed walkways where they reach (complex.ts
+// surveyRoute; tests/concourse-surveys-wired.test.mjs). Left out at p52:
+// - a layout test fails once wired: 三田 A7, 大門 B1, 東銀座 A1, 浅草 A3 (exit walk crosses itself, corridor-joints);
+//   三越前, 内幸町, 半蔵門, 日比谷, 浅草橋, 白金高輪, 霞ケ関, 麻布十番, 大門 (more blocked centre-line samples or
+//   doorways in the free-walk area, station-area);
+// - no exit walk reaches the walkways (wiring changes nothing): 乃木坂, 二重橋前, 入谷, 国会議事堂前, 大井町, 御徒町,
+//   御成門, 御茶ノ水, 新御茶ノ水, 永田町, 浜松町, 湯島, 田町, 竹橋, 赤坂見附, 高輪ゲートウェイ;
+// - 神田 (hand-built complex); the 128 stations with OSM outlines but no MLIT links (outlines are not used here).
+// CONCOURSE_NET_ONLY=a,b,... replaces the list (to try stations).
+const tryList=(process.env.CONCOURSE_NET_ONLY??'').split(',').filter(Boolean)
+const netOnly=tryList.length?tryList:['六本木','六本木一丁目','小川町','溜池山王','芝公園','蔵前','赤坂','青山一丁目']
+for(const name of netOnly){if(use[name])throw Error(name+' listed twice');use[name]={gates:{},source:`docs/stations/concourse/${name}.json (MLIT underground links; gates not wired)`}}
 const out={}
 for(const [name,cfg] of Object.entries(use)){
   const d=JSON.parse(readFileSync(new URL(`../../docs/stations/concourse/${name}.json`,import.meta.url),'utf8'))
