@@ -11,13 +11,14 @@ export const OUTDOOR='street'
 /** Colours the scenes lay their light fittings in: these glow. */
 const fittings=new Set([0xfffae2,0xfff1d8,0xffedd1,0xfff2ce,0xfff1d1,0xfff6d6])
 const POOL=6
-interface Dressed{origin:T.Vector3;objects:number;lamps:T.Vector3[];pool:T.PointLight[];sun?:T.DirectionalLight;outdoor:boolean}
+interface Dressed{/** The light the scene was built in: like its own street data, it does not change while the scene is open. */mode:LightMode;origin:T.Vector3;objects:number;lamps:T.Vector3[];pool:T.PointLight[];sun?:T.DirectionalLight;outdoor:boolean}
 
 /** Walked scenes (passages, station areas, streets) drawn like the main scene: the same HDR film
  * pass, reflections, contact shading and surface photographs, instead of flat colours straight to the
  * screen. It only changes how a scene is lit and coloured; no geometry, route or collision. */
 export class Venue{
   private scenes=new WeakMap<T.Scene,Dressed>()
+  private shadowed=new Map<T.Scene,T.DirectionalLight>()
   private seen=new WeakSet<T.Material>()
   private film:Film;private kit:Surfaces
   private env:(outdoor:boolean)=>T.Texture|undefined
@@ -26,19 +27,23 @@ export class Venue{
     this.film=film;this.kit=kit;this.env=env;this.mode=mode;this.high=high
   }
   readonly painter:Painter={setRenderTarget:()=>{},render:(scene,camera)=>this.render(scene as T.Scene,camera as T.PerspectiveCamera)}
+  dispose(){for(const s of this.shadowed.values())s.shadow.dispose();this.shadowed.clear()}
   private render(scene:T.Scene,camera:T.PerspectiveCamera){
     let d=this.scenes.get(scene)
     if(!d)this.scenes.set(scene,d=this.open(scene,camera))
-    let count=0;for(const o of scene.children)count+=1+o.children.length
+    // Ids, not just a count: one street may replace another of the same size within a frame.
+    let count=0;for(const o of scene.children){count+=o.id;for(const c of o.children)count+=c.id}
     if(count!==d.objects){d.objects=count;this.dress(scene,d)}
     this.light(d,camera.position)
-    const mode=this.mode()
+    const mode=d.mode
     this.film.exposure=d.outdoor?(mode==='night'?1.05:mode==='dusk'?.86:.66):.70
     this.film.render(scene,camera)
   }
   private open(scene:T.Scene,camera:T.Camera):Dressed{
+    // A closed scene is emptied by its own view; the shadow map added here goes with it.
+    for(const [s,sun] of this.shadowed)if(!s.children.length){sun.shadow.dispose();this.shadowed.delete(s)}
     const outdoor=scene.userData.venue===OUTDOOR,mode=this.mode(),p=camera.position
-    const d:Dressed={origin:new T.Vector3(Math.round(p.x/24)*24,Math.round(p.y/24)*24,Math.round(p.z/24)*24),objects:-1,lamps:[],pool:[],outdoor}
+    const d:Dressed={mode,origin:new T.Vector3(Math.round(p.x/24)*24,Math.round(p.y/24)*24,Math.round(p.z/24)*24),objects:-1,lamps:[],pool:[],outdoor}
     const env=this.env(outdoor);if(env)scene.environment=env
     scene.environmentIntensity=outdoor?(mode==='night'?.05:mode==='dusk'?.5:.55):.42
     if(outdoor){
@@ -68,7 +73,7 @@ export class Venue{
       const s=d.sun,c=s.shadow.camera
       s.castShadow=true;s.shadow.mapSize.set(2048,2048);Object.assign(c,{left:-70,right:70,top:70,bottom:-70,near:1,far:420});c.updateProjectionMatrix()
       s.shadow.bias=-.0004;s.shadow.normalBias=.05;s.shadow.radius=2.5
-      s.userData.offset=s.position.clone().normalize().multiplyScalar(200);scene.add(s.target)
+      s.userData.offset=s.position.clone().normalize().multiplyScalar(200);scene.add(s.target);this.shadowed.set(scene,s)
     }
     if(!outdoor||mode!=='day')for(let i=0;i<POOL;i++){const l=outdoor?new T.PointLight(0xffe2b4,0,26,1.6):new T.PointLight(0xfff4e6,0,11,1.7);d.pool.push(l);scene.add(l)}
     return d
@@ -94,7 +99,7 @@ export class Venue{
   private finish(mat:T.Material,o:T.Mesh,d:Dressed){
     if(this.seen.has(mat))return
     this.seen.add(mat)
-    if(mat.userData.sky)return this.sky(mat as T.MeshBasicMaterial)
+    if(mat.userData.sky)return this.sky(mat as T.MeshBasicMaterial,d.mode)
     if(!(mat instanceof T.MeshStandardMaterial))return
     if(mat.transparent){
       // Clear glazing: seen by its reflection, not by a pale film over what is behind it.
@@ -113,13 +118,14 @@ export class Venue{
     const metres=(mat.map?.userData.metres as number|undefined)??(named&&finishMetres[named])
     if(named){if(!mat.map?.userData.metres)mat.color.multiply(new T.Color(finishColour[named]));mat.map=null}
     const std=(k:string)=>this.kit.material(k) as T.MeshStandardMaterial
-    const mode=this.mode()
+    // The street beyond an exit stair is drawn inside the station's scene, under the station's lights.
+    const mode=d.mode,beyond=!d.outdoor&&!!mat.userData.bounce
     applyFinish(mat,{grain:std('bed').map!,grainNormal:std('bed').normalMap!,wall:std('cement').map!,wallNormal:std('cement').normalMap!,stone:std('stone').map!,facades:this.kit.facades},
-      {finish,uvMetres:facade?0:metres,outdoor:d.outdoor,origin:d.origin,dark:mode==='night'?1:mode==='dusk'?.62:0,relief:this.high()})
+      {finish,uvMetres:facade?0:metres,outdoor:d.outdoor,origin:d.origin,dark:mode==='night'?1:mode==='dusk'?.62:0,relief:this.high(),dim:beyond?mode==='night'?.10:mode==='dusk'?.5:1:1})
   }
   /** The sky over an exit stair: the panorama the street outside has, not a flat colour. */
-  private sky(m:T.MeshBasicMaterial){
-    const mode=this.mode(),map=mode==='day'?this.kit.sky:this.kit.darkSky
+  private sky(m:T.MeshBasicMaterial,mode:LightMode){
+    const map=mode==='day'?this.kit.sky:this.kit.darkSky
     m.color.setScalar(mode==='night'?.03:mode==='dusk'?.6:.5)
     m.onBeforeCompile=s=>{
       s.uniforms.finSky={value:map}
@@ -139,7 +145,7 @@ export class Venue{
     }
     if(!d.pool.length)return
     // The nearest fittings really light the passage. Each fades to nothing before it leaves the pool.
-    const mode=this.mode(),near=d.lamps.map(p=>({p,q:(p.x-eye.x)**2+(p.z-eye.z)**2+4*(p.y-eye.y-1)**2})).sort((a,b)=>a.q-b.q).slice(0,POOL+1)
+    const mode=d.mode,near=d.lamps.map(p=>({p,q:(p.x-eye.x)**2+(p.z-eye.z)**2+4*(p.y-eye.y-1)**2})).sort((a,b)=>a.q-b.q).slice(0,POOL+1)
     const edge=near.length>POOL?Math.sqrt(near[POOL].q):60
     d.pool.forEach((l,i)=>{
       const n=near[i];if(!n){l.intensity=0;return}

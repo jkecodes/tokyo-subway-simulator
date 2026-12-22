@@ -54,3 +54,15 @@ test('a venue lights and dresses a scene without moving anything in it, and sign
   }
   assert.equal(shots.length,4)
 })
+test('an open scene keeps the light it was built in, dresses a same-sized replacement, and frees its shadow map when closed',()=>{
+  let mode='day',freed=0
+  const std=new T.MeshStandardMaterial({map:new T.Texture(),normalMap:new T.Texture()}),film={exposure:0,render(){}}
+  const v=new Venue(film,{sky:new T.Texture(),darkSky:new T.Texture(),facades:new T.Texture(),material:()=>std},()=>new T.Texture(),()=>mode,()=>true)
+  const street=()=>{const s=new T.Scene();s.userData.venue=OUTDOOR;s.add(new T.DirectionalLight());return s},part=()=>new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:0xc9b9a0}))
+  const a=street(),cam=new T.PerspectiveCamera(),one=part(),two=part();a.add(one)
+  v.painter.render(a,cam);const day=film.exposure,sky=a.background;mode='night'
+  a.remove(one);a.add(two);v.painter.render(a,cam)
+  assert.equal(film.exposure,day);assert.equal(a.background,sky);assert.ok(Object.hasOwn(two.material,'onBeforeCompile'))
+  const sun=a.children.find(o=>o.isDirectionalLight);assert.ok(sun.castShadow);sun.shadow.dispose=()=>{freed++}
+  a.clear();mode='day';v.painter.render(street(),cam);assert.equal(freed,1)
+})

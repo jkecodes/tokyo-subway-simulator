@@ -1186,7 +1186,7 @@ export class RailWorld extends ServiceStage {
     this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();for(const g of this.ghosts.values())g.train.dispose();this.ghosts.clear();this.env?.dispose();this.skyEnv?.dispose();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
-    this.kit.dispose();this.film.dispose();this.renderer.dispose()
+    this.kit.dispose();this.venue.dispose();this.film.dispose();this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.scene.clear()
   }

@@ -24,6 +24,8 @@ export interface FinishOptions{
   /** 0 by day … 1 at night: how many windows are lit. */
   dark:number
   relief:boolean
+  /** Daylight reaching the surface, where the scene's own lights do not follow the time of day. */
+  dim?:number
 }
 
 const vertexHead=`
@@ -61,7 +63,7 @@ const vertexBody=`
 const fragmentHead=`
 varying vec3 vFinP;varying vec3 vFinN;varying vec3 vFinV;
 uniform sampler2D finGrain,finGrainNor,finWall,finWallNor,finStone;
-uniform int finKind;uniform float finOutdoor,finDark;
+uniform int finKind;uniform float finOutdoor,finDark,finDim;
 #ifdef FIN_UV
 varying vec2 vFinUv;
 #endif
@@ -203,6 +205,7 @@ void finSurface(inout vec3 col){
     col*=mix(1.,.80,(1.-smoothstep(0.,.5,y))*.8)*mix(1.,broad,.35);
   }else{kind=5;}
   #endif
+  col*=finDim;
   finRough=clamp(rough,.06,1.);
   vec3 N=n;
   finNormal=normalize(N+(T3*slope.x+B3*slope.y)*finRelief);
@@ -216,7 +219,7 @@ export function applyFinish(m:T.MeshStandardMaterial,maps:FinishMaps,o:FinishOpt
     before?.call(m,s,r)
     const defs=(useUv?'#define FIN_UV\n':'')+(facade?'#define FIN_FACADE\n':'')
     Object.assign(s.uniforms,{finGrain:{value:maps.grain},finGrainNor:{value:maps.grainNormal},finWall:{value:maps.wall},finWallNor:{value:maps.wallNormal},finStone:{value:maps.stone},
-      finOrigin:{value:o.origin},finKind:{value:finishIndex(o.finish)},finOutdoor:{value:Number(o.outdoor)},finDark:{value:o.dark},finUv:{value:o.uvMetres??1},...(facade?{finFacades:{value:maps.facades}}:{})})
+      finOrigin:{value:o.origin},finKind:{value:finishIndex(o.finish)},finOutdoor:{value:Number(o.outdoor)},finDark:{value:o.dark},finDim:{value:o.dim??1},finUv:{value:o.uvMetres??1},...(facade?{finFacades:{value:maps.facades}}:{})})
     s.vertexShader=defs+vertexHead+s.vertexShader.replace('#include <begin_vertex>',vertexBody)
     s.fragmentShader=defs+s.fragmentShader
       .replace('void main() {',fragmentHead+'\nvoid main() {')
