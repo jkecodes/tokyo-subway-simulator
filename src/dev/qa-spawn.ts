@@ -75,6 +75,11 @@ export type QaStep=
   |{do:'board-door';lane:number}
   /** RailWorld.beginShibuya({kind:'exit'}) from the arrival platform, through the gate (tap). */
   |{do:'shibuya-exit';exit:ShibuyaExit;until:'street'}
+  /** p54, the 0 key's helper (not a spawn of its own: Game.qaToGate, docs/qa/dev-spawn.md): from where the player stands
+   * inside the gates (on a platform, on its stair, or anywhere on the paid side of a free-walk station area) to 2.3 m
+   * before the gate of the line just ridden, in a lane, facing it, not tapped. Walked with the platform and area
+   * drivers (real collision); the player then taps (X) and walks through (W). */
+  |{do:'to-gate'}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
 
 const site=(id:string)=>{const s=sites.find(q=>q.id===id);if(!s)throw Error('qa-spawn: no site '+id);return s}

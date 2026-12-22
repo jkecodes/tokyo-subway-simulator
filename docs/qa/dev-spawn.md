@@ -63,6 +63,45 @@ An unknown id does nothing (the map opens as usual; the console lists the known 
   allowing 90 s for them under SwiftShader should be ample, but that figure is an estimate, not measured in a
   browser (未實測).
 
+### To the gate: the 0 key (p54)
+
+Gemini QA (real Chrome) played `ginza-fare-g09-g08` through to the 新橋 (G08) platform with `IC G09 → G08` held, but its
+automation did not find the way up the 新橋 platform stair to the reader, so the receipt `IC −¥178 · 残額 ¥822` was never
+seen. On the **dev server only**, the **0 key** (the main-row `0`, `KeyboardEvent.code` `Digit0`; not the numpad) now walks
+the player there:
+
+- **Where it works:** on foot inside the gates, on a platform (anywhere along it), on the platform stair, or anywhere on the
+  paid side of a free-walk station area. Not with the 券売機 / practice-fare panel open (close it first), not outside the
+  gates (it stops with `STOPPED at to-gate: outside the gates: tap in first`: it never taps in), not on a train.
+- **What it does:** with the same drivers and collision as the spawns (`src/dev/qa-walk.ts`, `src/dev/qa-area.ts`): across
+  to a lane 0.6 m from the track edge, along the platform past any bench or stair to 1.2 m short of the platform stair's
+  foot, across onto the stair's centre line, up the stair (at a free-walk station the area takes over at the top), then
+  along the paid side of the area (through any doorway pair on the way) to **2.3 m before the gate of the line just ridden,
+  in a lane, facing it**. It stops there **without tapping**. Where a stop has no free-walk area, it stops 2.3 m short of
+  the platform scene's reader, facing up the concourse.
+- **Then QA:** W (one or two steps, to the reader: the HUD offers the tap), **X** taps, **W** walks through. At 新橋 after the
+  G09 → G08 practice ride the foot panel then reads `IC −¥178 · 残額 ¥822` (cash stays ¥1,000).
+- **Tag:** the same magenta `#qa-spawn-tag` as the spawns, with `data-qa-spawn="to-gate"`. `data-state` goes `starting`,
+  `to-gate …`, then `ready (G gate 2.3 m ahead (B1), not tapped: W up to the reader, X taps, W through)` or
+  `STOPPED at to-gate: <reason>`; `data-progress` shows the metres walked in the area; `data-settled` is cleared when it starts and
+  set (`settled` / `paused` / `timeout`) after `ready`, as for a spawn. Wait for
+  `document.querySelector('#qa-spawn-tag').dataset.qaSpawn==='to-gate'&&dataset.state.startsWith('ready')`. A second 0 while
+  it walks does nothing.
+- **What it may not do:** it only walks (W-sized steps through `RailWorld.walkPlatform` / `walkPlatformAxis`) and turns the
+  camera. It never taps, tops up, writes a fare, a paid flag or a permit, and never presses J (`tests/qa-spawn.test.mjs`
+  checks the dev sources for that). The key and the dev module are inside `if(import.meta.env.DEV){…}` in `Game.key`
+  (`src/game.ts`): a production build has neither (`npm run build`, then `grep -rl "qa-spawn\|to-gate\|runQaToGate" dist`
+  finds nothing).
+- **Headless:** `tests/qa-spawn-run.test.mjs` (`p54 to-gate …`) plays the fare journey in node, gets off at 新橋 at the
+  door farthest from the stair (past the stair's top, so the helper has to walk round the stair), presses the helper, and
+  checks: in the 新橋 area, 2.3 m before the G gate in a lane, facing it, still inside the gates, not tapped, IC G09 → G08
+  held, IC ¥1,000 and cash ¥1,000, no gate crossed; again from the stair-top landing; then W, X, W: IC ¥822, cash ¥1,000; and
+  that outside the gates it refuses. In a browser 未實測.
+- **新橋 without the key:** off a 渋谷-bound 銀座線 train at 新橋, the platform stair stands in the middle of the platform
+  (about 5 m in from the track edge), a little behind the platform's centre: its foot faces the rear of the train and it
+  climbs toward the train's front. Coming from a door ahead of it, walk back past the stair's side first, then turn round
+  at its foot. At its top (the area takes over) the 銀座線 gate is straight ahead, about 10 m on.
+
 ## What a spawn may and may not do
 
 Every spawn starts from an entry normal play already has, then calls the same functions a key or
@@ -319,7 +358,9 @@ Notes:
      W). If it says `ドアが開いています · 乗車口まで …` or `ホーム端へ …`, step that far first. A refused G now shows the
      same reason as a notice. If the doors close first, press J again and wait for the next one.
   6. Ride one stop to 新橋 (G08). At the stop, walk out through the open doorway (or G), up the stair, X at the reader and
-     through: the foot panel shows `IC −¥178 · 残額 ¥822`.
+     through: the foot panel shows `IC −¥178 · 残額 ¥822`. (p54) The 新橋 stair is in the middle of the platform and climbs
+     toward the train's front; on the dev server **0** walks there and up to 2.3 m before the 銀座線 gate, not tapped
+     (*To the gate: the 0 key* above): then W, X, W.
   `ginza-board-door` starts at step 3's end on the same platform (no fare) to check boarding itself.
 - **The ticket machine in the free-walk area (p53).** Gemini QA at `ginza-fare-g09-g08`: Q and the 券売機 button at the
   reader outside the gates never showed the 普通券 / IC チャージ buttons or the wallet balance. The HUD worked out whether
@@ -337,6 +378,19 @@ Notes:
   日比谷線 gate. From `ginza-free-h-mezzanine`: W into the doorway ahead arrives on the 中央改札 paid concourse (B1);
   walking back into that doorway returns to B2. The B2 mezzanine (its depth, the two stair landings and the doorway up) is
   schematic: the real 日比谷線 銀座 levels are not in the survey.
+- **The stair floating at the right-rear of the 丸ノ内線 gate (p54).** Gemini QA at `ginza-free-m` saw, behind and to the right,
+  a stair section sticking out through a wall over a doorway. A ray scan from the spawn point (headless, the area's own
+  triangles) finds one stair seen from there: exit **B5**'s, about 23 m off along the 銀座線 gate's unpaid corridors. In the
+  area the game builds from a 丸ノ内線 train, B5's stair is turned about its exit top (complex.ts puts it by the 日比谷線
+  unpaid concourse node; area/plan.ts turns such stairs) and the turn put it on the surveyed walkway of exit **A8**: its
+  landing inside the A8 corridor, the corner of its mouth on that corridor's edge and its flight leaving through the
+  corridor's wall. Now, among the directions a stair may be turned to, one whose flight clips another exit's surveyed
+  walkway without standing across it is avoided (a flight across a walkway already had that walkway laid round it): B5
+  turns the other way, its landing and flight off the A8 corridor (B5's exit top, the real exit position, is unchanged; no
+  other turned stair at 銀座, 大手町, 日本橋 or 新橋 moved). `tests/area-stair-clear.test.mjs` checks, for
+  銀座 built from a 丸ノ内線 and from a 銀座線 train, that no exit stair stands on another exit's corridor. Still there: built
+  from a 日比谷線 train (`ginza-free-h`), B5 (not turned there) has the corner of its mouth on the walkway of the unnumbered
+  exit beside it (about 3 m²; pinned by the same test). Whether QA's view showed exactly this is 未實測 (no browser here).
 - `ginza-board-door` never skips time (the J key is the player's); its ready note says whether the doors are open
   (`doors open: G boards now, doors close in N s`) or when the next train is due.
 - Not available: spawning inside the gates without boarding, or on a train between stations. Those

@@ -217,6 +217,24 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
   // the nearest direction where it stands clear; the exit top (the real exit position) stays.
   {
     const hubs=Object.entries(nodes).filter(([k])=>/^[KGU]:/.test(k)).map(([,v])=>v)
+    // p54: the surveyed walkways of the other exits (kept as surveyed below, unless a stair stands across one): a stair
+    // turned so that its flight clipped one had its landing in that corridor and its mouth on the corridor's edge, the
+    // flight leaving through the corridor's wall (銀座 B5 on the A8 walkway, seen from the 丸ノ内線 gate as a stair
+    // floating at the far side of a corridor). Only in choosing the turn: an exit that needs no turn keeps its stair as
+    // complex.ts places it, walkway or not.
+    const ways=c.plan.exits.filter(e=>c.realRoute.has(e.key)).flatMap(e=>{
+      const ids=['U:'+c.exitLine.get(e.key),...Object.keys(nodes).filter(k=>k.startsWith(`A:${e.key}:`)).sort((p,q)=>Number(p.split(':').at(-1))-Number(q.split(':').at(-1)))]
+      const out:{key:string;y:number;poly:XZ[];pts:XZ[]}[]=[]
+      for(let i=1;i<ids.length;i++){
+        const a=nodes[ids[i-1]],b=nodes[ids[i]];if(!a||!b||Math.abs(a.y-b.y)>=.05)continue
+        const l=Math.hypot(b.x-a.x,b.z-a.z);if(l<=.05)continue
+        // The points `blocked` looks at along it: every half metre, on its centre line and 1.2 m to each side.
+        const pts:XZ[]=[],n=Math.max(1,Math.ceil(l/.5)),px=-(b.z-a.z)/l,pz=(b.x-a.x)/l
+        for(let k=0;k<=n;k++)for(const o of [-1.2,0,1.2])pts.push([a.x+(b.x-a.x)*k/n+px*o,a.z+(b.z-a.z)*k/n+pz*o])
+        out.push({key:e.key,y:a.y,poly:rect(a,b,AREA.corridorHalf),pts})
+      }
+      return out
+    })
     const pstairs=c.plan.faces.map(f=>nodes['P:'+f.id]&&nodes['S:'+f.id]?rect(nodes['S:'+f.id],nodes['P:'+f.id],AREA.stairHalf+.4):undefined).filter((p):p is XZ[]=>!!p)
     for(const e of c.plan.exits){
       const E=nodes['E:'+e.key],F=nodes['F:'+e.key];if(!E||!F||Math.abs(E.y-F.y)<.05)continue
@@ -226,10 +244,27 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
         const level=hubs.filter(h=>Math.abs(h.y-F.y)<.05)
         return level.filter(h=>insidePoly(poly,h.x,h.z)).length*10+level.filter(h=>insidePoly(big,h.x,h.z)).length*2+pstairs.filter(p=>overlaps(p,poly)).length*5
       }
+      // A flight that clips a walkway without standing across it: one across it (on the samples `blocked` takes, below) has
+      // that walkway laid round the stairs instead, as before; one that only clips it leaves it kept as surveyed, with
+      // the stair's mouth in its corridor (銀座 B5's corner on the A8 corridor).
+      const onWays=(ux:number,uz:number)=>{
+        const poly=rect({x:E.x+ux*run,z:E.z+uz*run},E,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick)
+        const keys=new Set(ways.filter(w=>w.key!==e.key&&Math.abs(w.y-F.y)<.05).map(w=>w.key))
+        let n=0
+        for(const k of keys){
+          const segs=ways.filter(w=>w.key===k&&Math.abs(w.y-F.y)<.05)
+          if(segs.some(w=>w.pts.some(([x,z])=>insidePoly(poly,x,z))))continue
+          if(segs.some(w=>overlaps(w.poly,poly)))n++
+        }
+        return n
+      }
       let best=conflicts(ix,iz),dir:XZ=[ix,iz]
-      if(best)for(const deg of [90,-90,45,-45,135,-135,180]){
-        const t=deg*Math.PI/180,ux=ix*Math.cos(t)-iz*Math.sin(t),uz=ix*Math.sin(t)+iz*Math.cos(t),k=conflicts(ux,uz)
-        if(k<best){best=k;dir=[ux,uz];if(!k)break}
+      if(best){
+        best=best*10+onWays(ix,iz)
+        for(const deg of [90,-90,45,-45,135,-135,180]){
+          const t=deg*Math.PI/180,ux=ix*Math.cos(t)-iz*Math.sin(t),uz=ix*Math.sin(t)+iz*Math.cos(t),k=conflicts(ux,uz)*10+onWays(ux,uz)
+          if(k<best){best=k;dir=[ux,uz];if(!k)break}
+        }
       }
       if(dir[0]!==ix||dir[1]!==iz){nodes['F:'+e.key]={x:E.x+dir[0]*run,y:F.y,z:E.z+dir[1]*run};turned.push(e.key)}
     }

@@ -14,8 +14,8 @@ import {doorLine} from '../station-access/boarding.ts'
 import {plateTime} from '../platform-service/dispatch.ts'
 import {shibuyaFaceAt,shibuyaLanding} from '../shibuya/plan.ts'
 import {linkEnds,lookToward,type QaSpawn,type QaStep} from './qa-spawn.ts'
-import {alongTo,backTo,climbTo,drive as driveFrames,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
-import {areaPath,areaTapOut,follow,openYaw,stuck,walkTo,yawAlong,yawToward,type AreaMover} from './qa-area.ts'
+import {alongTo,backTo,climbTo,drive as driveFrames,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,stairFoot,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
+import {areaPath,areaTapOut,follow,openYaw,pathFromHere,stuck,walkTo,yawAlong,yawToward,type AreaMover} from './qa-area.ts'
 import {AREA} from '../station-access/area/plan.ts'
 
 export interface QaHost{
@@ -62,8 +62,10 @@ function tag(){
   return el
 }
 
-export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
+export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
   const el=tag(),world=host.world
+  // A run after an earlier one (the 0 key's to-gate after a spawn) starts unsettled, with no progress of the last walk.
+  delete el.dataset.settled;delete el.dataset.progress
   let state='',extra=''
   const show=()=>{el.textContent='DEV QA spawn: '+spawn.id+' · '+state+(extra?' · '+extra:'')}
   const say=(text:string)=>{state=text;extra='';show();el.dataset.qaSpawn=spawn.id;el.dataset.state=text;console.info('[qa-spawn]',spawn.id,text)}
@@ -116,7 +118,8 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
   /** Climb the platform stair until the station area takes over at its top (p50). */
   const climbIntoArea=async()=>{
     const w=world.walker;if(!w)return false
-    if(!await drive(platformTo(platform,w.stair.d-1.2,w.stair.x)))return false
+    // Already on the stair (p54 to-gate: back down from the area to just below its top): straight on up.
+    if(!w.upper&&!await drive(platformTo(platform,w.stair.d-1.2,w.stair.x)))return false
     for(let i=0;i<400&&!world.inArea;i++){const was=w.d;platform.move(Math.min(.12,Math.max(.02,w.top+.05-w.d)),0);if(w.d===was&&!world.inArea)return false;if(i%10===9)await tick()}
     return world.inArea
   }
@@ -358,6 +361,45 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
           :'at the door; '+b.why+(next?', next train '+plateTime(next.arr)+': J skips to its approach, G once the doors open':', J for the next train')
         return true
       }
+      case 'to-gate':{
+        // p54 (the 0 key, Game.qaToGate): from where the player stands inside the gates to 2.3 m before the gate of the
+        // line just ridden, in a lane, facing it, not tapped. Only the drivers' own steps (real collision, gate lines);
+        // the walker is never moved past anything, nothing taps, and the fare wallet is not touched.
+        let entered=false
+        if(!world.inArea){
+          const w=world.walker,st=world.footStation
+          if(!world.onPlatform||!w||!st)return 'not on a platform or in a station area'
+          if(!w.paid)return 'outside the gates: tap in first'
+          if(w.upper&&w.inPassage)return 'in a public passage, not inside the gates'
+          // Round the stair by the lane along this track's edge (clear of benches and pillars), then to its foot.
+          const edge=st.side*(st.edge+.6)
+          if(!w.upper&&!await drive(stairFoot(platform,edge)))return 'could not reach the stair foot'
+          if(!await areaStop()){
+            // No free-walk area here: the platform scene's own concourse, up the stair to 2.3 m short of the reader.
+            const to=flight.gate-2.3
+            if(w.u>to+.03){if(!await drive(backTo(platform,to)))return 'could not step back from the reader'}
+            else if(!await drive(climbTo(platform,to)))return 'could not climb the stair'
+            if(!w.paid)return 'not inside the gates'
+            world.facePlatform(0);note='gate 2.3 m ahead, not tapped: W up to the reader, X taps, W through';return true
+          }
+          if(!await climbIntoArea())return 'the station area did not take over at the stair top'
+          entered=true
+        }
+        const a=world.area!,plan=a.plan,face=world.complexes.face,line=world.complexes.originFace?.line
+        if(a.onStreet)return 'on the street, not inside the gates'
+        if(!face||!line)return 'no line for this platform in the area'
+        const g=plan.gates.find(q=>q.line===line);if(!g)return 'no '+line+' gate in this area'
+        if(!a.walker.paid)return 'outside the gates: tap in first'
+        const path=entered?areaPath(plan,'L:S:'+face,'K:'+line,['paid'])??areaPath(plan,'S:'+face,'K:'+line,['paid']):pathFromHere(a,'K:'+line)
+        if(!path)return 'no way to the '+line+' gate inside the gates from here'
+        const lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
+        if(!await drive(walkTo(areaMover,path[0].x,path[0].z,.3))||!await drive(follow(areaMover,path)))return 'paid walk to the '+line+' gate stopped at '+stuck.at+' toward '+stuck.toward
+        if(!await drive(walkTo(areaMover,g.x-g.ux*2.3+px*lane,g.z-g.uz*2.3+pz*lane)))return 'could not walk up to the '+line+' gate lane'
+        const w=world.area?.walker;if(!w||!w.paid)return 'not inside the gates'
+        look(world.area!,yawToward(w,{x:g.x+px*lane,z:g.z+pz*lane}))
+        note=line+' gate 2.3 m ahead ('+w.floor+'), not tapped: W up to the reader, X taps, W through'
+        return true
+      }
       case 'shibuya-exit':{
         if(!await until(()=>!!world.walker,5))return 'not on the platform'
         // Along the platform to the Shibuya landing, at the alighting door's distance from the edge.
@@ -386,4 +428,14 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
     if(e instanceof Stop)return false
     say('ERROR '+(e instanceof Error?e.message:String(e)));return false
   }
+}
+
+/** p54, the 0 key on the dev server (Game.qaToGate, docs/qa/dev-spawn.md): the `to-gate` step alone, from where the
+ * player stands, with the same tag (`to-gate`, data-state, data-progress, data-settled). One at a time. */
+export const QA_TO_GATE={id:'to-gate',steps:[{do:'to-gate'}] as const satisfies readonly QaStep[]}
+let toGateBusy=false
+export async function runQaToGate(host:QaHost){
+  if(toGateBusy)return false
+  toGateBusy=true
+  try{return await runQaSpawn(QA_TO_GATE,host)}finally{toGateBusy=false}
 }

@@ -64,6 +64,21 @@ export function areaPath(plan:AreaPlan,from:string,to:string,zones:readonly ('pa
   for(let n:string|undefined=to;n;){const p=plan.nodes[n],pr=prev.get(n);out.unshift({x:p.x,z:p.z,node:n,jump:pr?.jump});n=pr?.n}
   return out
 }
+/** p54 (to-gate): the way over the paid runs from where the walker stands to node `to`: from whichever end of the run
+ * it stands on (or, off every run, one of the four nearest nodes on its floor) makes the shorter walk. Never by a
+ * platform's own node (that way is down a stair, out of the area). Waypoints as areaPath gives them. */
+export function pathFromHere(a:Pick<StationArea,'walker'|'plan'>,to:string){
+  const w=a.walker,plan=a.plan,r=w.run,ok=(n:string)=>!n.startsWith('P:')&&!!plan.nodes[n]
+  const cands=(r?[r.from,r.to]:Object.keys(plan.nodes).filter(n=>Math.abs(plan.nodes[n].y-w.y)<1)
+    .sort((p,q)=>Math.hypot(plan.nodes[p].x-w.x,plan.nodes[p].z-w.z)-Math.hypot(plan.nodes[q].x-w.x,plan.nodes[q].z-w.z)).slice(0,4)).filter(ok)
+  let best:ReturnType<typeof areaPath>,bd=Infinity
+  for(const n of cands){
+    const p=areaPath(plan,n,to,['paid']);if(!p)continue
+    let d=Math.hypot(p[0].x-w.x,p[0].z-w.z);for(let i=1;i<p.length;i++)if(!p[i].jump)d+=Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z)
+    if(d<bd){bd=d;best=p}
+  }
+  return best
+}
 /** Where the last walk stopped making headway (for the runner's STOPPED message). */
 export const stuck={at:'',toward:''}
 /** Walk to (x, z): face it, step forward; false when the walker stops making headway. */
