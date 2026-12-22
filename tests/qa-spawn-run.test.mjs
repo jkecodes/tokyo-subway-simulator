@@ -51,6 +51,9 @@ const {tracksidePlan}=await import('../src/scene/trackside.ts')
 const {StationArea}=await import('../src/station-access/area/control.ts')
 const {AREA}=await import('../src/station-access/area/plan.ts')
 const {handBuilt}=await import('../src/station-access/complex-plan.ts')
+const {boardingState,doorLine}=await import('../src/station-access/boarding.ts')
+const {areaTapIn}=await import('../src/dev/qa-area.ts')
+const {descend,laneTo,platformTo}=await import('../src/dev/qa-walk.ts')
 const net=L.network
 const sign={ja:'',en:'',accent:'#888888'}
 
@@ -195,6 +198,23 @@ class World{
     return false
   }
   facePlatform(yaw){if(this.onPlatform)this.rot=yaw}
+  // RailWorld.boarding / getOn / skipToApproach. The stand-in's train is berthed at the stop with its doors open
+  // (no simulation), so the boarding test is the real one (station-access/boarding.ts) on a berthed train.
+  timedRun;skips=0
+  skipToApproach(){const w=this.walker;if(!w||w.upper||!w.paid)return false;this.skips++;return false}
+  get boarding(){
+    const w=this.walker,st=this.footStation,t=this.train,c=this.course
+    if(!this.onPlatform||!w||!st||this.inArea)return
+    return boardingState({walker:w,platform:st,sim:{currentIndex:this.sim.current.index,position:this.sim.position,phase:'open',speed:0,doors:1,currentSide:this.sim.current.side,dwell:20},
+      train:{halfTrain:c.halfTrain,carLength:t.length,cars:t.cars.length,doorPositions:i=>t.doorPositions(i),doorWidth:c.line.train.doorWidth}})
+  }
+  getOn(){
+    const w=this.walker,st=this.footStation,t=this.train
+    if(this.absent||!this.onPlatform||!w||!st||this.boarding?.why!=='ok')return false
+    this.car=Math.floor((this.sim.position+this.course.halfTrain-w.d)/t.length)
+    this.walker=undefined;this.footStation=undefined;this.area=undefined;this.areaOpen=false;this.mode='passenger';this.riding=true
+    return true
+  }
 }
 
 async function run(spawn,host={}){
@@ -360,6 +380,17 @@ for(const spawn of qaSpawns){
         assert.equal(world.ledger.ic,1000,'fare ledger IC as the game starts it')
         break
       }
+      case 'board-door':{
+        // On the platform inside the gates (never through a gate), in front of a door within reach, facing the track:
+        // the boarding test says G boards here (the stand-in's train is berthed with its doors open).
+        const st=world.footStation
+        assert.ok(!w.upper&&w.paid&&world.crossings.length===0,'on the platform, inside the gates')
+        assert.equal(world.skips,0,'the spawn never skips time')
+        const b=world.boarding;assert.equal(b.why,'ok',JSON.stringify(b));assert.ok(b.inFront&&b.toEdge===0)
+        assert.ok(Math.abs(w.x-st.side*(st.edge+last.lane))<.07,'at the boarding lane')
+        assert.equal(world.rot,st.side*Math.PI/2,'facing the track')
+        break
+      }
       default:assert.fail(last.do)
     }
     covered.push(spawn.id)
@@ -401,6 +432,57 @@ test('a pause the game makes after a frame hitch does not hold a spawn; a player
   assert.match(seen,/game paused: resume to go on/)
   // While walking, the tag shows how far the walk has come (so a slow walk reads as moving).
   assert.equal(typeof elements.get('qa-spawn-tag').dataset.progress,'string')
+})
+
+test('the G09 → G08 fare journey in node: top-up, tap in, down to a door, G boards, 新橋 tap out → IC ¥822',async()=>{
+  // From ginza-fare-g09-g08's end (at the reader outside the gates), each call is what a button or key does: the
+  // 券売機 IC チャージ button, then X at the reader and W through the gate (the same area drivers the spawns use), down
+  // the platform stair, along to a door at the boarding lane, G (getOn, the real boarding test on a berthed train),
+  // and off at 新橋 (G08) through its gate. The fare is the practice wallet's own (fares.ts); nothing is written.
+  const {world}=await run(qaSpawns.find(s=>s.id==='ginza-fare-g09-g08'))
+  const drive=g=>{let r=g.next(),n=0;while(!r.done){world.frame();r=g.next();assert.ok(++n<20000,'driver runs away')}return r.value}
+  const platform={get walker(){return world.walker},move:(a,l)=>world.walkPlatformAxis(a,l),tap:()=>!!world.walker?.tap()}
+  const areaMover={get area(){return world.inArea?world.area:undefined},walk:f=>{world.walkPlatform(f,0)}}
+  assert.ok(world.fares.topUp(),'券売機 → IC チャージ');assert.equal(world.fares.ic,1000);assert.equal(world.fares.cash,1000)
+  if(world.inArea)assert.ok(drive(areaTapIn(areaMover,world.complexes.originFace.line,world.complexes.face)),'tap in and down the stair')
+  else{const w=world.walker;assert.ok(w.tap());for(let i=0;i<40&&!w.paid;i++)world.walkPlatformAxis(-.12,0)}
+  assert.deepEqual(world.fares.riding,{from:'G09',to:'G08',paper:false},'tapped in on the practice IC')
+  assert.ok(drive(descend(platform)),'down onto the platform');assert.ok(!world.walker.upper&&world.walker.paid)
+  // To the door nearest the stair foot, 0.4 m from the edge (where the HUD hint says 「ここで乗車できます（G）」).
+  const c=world.course,st=world.footStation,t=world.train,stair=stationStairSpec(c,st)
+  const doorsAt=(p)=>doorLine({halfTrain:c.halfTrain,carLength:t.length,cars:t.cars.length,doorPositions:i=>t.doorPositions(i),doorWidth:c.line.train.doorWidth},p.d)
+    .filter(q=>Math.abs(q.d-p.d)<=p.half-.3&&q.d<stationStairSpec(c,p).d-.6).sort((a,b)=>Math.abs(a.d-stair.d)-Math.abs(b.d-stair.d))
+  const door=doorsAt(st)[0]
+  assert.ok(drive(platformTo(platform,door.d,world.walker.x)));assert.ok(drive(laneTo(platform,door.d,st.side*(st.edge+.4))))
+  assert.equal(world.boarding.why,'ok');assert.equal(world.boarded,false)
+  assert.ok(world.getOn(),'G boards');assert.ok(world.riding&&!world.walker)
+  // 新橋 (the next stop this way), off at a door short of its stair, out through its gate.
+  const g08=c.stations.find(s=>s.stop.code==='G08');assert.equal(g08.index,st.index+1);world.sim={current:g08,position:g08.d}
+  const off=doorsAt(g08)[0];world.passengerChoice(off.car);assert.ok(world.getOff(off.z),'off at 新橋')
+  assert.ok(world.crossGate(false),'tap out at 新橋')
+  assert.equal(world.fares.ic,1000-icFare);assert.equal(world.fares.ic,822);assert.equal(world.fares.cash,1000);assert.equal(world.fares.riding,undefined)
+})
+
+test('boarding: the walker boards only in front of an open door, within reach of the edge, inside the gates',()=>{
+  const c=L.courses.find(q=>q.line.code==='G'&&q.dir===-1),st=c.stations.find(s=>s.stop.code==='G09'),tr=c.line.train
+  const train={halfTrain:c.halfTrain,carLength:tr.length,cars:tr.count,doorPositions:()=>tr.doors,doorWidth:tr.doorWidth}
+  const sim={currentIndex:st.index,position:st.d,phase:'open',speed:0,doors:1,currentSide:st.side,dwell:15}
+  const door=doorLine(train,st.d).sort((a,b)=>Math.abs(a.d-st.d)-Math.abs(b.d-st.d))[0]
+  const at=(d,lane,more={})=>boardingState({walker:{d,x:st.side*(st.edge+lane),upper:false,paid:true,...more.walker},platform:st,sim:{...sim,...more.sim},train})
+  assert.equal(at(door.d,.4).why,'ok')
+  assert.equal(at(door.d,.4).closesIn,15)
+  const tol=tr.doorWidth/2-.18
+  assert.equal(at(door.d+tol-.01,.4).why,'ok');assert.equal(at(door.d+tol+.05,.4).why,'door')
+  assert.ok(Math.abs(at(door.d+1,.4).along+1)<1e-9,'the hint points back to the door')
+  assert.equal(at(door.d,.64).why,'ok');assert.equal(at(door.d,.9).why,'edge');assert.ok(Math.abs(at(door.d,.9).toEdge-.25)<1e-9)
+  assert.equal(at(door.d,.4,{walker:{paid:false}}).why,'not-paid')
+  assert.equal(at(door.d,.4,{walker:{upper:true}}).why,'stairs')
+  assert.equal(at(door.d,.4,{sim:{phase:'closing',doors:.6}}).why,'doors-closed')
+  assert.equal(at(door.d,.4,{sim:{phase:'opening',doors:.5}}).why,'arriving')
+  assert.equal(at(door.d,.4,{sim:{phase:'driving',position:st.d-80,speed:9,doors:0}}).why,'arriving')
+  assert.equal(at(door.d,.4,{sim:{currentIndex:st.index+1,position:st.d+300}}).why,'no-train')
+  // With no train in, the hint already points at where its door will stop (the platform door marks).
+  assert.equal(at(door.d,.4,{sim:{currentIndex:st.index+1,position:st.d+300}}).inFront,true)
 })
 
 test('the closed works area of the west plaza cannot be walked into',async()=>{

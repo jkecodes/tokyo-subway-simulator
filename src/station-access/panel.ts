@@ -18,6 +18,7 @@ import {streetPortals} from '../surface-transfer/corridor.ts'
 import {facilityButtons,facilityPanel,facilityDirections} from '../station-facilities/panel.ts'
 import {destination,charge,icFare,paperFare} from './fares.ts'
 import {trackLabel,tracksFor} from './tracks.ts'
+import {boardingHint} from './boarding-text.ts'
 import './panel.css'
 
 export function accessPanelHtml(){return `<section id="foot" class="glass" hidden><b id="foot-zone"></b><small id="foot-directions"></small><div id="foot-sign" class="foot-sign" hidden></div><div>
@@ -123,6 +124,9 @@ export function showAccess(root:HTMLElement,world:RailWorld){
     else if(w.nearJunction||w.inPassage)hint=(w.hub?passageName(w.hub):'')+(w.destination?' → '+passageName(w.destination):'')+tr('（模式通路・来た道を戻れます）',' · schematic; retrace to return')
     else if(w.positionName==='exit-top')hint=tr('ここから先の地上は未実装です。振り返って戻れます。','Street ends here. Turn around to return.')
     else hint=w.atReader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · cross now'):tr('入出場とも IC タッチ（X）が必要','Tap X before crossing in either direction')):tr('階段と改札に沿って進んでください','Follow the stairs and fare gate')
+    // On the platform floor: where the nearest door is and what boarding still needs (the G key's own test).
+    const b=!w.upper?world.boarding:undefined
+    if(b)hint=boardingHint(b)+' · '+hint
   }
   if(w&&!w.upper&&w.paid){
     const r=world.upcoming

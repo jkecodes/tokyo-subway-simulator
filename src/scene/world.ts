@@ -58,6 +58,7 @@ import {Trackside} from './trackside.ts'
 
 import {stationStairSpec,platformGap} from '../station-access/geometry.ts'
 import {doorAt,flight,openAt,passageStart,Walker} from '../station-access/walker.ts'
+import {boardingState,type BoardingState} from '../station-access/boarding.ts'
 import {portalAt,streetPortals,type StreetData,type StreetEnd} from '../surface-transfer/corridor.ts'
 import {StreetScene} from '../surface-transfer/streetscape.ts'
 import {AccessScene} from '../station-access/scene.ts'
@@ -738,13 +739,22 @@ export class RailWorld extends ServiceStage {
   walkPlatformAxis(along:number,lat:number){const y=this.rot.x;return this.walkPlatform(along*Math.cos(y)-lat*Math.sin(y),along*Math.sin(y)+lat*Math.cos(y))}
   /** QA spawn driver: turn the platform camera (0 looks along +d, up the platform toward its stair). */
   facePlatform(yaw:number){if(this.onPlatform)this.rot={x:yaw,y:0}}
+  /** Can the platform walker board here and now, and if not, what is missing (station-access/boarding.ts;
+   * the HUD hint and the G-key notice read it). Undefined away from the platform scene. */
+  get boarding():BoardingState|undefined{
+    const w=this.walker,st=this.footStation,t=this.train,s=this.sim
+    if(!this.onPlatform||!w||!st||!t||this.inArea||this.azabudai||this.kamata||this.toranomon||this.facilities.active)return
+    if(this.absent)return {why:'no-train',along:0,toEdge:0,inFront:false}
+    return boardingState({walker:w,platform:st,
+      sim:{currentIndex:s.current.index,position:s.position,phase:s.phase,speed:s.speed,doors:s.doors,currentSide:s.current.side,dwell:s.dwell},
+      train:{halfTrain:this.course.halfTrain,carLength:t.length,cars:t.cars.length,doorPositions:i=>t.doorPositions(i),doorWidth:this.course.line.train.doorWidth}})
+  }
   getOn(){
     const w=this.walker,st=this.footStation,t=this.train
-    if(this.azabudai||this.kamata||this.toranomon||this.facilities.active||this.absent||!this.onPlatform||!w||!st||w.upper||!w.paid||this.sim.current.index!==st.index||Math.abs(this.sim.position-st.d)>1.25||!this.doorIsOpen(st.side)||w.x*st.side>st.edge+.65)return false
+    if(this.azabudai||this.kamata||this.toranomon||this.facilities.active||this.absent||!this.onPlatform||!w||!st)return false
+    if(this.boarding?.why!=='ok')return false
     const i=Math.floor((this.sim.position+this.course.halfTrain-w.d)/t.length)
-    if(i<0||i>=t.cars.length)return false
     const z=this.carCentre(i)-w.d
-    if(doorAt(z,t.doorPositions(i),this.course.line.train.doorWidth)===undefined)return false
     const yaw=this.rot.x,pitch=this.rot.y+.089,fov=this.fov+viewSettings.platform-viewSettings.passenger
     this.ticketBank?.dispose();this.ticketBank=undefined;this.footStation=undefined;this.walker=undefined;this.accessScene?.dispose();this.accessScene=undefined
     this.area?.dispose();this.area=undefined;this.areaOpen=false

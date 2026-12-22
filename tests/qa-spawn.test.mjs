@@ -41,7 +41,9 @@ test('the parser maps every id to its spawn on the dev server only',()=>{
     // p48
     'shinagawa-takanawa-street','shinagawa-konan-deck','shinagawa-konan-street',
     // p50: the free-walk station area
-    'ginza-free-concourse','ginza-free-paid','otemachi-free-concourse'])
+    'ginza-free-concourse','ginza-free-paid','otemachi-free-concourse',
+    // p52
+    'ginza-board-door'])
     assert.ok(parseQaSpawn('?qa-spawn='+want,true),want)
 })
 

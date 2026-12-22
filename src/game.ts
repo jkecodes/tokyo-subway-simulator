@@ -48,6 +48,7 @@ import {bindDriveInput} from './drive-input.ts'
 import {emergency,fullPower} from './mascon.ts'
 import {$,prefs,toast,savePrefs} from './ui.ts'
 import {tr} from './i18n.ts'
+import {boardingNotice} from './station-access/boarding-text.ts'
 import {announcementFor} from './pa/journey.ts'
 import {PassengerPA} from './pa/passenger-pa.ts'
 import './hud.css'
@@ -523,7 +524,7 @@ export class Game {
       case 'access-door':{
         const ok=this.world.onPlatform?this.world.getOn():this.world.getOff()
         if(ok){this.keys.clear();this.hud.view(this.world.mode,this.world.car)}
-        else toast(tr('停車中、開いたドアの前に立ってください','Stand at an open doorway while the train is stopped'),1800)
+        else toast(this.world.onPlatform?boardingNotice(this.world.boarding):tr('停車中、開いたドアの前に立ってください','Stand at an open doorway while the train is stopped'),2600)
         return
       }
       case 'access-tap':if(!this.world.surface&&!this.world.fares.open)this.world.walker?.tap();return
