@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import * as T from 'three'
 
 // DEV-ONLY QA spawn (docs/qa/dev-spawn.md), run end to end without a browser: every id in the table is
 // driven by the real runner (src/dev/qa-runner.ts runQaSpawn) and its step drivers (qa-walk.ts) against
@@ -231,6 +232,15 @@ function faces(view,eye,delta,p,tol=.05){
   return angle(Math.atan2(a.x-b.x,a.z-b.z)+view.look,Math.atan2(eye.x-p.x,eye.z-p.z))<tol
 }
 const covered=[]
+/** Every instance of the meshes named `name`: world position and yaw (deduplicated over a model's parts). */
+function instances(scene,name){
+  const out=[],m=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),k=new T.Vector3()
+  scene.updateMatrixWorld(true)
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.name!==name)return
+    for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld).decompose(p,q,k)
+      if(!out.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<.05&&Math.abs(v.y-p.y)<.05))out.push({x:p.x,y:p.y,z:p.z,yaw:new T.Euler().setFromQuaternion(q,'YXZ').y})}})
+  return out
+}
 
 for(const spawn of qaSpawns){
   test('runs to ready: '+spawn.id,{timeout:240000},async t=>{
@@ -309,6 +319,18 @@ for(const spawn of qaSpawns){
             const p=ps.sort((a,b)=>Math.hypot(a.x-eye.x,a.z-eye.z)-Math.hypot(b.x-eye.x,b.z-eye.z))[0]
             assert.ok(p,'the prop is drawn');assert.ok(Math.hypot(p.x-eye.x,p.z-eye.z)<4.5,'standing in front of it')
             const yaw=a.view.yaw;assert.ok(angle(yaw,Math.atan2(-(p.x-eye.x),-(p.z-eye.z)))<.05,'facing the '+last.prop)
+            if(last.prop==='concourse-aed'){
+              // p48 QA (ginza-gate-props): ready in front of the AED cabinet by the gates, the cabinet's front toward the
+              // walker (on the corridor wall, not behind it), and the gate it serves with its departure displays.
+              const q=instances(a.view.scene,'prop:'+last.prop).sort((u,v)=>Math.hypot(u.x-eye.x,u.z-eye.z)-Math.hypot(v.x-eye.x,v.z-eye.z))[0]
+              const d=Math.hypot(q.x-eye.x,q.z-eye.z);assert.ok(d<=3.4,`${d.toFixed(2)} m from the AED`)
+              assert.ok((Math.sin(q.yaw)*(eye.x-q.x)+Math.cos(q.yaw)*(eye.z-q.z))/d>.3,'the AED faces the walker')
+              assert.ok(Math.abs(q.y-1.25-aw.y)<.05,'the cabinet at its height over this floor (not floating)')
+              const g=a.plan.gates.find(x=>x.line===world.complexes.originFace.line),{GATE_REACH}=await import('../src/station-access/concourse-props.ts')
+              assert.ok(Math.hypot(q.x-g.x,q.z-g.z)<=GATE_REACH,'the AED within reach of the gate the walker came out through')
+              const ds=instances(a.view.scene,'prop:concourse-display').filter(v=>Math.hypot(v.x-g.x,v.z-g.z)<=GATE_REACH)
+              for(const side of [-1,1])assert.ok(ds.some(v=>((v.x-g.x)*g.ux+(v.z-g.z)*g.uz)*side>=1),'a departure display '+(side<0?'before':'past')+' the gate')
+            }
           }
           if(last.until==='corridor')assert.ok(aw.travel>5,'part-way along the corridor')
           break
@@ -429,6 +451,32 @@ for(const [id,m] of Object.entries(shinagawaMoves))test('p52 '+id+': F (and W al
   const dy=end.elevation-start
   if(m.down)assert.ok(dy<-5.5,id+' one storey down: '+dy.toFixed(2));else assert.ok(dy>5.5&&Math.abs(end.elevation)<.05,id+' up on the 2F floor: '+dy.toFixed(2))
   assert.equal(world.walker.paid,false,'still outside the gates');assert.equal(world.fares.ic,0)
+})
+
+// p52: at 銀座 (one paid area, each line's own surveyed 中央改札 gate), a player who comes up any platform stair of any line
+// into the free-walk area walks to that line's gate, is stopped at the gate line until they tap at its reader, and with
+// the tap walks out onto the unpaid side: once through, past that line's own gate, with the fare check of that line.
+for(const [line,stop] of [['G','G09'],['M','M16'],['H','H09']])for(const dir of [1,-1])test(`銀座 free-walk area: up the ${line} (${dir>0?'+':'−'}) stair, the ${line} gate stops the walker until a tap, then lets it out`,{timeout:240000},async()=>{
+  const {areaPath,follow,walkTo}=await import('../src/dev/qa-area.ts')
+  const {world,state}=await run({id:'ginza-tap-'+line+dir,title:'',shows:'',entry:{kind:'ride',line,stop,dir},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'concourse'}]})
+  assert.match(state,/^ready/);assert.ok(world.inArea,'in the station area')
+  const codes=[],cross=world.crossGate.bind(world);world.crossGate=(enter,code,name)=>{codes.push(code);return cross(enter,code,name)}
+  const drive=g=>{let r=g.next(),n=0;while(!r.done){world.frame();r=g.next();assert.ok(++n<20000,'driver runs away')}return r.value}
+  const m={get area(){return world.inArea?world.area:undefined},walk:f=>{world.walkPlatform(f,0)}}
+  const a=world.area,plan=a.plan,face=world.complexes.face,g=plan.gates.find(q=>q.line===line)
+  assert.equal(plan.stairTops[face].line,line)
+  const path=areaPath(plan,'L:S:'+face,'K:'+line,['paid'])
+  assert.ok(path,'a way inside the gates from the stair top to the '+line+' concourse')
+  assert.ok(drive(walkTo(m,path[0].x,path[0].z,.3))&&drive(follow(m,path)),'walked to the '+line+' paid concourse');assert.ok(world.area.walker.paid)
+  const lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux,at=k=>[g.x+g.ux*k+px*lane,g.z+g.uz*k+pz*lane]
+  assert.ok(drive(walkTo(m,...at(-2.3))),'up to the gate lane')
+  // No tap: the gate line holds.
+  drive(walkTo(m,...at(2.3)));const w=world.area.walker
+  assert.ok(w.paid,'still inside the gates');assert.equal(w.notice,'tap');assert.deepEqual(world.crossings,[],'no gate crossed')
+  assert.equal(w.atReader?.line,line,'at the '+line+' reader');assert.ok(w.tap(),'tap')
+  assert.ok(drive(walkTo(m,...at(2.3))),'through the gate');assert.equal(world.area.walker,w)
+  assert.ok(!w.paid,'outside the gates');assert.deepEqual(world.crossings,[false],'tapped out once');assert.deepEqual(codes,[line],'through the '+line+' gate')
+  const U=plan.nodes['U:'+line];assert.ok(drive(walkTo(m,U.x,U.z,.2)),'on to the '+line+' unpaid concourse')
 })
 
 test('every spawn id was run to its final state headless',()=>{

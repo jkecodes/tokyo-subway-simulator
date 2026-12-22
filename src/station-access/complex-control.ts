@@ -30,7 +30,7 @@ export class ComplexControl{
   async prepare(net:Network,course:Course,st:Platform){
     const key=course.line.code+course.dir+':'+st.stop.code
     if(this.key===key||handBuilt.has(st.stop.name)){if(handBuilt.has(st.stop.name)){this.complex=undefined;this.face=undefined;this.key=key}return}
-    this.key=key;this.complex=undefined;this.face=undefined;this.net=net
+    this.key=key;this.complex=undefined;this.face=undefined;this.net=net;this.done.clear()
     let tracks
     try{tracks=await loadTracks()}catch{return}
     if(this.dead||this.key!==key)return
@@ -47,7 +47,7 @@ export class ComplexControl{
     // so stepping off at a big interchange never freezes the game.
     this.orient.clear()
     build([])
-    void this.orientExits(key,()=>[{course,st},...current],build)
+    void this.orientExits(key,()=>[{course,st},...current],build).finally(()=>{if(this.key===key)this.done.add('orient')})
     const wanted:[string,1|-1][]=[]
     for(const [code,line] of Object.entries(net))if(!isThrough(code)&&line.stops.some(s=>s.name===st.stop.name&&Math.hypot(s.x-centre.x,s.y-centre.y)<=COMPLEX_RADIUS))for(const dir of [1,-1] as const)wanted.push([code,dir])
     for(const [code,dir] of wanted){
@@ -59,7 +59,13 @@ export class ComplexControl{
     }
     const make=(code:string,dir:1|-1)=>code===course.line.code&&dir===course.dir?course:this.courses.get(code+dir)??undefined
     build(coursesAt(net,st.stop.name,centre,make))
+    this.done.add('courses')
   }
+  /** Which parts of the complex for the current stop are in: every line's course ('courses'), the exits turned to
+   * their street data ('orient'). Until both, the complex is rebuilt as they come (a new Complex each time). */
+  private done=new Set<'courses'|'orient'>()
+  /** The complex for this stop is final: every line in, every exit turned (no further rebuild). */
+  get settled(){return !!this.complex&&this.done.has('courses')&&this.done.has('orient')}
   /** Exit key → direction of its stair, chosen once from the street data (the same placement the
    * street walk uses: the mapped shelter outline, else a surround clear of buildings, avenues and
    * train envelopes), so the stair the player climbs is the stair the headhouse covers. */

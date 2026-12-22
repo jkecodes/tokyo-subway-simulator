@@ -98,7 +98,10 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
     return world.inArea
   }
   /** Is this stop one where the station area takes over at the platform stair top? (Waits for its complex.) */
-  const areaStop=async()=>{await until(()=>!!world.complexes.complex&&!!world.complexes.face,40);return world.areaReady}
+  // Waits for the complex to settle (every line in, every exit turned to its street data): ComplexControl rebuilds it as
+  // those come in, and a spawn that climbed into the area before then walked a different (provisional) layout from one
+  // run to the next (p52: 銀座 spawns passed alone and stopped at the gate after other spawns had run).
+  const areaStop=async()=>{await until(()=>!!world.complexes.complex&&!!world.complexes.face&&world.complexes.settled,40);return world.areaReady}
   async function step(s:QaStep):Promise<string|true>{
     switch(s.do){
       case 'enter-commerce':return world.beginCommerce()||'beginCommerce refused (not at the entrance, or the site is closed)'
@@ -169,7 +172,7 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
           // From the unpaid concourse node of the line the walker came out through (tap-out ends there).
           const path=areaPath(a.plan,'U:'+world.complexes.originFace!.line,'E:'+e.key,['unpaid']);if(!path)return 'no way to exit '+s.label+' in the area'
           const t=a.plan.exitTops[e.key]
-          if(s.until==='corridor'){let len=0;for(let i=1;i<path.length;i++)len+=Math.hypot(path[i].x-path[i-1].x,path[i].z-path[i-1].z);return await drive(follow(areaMover,path,len*.55))||'corridor walk stopped'}
+          if(s.until==='corridor'){let len=0;for(let i=1;i<path.length;i++)if(!path[i].jump)len+=Math.hypot(path[i].x-path[i-1].x,path[i].z-path[i-1].z);return await drive(follow(areaMover,path,len*.55))||'corridor walk stopped'}
           if(s.until==='stair-foot'){
             const i=path.findIndex(p=>p.node==='F:'+e.key);if(i<0)return 'the way to '+s.label+' has no stair foot'
             if(!await drive(follow(areaMover,path.slice(0,i+1),1.2)))return 'corridor walk stopped short of the stair at '+stuck.at+' toward '+stuck.toward

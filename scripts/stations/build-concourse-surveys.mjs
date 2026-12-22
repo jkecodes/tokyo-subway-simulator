@@ -8,9 +8,13 @@ const use={
   '秋葉原':{gates:{J:'gate:中央改札:3',JK:'gate:中央改札:3',JB:'gate:中央改札:3',H:'gate:日比谷線秋葉原改札:11'},
     source:'docs/stations/concourse/秋葉原.json (OSM gates, MLIT underground links); ja.wikipedia 秋葉原駅'},
   // p50 銀座: ja.wikipedia 銀座駅 (駅構造): 銀座線・丸ノ内線・日比谷線 are connected inside the gates, i.e. one paid area; its gates are 中央改札,
-  // 銀座4丁目方面, 数寄屋橋方面, 松屋方面 (MLIT 出入口 names). All three lines use the 中央改札 nearest the platforms (8 m from the 日比谷線 stop);
-  // which gate each line prefers is not in any source found, so none is claimed. MLIT links cover 銀座一丁目 and 東銀座 (CONCOURSE_RADIUS=520).
-  '銀座':{gates:{G:'gate:中央改札:3',M:'gate:中央改札:3',H:'gate:中央改札:3'},
+  // 銀座4丁目方面, 数寄屋橋方面, 松屋方面 (MLIT 出入口 names). The MLIT data has three 中央改札 gate points round the one paid
+  // area (:3 opening north-east, :9 south, :12 west, each the end of a walkway link). p52: each line is given one of them
+  // (G :9, M :3, H :12) so that each gate line stands where a real one does; until then all three shared :3 and the other
+  // two lines' gate lines were laid 4.8 m apart along it, over the real unpaid walkways (a B4 exit walk passed back over
+  // the 日比谷線 paid side). Which line uses which 中央改札 gate is not in any source found: that assignment is schematic.
+  // MLIT links cover 銀座一丁目 and 東銀座 (CONCOURSE_RADIUS=520).
+  '銀座':{gates:{G:'gate:中央改札:9',M:'gate:中央改札:3',H:'gate:中央改札:12'},
     source:'docs/stations/concourse/銀座.json (OSM indoor, MLIT underground links and gates); ja.wikipedia 銀座駅'},
 }
 // p52: stations from the p50 survey (docs/stations/concourse-audit/p50-extra-summary.md) wired with their MLIT

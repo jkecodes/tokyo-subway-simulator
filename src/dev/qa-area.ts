@@ -53,7 +53,8 @@ export function* walkTo(m:AreaMover,x:number,z:number,tol=.12):Generator<void,bo
 }
 /** Follow a path of waypoints (areaPath), walking into each doorway on it; stop `short` metres before its end. */
 export function* follow(m:AreaMover,path:readonly {x:number;z:number;jump?:boolean}[],short=0):Generator<void,boolean>{
-  let rest=0;for(let i=1;i<path.length;i++)rest+=Math.hypot(path[i].x-path[i-1].x,path[i].z-path[i-1].z)
+  // Walked length still ahead (a doorway pair is walked through, not along: its two ends count nothing).
+  let rest=0;for(let i=1;i<path.length;i++)if(!path[i].jump)rest+=Math.hypot(path[i].x-path[i-1].x,path[i].z-path[i-1].z)
   for(let i=1;i<path.length;i++){
     const p=path[i-1],q=path[i]
     if(q.jump){
@@ -112,12 +113,12 @@ export function* areaTapIn(m:AreaMover,line:string,face:string):Generator<void,b
   if(!m.area?.walker.paid)return false
   const path=areaPath(plan,'K:'+line,'P:'+face,['paid'])
   if(!path)return false
-  // Along the paid concourse and down the stair: the area closes once the walker is far enough down it.
-  for(let i=1;i<path.length&&m.area;i++){
-    const ok=yield* walkTo(m,path[i].x,path[i].z,.15)
-    if(!m.area)return true
-    if(!ok){const w=m.area.walker;if(Math.hypot(w.x-path[i].x,w.z-path[i].z)>2.5)return false}
-  }
+  // Along the paid concourse (through its doorways, as `follow` walks them) to the stair top, then down the stair: the
+  // area closes once the walker is far enough down it.
+  const top=path.findIndex(p=>p.node==='S:'+face)
+  const ok=yield* follow(m,path.slice(0,top<0?path.length:top+1))
+  if(!m.area)return true
+  if(!ok)return false
   // Still in the area at the stair's foot node: keep walking on down the stair's line.
   const S=plan.nodes['S:'+face],P=plan.nodes['P:'+face]
   for(let k=0;k<400&&m.area;k++){const a2=m.area;a2.view.yaw=yawToward(S,P);a2.view.pitch=0;m.walk(STEP);if(k%BATCH===BATCH-1)yield}

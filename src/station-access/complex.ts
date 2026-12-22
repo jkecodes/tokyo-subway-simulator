@@ -210,17 +210,18 @@ export class Complex{
         // Surveyed gate (docs/stations/concourse): the paid side faces the line's platforms.
         const fs=plan.faces.filter(f=>f.line===line),cx=fs.reduce((s,f)=>s+f.x,0)/fs.length,cz=fs.reduce((s,f)=>s+f.z,0)/fs.length
         // Where the gate node ends the surveyed walkway network (MLIT links: the public, unpaid walkways), its one link
-        // leaves on the unpaid side. Lines sharing that gate (銀座 中央改札, one paid area) then all pass it the same way;
-        // before, each line's paid side faced its own platforms, so 銀座線 went through it westward and 丸ノ内線 and
-        // 日比谷線 eastward, one line's unpaid concourse on another's paid side (p52).
+        // leaves on the unpaid side. Lines sharing a gate then all pass it the same way; before, each line's paid side faced
+        // its own platforms, so at 銀座 (then all three lines on one 中央改札 point) 銀座線 went through it westward and
+        // 丸ノ内線 and 日比谷線 eastward, one line's unpaid concourse on another's paid side (p52). 銀座 now gives each line
+        // its own surveyed 中央改札 gate point (scripts/stations/build-concourse-surveys.mjs).
         // U then stands on that link (at most 4 m out), so the walk does not go past the junction and back.
         const out=gateOut(survey!,real),[dx,dz]=out??unit(real.x-cx,real.z-cz),reach=Math.min(4,out?.[2]??4)
         // Lines that leave through the same surveyed gate onto its walkway link each get their own stretch of its gate line,
         // GATE_LANE apart, one gate node per line, never two on one spot (the free-walk area tells gate lines apart by
         // place). The surveyed gate is the first lane; the others follow on along the gate line to the side where the
-        // walkways keep clear of it (at 銀座 the passage toward 銀座四丁目 runs along the gate front, 2.4 m out; the way
-        // toward 数寄屋橋 turns across the other side), in the order the lines' platforms lie along it. Which line uses
-        // which lane is not in any source: schematic.
+        // walkways keep clear of it, in the order the lines' platforms lie along it (秋葉原: the JR lines on one 中央改札
+        // point). Lanes past the first are not in any source: schematic, and they can land on real walkways (they did at
+        // 銀座, which is why it no longer shares one point).
         let px=-dz,pz=dx
         const sharing=out?lines.filter(l=>{const o=survey!.gates[l];return !!o&&Math.hypot(o.x-real.x,o.z-real.z)<.05}):[line]
         if(sharing.length>1){

@@ -126,7 +126,7 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `ginza-c4-top` | 銀座 出口C4 階段上（地上に出る前） | ride G G09 dir +1 → alight → tap-out → exit-walk C4 (top) | Ginza G: out through the gate (tap), up the exit C4 stair to its top; press F for the street. | <http://127.0.0.1:5287/?qa-spawn=ginza-c4-top> |
 | `otemachi-d3` | 大手町 出口D3 階段下（三田線） | ride I I09 dir +1 → alight → tap-out → exit-walk D3 (stair-foot) | Otemachi I: out through the gate (tap), along the corridor to 1.2 m short of the exit D3 stair, facing up it. | <http://127.0.0.1:5287/?qa-spawn=otemachi-d3> |
 | `otemachi-d3-top` | 大手町 出口D3 階段上（三田線） | ride I I09 dir +1 → alight → tap-out → exit-walk D3 (top) | Otemachi I: out through the gate (tap), up the exit D3 stair to its top; press F for the street. | <http://127.0.0.1:5287/?qa-spawn=otemachi-d3-top> |
-| `ginza-gate-props` | 銀座 改札外 AED（A9 方面通路の始め） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-aed) | Ginza G: through the gate (tap) onto the A9 exit corridor, stopped 2.5 m short of the AED cabinet just past the gate, facing it. No departure-display frame here: it hangs only before a gate line on a guided walk, and no Ginza walk has one. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-props> |
+| `ginza-gate-props` | 銀座 改札外 AED（A9 方面通路の始め） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-aed) | Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), on toward A9, stopped about 2.5 m from the AED cabinet just past the gate, facing it. The gate's departure displays hang on the walls before and past the gate line (within 12 m). | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-props> |
 | `speed-board` | 秋葉原 山手線ホーム端（速度制限標識） | ride J J03 dir +1 → alight → platform-end (front, 0.8 m in) | Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave. | <http://127.0.0.1:5287/?qa-spawn=speed-board> |
 | `ginza-free-paid` | 銀座 改札内（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter concourse | p50 free-walk station area: up the platform stair into the area, on the stair-top landing inside the gates, facing the paid concourse (transfer doorways to 丸ノ内線 / 日比谷線, the gate beyond). Walk anywhere with WASD. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-paid> |
 | `ginza-free-concourse` | 銀座 改札外（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter exits | Up into the area, through the 銀座線 gate (tap), on its unpaid concourse facing the exit corridors and their boards. Every exit can be walked to; up an exit stair goes out onto its street. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-concourse> |
@@ -247,12 +247,20 @@ Notes:
 - `ginza-c4`, `ginza-c4-top`, `otemachi-d3`, `otemachi-d3-top` find the exit by its label and the stair
   foot by the walk's `F:<exit>` node, so they follow the exit wherever `complex.ts` puts its stair.
   大手町 D3 is a 三田線 (I) exit, so those spawns ride I I09.
-- `ginza-gate-props`: on the Ginza exit walks the corridor starts on the unpaid side (the gate is the
-  platform-stair scene's, which has no concourse props). The AED is the first prop of the A9 walk,
-  3 m in. The departure-display frame (`concourse-display`) is placed only 3 m before a gate line on
-  a guided walk: no Ginza walk crosses one (exits start outside the gates, G/M/H transfers stay inside),
-  and on the checked 大手町 I→M / I→T transfers, which cross two, `placeProps` places none either. So
-  there is no display spawn.
+- `ginza-gate-props` (p52): 銀座 is a free-walk station area, so the spawn climbs into it, taps out at the 銀座線 gate
+  and walks toward A9 until the first point within 3.3 m of the AED cabinet the area hangs by that gate
+  (`concourse-props.ts` gate areas: an AED and a departure display each side of every gate line, within 12 m). It ends
+  `ready` about 2.5 m from the cabinet, facing it; the node test checks that distance (≤ 3.4 m), that the cabinet's front
+  faces the walker, that it stands at its height over the floor, and that the 銀座線 gate has a display before and past
+  its gate line. Headless only: the look (faces painted, flush on the wall in the render) is 未實測 in a browser.
+- 銀座 gates (p52): each line now has its own surveyed 中央改札 gate point from the MLIT data (銀座線 :9 opening south,
+  丸ノ内線 :3 opening north-east, 日比谷線 :12 opening west; `scripts/stations/build-concourse-surveys.mjs`), round one
+  paid area whose three concourses are joined by corridors (no transfer doorways). Which line uses which of the three
+  中央改札 points is not in any source: schematic. `tests/qa-spawn-run.test.mjs` walks up every platform stair of G, M
+  and H, is held at that line's gate line without a tap, taps, and walks out through it.
+- Spawns into a free-walk area wait for the station complex to settle (every line's course in, every exit turned to
+  its street data: `ComplexControl.settled`) before climbing into it; before p52 a spawn could climb into a provisional
+  layout that was rebuilt a moment later, and the 銀座 spawns passed alone but stopped at the gate after other spawns.
 - `speed-board`: speed boards (`src/scene/trackside.ts`) stand on the left of the ridden track, at least
   12 m past a platform end (`STATION_KEEP`), and face an approaching train, so they are read from the
   platform's front end. 秋葉原 J dir +1 has a 55 km/h board 17.7 m past the walkable end, about the

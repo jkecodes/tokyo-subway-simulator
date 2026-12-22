@@ -27,9 +27,10 @@ async function game(code,dir=1){
   const line=Object.values(net).find(l=>l.stops.some(s=>s.code===code))
   const course=L.courses.find(q=>q.line.code===line.code&&q.dir===dir),st=course.stations.find(q=>q.stop.code===code)
   const ctl=new ComplexControl();await ctl.prepare(net,course,st)
-  for(let i=0;i<800&&!ctl.complex?.plan.inward;i++)await new Promise(r=>setTimeout(r,25))
-  await new Promise(r=>setTimeout(r,200))
-  assert.ok(ctl.complex?.plan.inward,code+': exits oriented')
+  // Until the complex settles (every line's course in, every exit turned): the layout the game ends with. Waiting only for
+  // the exits to turn could catch a complex still missing courses (p52: 銀座's platform stairs slid elsewhere then).
+  for(let i=0;i<1600&&!ctl.settled;i++)await new Promise(r=>setTimeout(r,25))
+  assert.ok(ctl.settled,code+': complex settled');assert.ok(ctl.complex?.plan.inward,code+': exits oriented')
   return {ctl,complex:ctl.complex,course,st}
 }
 const NAMED=[['銀座','G09'],['大手町','I09'],['日本橋','G11'],['新橋','G08']]

@@ -203,7 +203,7 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'I',stop:'I09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'D3',until:'stair-foot'}]},
   {id:'otemachi-d3-top',title:'大手町 出口D3 階段上（三田線）',shows:'Otemachi I: out through the gate (tap), up the exit D3 stair to its top; press F for the street.',
     entry:{kind:'ride',line:'I',stop:'I09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'D3',until:'top'}]},
-  {id:'ginza-gate-props',title:'銀座 改札外 AED（A9 方面通路の始め）',shows:'Ginza G: through the gate (tap) onto the A9 exit corridor, stopped 2.5 m short of the AED cabinet just past the gate, facing it. No departure-display frame here: it hangs only before a gate line on a guided walk, and no Ginza walk has one.',
+  {id:'ginza-gate-props',title:'銀座 改札外 AED（A9 方面通路の始め）',shows:'Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), on toward A9, stopped about 2.5 m from the AED cabinet just past the gate, facing it. The gate\'s departure displays hang on the walls before and past the gate line (within 12 m).',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'A9',until:'prop',prop:'concourse-aed'}]},
   {id:'speed-board',title:'秋葉原 山手線ホーム端（速度制限標識）',shows:'Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave.',
     entry:{kind:'ride',line:'J',stop:'J03',dir:1},steps:[{do:'alight',near:'stair'},{do:'platform-end',end:1,lane:.8}]},

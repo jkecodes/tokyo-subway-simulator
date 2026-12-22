@@ -204,6 +204,8 @@ export function route(a:XZ,b:XZ,obstacles:readonly Obstacle[],window=90):XZ[]|un
 /** A platform stair whose top lies within this (m, plan) of its line's paid concourse K slides along its platform to
  * keep off the surveyed walkways too. */
 const WAY_REACH=30
+/** Paid concourses of lines with surveyed gates this close (m, plan) share one floor: joined by a corridor, no doorways. */
+const SHARED_K=12
 /** `passage`: the line whose unpaid concourse has a doorway to the station's public underground passages
  * (passages.ts, walked in the platform scene's schematic passage): a portal with `to` −1 and `toLine` 'passage'. */
 export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
@@ -306,8 +308,10 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       {
         const p0=nodes[P],s0=nodes[S],[ux,uz]=unit(s0.x-p0.x,s0.z-p0.z)
         let best=0,bestHits=Infinity
+        // Up to 60 m; at a station with surveyed gates (their walkways spread over the platforms there), up to 120 m.
+        const SLIDE_MAX=c.realGate.has(line)?120:60
         const K=nodes['K:'+line],G=nodes['G:'+line],[kx,kz]=G&&K?unit(G.x-K.x,G.z-K.z):[0,0]
-        for(const t of [0,...Array.from({length:40},(_,i)=>(i%2?-1:1)*3*Math.ceil((i+1)/2))]){
+        for(const t of [0,...Array.from({length:SLIDE_MAX/3*2},(_,i)=>(i%2?-1:1)*3*Math.ceil((i+1)/2))]){
           const a={x:s0.x+f.ax*t+ux*(AREA.landing+.5),z:s0.z+f.az*t+uz*(AREA.landing+.5)},b={x:p0.x+f.ax*t,z:p0.z+f.az*t},poly=rect(a,b,AREA.stairHalf+.6)
           // Never past the paid concourse toward the gate (its corridor would then run back across the gate).
           if(t&&K&&((a.x-K.x)*kx+(a.z-K.z)*kz>.5||(b.x-K.x)*kx+(b.z-K.z)*kz>.5))continue
@@ -316,12 +320,18 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
           // Other lines' concourse, gate and unpaid nodes on the stair's floor, and their gate runs.
           const hubs=lines.filter(l=>l!==line).flatMap(l=>['K:','G:','U:'].map(k=>nodes[k+l]).filter(h=>h&&Math.abs(h.y-s0.y)<.05).map(h=>jointPoly(h,AREA.corridorHalf+.8)))
           // Surveyed walkways count only for a stair near its own gates (WAY_REACH): one that leads to a paid concourse
-          // far off is joined to it through a doorway pair in any case, and sliding it would only move that doorway.
-          const onWays=K&&Math.hypot(s0.x-K.x,s0.z-K.z)<WAY_REACH?surveyedWays.filter(w=>Math.abs(w.y-s0.y)<.05&&overlaps(w.poly,poly)).length:0
-          const hits=[...exitRects,...placed,...hubs].filter(o=>overlaps(o,poly)).length*2+(way?exitRects.filter(o=>overlaps(o,way)).length:0)+onWays
+          // far off is joined to it through a doorway pair in any case, and sliding it would only move that doorway. Where
+          // the line's gate is a surveyed one they always count (p52, 銀座: a 日比谷線 landing slid onto the walkway toward
+          // the A exits, 43 m from its gates).
+          const onWays=K&&(c.realGate.has(line)||Math.hypot(s0.x-K.x,s0.z-K.z)<WAY_REACH)?surveyedWays.filter(w=>Math.abs(w.y-s0.y)<.05&&overlaps(w.poly,poly)).length:0
+          // At a station with surveyed gates (their unpaid concourses stand close round one paid area): the unpaid side of
+          // every gate run, with room for a corridor between, kept clear by the stair and its landing too (p52, 銀座: a
+          // 日比谷線 stair slid beside the 銀座線 unpaid concourse, its landing then reachable only through a doorway).
+          const gateSides=c.realGate.size?lines.filter(l=>nodes['G:'+l]&&nodes['U:'+l]&&Math.abs(nodes['U:'+l].y-s0.y)<.05).map(l=>inflate(rect(nodes['G:'+l],nodes['U:'+l],AREA.corridorHalf),AREA.clearance)):[]
+          const hits=[...exitRects,...placed,...hubs,...gateSides].filter(o=>overlaps(o,poly)).length*2+(way?exitRects.filter(o=>overlaps(o,way)).length:0)+onWays*(c.realGate.has(line)?2:1)
             +exitObstacles.filter(o=>insidePoly(o.poly,land.x,land.z,-1e-3)).length*2
           if(hits<bestHits){bestHits=hits;best=t;if(!hits)break}
-          if(Math.abs(t)>=60)break
+          if(Math.abs(t)>=SLIDE_MAX)break
         }
         nodes[P]={x:p0.x+f.ax*best,y:p0.y,z:p0.z+f.az*best};nodes[S]={x:s0.x+f.ax*best,y:s0.y,z:s0.z+f.az*best}
         placed.push(rect({x:nodes[S].x+ux*(AREA.landing+.5),z:nodes[S].z+uz*(AREA.landing+.5)},nodes[P],AREA.stairHalf+.6))
@@ -344,6 +354,17 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     for(const [l,ln] of toConcourse)if(ln===line)pts.push(...rect(nodes[l],K,AREA.corridorHalf+AREA.wallOff+AREA.wallThick))
     return hull([...pts,...jointPoly(K,AREA.corridorHalf+AREA.wallOff+AREA.wallThick)])
   }
+  /** A straight corridor a–b (one level) crosses no floor of the other zone laid so far and no stair through that floor. */
+  const floorClear=(a:V3,b:V3,zone:Zone)=>{
+    const other=runs.filter(r=>r.zone!==zone&&r.kind!=='stair'&&Math.abs(r.a.y-a.y)<.05).map(r=>rect(r.a,r.b,r.half+.2))
+    const st=runs.filter(r=>r.kind==='stair'&&passes(range(r),a.y)).map(r=>rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick))
+    const l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(l/.5))
+    for(let k=0;k<=n;k++)for(const o of [-1.2,0,1.2]){
+      const x=a.x+(b.x-a.x)*k/n-(b.z-a.z)/(l||1)*o,z=a.z+(b.z-a.z)*k/n+(b.x-a.x)/(l||1)*o
+      if(other.some(r=>insidePoly(r,x,z))||st.some(r=>insidePoly(r,x,z)))return false
+    }
+    return true
+  }
   // Paid links between lines (in-gate transfers: K–K, or a platform-level link): a transfer passage doorway each way.
   const paidPairs=new Set<string>()
   for(const l of c.plan.links){
@@ -353,6 +374,13 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
   }
   for(const pair of paidPairs){
     const [A,B]=pair.split('|'),KA=nodes['K:'+A],KB=nodes['K:'+B];if(!KA||!KB)continue
+    // Lines whose surveyed gates open off one paid area (銀座: the three 中央改札 gate lines round one paid concourse,
+    // their paid concourses K a few metres apart): the in-gate transfer is that concourse floor itself, a straight
+    // corridor K–K, not a passage through doorways. Doorway stubs crowded round K ran over the other lines' paid
+    // concourses there, and a walker heading for its own gate went through one (p52).
+    if(c.realGate.has(A)&&c.realGate.has(B)&&Math.abs(KA.y-KB.y)<.05&&Math.hypot(KA.x-KB.x,KA.z-KB.z)<=SHARED_K&&floorClear(KA,KB,'paid')){
+      add('corridor','K:'+A,'K:'+B,AREA.corridorHalf,'paid',A);continue
+    }
     const ids:number[]=[]
     for(const [line,K,O,toLine] of [[A,KA,KB,B],[B,KB,KA,A]] as const){
       // The stub leaves K toward the other line, turned as little as needed to keep clear of every other shape
@@ -381,6 +409,23 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       ids.push(id)
     }
     portals[ids[0]].to=ids[1];portals[ids[1]].to=ids[0]
+  }
+  // Lines on one paid floor round their surveyed gates (K–K corridors above): each line's doorway off it leaves in a sector
+  // of its own between the gate lines (the free directions round the K nodes' centre, one per line, the nearest to the
+  // line's platforms first), so no door stands by another line's gate or on another door (p52, 銀座). Which line gets
+  // which sector is schematic.
+  const sector=new Map<string,number>()
+  {
+    const shared=lines.filter(l=>c.realGate.has(l)&&nodes['K:'+l]&&nodes['G:'+l]&&runs.some(r=>r.zone==='paid'&&r.kind==='corridor'&&r.from.startsWith('K:')&&r.to.startsWith('K:')&&(r.from==='K:'+l||r.to==='K:'+l)))
+    if(shared.length>=2){
+      const cx=shared.reduce((a,l)=>a+nodes['K:'+l].x,0)/shared.length,cz=shared.reduce((a,l)=>a+nodes['K:'+l].z,0)/shared.length,TAU=Math.PI*2
+      const gates=shared.map(l=>Math.atan2(nodes['G:'+l].z-cz,nodes['G:'+l].x-cx)).sort((a,b)=>a-b)
+      const free=gates.map((g,i)=>{const h=i+1<gates.length?gates[i+1]:gates[0]+TAU;return g+(h-g)/2})
+      const towards=(l:string)=>{const fs=faces.filter(f=>f.line===l),x=fs.reduce((a,f)=>a+f.x,0)/fs.length,z=fs.reduce((a,f)=>a+f.z,0)/fs.length;return Math.atan2(z-cz,x-cx)}
+      const gapOf=(a:number,b:number)=>Math.abs(((a-b+Math.PI*3)%TAU)-Math.PI)
+      const left=[...free],pairs=shared.flatMap(l=>free.map(f=>({l,f,d:gapOf(f,towards(l))}))).sort((a,b)=>a.d-b.d)
+      for(const q of pairs)if(!sector.has(q.l)&&left.includes(q.f)){sector.set(q.l,q.f);left.splice(left.indexOf(q.f),1)}
+    }
   }
   // ---- Unpaid corridors, laid before the paid ones: clear of every line's paid core and every stair through their floor.
   const obstaclesAt=(y:number)=>{
@@ -429,7 +474,8 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     const ids:number[]=[]
     for(const [end,other] of [[from,to],[to,from]] as const){
       const E=nodes[end],O=nodes[other],out=outward(end),y=E.y
-      const base=out?Math.atan2(out[1],out[0]):Math.atan2(O.z-E.z,O.x-E.x)
+      const own0=end.startsWith('K:')&&zone==='paid'?sector.get(end.slice(2)):undefined
+      const base=own0??(out?Math.atan2(out[1],out[0]):Math.atan2(O.z-E.z,O.x-E.x))
       const shapes=runs.filter(r=>Math.abs(r.a.y-y)<3.5||Math.abs(r.b.y-y)<3.5).map(r=>rect(r.a,r.b,r.half+.4))
       // Other doorways' stubs: never share one (two doors in one place).
       const doors=runs.filter(r=>r.role&&'portal' in r.role&&Math.abs(r.a.y-y)<.5).map(r=>rect(r.a,r.b,r.half+.6))
@@ -440,12 +486,19 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       const G=end.startsWith('K:')?nodes['G:'+end.slice(2)]:undefined,gap=(a:number,b:number)=>Math.abs(((a-b+Math.PI*3)%(Math.PI*2))-Math.PI)
       // The stub's far part (and its door) must not lie in any other shape: a direction, and a length up to 13 m.
       let best=base,len:number=AREA.stub,bestScore=Infinity
+      // Every gate run's paid side on this level (K–G with room to walk up to its lanes) but this end's own: a doorway
+      // there would take a walker heading for that gate somewhere else (p52, 銀座: three surveyed gates round one paid
+      // concourse).
+      // (Both, and the crowding below, only at stations with surveyed gates: elsewhere the doors stay where p50 put them.)
+      const approaches=!c.realGate.size?[]:lines.filter(l=>'K:'+l!==end&&nodes['K:'+l]&&nodes['G:'+l]&&Math.abs(nodes['G:'+l].y-y)<.05).map(l=>rect(nodes['K:'+l],nodes['G:'+l],AREA.corridorHalf+.5,1.5))
       for(const L of [AREA.stub,10,13])for(let k=0;k<24&&bestScore>0;k++){
         const t=base+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,ux=Math.cos(t),uz=Math.sin(t)
         const tip=rect({x:E.x+ux*(AREA.corridorHalf+1),z:E.z+uz*(AREA.corridorHalf+1)},{x:E.x+ux*(L+1),z:E.z+uz*(L+1)},AREA.corridorHalf+.3)
         const whole=rect({x:E.x+ux*(AREA.corridorHalf*.8),z:E.z+uz*(AREA.corridorHalf*.8)},{x:E.x+ux*(L+.3),z:E.z+uz*(L+.3)},AREA.corridorHalf)
-        const hits=shapes.filter(p=>overlaps(p,tip)).length+doors.filter(p=>overlaps(p,tip)).length*10+foreign.filter(p=>overlaps(p,whole)).length*100
-          +(G&&gap(Math.atan2(G.z-E.z,G.x-E.x),t)<Math.PI*100/180?1000:0),score=hits*100+k+L
+        // Never on the spot of another door of this level (one of the two would never be walked into).
+        const dx=E.x+ux*L,dz=E.z+uz*L,crowd=!c.realGate.size?0:portals.filter(q=>q.zone===zone&&Math.abs(q.y-y)<.5&&Math.hypot(q.x-dx,q.z-dz)<2*AREA.corridorHalf+.4).length
+        const hits=shapes.filter(p=>overlaps(p,tip)).length+doors.filter(p=>overlaps(p,tip)).length*10+foreign.filter(p=>overlaps(p,whole)).length*100+crowd*50+approaches.filter(p=>overlaps(p,tip)).length*500
+          +(G&&own0===undefined&&gap(Math.atan2(G.z-E.z,G.x-E.x),t)<Math.PI*100/180?1000:0)+(own0!==undefined&&gap(own0,t)>Math.PI*35/180?2000:0),score=hits*100+k+L
         if(score<bestScore){bestScore=hits?score:0;best=t;len=L}
       }
       const own=end.startsWith('U:')||end.startsWith('K:')?end.slice(2):line
@@ -460,7 +513,11 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     const a=nodes[from],b=nodes[to]
     let pts:XZ[]|undefined
     if(keep)pts=[[a.x,a.z],...keep.map(k=>[nodes[k].x,nodes[k].z] as XZ),[b.x,b.z]]
-    else{
+    // A surveyed walkway that a platform stair passes under within a shaft's depth (the stair's place along its platform
+    // is schematic): at a station with surveyed gates, laid round it like a schematic way (p52, 銀座 A11: the MLIT link
+    // toward the A exits runs along the 日比谷線 platforms, over both of its stairs).
+    if(keep&&c.realGate.size&&blocked(pts!,a.y,'unpaid',true))keep=undefined
+    if(!keep){
       const obs=obstaclesAt(a.y),da=outward(from),db=outward(to)
       const head=da?escape([a.x,a.z],da,obs,a.y):[[a.x,a.z] as XZ],tail=(db?escape([b.x,b.z],db,obs,b.y):[[b.x,b.z] as XZ]).reverse()
       const mid=route(head.at(-1)!,tail[0],obs)
@@ -500,12 +557,58 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
   // ---- Paid corridors: each platform stair's landing to its paid concourse, round the unpaid floor, the exit stairs
   // and the other platform stairs; where that cannot be done, a doorway pair (the way on to the gates).
   const unpaidAt=(y:number)=>runs.filter(r=>r.zone==='unpaid'&&r.kind!=='stair'&&Math.abs(r.a.y-y)<.05).map(r=>{const p=inflate(rect(r.a,r.b,r.half+AREA.wallOff+AREA.wallThick),AREA.clearance-AREA.wallOff-AREA.wallThick);return {poly:p,box:boxOf(p)}})
-  for(const [landing,line] of toConcourse){
+  /** Landings of each line joined to its paid concourse through a doorway pair (one pair per line where it can be). */
+  const viaDoor=new Map<string,string[]>()
+  /** Landings of each line already joined to its paid concourse (by corridor or doorway), in the order laid. */
+  const reached=new Map<string,string[]>(),reach=(line:string,l:string)=>reached.set(line,[...(reached.get(line)??[]),l])
+  // Those laid straight to their paid concourse first (at stations with surveyed gates; elsewhere in face order), so the
+  // others can join one of them.
+  const ways=toConcourse.map(([landing,line])=>{
     const own=landing.slice(2),a=nodes[landing],K=nodes['K:'+line]
     const obs=[...exitObstacles,...unpaidAt(a.y),...runs.filter(r=>r.kind==='stair'&&r.from!==own&&r.from!=='S:'+own.replace(/^S:/,'')).map(r=>stairObstacle(r))]
     const pts=route([a.x,a.z],[K.x,K.z],obs,40)??[[a.x,a.z],[K.x,K.z]]
-    if(blocked(pts,a.y,'paid')){doorways(landing,'K:'+line,line,'paid',()=>line);continue}
-    layPts(landing,'K:'+line,pts,'paid',line)
+    return {landing,line,own,a,obs,pts,shut:blocked(pts,a.y,'paid')}
+  })
+  if(lines.some(l=>c.realGate.has(l)))ways.sort((p,q)=>Number(p.shut)-Number(q.shut))
+  for(const {landing,line,a,pts,shut} of ways){
+    if(shut){
+      // Another platform stair of this line already reached: a paid corridor from this landing to that one, where one can
+      // be laid, instead of a second doorway off the same concourse (two doors there stood on one spot at 銀座, one of
+      // them never walked into). Only at stations with surveyed gates, where the paid concourse is the small surveyed
+      // one: elsewhere as before.
+      const near=(c.realGate.has(line)?reached.get(line)??[]:[]).filter(o=>Math.abs(nodes[o].y-a.y)<.05).sort((p,q)=>Math.hypot(nodes[p].x-a.x,nodes[p].z-a.z)-Math.hypot(nodes[q].x-a.x,nodes[q].z-a.z))
+      const joined=near.find(o=>{
+        // Straight across, or out past both landings (away from their stairs) by up to 8 m and across there.
+        const b=nodes[o],back=(n:string)=>{const N=nodes['M:'+n.slice(2)]??nodes[n.slice(2)],L=nodes[n];return N?unit(L.x-N.x,L.z-N.z):[0,0] as XZ}
+        const [ax,az]=back(landing),[bx,bz]=back(o)
+        if(Math.hypot(b.x-a.x,b.z-a.z)>40)return false
+        // Out past the landings first (a corridor across their very ends runs over the stair mouths' sides).
+        for(const t of [2,4,6,8,0]){
+          const way:XZ[]=t?[[a.x,a.z],[a.x+ax*t,a.z+az*t],[b.x+bx*t,b.z+bz*t],[b.x,b.z]]:[[a.x,a.z],[b.x,b.z]]
+          if(blocked(way,a.y,'paid'))continue
+          layPts(landing,o,way,'paid',line);return true
+        }
+        return false
+      })
+      if(joined){reach(line,landing);continue}
+      // A doorway pair to this line's paid concourse; where its door there (or here) would stand on the spot of another
+      // door, to a landing of this line already reached, or to another line's paid concourse on the same paid floor
+      // (joined by a corridor above), whichever first keeps both doors clear of the others.
+      const shared=c.realGate.has(line)?lines.filter(l=>l!==line&&c.realGate.has(l)&&runs.some(r=>r.zone==='paid'&&r.kind==='corridor'&&[r.from,r.to].sort().join()===['K:'+l,'K:'+line].sort().join())).map(l=>'K:'+l):[]
+      const ends=['K:'+line,...near,...shared]
+      let laid=false
+      for(const end of ends){
+        const nr=runs.length,np=portals.length,made=Object.keys(nodes).length
+        doorways(landing,end,line,'paid',()=>line)
+        const fresh=portals.slice(np),crowded=fresh.some(p=>portals.slice(0,np).some(q=>q.zone===p.zone&&Math.abs(q.y-p.y)<.5&&Math.hypot(q.x-p.x,q.z-p.z)<2*AREA.corridorHalf+.4))
+        if(!crowded||end===ends.at(-1)&&ends.length===1){laid=true;if(end.startsWith('K:'))viaDoor.set(line,[...(viaDoor.get(line)??[]),landing]);break}
+        // Undo: the pair's two stubs, two doors and two door nodes.
+        runs.length=nr;portals.length=np;for(const k of Object.keys(nodes).slice(made))delete nodes[k]
+      }
+      if(!laid){doorways(landing,'K:'+line,line,'paid',()=>line);viaDoor.set(line,[...(viaDoor.get(line)??[]),landing])}
+      reach(line,landing);continue
+    }
+    layPts(landing,'K:'+line,pts,'paid',line);reach(line,landing)
   }
   // The doorway to the public underground passages, off the unpaid concourse of `passage`'s line: the way out of U
   // that keeps clearest of the shapes already laid.
@@ -517,7 +620,9 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     for(let k=0;k<24;k++){
       const t=base+Math.PI/2+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,ux=Math.cos(t),uz=Math.sin(t)
       const end={x:U.x+ux*AREA.stub,z:U.z+uz*AREA.stub},tip=rect({x:U.x+ux*(AREA.corridorHalf+2.5),z:U.z+uz*(AREA.corridorHalf+2.5)},end,AREA.corridorHalf+.3)
-      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+Math.abs(Math.sin(t-base))*-1
+      // Never on the spot of another door outside the gates (p52, 銀座: on the 銀座線 U's doorway to the 丸ノ内線 one).
+      const crowd=!c.realGate.size?0:portals.filter(q=>q.zone==='unpaid'&&Math.abs(q.y-U.y)<.5&&Math.hypot(q.x-end.x,q.z-end.z)<2*AREA.corridorHalf+.4).length
+      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+crowd*1000+Math.abs(Math.sin(t-base))*-1
       if(score<bestScore){bestScore=score;best=t}
     }
     const id=portals.length,door=node(`D:${pl}:passage`,U.x+Math.cos(best)*AREA.stub,U.y,U.z+Math.sin(best)*AREA.stub)
