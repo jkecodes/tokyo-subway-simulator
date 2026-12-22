@@ -94,7 +94,8 @@ class World{
     if(out?.kind==='passage')this.areaOpen=false
   }
   get complexTrip(){return this.complexes.trip}
-  frame(){this.clockNow+=.25;this.tickPublicLift();this.shibuya?.tick(.25);this.complexTrip?.tick(.25);if(this.inArea)this.area.tick()}
+  frames=0
+  frame(){this.frames++;this.clockNow+=.25;this.tickPublicLift();this.shibuya?.tick(.25);this.complexTrip?.tick(.25);if(this.inArea)this.area.tick()}
   // RailWorld.crossGate: the p8 practice wallet for its own two-stop sector, else the fare ledger.
   crossGate(enter,code=this.course.line.code,name=this.footStation?.stop.name){
     const line=net[code],stop=name&&line?.stops.find(s=>s.name===name);if(!line||!stop)return false
@@ -196,10 +197,10 @@ class World{
   facePlatform(yaw){if(this.onPlatform)this.rot=yaw}
 }
 
-async function run(spawn){
+async function run(spawn,host={}){
   elements.clear()
   const world=current=new World(spawn)
-  const ok=await runQaSpawn(spawn,{world,alive:()=>true,running:()=>true,view(){}})
+  const ok=await runQaSpawn(spawn,{world,alive:()=>true,running:()=>true,view(){},...host})
   current=undefined
   return {ok,world,state:elements.get('qa-spawn-tag')?.dataset.state??''}
 }
@@ -214,7 +215,7 @@ const covered=[]
 for(const spawn of qaSpawns){
   test('runs to ready: '+spawn.id,{timeout:240000},async t=>{
     const {ok,world,state}=await run(spawn)
-    t.diagnostic(state)
+    t.diagnostic(state+' · '+world.frames+' frames')
     assert.ok(ok,spawn.id+': '+state)
     assert.match(state,/^ready/,spawn.id)
     assert.equal(world.boarded,false,'never steps back onto the train')
@@ -380,6 +381,26 @@ test('ginza-fare-g09-g08 then plays the IC fare: top-up ¥1,000, tap in, ride to
   // Off at 新橋 G08 (same direction), through its gate.
   const g08=world.course.stations.find(s=>s.stop.code==='G08');world.footStation=g08
   assert.ok(world.crossGate(false));assert.equal(world.fares.ic,1000-icFare);assert.equal(world.fares.ic,822)
+})
+
+test('a pause the game makes after a frame hitch does not hold a spawn; a player pause is waited out and shown',{timeout:120000},async()=>{
+  // Game.frame pauses itself when a frame takes over 2 s (SwiftShader, while a big scene is built). The runner
+  // waited through every pause, so a spawn could sit at "exit-walk …" for ever (p48 QA: ikebukuro-exit-14 at 12 m).
+  const spawn=qaSpawns.find(s=>s.id==='ikebukuro-exit-14')
+  let fired=false,stage='on',resumed=0
+  const hitch={running:()=>{if(!fired&&current.frames>=10){fired=true;stage='pause'}return stage==='on'},
+    resumeAfterHitch:()=>{if(stage!=='pause')return false;stage='on';resumed++;return true}}
+  const a=await run(spawn,hitch)
+  assert.ok(fired,'the hitch happened during the spawn');assert.ok(a.ok,a.state);assert.match(a.state,/^ready/)
+  assert.equal(resumed,1,'resumed once, after the hitch');assert.deepEqual(a.world.crossings,[false],'still tapped out once at the gate')
+  // The player's own pause (Esc) is not resumed by the runner: the tag says the game is paused; after it the spawn goes on.
+  let seen='',left=false
+  const own={running:()=>{const f=current.frames,p=f>=8&&f<108;if(p&&f>8)seen||=elements.get('qa-spawn-tag')?.textContent??'';if(f>=108)left=true;return !p},resumeAfterHitch:()=>false}
+  const b=await run(spawn,own)
+  assert.ok(left,'the pause was waited out');assert.ok(b.ok,b.state);assert.match(b.state,/^ready/)
+  assert.match(seen,/game paused: resume to go on/)
+  // While walking, the tag shows how far the walk has come (so a slow walk reads as moving).
+  assert.equal(typeof elements.get('qa-spawn-tag').dataset.progress,'string')
 })
 
 test('the closed works area of the west plaza cannot be walked into',async()=>{

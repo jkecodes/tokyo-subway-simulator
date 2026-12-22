@@ -18,10 +18,39 @@ spawn's steps. A magenta line at the bottom left (`#qa-spawn-tag`, also `data-qa
 `data-state` attributes) and the browser console (`[qa-spawn] …`) show the id and its state:
 `starting`, the step in progress, `ready`, or `STOPPED at <step>: <reason>`. Wait for `ready`
 (`document.querySelector('#qa-spawn-tag').dataset.state.startsWith('ready')`) before the screenshot;
-ride spawns take a few seconds of walking, Busta 4F two 4-second lift rides. After `ready` the game is
+ride spawns take a few seconds of walking, Busta 4F two 4-second lift rides (see *Pace, pauses and expected
+waits* below for the slow frame rate of SwiftShader). After `ready` the game is
 ordinary play: walk, look, tap, take the train.
 
 An unknown id does nothing (the map opens as usual; the console lists the known ids).
+
+### Pace, pauses and expected waits (p52)
+
+- **Walking is paced by wall time, not by frames.** Each step is the same small move a key makes (0.12 m in
+  the station area and on the platform, 0.3 m on a guided walk), but within one drawn frame the runner goes on
+  step after step until about 24 ms have passed (`drive` in `src/dev/qa-walk.ts`), then lets the game draw.
+  Before p52 it made one batch of 10 steps per frame, so under SwiftShader (QA's Chromium, often about one frame
+  a second) a long exit walk took minutes: `ikebukuro-exit-14` needed 374 frames headless (125 m in the station
+  area), now about 30, most of them waits for data. Waits that need game time (a lift cabin, a step a tap has
+  to unblock) still give up the frame every time, so the game clock moves them as in play.
+- **A pause the game makes by itself after a frame hitch is resumed.** `Game.frame` pauses when one frame takes
+  over 2 s (a big scene being built under SwiftShader, or the tab coming back from the background). Before p52
+  the runner waited through that pause for ever, so the spawn sat at its step (`exit-walk …`) with the pause
+  layer up: the likely cause of p48 QA's `ikebukuro-exit-14` stuck at 12/270 m for 300 s (not reproduced in a
+  browser: 未實測). Now the runner resumes such a pause (`resumeAfterHitch`, dev server only) and logs
+  `resumed after a frame hitch` in the console. A pause the player makes (Esc, the pause button) is not resumed:
+  the tag adds `game paused: resume to go on` until the game runs again.
+- **The tag shows progress.** While a step walks, the tag (and `data-progress`) adds how far it has come:
+  `<n> m walked` in the station area, `<distance>/<length> m` on a guided walk, `on the street` once out. A
+  number that grows means the spawn is moving, however slowly frames come.
+- **Expected waits.** Commerce spawns: ready as soon as the game is up (Busta 3F/4F add one or two 4 s lift
+  rides of game time). Platform spawns (のりば, speed board, reader): a few frames. Exit spawns through the station
+  area (`ikebukuro-exit-14`, `ikebukuro-exit-37`, `ueno-exit-8`, `ueno-exit-5b`, `otemachi-*`, `ginza-*`) wait
+  mostly for data: the station complex (up to 40 s), then the exit's street map data at the top (up to 40 s;
+  without it the spawn ends `ready (at the exit top; street data still loading …)`). The two Ikebukuro exits
+  have the longest walks (about 120 m in the area) and the densest street data, so give them the longest wait;
+  allowing 90 s for them under SwiftShader should be ample, but that figure is an estimate, not measured in a
+  browser (未實測).
 
 ## What a spawn may and may not do
 

@@ -9,9 +9,28 @@ import {flight,type Walker} from '../station-access/walker.ts'
 /** Platform walker moved along the track (+d) and across (x), like WASD with the camera at yaw 0. */
 export interface PlatformMover{readonly walker:Walker|undefined;move(along:number,lat:number):void;tap():boolean}
 const STEP=.12,BATCH=10
+/** Yielded by a driver that needs game time to pass (a lift cabin, a stalled step): `drive` gives it a frame.
+ * A plain yield only ends a batch of steps, and `drive` runs on within its per-frame time budget. */
+export const WAIT='wait'
+export type Drive=Generator<typeof WAIT|void,boolean>
+/**
+ * Run a driver to its end at a pace set by wall time, not by frame count (p52): within one frame it runs
+ * batch after batch of steps until `budgetMs` of time is used, then waits for the next frame; a WAIT always
+ * waits. Under SwiftShader (QA, a frame every second or so) a 270 m exit walk at one batch per frame took
+ * minutes; now it takes about as many frames as it takes budgets. Each step is still the same small move
+ * the keyboard makes (collision, gates and taps unchanged); only how many happen between two drawn frames.
+ */
+export async function drive(g:Generator<unknown,boolean>,nextFrame:()=>Promise<void>,budgetMs=24,now=()=>performance.now()){
+  let start=now(),r=g.next()
+  while(!r.done){
+    if(r.value===WAIT||now()-start>=budgetMs){await nextFrame();start=now()}
+    r=g.next()
+  }
+  return r.value
+}
 
 /** Across to the stair's centre line, then along to `d` (still on the platform floor). */
-export function* platformTo(m:PlatformMover,d:number,x:number):Generator<void,boolean>{
+export function* platformTo(m:PlatformMover,d:number,x:number):Drive{
   for(let tries=0;tries<1500;tries++){
     const w=m.walker;if(!w||w.upper)return false
     const dx=x-w.x,dd=d-w.d
@@ -27,7 +46,7 @@ export function* platformTo(m:PlatformMover,d:number,x:number):Generator<void,bo
 }
 /** Up the stair from the platform, stopping when u (m past the stair top) reaches `u`. Stops at
  * a closed gate: past the reader only a tap the walker's own gate rules accept lets it through. */
-export function* climbTo(m:PlatformMover,u:number):Generator<void,boolean>{
+export function* climbTo(m:PlatformMover,u:number):Drive{
   let still=0
   for(let tries=0;tries<1500;tries++){
     const w=m.walker;if(!w)return false
@@ -40,7 +59,7 @@ export function* climbTo(m:PlatformMover,u:number):Generator<void,boolean>{
   return false
 }
 /** Climb to the reader, tap (Walker.tap), and walk through to the unpaid concourse. */
-export function* tapOut(m:PlatformMover):Generator<void,boolean>{
+export function* tapOut(m:PlatformMover):Drive{
   const before=flight.gate-.6
   if(!(yield* climbTo(m,before)))return false
   for(let attempt=0;attempt<3;attempt++){
@@ -48,7 +67,7 @@ export function* tapOut(m:PlatformMover):Generator<void,boolean>{
     if(!w.paid)break
     if(!m.tap())return false
     for(let i=0;i<20&&w.paid;i++){m.move(STEP,0);if(i%BATCH===BATCH-1)yield}
-    yield
+    yield WAIT
   }
   const w=m.walker
   if(!w||w.paid)return false
@@ -63,7 +82,7 @@ export interface GuidedMover{
 }
 /** Walk forward to `metres` along the route (Infinity: the end). Readers and lifts need a tap,
  * exactly as at the keyboard; a reader that refuses stops the walk short. */
-export function* guidedTo(g:GuidedMover,metres:number):Generator<void,boolean>{
+export function* guidedTo(g:GuidedMover,metres:number):Drive{
   let still=0
   for(let tries=0;tries<6000;tries++){
     const w=g.walk;if(!w)return false
@@ -71,13 +90,13 @@ export function* guidedTo(g:GuidedMover,metres:number):Generator<void,boolean>{
     // Walking to the end must reach GuidedWalk.end (within .05 m of the length): stopping 6 cm short
     // left shibuya-exit-a6b at 160/160 m with toStreet refused (p43 QA). Partial goals keep the slack.
     if(w.distance>=goal-(goal>=w.length?.001:.06))return true
-    if(w.cabin){yield;continue}
+    if(w.cabin){yield WAIT;continue}
     const was=w.distance
     g.move(Math.min(.3,goal-w.distance))
     if(w.distance===was){
       if(w.needsLift||w.atReader!==undefined)g.tap()
       if(++still>60)return false
-      yield;continue
+      yield WAIT;continue
     }
     still=0
     if(tries%BATCH===BATCH-1)yield
@@ -87,7 +106,7 @@ export function* guidedTo(g:GuidedMover,metres:number):Generator<void,boolean>{
 
 /** Along the platform (no lateral step) until `offset()` (target d − walker d) is within `tol`,
  * as the Shibuya landing walk does; a fitting in the way stops it (false). */
-export function* alongTo(m:PlatformMover,offset:()=>number,tol=1):Generator<void,boolean>{
+export function* alongTo(m:PlatformMover,offset:()=>number,tol=1):Drive{
   for(let i=0;i<1500;i++){
     const w=m.walker;if(!w||w.upper)return false
     const off=offset()
@@ -101,7 +120,7 @@ export function* alongTo(m:PlatformMover,offset:()=>number,tol=1):Generator<void
 /** Across to lane `x` (away from the track edge first), then along the platform toward `d`,
  * stopping where the apron or a fitting stops the walker. True once it is within .06 m of `d`;
  * `reached` reports how far it got either way. */
-export function* laneTo(m:PlatformMover,d:number,x:number,reached:{d:number}={d:0}):Generator<void,boolean>{
+export function* laneTo(m:PlatformMover,d:number,x:number,reached:{d:number}={d:0}):Drive{
   let still=0
   for(let tries=0;tries<3000;tries++){
     const w=m.walker;if(!w||w.upper)return false
@@ -118,7 +137,7 @@ export function* laneTo(m:PlatformMover,d:number,x:number,reached:{d:number}={d:
 }
 /** Back down the unpaid concourse toward the gate until u ≤ `u` (a closed gate stops it: the walker
  * stays unpaid; this never taps). */
-export function* backTo(m:PlatformMover,u:number):Generator<void,boolean>{
+export function* backTo(m:PlatformMover,u:number):Drive{
   for(let tries=0;tries<1500;tries++){
     const w=m.walker;if(!w||!w.upper)return false
     if(w.u<=u+.03)return true

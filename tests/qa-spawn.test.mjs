@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs'
 globalThis.location??={search:'',href:'http://localhost/'}
 globalThis.navigator??={languages:['ja'],language:'ja'}
 const {QA_SPAWN_PARAM,qaSpawns,parseQaSpawn,qaStart,linkEnds,lookToward}=await import('../src/dev/qa-spawn.ts')
-const {platformTo,climbTo,tapOut,guidedTo,alongTo,laneTo,backTo,lookOffset,nodeDistance,nearestAlong}=await import('../src/dev/qa-walk.ts')
+const {drive,WAIT,platformTo,climbTo,tapOut,guidedTo,alongTo,laneTo,backTo,lookOffset,nodeDistance,nearestAlong}=await import('../src/dev/qa-walk.ts')
 const {entrance,sites}=await import('../src/commerce/registry.ts')
 const {canStand,CommerceWalk}=await import('../src/commerce/walk.ts')
 const {publicChoices}=await import('../src/commerce/public-links.ts')
@@ -187,8 +187,29 @@ test('guided driver taps each reader and stops at one that refuses',()=>{
   assert.ok(!no.walk.end&&no.walk.distance<10);assert.equal(no.walk.paid,true)
 })
 
+test('drive paces a walk by wall time, not frames: a 255 m exit walk in a few frames; lift waits still take frames',async()=>{
+  // p52: ikebukuro-exit-14 (a 255 m guided walk, 374 frames headless in the station area) did not reach ready
+  // in 300 s under SwiftShader, at one batch of steps per drawn frame. Each batch here "costs" 2 ms of a fake clock.
+  let clock=0,frames=0
+  const now=()=>clock,cost=function*(g){let r=g.next();while(!r.done){clock+=2;yield r.value;r=g.next()}return r.value}
+  const line={nodes:{A:[0,0,0],B:[255,0,0]},edges:[['A','B',1,0]],gates:[],lifts:[],escalators:[]}
+  const walk=new GuidedWalk(line,walkGraph(line),['A','B'],false),g={walk,move:m=>walk.move(m),tap:()=>walk.tap()}
+  assert.equal(await drive(cost(guidedTo(g,Infinity)),async()=>{frames++},24,now),true)
+  assert.ok(walk.end,'walked to the end')
+  // 255 m at 3 m a batch = 85 batches; 12 batches fit a 24 ms budget: 8 frames (one batch a frame was 85).
+  assert.ok(frames<=8,frames+' frames');assert.equal(walk.paid,false)
+  // A lift: the cabin needs game time, so every WAIT gives up the frame whatever the budget (6.2 s at 0.5 s a frame).
+  const tower={nodes:{A:[0,0,0],L:[5,0,0],T:[5,0,2],B:[9,0,2]},edges:[['A','L',1,0],['L','T',2,0],['T','B',1,0]],gates:[],lifts:[2],escalators:[]}
+  const up=new GuidedWalk(tower,walkGraph(tower),['A','L','T','B'],false),lg={walk:up,move:m=>up.move(m),tap:()=>up.tap()}
+  let ticks=0
+  assert.equal(await drive(guidedTo(lg,Infinity),async()=>{ticks++;up.tick(.5)},24,()=>0),true)
+  assert.ok(up.end&&ticks>=12,ticks+' frames through the lift ride')
+  // A driver that only yields WAIT never runs on within a frame.
+  let waited=0;assert.equal(await drive((function*(){for(let i=0;i<5;i++)yield WAIT;return true})(),async()=>{waited++},1e9,()=>0),true);assert.equal(waited,5)
+})
+
 test('the spawn code never writes a fare or gate state, and is only reachable from DEV blocks',()=>{
-  for(const f of ['src/dev/qa-spawn.ts','src/dev/qa-runner.ts','src/dev/qa-walk.ts']){
+  for(const f of ['src/dev/qa-spawn.ts','src/dev/qa-runner.ts','src/dev/qa-walk.ts','src/dev/qa-area.ts']){
     const code=src(f).replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'')
     assert.doesNotMatch(code,/\.(paid|permit|notice|upper|publicTrail|admitted|riding|ticket|ic|cash)\s*(=(?!=)|\+\+|--|\+=|-=)/,f)
     assert.doesNotMatch(code,/\b(virtualWallet|scenarioRide|crossGate|FareLedger|fares\.(buy|cross|topUp)|payExtraFare|skipToApproach|enterCommerce|enterComplex|enterShibuya|enterLanding)\b/,f)
