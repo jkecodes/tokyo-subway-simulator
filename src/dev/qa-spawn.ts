@@ -25,6 +25,7 @@ import {stationRun} from '../services.ts'
 import type {Journey,Network} from '../lines.ts'
 import type {ShibuyaExit} from '../shibuya/plan.ts'
 import type {PropName} from '../station-access/concourse-props.ts'
+import {th as shinagawaTh} from '../shinagawa-ends/geometry.ts'
 
 export const QA_SPAWN_PARAM='qa-spawn'
 export type Point=readonly [number,number]
@@ -37,7 +38,9 @@ export type QaStep=
   /** RailWorld.beginCommerce(): the walk from the stair-top entrance into the site. */
   |{do:'enter-commerce'}
   /** Stand at a point of the current public site (commerce floors are all outside the gates). */
-  |{do:'stand';site:string;at:Point;toward:Point}
+  |{do:'stand';site:string;at:Point;toward:Point;
+    /** p52: the public link the HUD must offer (F) where the spawn stands; the runner stops the spawn if it is not. */
+    offers?:string}
   /** RailWorld.usePublicLink(key), from its threshold: lifts, stairs and public doors only. */
   |{do:'link';key:string}
   /** RailWorld.getOff() at the door nearest the platform stair (before it), as with the G key. */
@@ -88,6 +91,11 @@ function along(line:readonly (readonly number[])[],f:number):[Point,Point]{
   const s=len.at(-1)!*f;return [at(s),at(Math.min(len.at(-1)!,s+1))]
 }
 const [tokyoMid,tokyoAhead]=along(tokyo,.5),[shinagawaMid,shinagawaAhead]=along(shinagawa,.5)
+/** `m` metres from `t` on the side away from `toward` (standing in front of a threshold, facing through it). */
+const behind=(t:readonly number[],toward:readonly number[],m:number):Point=>{const l=Math.hypot(toward[0]-t[0],toward[1]-t[1]);return [t[0]-(toward[0]-t[0])*m/l,t[1]-(toward[1]-t[1])*m/l]}
+// p52: the four 品川 vertical moves, each spawn standing 0.8 m in front of the threshold (inside its F zone).
+const tkStair=shinagawaTh.w686575955,tkLift=shinagawaTh.n6435373301,knStair=shinagawaTh.w686588779,knEsc=shinagawaTh.w1503807250
+const konanStreetSteps:QaStep[]=[{do:'enter-commerce'},{do:'link',key:'shinagawa-konan-stair-top:out'},{do:'link',key:'shinagawa-konan-stair-foot:out'}]
 // The closed JR-side block (west-plaza.py `closed`): its west edge runs along the temporary passage.
 const closedWest=Math.min(...westPlaza.closed[0].map(p=>p[0])),closedAt:Point=[closedWest-3,-60],closedFace:Point=[closedWest+5,-60]
 
@@ -174,6 +182,19 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'commerce',line:'JK',stop:'JK20',site:'shinagawa-east-west-2f'},
     steps:[{do:'enter-commerce'},{do:'link',key:'shinagawa-konan-stair-top:out'},{do:'link',key:'shinagawa-konan-stair-foot:out'},
      {do:'stand',site:'shinagawa-konan-street',at:[208,-66.5],toward:[170,-63]}]},
+  // p52: standing at each of the four vertical moves, its F hint showing (p49 QA could not find where to stand).
+  {id:'shinagawa-takanawa-stair-top',title:'品川 高輪口 階段上（2F → 1F 国道15号側）',shows:'2F Takanawa hall, at the head of the Route 15 side stairs, facing down them; the HUD offers 「階段 ↓ 1F 高輪口　国道15号（第一京浜）歩道 (F)」. F steps onto the stair, W walks down it (about 20 m), F at its foot steps onto the street.',
+    entry:{kind:'commerce',line:'J',stop:'J25',site:'shinagawa-east-west-2f'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:behind(tkStair.top,tkStair.bottom,.8),toward:pt(tkStair.bottom),offers:'shinagawa-takanawa-stair-west-top:out'}]},
+  {id:'shinagawa-takanawa-lift',title:'品川 高輪口 エレベーター前（2F → 1F）',shows:'2F Takanawa hall, in front of the Route 15 side lift door, facing it; the HUD offers 「エレベーター ↓ 1F … (F)」. F rides it 6 s down to the street (lift door at the forecourt).',
+    entry:{kind:'commerce',line:'J',stop:'J25',site:'shinagawa-east-west-2f'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:[tkLift['2f'][0],tkLift['2f'][1]+.8],toward:[tkLift['2f'][0],tkLift.ground[1]],offers:'shinagawa-takanawa-lift-west:out'}]},
+  {id:'shinagawa-konan-stair-top',title:'品川 港南口 大階段上（2F デッキ → 1F 駅前広場）',shows:'2F Konan deck, at the head of the main stair (8 m wide), facing down it; the HUD offers 「階段 ↓ 1F 港南口　駅前広場・バスのりば (F)」 anywhere across its width. F steps onto the stair, W walks down it (about 17 m), F at its foot steps onto the plaza.',
+    entry:{kind:'commerce',line:'JK',stop:'JK20',site:'shinagawa-east-west-2f'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:behind(knStair.top,knStair.bottom,.8),toward:pt(knStair.bottom),offers:'shinagawa-konan-stair-top:out'}]},
+  {id:'shinagawa-konan-escalator',title:'品川 港南口 エスカレーター乗り口（1F → 2F、上り専用）',shows:'Konan plaza at the foot of the escalator (up only), facing up it; the HUD offers 「エスカレーター ↑ 2F 自由通路・JR線（上り専用） (F)」. F steps on, W rides it up (about 19 m), F at the top steps into the 2F passage beside the JR gates.',
+    entry:{kind:'commerce',line:'JK',stop:'JK20',site:'shinagawa-east-west-2f'},
+    steps:[...konanStreetSteps,{do:'stand',site:'shinagawa-konan-street',at:behind(knEsc.bottom,knEsc.top,.8),toward:pt(knEsc.top),offers:'shinagawa-konan-escalator-foot:out'}]},
   {id:'ginza-c4',title:'銀座 出口C4 階段下',shows:'Ginza G: out through the gate (tap), along the corridor to 1.2 m short of the exit C4 stair, facing up it.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'C4',until:'stair-foot'}]},
   {id:'ginza-c4-top',title:'銀座 出口C4 階段上（地上に出る前）',shows:'Ginza G: out through the gate (tap), up the exit C4 stair to its top; press F for the street.',

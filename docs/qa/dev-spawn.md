@@ -136,6 +136,56 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `shinagawa-takanawa-street` | 品川 高輪口 1F（国道15号 歩道・駅前） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-takanawa-stair-west-top:out → link shinagawa-takanawa-stair-west-foot:out → stand | Takanawa Exit street level: from the 2F passage down the Route 15 side stairs to the forecourt, facing the station (2F hall overhead, stairs and lift to the right). | <http://127.0.0.1:5287/?qa-spawn=shinagawa-takanawa-street> |
 | `shinagawa-konan-deck` | 品川 港南口 2F デッキ | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand | On the open Konan Exit deck past the East Building, facing north along the deck spine toward the NTT DATA Shinagawa Building annex (main stair down on the right). | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-deck> |
 | `shinagawa-konan-street` | 品川 港南口 1F（駅前広場・バスのりば） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-konan-stair-top:out → link shinagawa-konan-stair-foot:out → stand | Konan Exit street level: down the main stair from the 2F deck to the bus island, facing back west to the station, the deck and the stair. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-street> |
+| `shinagawa-takanawa-stair-top` | 品川 高輪口 階段上（2F → 1F 国道15号側） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → stand (offers `shinagawa-takanawa-stair-west-top:out`) | p52: 2F Takanawa hall, 0.8 m before the head of the Route 15 side stairs, facing down them; the HUD button reads 「階段 ↓ 1F 高輪口　国道15号（第一京浜）歩道 (F)」. F → onto the stair; W ≈ 20 m down; F at the foot → street. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-takanawa-stair-top> |
+| `shinagawa-takanawa-lift` | 品川 高輪口 エレベーター前（2F → 1F） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → stand (offers `shinagawa-takanawa-lift-west:out`) | p52: 2F Takanawa hall, 0.8 m before the Route 15 side lift door, facing it; 「エレベーター ↓ 1F 高輪口　国道15号（第一京浜）歩道 (F)」. F → 6 s ride → street, at the lift's ground door. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-takanawa-lift> |
+| `shinagawa-konan-stair-top` | 品川 港南口 大階段上（2F デッキ → 1F 駅前広場） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand (offers `shinagawa-konan-stair-top:out`) | p52: 2F Konan deck, 0.8 m before the head of the 8 m main stair, facing down it; 「階段 ↓ 1F 港南口　駅前広場・バスのりば (F)」, offered across the whole stair width. F → onto the stair; W ≈ 17 m down; F at the foot → plaza / bus island. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-stair-top> |
+| `shinagawa-konan-escalator` | 品川 港南口 エスカレーター乗り口（1F → 2F、上り専用） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-konan-stair-top:out → link shinagawa-konan-stair-foot:out → stand (offers `shinagawa-konan-escalator-foot:out`) | p52: Konan plaza, 0.8 m before the escalator foot, facing up it; 「エスカレーター ↑ 2F 自由通路・JR線（上り専用） (F)」. F → onto the escalator; W ≈ 19 m up; F at the top → 2F passage beside the JR gates. Up only: there is no F down. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-escalator> |
+
+
+## 品川 2F 自由通路の上下移動（p52）
+
+p49 QA walked the 高輪口 street, the 港南口 deck and plaza but never triggered a vertical move: the F
+button appeared only inside a 1.65 m disc around each threshold point, with nothing on the floor and no
+earlier hint. At the 8 m wide 港南口 stair that disc sat on the axis, so in either side lane (more than
+about 1.5 m off the axis, i.e. over half the stair's width) neither the head nor the foot offered F at all. What p52 changes (HUD and
+trigger zone only; stair, lift and escalator geometry, collision and the 2F/street floors are unchanged):
+
+- **All four moves use F** (the public-link key). O / I are the station facility lift / escalator keys
+  inside a station and do nothing here.
+- **Stair heads and feet are spanned**: the F zone is 1.65 m around a line across the flight (stair width
+  minus 0.3 m each side), not around the centre point, and the arrival keeps the walker's lane across the
+  flight. Lift doors and the escalator (1 m band) keep the point zone.
+- **Early hint**: up to 6 m before a zone the F button shows, disabled, the link's label, the way to it
+  from the current heading (↑ 前方 / → 右 / ← 左 / ↓ 後方) and the metres to go, e.g.
+  「階段 ↓ 1F 港南口　駅前広場・バスのりば · ↑ 前方 3 m（近づいて F）」. Inside the zone it becomes the usual
+  「… (F)」 button. This applies to every public link (Busta lift D, Isetan B3, the Koshu stair too).
+- **Floor marking**: a yellow warning tactile strip (点状ブロック, 0.3 m deep, JIS T 9251 manner; placement
+  generic, not surveyed) lies across every stair head and foot, before each 高輪口 lift door (2F and
+  street) and at both escalator landings. Standing on or just before the strip is inside the F zone.
+
+| move | spawn | stand | key → where it leads | then |
+|---|---|---|---|---|
+| 高輪口 階段（国道15号側）2F → 1F | `shinagawa-takanawa-stair-top` | 2F hall, stair head | F → the stair (2F end) | W ≈ 20 m down, F at the foot → 高輪口 street (国道15号 sidewalk, about 6.5 m below) |
+| 高輪口 エレベーター（国道15号側）2F → 1F | `shinagawa-takanawa-lift` | 2F hall, lift door | F → lift 6 s → 高輪口 street at the lift's ground door | F there rides back up |
+| 港南口 大階段 2F → 1F | `shinagawa-konan-stair-top` | deck, stair head (any lane) | F → the stair (deck end) | W ≈ 17 m down, F at the foot → 港南口 plaza / bus island (about 6.9 m below) |
+| 港南口 エスカレーター 1F → 2F（上り専用） | `shinagawa-konan-escalator` | plaza, escalator foot | F → the escalator (foot) | W ≈ 19 m up, F at the top → 2F passage by the JR gates |
+
+The reverse moves are the same thresholds walked the other way: 高輪口 street → stair foot F → W up → F at
+the head; the lift's ground door F; 港南口 plaza → stair foot F → W up → F at the deck. The second 高輪口
+stair and lift (京急側) work the same way from `shinagawa-takanawa` (walk east along the hall). There is
+no way down by the escalator.
+
+`tests/qa-spawn-run.test.mjs` runs each of the four spawns to `ready` (the runner stops one whose HUD does
+not offer the named link), then presses F, walks the flight (W) where there is one, presses F again and
+checks the landing site and level (one storey down, or up on the 2F floor at y 0). `tests/shinagawa-ends.test.mjs`
+checks F across every lane of every stair end, that the hint names each link before its zone and lies
+ahead when walking at it, and that every link end has a strip on its floor. 未實測 in a browser: the HUD
+text, the strips' look and the arrival lane were checked headlessly only.
+
+Known limits, unchanged from p48: heights and widths of the stairs, lifts and escalator are estimates
+(`docs/stations/shinagawa/README.md` "p48 推定値"); the escalator is modelled up only because its
+direction is not in the data; the other two 港南口 stairs, the A-building bridges and the 港南口 lift are
+not built.
 
 ## Free-walk station area (p50)
 
@@ -192,7 +242,7 @@ Notes:
 - p48 `shinagawa-takanawa-street` / `shinagawa-konan-street` reach the street the way a player does:
   the stair's public link at its head (2F), then the link at its foot. The 高輪口 lifts
   (`shinagawa-takanawa-lift-west` / `-east`, 6 s) and the 港南口 escalator (up only: link
-  `shinagawa-konan-escalator-foot:out` from the street) are not used by a spawn; walk to them from these.
+  `shinagawa-konan-escalator-foot:out` from the street) have their own spawns since p52 (next section).
   Every new site and link: `src/shinagawa-ends/`, estimates in `docs/stations/shinagawa/README.md`.
 - `ginza-c4`, `ginza-c4-top`, `otemachi-d3`, `otemachi-d3-top` find the exit by its label and the stair
   foot by the walk's `F:<exit>` node, so they follow the exit wherever `complex.ts` puts its stair.

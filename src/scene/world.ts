@@ -3,7 +3,7 @@ import {PassageView} from '../toranomon/view.ts'
 import {endAt,endpoints as toraEndpoints,type End} from '../toranomon/walk.ts'
 import {TicketBank,ticketLanguage} from '../fares/station.ts'
 import {errors,virtualWallet,fareStop} from '../fares/adapter.ts'
-import {publicChoices,type PublicChoice} from '../commerce/public-links.ts'
+import {publicApproach,publicChoices,type PublicChoice} from '../commerce/public-links.ts'
 import {publicLinks} from '../commerce/links.ts'
 import {canStand} from '../commerce/walk.ts'
 import {CommerceView} from '../commerce/view.ts'
@@ -182,6 +182,8 @@ export class RailWorld extends ServiceStage {
   private ridingPublicLift?:{choice:PublicChoice;arrive:number}
   get commerceLift(){return this.ridingPublicLift?.choice}
   get commercialChoices(){const w=this.commerce?.walk;return w?publicChoices(publicLinks,w.site.id,w.x,w.z):[]}
+  /** The link just ahead (within a few metres, not yet in reach), for the HUD's early hint (p52). */
+  get commercialApproach(){const w=this.commerce?.walk;return w&&!this.ridingPublicLift?publicApproach(publicLinks,w.site.id,w.x,w.z,w.look):undefined}
   usePublicLink(key:string){
     const w=this.commerce?.walk,c=this.commercialChoices.find(p=>p.key===key)
     if(!w||!c||this.ridingPublicLift||this.walker?.paid!==false)return false

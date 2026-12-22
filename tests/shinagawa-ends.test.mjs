@@ -11,7 +11,7 @@ const {sites,entrance}=await import('../src/commerce/registry.ts')
 const {canStand,CommerceWalk}=await import('../src/commerce/walk.ts')
 const {CommerceView,floorTriangles}=await import('../src/commerce/view.ts')
 const {publicLinks}=await import('../src/commerce/links.ts')
-const {publicChoices}=await import('../src/commerce/public-links.ts')
+const {publicChoices,publicApproach,reachOf,LINK_REACH,LINK_APPROACH}=await import('../src/commerce/public-links.ts')
 const {shinagawaEndSites,shinagawaLinks,LIFT_SECONDS}=await import('../src/shinagawa-ends/index.ts')
 const {ctx,stairPlan,escPlan,th}=await import('../src/shinagawa-ends/geometry.ts')
 const {endsSolids,endsBlocks,endsBoards,inPoly}=await import('../src/shinagawa-ends/scenery.ts')
@@ -200,4 +200,84 @@ test('alignment with the OSM data (docs/stations/shinagawa/passage-ends.json), w
  // ground levels from GSI DEM5A: every sample within 0.35 m of the fitted plane; the passage 9.8 m T.P.
  for(const side of ['takanawa','konan']){const [a,b,c]=ctx.ground[side];for(const [x,z,e] of ctx.dem[side])assert(Math.abs(a+b*x+c*z-e)<.35,side+' '+x+','+z)}
  assert.equal(ctx.passageTP,9.8)
+})
+
+// p52: p49 QA walked the ground and the deck but never found where F works at the four vertical moves.
+test('wide stairs: F is offered across the whole flight at head and foot, and the arrival keeps the lane',()=>{
+ for(const l of shinagawaLinks.filter(q=>/stair/.test(q.id))){
+  const s=ctx.stairs.find(q=>l.id.includes(q.id==='w686588779'?'konan':q.id==='w686575955'?'west':'east')),p=stairPlan(s)
+  for(const [t,other,key] of [[l.from,l.to,l.id+':out'],[l.to,l.from,l.id+':back']]){
+   assert.ok(t.span&&other.span,l.id+' spanned at both ends');assert.deepEqual(t.at,other.at,l.id+': one spot, two floors')
+   assert.ok(Math.abs(t.span.axis[0]*p.u[0]+t.span.axis[1]*p.u[1])<1e-9,'span runs across the flight')
+   assert.ok(t.span.half>=s.width/2-.35,l.id+' covers the stair width')
+   const here=site(t.site),there=site(other.site)
+   for(let o=-s.width/2+.25;o<=s.width/2-.25+1e-9;o+=.25){
+    const x=t.at[0]+t.span.axis[0]*o,z=t.at[1]+t.span.axis[1]*o
+    assert.ok(canStand(here,x,z),`${l.id} ${t.site}: lane ${o.toFixed(2)} on the floor`)
+    const c=publicChoices(publicLinks,t.site,x,z).find(q=>q.key===key);assert.ok(c,`${key} offered in lane ${o.toFixed(2)}`)
+    assert.ok(canStand(there,...c.target.at),key+' lands on the floor')
+    const lane=(c.target.at[0]-other.at[0])*other.span.axis[0]+(c.target.at[1]-other.at[1])*other.span.axis[1]
+    assert.ok(Math.abs(lane-Math.max(-other.span.half,Math.min(other.span.half,o)))<1e-9,key+' keeps the lane')
+   }
+  }
+ }
+ // the 8 m 港南口 stair: 3 m off the axis was outside the old 1.65 m disc
+ const k=th.w686588779,c=publicChoices(publicLinks,P,k.top[0],k.top[1]-3)
+ assert.ok(c.some(q=>q.key==='shinagawa-konan-stair-top:out'))
+ // wide zones never reach another link's zone
+ for(const l of shinagawaLinks)for(const t of [l.from,l.to])for(const m of shinagawaLinks)for(const u of [m.from,m.to])
+  if(m!==l&&u.site===t.site&&!(u.at[0]===t.at[0]&&u.at[1]===t.at[1]))
+   for(let o=-(t.span?.half??0);o<=(t.span?.half??0)+1e-9;o+=.1)assert.ok(reachOf(u,t.at[0]+(t.span?.axis[0]??0)*o,t.at[1]+(t.span?.axis[1]??0)*o)>2*LINK_REACH-.2,l.id+' and '+m.id+' overlap')
+})
+
+test('approach hint: each link is named a few metres before its F zone, with the way to it',()=>{
+ for(const l of shinagawaLinks)for(const [t,key,name] of [[l.from,l.id+':out',l.label],...(l.both?[[l.to,l.id+':back',l.reverseLabel??l.label]]:[])]){
+  const s=site(t.site)
+  // the nearest point of the zone line: the threshold, or across a wide stair the point of its span straight ahead
+  const zone=(x,z)=>{const o=t.span?Math.max(-t.span.half,Math.min(t.span.half,(x-t.at[0])*t.span.axis[0]+(z-t.at[1])*t.span.axis[1])):0
+   return [t.at[0]+(t.span?.axis[0]??0)*o,t.at[1]+(t.span?.axis[1]??0)*o]}
+  // start points about 5.6 m out on the floor; straight in where the line is clear, else along a floor route
+  const starts=[];for(let dx=-6;dx<=6;dx+=.5)for(let dz=-6;dz<=6;dz+=.5){const q=[t.at[0]+dx,t.at[1]+dz],d=reachOf(t,...q)
+   if(d>LINK_REACH+3.7&&d<LINK_REACH+4.2&&canStand(s,...q))starts.push(q)}
+  const straight=starts.filter(q=>clear(s,q,zone(...q)))
+  assert.ok(starts.length,key+' has floor 5.6 m out')
+  for(const q of straight.length?straight.filter((_,i)=>i%3===0):[starts[0]]){
+   const path=straight.length?[zone(...q)]:route(s,q,t.at).slice(1),w=new CommerceWalk(s,{point:t.at,facing:0})
+   ;[w.x,w.z]=q
+   let last=Infinity,named=false,k=0,done=false
+   for(let i=0;i<400&&!done;i++){
+    const goal=straight.length?zone(w.x,w.z):path[Math.min(k,path.length-1)]
+    if(Math.hypot(w.x-goal[0],w.z-goal[1])<.12){if(k<path.length-1){k++;continue}}
+    else w.look=Math.atan2(w.x-goal[0],w.z-goal[1])
+    const off=publicChoices(publicLinks,s.id,w.x,w.z),ahead=publicApproach(publicLinks,s.id,w.x,w.z,w.look)
+    if(off.some(c=>c.key===key)){assert.equal(ahead,undefined,'no hint once F works');done=true;break}
+    if(ahead?.key===key){named=true;assert.equal(ahead.name,name);assert.ok(ahead.metres<=LINK_APPROACH)
+     if(straight.length){assert.equal(ahead.bearing,'ahead',key+' lies ahead');assert.ok(ahead.metres<=last+1e-9);last=ahead.metres}
+     else assert.notEqual(ahead.bearing,'behind',key)}
+    w.move(.1,0)
+   }
+   assert.ok(done,`${key}: reached the F zone from ${q.map(v=>v.toFixed(1))}`)
+   assert.ok(named,`${key}: named before the zone, from ${q.map(v=>v.toFixed(1))}`)
+  }
+ }
+ // bearings follow the heading
+ const t=th.n6435373301['2f'],at=[t[0],t[1]+4]
+ const look=Math.atan2(at[0]-t[0],at[1]-t[1])   // facing the lift door
+ assert.equal(publicApproach(publicLinks,P,...at,look)?.bearing,'ahead')
+ assert.equal(publicApproach(publicLinks,P,...at,look+Math.PI)?.bearing,'behind')
+ // look + 90° faces the walker's old left (forward (-sin, -cos), right (cos, -sin)): the door is then on the right
+ assert.equal(publicApproach(publicLinks,P,...at,look+Math.PI/2)?.bearing,'right')
+ assert.equal(publicApproach(publicLinks,P,...at,look-Math.PI/2)?.bearing,'left')
+ assert.equal(publicApproach(publicLinks,P,0,-58,0),undefined,'nothing named mid-passage')
+})
+
+test('tactile strips (点状ブロック) mark every stair head and foot, lift door and escalator landing, flat on the floor',()=>{
+ const tiles=endsBlocks(viewOf(P)).filter(b=>b.kind==='tactile')
+ assert.equal(tiles.length,ctx.stairs.length*2+ctx.lifts.length*2+2)
+ for(const l of shinagawaLinks)for(const t of [l.from,l.to]){
+  const near=tiles.filter(b=>Math.hypot(b.x-t.at[0],b.z-t.at[1])<2.2)
+  assert.ok(near.length>=1,`a strip by ${l.id} (${t.site})`)
+  const y=site(t.site).elevation(...t.at)
+  assert.ok(near.some(b=>Math.abs(b.y1-y)<.05),`${l.id} strip at the floor of ${t.site}: ${near.map(b=>b.y1.toFixed(2))} vs ${y.toFixed(2)}`)
+ }
 })
