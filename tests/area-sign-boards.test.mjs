@@ -47,6 +47,7 @@ for(const [code,station] of [['G08','新橋'],['A10','新橋'],['G09','銀座'],
       const all=boards(view),clash=[]
       assert.ok(all.length>40,all.length+' boards')
       assert.ok(all.some(b=>b.name==='area-exit-board'),'exit boards at the unpaid concourses')
+      assert.deepEqual(view.boardsLeftOut,[],'every exit board has a place')
       // Known, not fixed (pre-existing, schematic): 銀座 from a 日比谷線 train, the passage doorway off the 日比谷線
       // unpaid concourse lies on the exit B2 doorway pair's door (every way out of that concourse ends on a doorway or
       // crosses paid floor), so the two doors' boards hang in one place.

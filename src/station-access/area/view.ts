@@ -108,6 +108,8 @@ export class AreaView{
   private clear:AreaClearance
   private shopped=false
   private complex:Complex;private signs:AreaSigns
+  /** Exit boards of the unpaid concourses with no place clear of the other boards (line: exits), p55. */
+  readonly boardsLeftOut:string[]=[]
   /** Concourse props placed (drawn once their models load). */
   props=0
   readonly buildMs:number
@@ -240,7 +242,8 @@ export class AreaView{
     // At each line's unpaid concourse: boards to the exits leaving it, grouped by the way their corridor leaves.
     // p55 (新橋 B1 改札外: two boards of neighbouring ways met at a corner, each through the other's text): every board
     // hung so far is kept, and a board goes at the first distance out along its way (4.2 m, then further, then nearer)
-    // where it clashes with none of them and hangs over the floor of its concourse; where there is none it is left out.
+    // where it clashes with none of them and its centre hangs over the floor of its concourse; where there is none it is
+    // left out (boardsLeftOut).
     const hung:Hung[]=[]
     for(const o of scene.children)if(isPlaque(o))hung.push(hungOf(o))
     const overFloor=(x:number,z:number,y:number)=>index.at(x,z).some(o=>o.s.kind==='floor'&&Math.abs(o.h-y)<.05)
@@ -253,14 +256,14 @@ export class AreaView{
       }
       for(const [ang,list] of [...ways].sort((a,b)=>a[0]-b[0])){
         const t=ang*Math.PI/6,ux=Math.cos(t),uz=Math.sin(t),yaw=Math.atan2(ux,uz)+Math.PI,y=U.y+2.55
-        const spot=EXIT_BOARD_AT.map(d=>({x:U.x+ux*d,y,z:U.z+uz*d,yaw,w:2.6,h:.52})).find(b=>{
-          if(clear.blocks(b.x,b.y,b.z,b.w,b.h,.02,yaw-Math.PI))return false
-          const [[ax,az],[bx,bz]]=boardEnds(b);if(!overFloor(b.x,b.z,U.y)||!overFloor(ax,az,U.y)||!overFloor(bx,bz,U.y))return false
+        // (Then, where no place is clear for it, a narrower board: 1.9 m, its text drawn condensed to fit.)
+        const spot=[2.6,1.9].flatMap(w=>EXIT_BOARD_AT.map(d=>({x:U.x+ux*d,y,z:U.z+uz*d,yaw,w,h:.52}))).find(b=>{
+          if(clear.blocks(b.x,b.y,b.z,b.w,b.h,.02,yaw-Math.PI)||!overFloor(b.x,b.z,U.y))return false
           return !hung.some(o=>boardsClash(o,b))
         })
-        if(!spot)continue
         const labels=list.map(e=>e.label).slice(0,6).join('・')+(list.length>6?' …':'')
-        const p=signPlaque('出口 '+labels+' →','Exit '+labels+' →','#d8a23a',2.6,.52,keep);p.position.set(spot.x,y,spot.z);p.rotation.y=yaw;p.name='area-exit-board';scene.add(p);hung.push(spot)
+        if(!spot){this.boardsLeftOut.push(line+': '+labels);continue}
+        const p=signPlaque('出口 '+labels+' →','Exit '+labels+' →','#d8a23a',spot.w,.52,keep);p.position.set(spot.x,y,spot.z);p.rotation.y=yaw;p.name='area-exit-board';scene.add(p);hung.push(spot)
       }
     }
     // ---- Ceiling lights along every level corridor, and the gold guide line on its floor.
