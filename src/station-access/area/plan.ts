@@ -462,7 +462,12 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
         const G=nodes['G:'+line],penalty=(own.some(o=>gap(o,t)<Math.PI*50/180)?1e6:0)+(G&&gap(Math.atan2(G.z-K.z,G.x-K.x),t)<Math.PI*110/180?2e6:0)
         const tip=rect({x:K.x+Math.cos(t)*(AREA.corridorHalf+.5),z:K.z+Math.sin(t)*(AREA.corridorHalf+.5)},{x:K.x+Math.cos(t)*AREA.stub,z:K.z+Math.sin(t)*AREA.stub},AREA.corridorHalf+.3)
         const whole=rect({x:K.x+Math.cos(t)*AREA.corridorHalf,z:K.z+Math.sin(t)*AREA.corridorHalf},{x:K.x+Math.cos(t)*(AREA.stub+.3),z:K.z+Math.sin(t)*(AREA.stub+.3)},AREA.corridorHalf)
-        const score=penalty+foreign.filter(o=>overlaps(o,whole)).length*1e7+shapes.filter(o=>overlaps(o,tip)).length*1000+gap(t,base);if(score<bestScore){bestScore=score;best=t}
+        // Never on the spot of another doorway of this floor (p55, 新橋 2F: the 山手線 paid concourse's doorways to the
+        // 京浜東北線 and to the 横須賀線 2.4 m apart, each door wall and its sign through the other's): worse than running
+        // close to this line's own runs at K, not as bad as leaving toward the gate.
+        const end={x:K.x+Math.cos(t)*AREA.stub,z:K.z+Math.sin(t)*AREA.stub}
+        const crowd=portals.filter(q=>Math.abs(q.y-K.y)<.5&&Math.hypot(q.x-end.x,q.z-end.z)<2*AREA.corridorHalf+.4).length*1.5e6
+        const score=penalty+crowd+foreign.filter(o=>overlaps(o,whole)).length*1e7+shapes.filter(o=>overlaps(o,tip)).length*1000+gap(t,base);if(score<bestScore){bestScore=score;best=t}
       }
       const id=portals.length,door=node(`D:${line}:${toLine}`,K.x+Math.cos(best)*AREA.stub,K.y,K.z+Math.sin(best)*AREA.stub)
       add('corridor','K:'+line,door,AREA.corridorHalf,'paid',line,{portal:id})
@@ -559,8 +564,10 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
         const t=base+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,ux=Math.cos(t),uz=Math.sin(t)
         const tip=rect({x:E.x+ux*(AREA.corridorHalf+1),z:E.z+uz*(AREA.corridorHalf+1)},{x:E.x+ux*(L+1),z:E.z+uz*(L+1)},AREA.corridorHalf+.3)
         const whole=rect({x:E.x+ux*(AREA.corridorHalf*.8),z:E.z+uz*(AREA.corridorHalf*.8)},{x:E.x+ux*(L+.3),z:E.z+uz*(L+.3)},AREA.corridorHalf)
-        // Never on the spot of another door of this level (one of the two would never be walked into).
-        const dx=E.x+ux*L,dz=E.z+uz*L,crowd=!c.realGate.size?0:portals.filter(q=>q.zone===zone&&Math.abs(q.y-y)<.5&&Math.hypot(q.x-dx,q.z-dz)<2*AREA.corridorHalf+.4).length
+        // Never on the spot of another door of this level (one of the two would never be walked into). p55: at every
+        // station, either zone's door (新橋 2F: a 東海道線 doorway pair's door 0.7 m from the 東海道線 paid concourse's
+        // doorway to 山手線, the two door walls and signs through each other).
+        const dx=E.x+ux*L,dz=E.z+uz*L,crowd=portals.filter(q=>(c.realGate.size?q.zone===zone:true)&&Math.abs(q.y-y)<.5&&Math.hypot(q.x-dx,q.z-dz)<2*AREA.corridorHalf+.4).length
         const hits=shapes.filter(p=>overlaps(p,tip)).length+doors.filter(p=>overlaps(p,tip)).length*10+foreign.filter(p=>overlaps(p,whole)).length*(mz?3000:100)+crowd*(mz?5000:50)+approaches.filter(p=>overlaps(p,tip)).length*(mz?4000:500)
           +(G&&own0===undefined&&gap(Math.atan2(G.z-E.z,G.x-E.x),t)<Math.PI*100/180?1000:0)+(own0!==undefined&&gap(own0,t)>Math.PI*35/180?2000:0),score=hits*100+k+L
         if(score<bestScore){bestScore=hits?score:0;best=t;len=L}

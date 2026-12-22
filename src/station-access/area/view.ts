@@ -73,6 +73,24 @@ class AreaClearance{
     return out
   }
 }
+/** A hanging sign board: centre, rotation about y (three.js: its face looks along +z turned by yaw), width, height. */
+export interface Hung{x:number;y:number;z:number;yaw:number;w:number;h:number}
+/** Distances (m) out from an unpaid concourse node along its way tried for an exit board, in order (p55). */
+const EXIT_BOARD_AT=[4.2,5.4,6.6,7.8,3.4]
+/** A sign plaque (corridor-build.ts signPlaque: a plane with its canvas text). */
+export const isPlaque=(o:T.Object3D):o is T.Mesh=>(o as T.Mesh).isMesh&&(o as T.Mesh).geometry?.type==='PlaneGeometry'&&!!((o as T.Mesh).material as T.MeshBasicMaterial)?.map?.isTexture&&((o as T.Mesh).material as T.MeshBasicMaterial).map instanceof T.CanvasTexture
+export const hungOf=(o:T.Mesh):Hung=>{const g=(o.geometry as T.PlaneGeometry).parameters;return {x:o.position.x,y:o.position.y,z:o.position.z,yaw:o.rotation.y,w:g.width,h:g.height}}
+/** A board's two ends in plan. */
+export const boardEnds=(b:Hung):[XZ,XZ]=>{const ux=Math.cos(b.yaw),uz=-Math.sin(b.yaw);return [[b.x-ux*b.w/2,b.z-uz*b.w/2],[b.x+ux*b.w/2,b.z+uz*b.w/2]]}
+/** Two boards that cross or touch (plan segments within `gap` m, heights overlapping): one shows through the other. */
+export function boardsClash(a:Hung,b:Hung,gap=.15){
+  if(Math.abs(a.y-b.y)>=(a.h+b.h)/2)return false
+  const [p1,p2]=boardEnds(a),[p3,p4]=boardEnds(b)
+  const cr=(o:XZ,q:XZ,r:XZ)=>(q[0]-o[0])*(r[1]-o[1])-(q[1]-o[1])*(r[0]-o[0])
+  if(cr(p1,p2,p3)*cr(p1,p2,p4)<0&&cr(p3,p4,p1)*cr(p3,p4,p2)<0)return true
+  const pd=(p:XZ,q:XZ,r:XZ)=>{const dx=r[0]-q[0],dz=r[1]-q[1],t=Math.max(0,Math.min(1,((p[0]-q[0])*dx+(p[1]-q[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(q[0]+dx*t-p[0],q[1]+dz*t-p[1])}
+  return Math.min(pd(p1,p3,p4),pd(p2,p3,p4),pd(p3,p1,p2),pd(p4,p1,p2))<gap
+}
 export interface AreaStats{triangles:number;drawCalls:number;meshes:number;buildMs:number}
 export class AreaView{
   readonly scene=new T.Scene();readonly camera=new T.PerspectiveCamera(66,1,.05,420)
@@ -220,6 +238,12 @@ export class AreaView{
       const p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep);p.position.set(r.b.x-ux*.6,r.b.y+2.6,r.b.z-uz*.6);p.rotation.y=Math.atan2(ux,uz)+Math.PI;scene.add(p)
     }
     // At each line's unpaid concourse: boards to the exits leaving it, grouped by the way their corridor leaves.
+    // p55 (新橋 B1 改札外: two boards of neighbouring ways met at a corner, each through the other's text): every board
+    // hung so far is kept, and a board goes at the first distance out along its way (4.2 m, then further, then nearer)
+    // where it clashes with none of them and hangs over the floor of its concourse; where there is none it is left out.
+    const hung:Hung[]=[]
+    for(const o of scene.children)if(isPlaque(o))hung.push(hungOf(o))
+    const overFloor=(x:number,z:number,y:number)=>index.at(x,z).some(o=>o.s.kind==='floor'&&Math.abs(o.h-y)<.05)
     for(const line of complex.lines){
       const U=plan.nodes['U:'+line];if(!U)continue
       const ways=new Map<number,RealExit[]>()
@@ -227,11 +251,16 @@ export class AreaView{
         const e=complex.exit(r.role.exit);if(!e)continue
         const ang=Math.round(Math.atan2(r.b.z-r.a.z,r.b.x-r.a.x)/(Math.PI/6)),l=ways.get(ang)??[];l.push(e);ways.set(ang,l)
       }
-      for(const [ang,list] of ways){
-        const t=ang*Math.PI/6,ux=Math.cos(t),uz=Math.sin(t),at={x:U.x+ux*4.2,z:U.z+uz*4.2}
-        if(clear.blocks(at.x,U.y+2.55,at.z,2.6,.52,.02,Math.atan2(ux,uz)))continue
+      for(const [ang,list] of [...ways].sort((a,b)=>a[0]-b[0])){
+        const t=ang*Math.PI/6,ux=Math.cos(t),uz=Math.sin(t),yaw=Math.atan2(ux,uz)+Math.PI,y=U.y+2.55
+        const spot=EXIT_BOARD_AT.map(d=>({x:U.x+ux*d,y,z:U.z+uz*d,yaw,w:2.6,h:.52})).find(b=>{
+          if(clear.blocks(b.x,b.y,b.z,b.w,b.h,.02,yaw-Math.PI))return false
+          const [[ax,az],[bx,bz]]=boardEnds(b);if(!overFloor(b.x,b.z,U.y)||!overFloor(ax,az,U.y)||!overFloor(bx,bz,U.y))return false
+          return !hung.some(o=>boardsClash(o,b))
+        })
+        if(!spot)continue
         const labels=list.map(e=>e.label).slice(0,6).join('・')+(list.length>6?' …':'')
-        const p=signPlaque('出口 '+labels+' →','Exit '+labels+' →','#d8a23a',2.6,.52,keep);p.position.set(at.x,U.y+2.55,at.z);p.rotation.y=Math.atan2(ux,uz)+Math.PI;scene.add(p)
+        const p=signPlaque('出口 '+labels+' →','Exit '+labels+' →','#d8a23a',2.6,.52,keep);p.position.set(spot.x,y,spot.z);p.rotation.y=yaw;p.name='area-exit-board';scene.add(p);hung.push(spot)
       }
     }
     // ---- Ceiling lights along every level corridor, and the gold guide line on its floor.
