@@ -639,3 +639,7 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 - **效能：** 銀座 176,106 三角面／280 draw call、建構約 0.9 秒；大手町 282,762／406、約 1.5 秒；新宿 470,823／757、約 4.3 秒。尚未做距離剔除。
 - **新傳送點：** `ginza-free-paid`、`ginza-free-concourse`、`otemachi-free-concourse`（共 38 個，node 全部跑到 ready）；原本的出口傳送點改成在區域裡真的走過去、刷卡。
 - npm test 968/968、build 成功，正式版搜尋不到 qa-spawn；**本環境沒有瀏覽器，未實玩**。
+### p50：站內大廳格局資料（branch `claude/p50-concourse-data`，基於 `claude/p49-exit-numbers@eab954a79f016b01bc68c340d57a24f35cbf9a38`）
+
+- 資料 commit `34443ebbff6fea095806b363f1618a84001c5c93`：`docs/stations/concourse/` 新增 銀座 + 165 站（兩條線以上、原本沒有資料；OSM indoor ＋ MLIT 歩行空間ネットワーク），各站有無資料見 `docs/stations/concourse-audit/p50-extra-summary.md`。`npm test` 957/957。
+- 接線 commit `5730341a86b31513036711e99fc67c528fc65de2`（最後一個）：銀座加進 `build-concourse-surveys.mjs`，更新 `concourse-surveys.generated.ts`。接上後 4 個既有測試失敗（銀座 C5／C7 出口步道自我交叉、日比谷線 B6／B7／B8 閘口後沒有顯示器）；不改 src／測試的前提下無法同時滿足，要保持測試全過就 revert 這個 commit。

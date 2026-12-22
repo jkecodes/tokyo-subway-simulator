@@ -9,6 +9,8 @@ Writes (rerunnable; downloads go to CACHE, which is not committed):
   docs/stations/concourse-audit/data-survey.json / .csv   one row per station: what exists, floors, gates, exits, polygon yes/no, licence
   docs/stations/concourse/<station>.json                  floor polygons, anchors, paths in the format of src/shinjuku-commerce/west-footprint.ts
 Usage: python scripts/stations/concourse-sources.py CACHE_DIR [station ...]
+       python scripts/stations/concourse-sources.py CACHE_DIR --extra [station ...]    (p50: stations outside stations.json; reads the same sources,
+           writes docs/stations/concourse/<station>.json and docs/stations/concourse-audit/data-survey-extra.json/.csv, leaves data-survey.json alone)
 Nothing is wired into the game."""
 import sys,os,json,csv,math,io,time,zipfile,urllib.request,urllib.parse,re,glob
 from shapely.geometry import LineString,Polygon,Point,mapping
@@ -18,10 +20,11 @@ def to_xy(lon,lat):return (R_EARTH*(lon-139.75)*math.pi/180,R_EARTH*(Y0-math.asi
 def to_ll(x,z):return (139.75+x/R_EARTH*180/math.pi,math.atan(math.sinh(Y0-z/R_EARTH))*180/math.pi)
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 CACHE=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else os.path.join(ROOT,'.cache-concourse')
-ONLY=sys.argv[2:]
+EXTRA='--extra' in sys.argv[2:]
+ONLY=[a for a in sys.argv[2:] if a!='--extra']
 os.makedirs(CACHE,exist_ok=True)
 UA={'User-Agent':'station-research/1.0'}
-RADIUS=350
+RADIUS=int(os.environ.get('CONCOURSE_RADIUS',350))   # p50: env CONCOURSE_RADIUS widens the MLIT/OSM catchment (銀座 needs ~520 m to reach 銀座一丁目 and 東銀座)
 def num(v):
     try:return float(v)
     except Exception:return 0.0
@@ -35,7 +38,8 @@ def fetch(url,path,data=None,tries=5):
         except Exception as e:err=e;time.sleep(6)
     raise RuntimeError('%s: %s'%(url,err))
 stations=json.load(open(os.path.join(ROOT,'docs/stations/concourse-audit/stations.json'),encoding='utf8'))['stations']
-if ONLY:stations=[s for s in stations if s['station'] in ONLY]
+if EXTRA:stations=[dict(station=n,rank=None) for n in ONLY]
+elif ONLY:stations=[s for s in stations if s['station'] in ONLY]
 rail=json.load(open(os.path.join(ROOT,'public/data/rail.json'),encoding='utf8'))
 def centre(name):
     pts=[(s['x'],s['y']) for l in rail.values() for s in l['stops'] if s['name']==name]
@@ -170,7 +174,7 @@ for st in stations:
         s,near,under=max(mlit_under,key=lambda t:len(t[2]))
         W={'1':.8,'2':1.5,'3':2.5,'4':3.5}
         polys=[]
-        for i,l in enumerate(under[:400]):
+        for i,l in enumerate(under[:(5000 if EXTRA else 400)]):
             try:
                 ls=LineString([(l['a'][0]-cx,l['a'][1]-cz),(l['b'][0]-cx,l['b'][1]-cz)])
                 if ls.length<.5:continue
@@ -181,11 +185,11 @@ for st in stations:
             u=unary_union(polys);geoms=list(u.geoms) if hasattr(u,'geoms') else [u]
             for g in geoms:
                 if g.geom_type=='Polygon' and g.area>4:meta.append(dict(src='mlit',level='below ground (node floor < 0)'));floor.append([[ [round(x,1),round(y,1)] for x,y in g.exterior.coords]]+[[ [round(x,1),round(y,1)] for x,y in h.coords] for h in g.interiors])
-            for i,l in enumerate(under[:300]):paths['mlit:%d'%i]=[[round(l['a'][0]-cx,1),round(l['a'][1]-cz,1)],[round(l['b'][0]-cx,1),round(l['b'][1]-cz,1)]]
+            for i,l in enumerate(under[:(5000 if EXTRA else 300)]):paths['mlit:%d'%i]=[[round(l['a'][0]-cx,1),round(l['a'][1]-cz,1)],[round(l['b'][0]-cx,1),round(l['b'][1]-cz,1)]]
             row['polygon']=(row['polygon']+' + ' if row['polygon']!='no' else '')+'derived (MLIT underground links buffered by the width class: %d links, approximate)'%len(under)
             row['polygon_source']=(row['polygon_source']+' + ' if row['polygon_source'] else '')+'MLIT ('+s['label']+')'
             derivation.append('MLIT 歩行空間ネットワークデータ links with a node below ground, buffered by the nominal width of the width class (1:0.8, 2:1.5, 3:2.5, 4:3.5 m) - the data holds centre lines only, so the outline is an estimate')
-    for g in row['gates'][:30]:anchors['gate:'+(g.get('name') or g['source'])+':%d'%len(anchors)]=[g['x'],g['z']]
+    for g in (sorted(row['gates'],key=lambda g:math.hypot(g['x'],g['z']))[:150] if EXTRA else row['gates'][:30]):anchors['gate:'+(g.get('name') or g['source'])+':%d'%len(anchors)]=[g['x'],g['z']]
     for e in exits_csv:
         if e['station']==name and e['lat']:
             x,z=to_xy(float(e['lon']),float(e['lat']));anchors['exit-'+(e['exit_id'] or 'osm'+e['osm_node'])]=[round(x-cx,1),round(z-cz,1)]
@@ -198,8 +202,8 @@ for st in stations:
     row['floors']=sorted(set(row['floors']))
     row['license_note']='OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)'+('; TMG: CC BY 4.0' if name=='新宿' else '')
     out.append(row);print(name,row['polygon'],len(row['gates']),row['floors'][:6])
-json.dump(out,open(os.path.join(ROOT,'docs/stations/concourse-audit/data-survey.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
-with open(os.path.join(ROOT,'docs/stations/concourse-audit/data-survey.csv'),'w',encoding='utf8',newline='') as f:
+json.dump(out,open(os.path.join(ROOT,'docs/stations/concourse-audit/data-survey%s.json'%('-extra' if EXTRA else '')),'w',encoding='utf8'),ensure_ascii=False,indent=1)
+with open(os.path.join(ROOT,'docs/stations/concourse-audit/data-survey%s.csv'%('-extra' if EXTRA else '')),'w',encoding='utf8',newline='') as f:
     w=csv.writer(f);w.writerow(['station','osm_indoor_ways','osm_platform_with_level','osm_station_buildings','osm_ticket_barriers','mlit_datasets','floors','gates_known','exits_in_game_data','polygon','polygon_source','file','licence'])
     for r in out:
         o=r.get('osm') or {}

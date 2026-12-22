@@ -1,0 +1,2 @@
+station,osm_indoor_ways,osm_platform_with_level,osm_station_buildings,osm_ticket_barriers,mlit_datasets,floors,gates_known,exits_in_game_data,polygon,polygon_source,file,licence
+銀座,145,18,2,3,東京駅周辺(2018); 千代田区 (区データ CSV),-0.5 -1 -1.0 -1.5 -1;-2 -1;-3 -2 -2.0 -2;-3 -3 -3;-4 -4 1 1.0 1.5 2.0,273,29,"yes (OSM outlines: 4) + derived (MLIT underground links buffered by the width class: 1051 links, approximate)",OSM + MLIT (千代田区 (区データ CSV)),docs/stations/concourse/銀座.json,"OSM: ODbL 1.0 (attribution + share-alike); MLIT: 政府標準利用規約 2.0 (CC BY 4.0 compatible, attribution)"
