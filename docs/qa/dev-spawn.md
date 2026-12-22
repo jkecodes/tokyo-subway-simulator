@@ -258,6 +258,13 @@ Notes:
   paid area whose three concourses are joined by corridors (no transfer doorways). Which line uses which of the three
   中央改札 points is not in any source: schematic. `tests/qa-spawn-run.test.mjs` walks up every platform stair of G, M
   and H, is held at that line's gate line without a tap, taps, and walks out through it.
+- 銀座 日比谷線 mezzanine (p52): the 日比谷線 platform stairs now come up to a paid mezzanine of their own one floor below the
+  中央改札 concourse (B2 in the free-walk area; its platforms are on B3), whose two stair landings are joined by a short
+  corridor; one doorway pair joins the mezzanine to the 中央改札 paid concourse (the stair between the two floors is not
+  drawn). Before, the 日比谷線 stair tops stood on the concourse floor under the surveyed walkways toward the A/B exits,
+  and the H− landing's doorway could be reached only back over its own stair. The mezzanine, its depth and its layout
+  are schematic (the real 日比谷線 銀座 levels are not in the survey). QA: from the 日比谷線 platform, walk up a stair, along
+  the mezzanine to its doorway, and through to the 中央改札 concourse; 未實測 in a browser.
 - Spawns into a free-walk area wait for the station complex to settle (every line's course in, every exit turned to
   its street data: `ComplexControl.settled`) before climbing into it; before p52 a spawn could climb into a provisional
   layout that was rebuilt a moment later, and the 銀座 spawns passed alone but stopped at the gate after other spawns.
