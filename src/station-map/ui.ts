@@ -192,7 +192,7 @@ export class StationMapUi{
     const code=g?.id.replace(/^[A-Z]+:/,''),p=this.model.platforms.find(p=>p.code===code||p.lines.includes(code??''))
     return p?lineName(p.code)+' '+tr('改札','gate','閘門'):tr('改札','Fare gate','閘門')
   }
-  private exitName(e:MapExit){return tr('出口 '+e.id,'Exit '+e.id,'出口 '+e.id)}
+  private exitName(e:MapExit){return e.names?tr('出口 '+e.names.ja,'Exit '+e.names.en,'出口 '+e.names.zh):tr('出口 '+e.id,'Exit '+e.id,'出口 '+e.id)}
   /** The chosen exit and, in the station map, the way to it from the fare gate (which gate, which stairs, how far). */
   private selectedBox(){
     const e=this.model.exits.find(x=>x.key===this.selected);if(!e)return ''

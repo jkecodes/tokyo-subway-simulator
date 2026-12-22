@@ -21,6 +21,8 @@ export interface MapEdge{a:string;b:string;kind:EdgeKind}
 export interface MapExit{
   key:string;id:string;label:string;x:number;z:number;floor:number;connects:RealExit['connects']
   detail?:string;stepFree?:boolean;confidence:'high'|'medium'|'low'
+  /** An exit with no number in the data: its plain label per language (station-access/exits.ts). */
+  names?:RealExit['names']
   /** True when the plan has a walk to this exit; a surveyed exit without one is drawn but not linked. */
   linked:boolean
 }
@@ -42,7 +44,7 @@ export const floorLabel=(f:number)=>f<0?'B'+(-f):(f+1)+'F'
 const prefix:Record<string,{kind:NodeKind;label?:string}>={S:{kind:'stair'},X:{kind:'stair'},Y:{kind:'stair'},K:{kind:'concourse'},G:{kind:'gate'},U:{kind:'unpaid'},A:{kind:'junction'},F:{kind:'exitFoot'}}
 
 function exitFrom(e:RealExit,floor:number,linked:boolean):MapExit{
-  return {key:e.key,id:e.id,label:e.label,x:e.x,z:e.z,floor,connects:e.connects,detail:e.detail,stepFree:e.stepFree,confidence:e.confidence,linked}
+  return {key:e.key,id:e.id,label:e.label,names:e.names,x:e.x,z:e.z,floor,connects:e.connects,detail:e.detail,stepFree:e.stepFree,confidence:e.confidence,linked}
 }
 const finish=(m:Omit<StationMapModel,'floors'|'lines'>):StationMapModel=>{
   const floors=new Set<number>()

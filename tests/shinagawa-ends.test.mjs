@@ -12,7 +12,7 @@ const {canStand,CommerceWalk}=await import('../src/commerce/walk.ts')
 const {CommerceView,floorTriangles}=await import('../src/commerce/view.ts')
 const {publicLinks}=await import('../src/commerce/links.ts')
 const {publicChoices,publicApproach,reachOf,LINK_REACH,LINK_APPROACH}=await import('../src/commerce/public-links.ts')
-const {shinagawaEndSites,shinagawaLinks,LIFT_SECONDS}=await import('../src/shinagawa-ends/index.ts')
+const {shinagawaEndSites,shinagawaLinks,LIFT_SECONDS,dropFloor}=await import('../src/shinagawa-ends/index.ts')
 const {ctx,stairPlan,escPlan,th}=await import('../src/shinagawa-ends/geometry.ts')
 const {endsSolids,endsBlocks,endsBoards,inPoly}=await import('../src/shinagawa-ends/scenery.ts')
 const {mainTextHeight,boardHeight}=await import('../src/station-passages/boards.ts')
@@ -280,4 +280,18 @@ test('tactile strips (点状ブロック) mark every stair head and foot, lift d
   const y=site(t.site).elevation(...t.at)
   assert.ok(near.some(b=>Math.abs(b.y1-y)<.05),`${l.id} strip at the floor of ${t.site}: ${near.map(b=>b.y1.toFixed(2))} vs ${y.toFixed(2)}`)
  }
+})
+
+// Gemini QA (p52): the 高輪口 lift's F button at 1F read 「エレベーター ↑ 2F 2F 東西自由通路（高輪口） (F)」.
+test('no public link label names its floor twice or repeats a word (every link the game offers, both ways, ja/en/zh)',()=>{
+ assert.equal(dropFloor('↑ 2F','2F 東西自由通路（高輪口）'),'東西自由通路（高輪口）')
+ assert.equal(dropFloor('↓ 1F','高輪口　国道15号（第一京浜）歩道'),'高輪口　国道15号（第一京浜）歩道')
+ const lift=shinagawaLinks.find(l=>l.id==='shinagawa-takanawa-lift-west')
+ assert.deepEqual(lift.reverseLabel,{ja:'エレベーター ↑ 2F 東西自由通路（高輪口）',en:'Lift · ↑ 2F East–West Free Passage · Takanawa side',zh:'電梯 ↑ 2F 東西自由通道（高輪口）'})
+ const bad=[];let n=0
+ for(const l of publicLinks)for(const name of [l.label,l.reverseLabel].filter(Boolean))for(const k of ['ja','en','zh']){
+  const t=name[k],floors=t.match(/(?<![A-Za-z0-9])B?\d+F(?![A-Za-z0-9])/g)??[],words=t.split(/[\s　・·]+/).filter(Boolean);n++
+  if(new Set(floors).size<floors.length||words.some((w,i)=>i&&w===words[i-1]))bad.push(l.id+' '+k+': '+t)
+ }
+ assert.deepEqual(bad,[]);assert.ok(n>=90,n+' labels')
 })

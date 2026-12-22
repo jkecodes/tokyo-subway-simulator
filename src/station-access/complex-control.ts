@@ -12,7 +12,7 @@ import {complexPlan,coursesAt,faceAt,handBuilt,landingNear,COMPLEX_RADIUS} from 
 import {isThrough} from '../through.ts'
 import {ComplexTrip,type ComplexTarget} from './complex-trip.ts'
 import {carriageways,cityStreets,exitStreet,groundOf,placeHeadhouse,TrackIndex,urbanNear,cellsNear} from './exit-street.ts'
-import type {RealExit} from './exits.ts'
+import {exitName,type RealExit} from './exits.ts'
 import {flight,type Walker} from './walker.ts'
 
 /** How close (m along the platform) to the platform stair a transfer walk may start. */
@@ -178,7 +178,7 @@ export class ComplexControl{
       gate:g.gate,exitLabel:g.exitLabel,
       portal:(line:string,paid:boolean)=>{
         if(line==='passage')return {ja:'地下連絡通路',en:'Underground passage',accent:'#6d7b84'}
-        if(line.startsWith('exit:')){const e=c.exit(line.slice(5));return {ja:'出口 '+(e?.label??'')+'　方面',en:'To exit '+(e?.label??''),accent:'#d8a23a'}}
+        if(line.startsWith('exit:')){const e=c.exit(line.slice(5));return {ja:'出口 '+(e?exitName(e,'ja'):'')+'　方面',en:'To exit '+(e?exitName(e,'en'):''),accent:'#d8a23a'}}
         const f=c.plan.faces.find(x=>x.line===line),name=f?lineName(f.code):line,accent=f?net[f.code]?.color??'#888888':'#888888'
         return paid?{ja:name+'　のりかえ',en:'Transfer · '+name,accent}:{ja:name+'　改札方面',en:'To the '+name+' gates',accent}
       },
@@ -189,7 +189,7 @@ export class ComplexControl{
     return {
       label:(t:ComplexTarget)=>{
         if(t.kind==='face'){const f=c.face(t.face)!;return {ja:lineName(f.code)+'　'+f.towards+'方面',en:lineName(f.code)+' · for '+f.towards,accent:net[f.code]?.color??'#888888'}}
-        const e=c.exit(t.exit)!;return {ja:'出口 '+e.label+(e.detail?'　'+e.detail:''),en:'Exit '+e.label+(e.detail?' · '+e.detail:''),accent:'#d8a23a'}
+        const e=c.exit(t.exit)!;return {ja:'出口 '+exitName(e,'ja')+(e.detail?'　'+e.detail:''),en:'Exit '+exitName(e,'en')+(e.detail?' · '+e.detail:''),accent:'#d8a23a'}
       },
       gate:(line:string)=>{const f=c.plan.faces.find(x=>x.line===line);return {ja:(f?lineName(f.code):line)+'　改札',en:(f?lineName(f.code):line)+' · fare gates',accent:f?net[f.code]?.color??'#888888':'#888888'}},
       exitLabel:(e:RealExit)=>({title:e.label,sub:c.plan.station+(e.detail?' · '+e.detail:'')}),
