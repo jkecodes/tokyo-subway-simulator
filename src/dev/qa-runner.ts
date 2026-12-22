@@ -153,12 +153,24 @@ export async function runQaSpawn(spawn:QaSpawn,host:QaHost){
             const name='prop:'+s.prop
             if(!await until(()=>scenePoints(a.view.scene,n=>n===name).length>0,20))return 'no '+s.prop+' in the area'
             const ps=scenePoints(a.view.scene,n=>n===name),pts=path.slice(0,path.findIndex(p=>p.node==='F:'+e.key)+1)
-            // The prop nearest the way to the exit, then 2.5 m short of it along that way, facing it.
-            let best:{p:typeof ps[number];i:number;f:number;off:number}|undefined
-            for(const p of ps)for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i],l=Math.hypot(B.x-A.x,B.z-A.z)||1,f=Math.max(0,Math.min(1,((p.x-A.x)*(B.x-A.x)+(p.z-A.z)*(B.z-A.z))/(l*l))),off=Math.hypot(A.x+(B.x-A.x)*f-p.x,A.z+(B.z-A.z)*f-p.z);if(off<4&&(!best||i<best.i||(i===best.i&&f<best.f)))best={p,i,f,off}}
+            // The first prop the way to the exit passes (within 4 m of it), stopping at the first point of the way within
+            // 3.3 m of it (2.5 m short of it along a corridor whose wall it hangs on), facing it. Where the prop hangs past
+            // a bend, the stop is on the next leg, not short of the bend.
+            let best:{p:typeof ps[number];i:number;at:{x:number;z:number};d:number}|undefined
+            for(const p of ps){
+              let d=0,found:typeof best|undefined
+              for(let i=1;i<pts.length&&!found;i++){
+                const A=pts[i-1],B=pts[i],l=Math.hypot(B.x-A.x,B.z-A.z)
+                for(let t=0;t<=l+1e-9;t+=.1){
+                  const at={x:A.x+(B.x-A.x)*(l?t/l:0),z:A.z+(B.z-A.z)*(l?t/l:0)},o=Math.hypot(at.x-p.x,at.z-p.z)
+                  if(o<=3.3){found={p,i,at,d:d+t};break}
+                }
+                d+=l
+              }
+              if(found&&(!best||found.d<best.d))best=found
+            }
             if(best){
-              const A=pts[best.i-1],B=pts[best.i],l=Math.hypot(B.x-A.x,B.z-A.z)||1,f=Math.max(0,best.f-2.5/l)
-              if(!await drive(follow(areaMover,[...pts.slice(0,best.i),{x:A.x+(B.x-A.x)*f,z:A.z+(B.z-A.z)*f,node:''}])))return 'corridor walk stopped short of the '+s.prop
+              if(!await drive(follow(areaMover,[...pts.slice(0,best.i),{...best.at,node:''}])))return 'corridor walk stopped short of the '+s.prop
               a.view.yaw=yawToward(a.walker,best.p);a.view.pitch=0;return true
             }
             // Not on the way to the exit (the area hangs gate-area props by the gates, not per walk): the one nearest the

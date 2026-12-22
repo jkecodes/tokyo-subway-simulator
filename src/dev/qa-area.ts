@@ -80,7 +80,9 @@ export function* areaTapOut(m:AreaMover,line:string,face:string):Generator<void,
   const a=m.area;if(!a)return false
   const plan=a.plan,g=plan.gates.find(q=>q.line===line);if(!g)return false
   const path=areaPath(plan,'L:S:'+face,'K:'+line,['paid'])??areaPath(plan,'S:'+face,'K:'+line,['paid'])
-  if(!path||!(yield* follow(m,path)))return false
+  // The walk starts on the stair-top landing's line: onto its end first (L:), so the first leg into the paid concourse
+  // (a doorway stub when the corridor to K could not be laid as floor, 銀座線 at 銀座) does not cut the corner.
+  if(!path||!(yield* walkTo(m,path[0].x,path[0].z,.3))||!(yield* follow(m,path)))return false
   const lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
   if(!(yield* walkTo(m,g.x-g.ux*2.3+px*lane,g.z-g.uz*2.3+pz*lane)))return false
   for(let attempt=0;attempt<3&&m.area?.walker.paid;attempt++){

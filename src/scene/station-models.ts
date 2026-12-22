@@ -60,9 +60,14 @@ export async function prepareStationModels(low:boolean){
 
 export function stationMesh(name:string,part='body'){return active.get(name)?.get(part)}
 
-/** One model by file name (no '.glb'), loaded once; undefined when missing or malformed. */
+/** One model by file name (no '.glb'), loaded once; undefined when missing, malformed or timed out. A failed load is
+ * not kept: the next call fetches it again (p52: one fetch that ran past its 4.5 s timeout while a station loaded left
+ * that model, the AED cabinet, out of every later view of the session). */
 export function loadStationAsset(file:string){
   let job=cache.get(file)
-  if(!job){job=readAsset(file);cache.set(file,job)}
+  if(!job){
+    const next=readAsset(file);job=next;cache.set(file,next)
+    void next.then(parts=>{if(!parts&&cache.get(file)===next)cache.delete(file)})
+  }
   return job
 }

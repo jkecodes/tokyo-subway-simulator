@@ -201,6 +201,9 @@ export function route(a:XZ,b:XZ,obstacles:readonly Obstacle[],window=90):XZ[]|un
   const path:XZ[]=[];for(let v=1;v>=0;v=prev[v])path.unshift(pts[v])
   return path
 }
+/** A platform stair whose top lies within this (m, plan) of its line's paid concourse K slides along its platform to
+ * keep off the surveyed walkways too. */
+const WAY_REACH=30
 /** `passage`: the line whose unpaid concourse has a doorway to the station's public underground passages
  * (passages.ts, walked in the platform scene's schematic passage): a portal with `to` −1 and `toLine` 'passage'. */
 export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
@@ -282,6 +285,15 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
   // What a platform stair keeps clear of: each exit stair with its landing, and a margin.
   const exitRects:XZ[][]=[...exitStairRects.map(r=>inflate(r.poly,1)),...landed.map(r=>inflate(r,.6))]
   const exitObstacles:Obstacle[]=exitRects.map(r=>{const p=inflate(r,AREA.clearance-1.2);return {poly:p,box:boxOf(p)}})
+  // Surveyed exit walkways (complex.ts realRoute) are kept as they are when the unpaid corridors are laid below, so a
+  // platform stair slid along its platform keeps off them already (p52: at 銀座 the 日比谷線 stair slid onto the MLIT
+  // passage from the 中央改札 toward 数寄屋橋, its paid landing cutting the way to exits C4, C5, C7).
+  const surveyedWays:{y:number;poly:XZ[]}[]=c.plan.exits.filter(e=>c.realRoute.has(e.key)).flatMap(e=>{
+    const ids=['U:'+c.exitLine.get(e.key),...Object.keys(nodes).filter(k=>k.startsWith(`A:${e.key}:`)).sort((p,q)=>Number(p.split(':').at(-1))-Number(q.split(':').at(-1)))]
+    const out:{y:number;poly:XZ[]}[]=[]
+    for(let i=1;i<ids.length;i++){const a=nodes[ids[i-1]],b=nodes[ids[i]];if(a&&b&&Math.abs(a.y-b.y)<.05&&Math.hypot(b.x-a.x,b.z-a.z)>.05)out.push({y:a.y,poly:rect(a,b,AREA.corridorHalf+.3)})}
+    return out
+  })
   const placed:XZ[][]=[]
   const toConcourse:[string,string][]=[]
   // ---- Paid side of every line: platform stairs (slid clear of the exits), their landings, the gate run.
@@ -303,7 +315,10 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
           const land={x:a.x-ux*.5,z:a.z-uz*.5},way=K?rect(land,K,AREA.corridorHalf+.3):undefined
           // Other lines' concourse, gate and unpaid nodes on the stair's floor, and their gate runs.
           const hubs=lines.filter(l=>l!==line).flatMap(l=>['K:','G:','U:'].map(k=>nodes[k+l]).filter(h=>h&&Math.abs(h.y-s0.y)<.05).map(h=>jointPoly(h,AREA.corridorHalf+.8)))
-          const hits=[...exitRects,...placed,...hubs].filter(o=>overlaps(o,poly)).length*2+(way?exitRects.filter(o=>overlaps(o,way)).length:0)
+          // Surveyed walkways count only for a stair near its own gates (WAY_REACH): one that leads to a paid concourse
+          // far off is joined to it through a doorway pair in any case, and sliding it would only move that doorway.
+          const onWays=K&&Math.hypot(s0.x-K.x,s0.z-K.z)<WAY_REACH?surveyedWays.filter(w=>Math.abs(w.y-s0.y)<.05&&overlaps(w.poly,poly)).length:0
+          const hits=[...exitRects,...placed,...hubs].filter(o=>overlaps(o,poly)).length*2+(way?exitRects.filter(o=>overlaps(o,way)).length:0)+onWays
             +exitObstacles.filter(o=>insidePoly(o.poly,land.x,land.z,-1e-3)).length*2
           if(hits<bestHits){bestHits=hits;best=t;if(!hits)break}
           if(Math.abs(t)>=60)break
