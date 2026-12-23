@@ -544,3 +544,76 @@ what is measured headless and what a player would take are:
   SwiftShader), browser and machine. Report hardware and SwiftShader runs separately. Compare `data-t-ready` across runs
   and machines, not with the player times above; harness totals (readyMs) are about `data-t-load` + `data-t-ready`
   (+ `data-t-settled` if the harness waits for it).
+
+## Settle rule and `data-settled-reason` (p57, issue #14)
+
+This replaces the rule in *Settle after `ready` in real time (p56)* (and the older 10 s wording near the top); the hitch
+guard and the pauses that are never resumed are unchanged. Dev server only (`src/dev/qa-settle.ts`, imported only by
+`src/dev/qa-runner.ts`); it never touches collision, the gates, fares or anything the player sees. Browser runs: 未實測.
+
+**What the p56 rule waited for (root cause of the real-time `timeout`).** "Settled" was 90 runner frames in a row, each
+frame gap at most 2 s, the game running; a hitch (a gap over 2 s, or a hitch pause the runner resumed) set the count back
+to 0; the window was 30 s after `ready`, checked before each frame. That is a frame count inside a wall-time window, so it
+needed a sustained 3 fps or better for 30 s: at 2 fps 90 frames take 45 s, at 1 fps 90 s, and under 0.5 fps every frame is
+itself a hitch, so the count never grows. The QA figures fit this: `ikebukuro-exit-14` drew 35 frames in 87 s of walking
+(about 2.5 s a frame, SwiftShader), and `ginza-gate-props` had a single hitch in the window yet still no 90 frames. Because
+the window was checked before a frame, one long last frame carried `data-t-settled` past 30 s (42,997 ms and 50,516 ms: the
+last frame or stall took about 13 s and 20 s). Nothing in the scene was being waited for; the rule could not be met by a
+slow renderer.
+
+**The rule now (`QA_SETTLE` = frames 90, calm 3 s, minFrames 3, seconds 60, hitch 2000 ms, guard 180 s).** After `ready`,
+each runner frame is one of:
+
+- a **hitch**: its gap from the previous runner frame is over 2 s, or the game had made its hitch pause (resumed by the
+  runner or the guard). The calm run starts again from this frame.
+- **pending**: the game runs, but a load that changes what the screen shows is still in flight. The calm run starts again.
+  Loads checked: `complex` (in the free-walk area, the station complex is not final yet: `ComplexControl.settled`),
+  `props` (the area's prop models — posters, AED, displays — not drawn yet: `AreaView.propsDrawn`), `street` (an exit's
+  street is being fetched: the area's "Loading the street…" notice, or the Kuramae street data). Shader compiles are not
+  a flag the game has; they show as hitches.
+- **calm**: neither. The calm run grows by one frame; its span is wall time since the frame that started it.
+
+**Settled** when the calm run has 90 frames (about 1.5 s at 60 fps, as before), or spans at least 3 s with at least 3
+frames (2 fps: 3 s; 1 fps: 3 s, 3 frames). **Timeout** when 60 s of wall time have passed since `ready` without that
+(checked after each frame, so a long last frame can still carry `data-t-settled` past 60 s). A frame of exactly 2 s is
+calm; the game too pauses only over 2 s. Below 0.5 fps nothing can settle: every frame is a hitch by the game's own limit.
+
+**Tag attributes** (on `#qa-spawn-tag`; the counters are refreshed every frame of the window, the reason is set once, at
+the end, with `data-settled`):
+
+| attribute | meaning |
+|---|---|
+| `data-settled` | `settled`, `timeout` or `paused` (unchanged values). Unset while the window is open. |
+| `data-settled-reason` | why it ended (values below). |
+| `data-settle-frames` | runner frames in the window. |
+| `data-settle-slow-frames` | of these, frames whose gap was over 2 s. |
+| `data-settle-hitches` | hitches in the window (slow frames and resumed hitch pauses; `data-hitches` also counts the guard's after the window). |
+| `data-settle-calm-frames` / `data-settle-calm-ms` | the current (at the end: the last) calm run: frames, and ms since it began. |
+| `data-settle-hitch-age-ms` | ms since the last hitch, or `none`. |
+| `data-settle-median-ms` | median frame gap of the window (ms). |
+| `data-settle-pending` / `data-settle-pending-ms` | loads in flight on the last frame (`complex`, `props`, `street`, comma-separated, or `none`), and how long they have been in flight without a break (ms). |
+
+**`data-settled-reason` values and what QA should conclude.**
+
+- `calm: <n> frames over <s> s, no hitch, nothing loading` — settled. Screenshot now.
+- `timeout: every frame over 2 s (<n> frames in <s> s, median <m> s)` — **slow environment**: the renderer never drew a
+  frame under the hitch limit (SwiftShader on a big scene). Not a game logic wait. Re-run on a hardware GPU, or judge the
+  screenshot by eye and say the settle could not be met.
+- `timeout: last hitch <a> s ago, <h> hitches in <s> s; only <c> calm frames over <d> s (needs 90, or 3 over 3 s)` —
+  **hitches keep coming**: frames are mostly under 2 s but a stall over 2 s keeps recurring before 3 s of calm. Usually the
+  environment too (shader compiles, a harness taking screenshots or polling during the window: avoid that); if it
+  repeats on a hardware GPU with nothing polling, report it with `data-settle-hitches` and the median.
+- `timeout: waiting for <loads> (<w> s of <s> s)` — **the game is still loading** (`props`, `complex`, `street`). If `<w>`
+  is close to the whole window (`data-settle-pending-ms` about 60,000) the load never finished: a **logic or data
+  problem**, report it as such (the console shows fetch errors if a street or model failed). If it is short, the load came
+  late in a slow environment; re-run.
+- `paused: player` — a pause the runner may not resume (Esc, the pause button, the map, the route panel, a lost WebGL
+  context); `data-pause="not-hitch"`. Not a settle failure: resume and re-run.
+- `paused: tab-hidden` — the tab was hidden (`main.ts` pauses on `visibilitychange`); `data-pause="tab-hidden"`. Keep the
+  QA tab in front.
+- `closed: the game closed during the window` — the page or game went away (`data-settled` stays unset).
+
+For a screenshot, wait until `data-settled` is set, then read `data-settled-reason` with it, for example
+`({...document.querySelector('#qa-spawn-tag').dataset})`. Tests: `tests/qa-settle-wall.test.mjs` (real-time-like clocks:
+60 fps, 2 fps, 1 fps with 2.5 s hitches early, hitches that never stop, every frame over 2 s, loads that never finish or
+finish late, player pause and hidden tab), with `tests/qa-settle-realtime.test.mjs` and `tests/qa-settle.test.mjs`.

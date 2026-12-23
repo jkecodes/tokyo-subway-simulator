@@ -19,6 +19,7 @@ import {areaPath,areaTapOut,follow,openYaw,pathFromHere,pathToPoint,stuck,walkTo
 import {propInfo,type PropPlace} from '../station-access/concourse-props.ts'
 import {posterArt,posterDesigns} from '../station-access/prop-art.ts'
 import {AREA} from '../station-access/area/plan.ts'
+import {QA_SETTLE,SettleMeter} from './qa-settle.ts'
 
 export interface QaHost{
   world:RailWorld
@@ -34,15 +35,12 @@ export interface QaHost{
   onHitch?:(listener:(()=>void)|undefined)=>void
 }
 const frame=()=>new Promise<void>(r=>requestAnimationFrame(()=>r()))
-/** After `ready`: the runner keeps resuming the game's own hitch pause (never the player's) until this many frames in a
- * row ran, each under the game's 2 s hitch limit, or for at most `seconds` (p53: the first frames after a spawn
- * build the area or the street, the hitch pause came up over the screenshot, and nothing resumed it).
- * p56: real-time QA on busta-2f (SwiftShader, 57.5 fps once running) ended `timeout` with the game paused. The window
- * was 10 s, and every frame over 2 s (SwiftShader compiling the shaders of a scene seen for the first time, or a
- * screenshot taken by the harness) both restarts the 90-frame count and makes Game.frame pause; a stall after the
- * window closed left that pause up, as nothing resumed it any more. Now the window is 30 s, and a hitch guard goes on
- * resuming that pause alone for `guard` seconds after `ready` (Game tells it at once: `QaHost.onHitch`). */
-export const QA_SETTLE={frames:90,seconds:30,hitch:2000,guard:180} as const
+/** After `ready`: the runner keeps resuming the game's own hitch pause (never the player's) and judges when the scene has
+ * gone quiet (SettleMeter, src/dev/qa-settle.ts). History: p53 added the window (the first frames after a spawn build
+ * the area or the street, the hitch pause came up over the screenshot, and nothing resumed it); p56 made it 30 s and
+ * added the hitch guard (`QaHost.onHitch`); p57 (issue #14) measures calm in wall time as well as in frames, waits for
+ * loads in flight, and writes why it ended (`data-settled-reason`, `data-settle-*`). */
+export {QA_SETTLE} from './qa-settle.ts'
 /** Wall-time bounds (s) of the free-walk area spawns (p55): the complex settling before the area is built, and the
  * concourse prop models drawing once the area is (placement itself is synchronous: AreaView.propPlaces). */
 export const QA_AREA={settle:240,props:120} as const
@@ -98,7 +96,8 @@ function tag(){
 export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
   const el=tag(),world=host.world
   // A run after an earlier one (the 0 key's to-gate after a spawn) starts unsettled, with no progress of the last walk.
-  delete el.dataset.settled;delete el.dataset.progress;delete el.dataset.pause;delete el.dataset.hitches
+  delete el.dataset.settled;delete el.dataset.settledReason;delete el.dataset.progress;delete el.dataset.pause;delete el.dataset.hitches
+  for(const k of Object.keys(el.dataset))if(k.startsWith('settle'))delete el.dataset[k]
   // A new run takes over the hitch guard of the one before (or there is none until this one is ready).
   const run=++runs;host.onHitch?.(undefined)
   // p56 timing (docs/qa/dev-spawn.md, "Timing attributes"): wall-clock ms, performance.now() (0 = the page's navigation
@@ -132,25 +131,41 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
     const p=progress();if(paused||p!==extra){extra=p;show()}
     el.dataset.progress=extra
   }
-  /** The settle window after `ready` (QA_SETTLE): resumes only a pause the game made after a frame hitch; a pause the
-   * player made (Esc, the map) ends the window at once and stays. `data-settled` on the tag says how it ended. */
+  /** Loads still in flight that would change what the screen shows (p57): the station complex being rebuilt under the
+   * area, the area's prop models (posters, AED, displays) not drawn yet, an exit street being fetched. */
+  const pending=()=>{
+    const p:string[]=[]
+    if(world.inArea&&world.area){
+      if(world.complexes&&!world.complexes.settled)p.push('complex')
+      if(!world.area.view.propsDrawn)p.push('props')
+      if(world.area.notice==='loading')p.push('street')
+    }
+    if(world.streetState==='loading'&&!p.includes('street'))p.push('street')
+    return p
+  }
+  /** The settle window after `ready` (QA_SETTLE, SettleMeter): resumes only a pause the game made after a frame hitch; a
+   * pause the player made (Esc, the map) or a hidden tab ends the window at once and stays. `data-settled` on the tag
+   * says how it ended (settled / timeout / paused), `data-settled-reason` why, `data-settle-*` the counters. */
   const settle=async()=>{
-    const end=performance.now()+QA_SETTLE.seconds*1000
-    let calm=0,last=performance.now(),how='timeout'
-    while(performance.now()<end){
-      await frame();if(!host.alive())return
-      const now=performance.now(),slow=now-last>QA_SETTLE.hitch;last=now
+    const m=new SettleMeter(performance.now())
+    const write=()=>Object.assign(el.dataset,m.data)
+    write()
+    for(;;){
+      await frame();if(!host.alive()){m.closed();el.dataset.settledReason=m.reason;return}
+      let hitch=false
       if(!host.running()){
         if(!host.resumeAfterHitch?.()){
           // Not the hitch pause: the player's (Esc, the map), or the tab was hidden (main.ts pauses on visibilitychange).
-          how='paused';el.dataset.pause=typeof document!=='undefined'&&document.hidden?'tab-hidden':'not-hitch';break
+          const hidden=typeof document!=='undefined'&&!!document.hidden
+          el.dataset.pause=hidden?'tab-hidden':'not-hitch';m.paused(hidden);break
         }
-        hitches++;calm=0;el.dataset.hitches=String(hitches);console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause) after ready');continue
+        hitch=true;hitches++;el.dataset.hitches=String(hitches);console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause) after ready')
       }
-      calm=slow?0:calm+1
-      if(calm>=QA_SETTLE.frames){how='settled';break}
+      const how=m.frame(performance.now(),{hitch,pending:pending()});write()
+      if(how)break
     }
-    el.dataset.settled=how
+    write();el.dataset.settled=m.how;el.dataset.settledReason=m.reason
+    console.info('[qa-spawn]',spawn.id,'settle: '+m.reason)
   }
   /** The hitch guard (p56): for QA_SETTLE.guard s after `ready`, the hitch pause is resumed the moment Game.frame makes
    * it, so a stall while QA looks or takes a screenshot leaves no pause layer up. Only that pause: a pause the player
