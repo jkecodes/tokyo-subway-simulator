@@ -79,6 +79,34 @@ export function pathFromHere(a:Pick<StationArea,'walker'|'plan'>,to:string){
   }
   return best
 }
+/** p56 (face-prop): the way over the runs of fare zone `zone` from where the walker stands to the point (x, z) on its
+ * floor: to whichever end of the level run nearest that point (a corridor or landing of that zone on the walker's floor)
+ * makes the shorter walk, the last leg cut short where it is that run itself, then to the point. Starts from either end
+ * of the run the walker stands on (or, off every run, one of the four nearest nodes on its floor), as pathFromHere.
+ * Undefined if no run of that zone on that floor comes within its own half width (+0.5 m) of the point. */
+export function pathToPoint(a:Pick<StationArea,'walker'|'plan'>,x:number,z:number,zone:'paid'|'unpaid'){
+  const w=a.walker,plan=a.plan,ok=(n:string)=>!n.startsWith('P:')&&!!plan.nodes[n]
+  let tr:Run|undefined,td=Infinity
+  for(const r of plan.runs){
+    if(r.zone!==zone||(r.kind!=='corridor'&&r.kind!=='landing')||Math.abs(r.a.y-w.y)>.3||Math.abs(r.b.y-w.y)>.3)continue
+    const l2=(r.b.x-r.a.x)**2+(r.b.z-r.a.z)**2||1,t=Math.max(0,Math.min(1,((x-r.a.x)*(r.b.x-r.a.x)+(z-r.a.z)*(r.b.z-r.a.z))/l2))
+    const d=Math.hypot(r.a.x+(r.b.x-r.a.x)*t-x,r.a.z+(r.b.z-r.a.z)*t-z)
+    if(d<td){td=d;tr=r}
+  }
+  if(!tr||td>tr.half+.5)return
+  const r0=w.run,starts=(r0?[r0.from,r0.to]:Object.keys(plan.nodes).filter(n=>Math.abs(plan.nodes[n].y-w.y)<1)
+    .sort((p,q)=>Math.hypot(plan.nodes[p].x-w.x,plan.nodes[p].z-w.z)-Math.hypot(plan.nodes[q].x-w.x,plan.nodes[q].z-w.z)).slice(0,4)).filter(ok)
+  let best:{x:number;z:number;node:string;jump?:boolean}[]|undefined,bd=Infinity
+  for(const s of starts)for(const e of [tr.from,tr.to]){
+    const p=areaPath(plan,s,e,[zone]);if(!p)continue
+    // Along the target run itself the last leg ends at the point, not at the run's far end.
+    if(p.length>1&&new Set([p.at(-1)!.node,p.at(-2)!.node]).size===2&&[tr.from,tr.to].includes(p.at(-2)!.node)&&!p.at(-1)!.jump)p.pop()
+    let d=Math.hypot(p[0].x-w.x,p[0].z-w.z)+Math.hypot(x-p.at(-1)!.x,z-p.at(-1)!.z)
+    for(let i=1;i<p.length;i++)if(!p[i].jump)d+=Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z)
+    if(d<bd){bd=d;best=[...p,{x,z,node:''}]}
+  }
+  return best
+}
 /** Where the last walk stopped making headway (for the runner's STOPPED message). */
 export const stuck={at:'',toward:''}
 /** Walk to (x, z): face it, step forward; false when the walker stops making headway. */

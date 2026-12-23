@@ -80,6 +80,13 @@ export type QaStep=
    * before the gate of the line just ridden, in a lane, facing it, not tapped. Walked with the platform and area
    * drivers (real collision); the player then taps (X) and walks through (W). */
   |{do:'to-gate'}
+  /** p56 (QA had not seen the 銀座 gate-area props up close): in the free-walk station area, on the walker's side of the
+   * gates (after tap-out: the unpaid side), `at` m straight in front of a wall prop of kind `prop`, facing its centre (a
+   * display high on the wall sits in the middle of the view): the first one the way from the line's unpaid concourse to
+   * exit `exit` passes (within 4 m of it), or, without `exit`, the one nearest the line's gate on that side of its gate
+   * line. Walked over the area plan's runs with the area walker's own steps (real collision); nothing taps here. The ready
+   * note names what it faces (a poster's title, a display's line). */
+  |{do:'face-prop';prop:PropName;at:number;exit?:string}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
 
 const site=(id:string)=>{const s=sites.find(q=>q.id===id);if(!s)throw Error('qa-spawn: no site '+id);return s}
@@ -235,6 +242,14 @@ export const qaSpawns:readonly QaSpawn[]=[
   // p52: a door of the 新橋-bound train, for QA that could not board (fare QA: ginza-fare-g09-g08, docs/qa/dev-spawn.md).
   {id:'ginza-board-door',title:'銀座 新橋方面ホーム 乗車口の前（乗車確認用）',shows:'Ginza G (direction 新橋): off the train at G09, on the platform inside the gates, at the door nearest the stair 0.4 m from the edge, facing the track. The platform hint names the boarding state: 「ここで乗車できます（G）」 when the doors are open (press G), otherwise press J for the next train and G once its doors open (about 23 s). No fare is involved: the map ride\'s admission.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:-1},steps:[{do:'alight',near:'stair'},{do:'board-door',lane:.4}]},
+  // p56: the 銀座線 gate area's props up close (QA never confirmed the posters' faces; the AED from nearer than 2.5 m).
+  // Out through the gate as ginza-gate-props (the map ride's admission: no fare is charged), then face-prop.
+  {id:'ginza-gate-poster',title:'銀座 改札外 ポスター（A9 方面通路の最初の1枚）',shows:'Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), then 1.4 m straight in front of the first poster on the way toward A9 (about 9 m past the gate), facing it. The ready note gives the poster\'s title.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-prop',prop:'concourse-poster',at:1.4,exit:'A9'}]},
+  {id:'ginza-gate-aed-close',title:'銀座 改札外 AED（近く）',shows:'Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), then 1.3 m straight in front of the AED cabinet by that gate (on the unpaid side), facing it: the cabinet with its green AED sign above it.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-prop',prop:'concourse-aed',at:1.3}]},
+  {id:'ginza-gate-display',title:'銀座 改札外 発車案内表示（改札横）',shows:'Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), then 1.4 m straight in front of the departure display nearest that gate on the unpaid side, facing it (looking up at it: it hangs at 2 m): a header in the line\'s colour 「<line name as the game shows it>　発車案内」, the next three departures and 「銀座駅　HH:MM 現在」. The ready note gives the header and directions.',
+    entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-prop',prop:'concourse-display',at:1.4}]},
 ]
 
 /** The spawn named by the page query, only on the dev server. Anything else (no parameter, an

@@ -15,7 +15,9 @@ import {plateTime} from '../platform-service/dispatch.ts'
 import {shibuyaFaceAt,shibuyaLanding} from '../shibuya/plan.ts'
 import {linkEnds,lookToward,type QaSpawn,type QaStep} from './qa-spawn.ts'
 import {alongTo,backTo,climbTo,drive as driveFrames,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,stairFoot,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
-import {areaPath,areaTapOut,follow,openYaw,pathFromHere,stuck,walkTo,yawAlong,yawToward,type AreaMover} from './qa-area.ts'
+import {areaPath,areaTapOut,follow,openYaw,pathFromHere,pathToPoint,stuck,walkTo,yawAlong,yawToward,type AreaMover} from './qa-area.ts'
+import {propInfo,type PropPlace} from '../station-access/concourse-props.ts'
+import {posterArt,posterDesigns} from '../station-access/prop-art.ts'
 import {AREA} from '../station-access/area/plan.ts'
 
 export interface QaHost{
@@ -38,6 +40,25 @@ export const QA_SETTLE={frames:90,seconds:10,hitch:2000} as const
  * concourse prop models drawing once the area is (placement itself is synchronous: AreaView.propPlaces). */
 export const QA_AREA={settle:240,props:120} as const
 class Stop extends Error{}
+/** Camera height over the area walker's floor (AreaView.render: camera at y + 1.64). */
+const EYE=1.64
+
+/** p56: what a gate-area prop shows, in words for the ready note (a poster's title: its two largest bold lines, in
+ * reading order; a departure display's header and directions; the AED's sign). The faces are the ones drawProps paints:
+ * the same designs (posterDesigns over the placed posters, in placement order) and the same boards (propInfo). */
+export function propLabel(places:readonly PropPlace[],p:PropPlace,station:string,info:ReturnType<typeof propInfo>){
+  if(p.name==='concourse-poster'){
+    const posters=places.filter(q=>q.name==='concourse-poster'),design=posterDesigns(station,posters)[posters.indexOf(p)]
+    const lines=posterArt(design,station).ops.flatMap(o=>o.k==='text'&&o.bold?[o]:[]).sort((a,b)=>b.size-a.size).slice(0,2).sort((a,b)=>a.y-b.y||a.x-b.x)
+    return {design,text:'poster 「'+lines.map(o=>o.s).join(' ')+'」'}
+  }
+  if(p.name==='concourse-display'){
+    const b=info.gates[p.reader??0]??info.gates[0]
+    return {text:'departure display 「'+(b?b.line+'　発車案内':'発車案内')+'」'+(b?.dirs.length?' ('+b.dirs.join('・')+' 行)':'')}
+  }
+  if(p.name==='concourse-aed')return {text:'AED cabinet, green 「AED」 sign above it'}
+  return {text:'hydrant cabinet'}
+}
 
 /** World positions of the instances of every mesh named `name` (a model has one mesh per part: deduplicated). */
 export function scenePoints(scene:T.Object3D,match:(name:string)=>boolean){
@@ -69,6 +90,12 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
   const el=tag(),world=host.world
   // A run after an earlier one (the 0 key's to-gate after a spawn) starts unsettled, with no progress of the last walk.
   delete el.dataset.settled;delete el.dataset.progress
+  // p56 timing (docs/qa/dev-spawn.md, "Timing attributes"): wall-clock ms, performance.now() (0 = the page's navigation
+  // start) when this run starts, then the spans start → ready and ready → settled, and the frames the run waited for.
+  const t0=performance.now()
+  for(const k of ['tLoad','tReady','tSettled','tPaused','frames'])delete el.dataset[k]
+  el.dataset.tLoad=String(Math.round(t0))
+  let frames=0,pausedMs=0
   let state='',extra=''
   const show=()=>{el.textContent='DEV QA spawn: '+spawn.id+' · '+state+(extra?' · '+extra:'')}
   const say=(text:string)=>{state=text;extra='';show();el.dataset.qaSpawn=spawn.id;el.dataset.state=text;console.info('[qa-spawn]',spawn.id,text)}
@@ -85,8 +112,10 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
   const tick=async()=>{
     let paused=false
     do{
-      await frame();if(!host.alive())throw new Stop('game closed')
+      const f0=performance.now()
+      await frame();frames++;if(!host.alive())throw new Stop('game closed')
       if(!host.running()&&host.resumeAfterHitch?.()){hitches++;console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause)')}
+      if(!host.running())pausedMs+=performance.now()-f0
       if(!host.running()&&!paused){paused=true;extra='game paused: resume to go on';show()}
     }while(!host.running())
     const p=progress();if(paused||p!==extra){extra=p;show()}
@@ -415,6 +444,59 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
         note=line+' gate 2.3 m ahead ('+w.floor+'), not tapped: W up to the reader, X taps, W through'
         return true
       }
+      case 'face-prop':{
+        // p56: straight in front of a gate-area prop, facing it (QA had not seen the posters' faces up close).
+        if(!world.inArea||world.area!.onStreet)return 'not in a free-walk station area'
+        const a=world.area!,plan=a.plan,line=world.complexes.originFace!.line,g=plan.gates.find(q=>q.line===line),w=a.walker
+        if(!g)return 'no '+line+' gate in this area'
+        const zone=w.paid?'paid':'unpaid',side=w.paid?-1:1
+        // Props on the walker's floor, hanging on a corridor or landing of its own fare zone (within reach of the wall).
+        const onFloor=a.view.propPlaces.filter(p=>p.name===s.prop&&p.y>w.y+.3&&p.y<w.y+2.4&&plan.runs.some(r=>{
+          if(r.zone!==zone||(r.kind!=='corridor'&&r.kind!=='landing')||Math.abs(r.a.y-w.y)>.3||Math.abs(r.b.y-w.y)>.3)return false
+          const l2=(r.b.x-r.a.x)**2+(r.b.z-r.a.z)**2||1,t=((p.x-r.a.x)*(r.b.x-r.a.x)+(p.z-r.a.z)*(r.b.z-r.a.z))/l2
+          return t>=0&&t<=1&&Math.hypot(r.a.x+(r.b.x-r.a.x)*t-p.x,r.a.z+(r.b.z-r.a.z)*t-p.z)<=r.half+.6
+        }))
+        if(!onFloor.length)return 'no '+s.prop+' on this floor of the '+zone+' side'
+        let pick:PropPlace|undefined
+        if(s.exit){
+          const e=a.complex.plan.exits.find(x=>x.label===s.exit);if(!e)return 'no exit labelled '+s.exit
+          const way=areaPath(plan,(w.paid?'K:':'U:')+line,'E:'+e.key,[zone]);if(!way)return 'no way to exit '+s.exit+' on this side'
+          // The first of them the way passes within 4 m of (walk distance at its nearest point first reached).
+          let bd=Infinity
+          for(const p of onFloor){
+            let d=0
+            for(let i=1;i<way.length;i++){
+              const A=way[i-1],B=way[i],l=way[i].jump?0:Math.hypot(B.x-A.x,B.z-A.z)
+              let hit=-1;for(let t=0;t<=l+1e-9;t+=.1){const f=l?t/l:0;if(Math.hypot(A.x+(B.x-A.x)*f-p.x,A.z+(B.z-A.z)*f-p.z)<=4){hit=t;break}}
+              if(hit>=0){if(d+hit<bd){bd=d+hit;pick=p}break}
+              d+=l
+            }
+          }
+        }else{
+          // The nearest to the gate on the walker's side of its gate line.
+          pick=onFloor.filter(p=>((p.x-g.x)*g.ux+(p.z-g.z)*g.uz)*side>0).sort((p,q)=>Math.hypot(p.x-g.x,p.z-g.z)-Math.hypot(q.x-g.x,q.z-g.z))[0]
+        }
+        if(!pick)return 'no '+s.prop+(s.exit?' on the way to '+s.exit:' on the '+zone+' side of the '+line+' gate')
+        // Straight out from its face (its model's front, +Z turned by its yaw, points into the corridor), `at` m from its
+        // centre or the nearest distance within 0.2 m of it that is floor the walker may stand on.
+        const fx=Math.sin(pick.yaw),fz=Math.cos(pick.yaw)
+        let reached=false
+        for(const d of [0,-.1,.1,-.2,.2].map(k=>s.at+k)){
+          const x=pick.x+fx*d,zz=pick.z+fz*d
+          if(!a.index.surface(x,zz,w.y,w.paid))continue
+          const way=pathToPoint(a,x,zz,zone);if(!way)continue
+          if(await drive(walkTo(areaMover,way[0].x,way[0].z,.3))&&await drive(follow(areaMover,way))&&await drive(walkTo(areaMover,x,zz,.05))){reached=true;break}
+        }
+        if(!reached)return 'could not walk up to the '+s.prop+(stuck.at?' (stopped at '+stuck.at+')':'')
+        const aw=world.area!.walker;if(aw.paid!==w.paid)return 'crossed the gate line on the way'
+        const dist=Math.hypot(pick.x-aw.x,pick.z-aw.z)
+        a.view.yaw=yawToward(aw,pick);a.view.pitch=Math.atan2(pick.y-(aw.y+EYE),dist)
+        const info=propInfo({path:plan.gates.map(q=>q.node),complex:a.complex}),label=propLabel(a.view.propPlaces,pick,a.complex.plan.station,info)
+        if(!await until(()=>world.area===a&&a.view.propsDrawn,QA_AREA.props))note=label.text+', '+dist.toFixed(1)+' m ahead (its model is still loading)'
+        else if(!scenePoints(a.view.scene,n=>n==='prop:'+s.prop).length)note='the '+s.prop+' model did not load (left out with its face)'
+        else note='facing the '+label.text+', '+dist.toFixed(1)+' m ahead'
+        return true
+      }
       case 'shibuya-exit':{
         if(!await until(()=>!!world.walker,5))return 'not on the platform'
         // Along the platform to the Shibuya landing, at the alighting door's distance from the edge.
@@ -433,11 +515,14 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
     for(const s of spawn.steps){
       say(s.do+' …')
       const r=await step(s)
-      if(r!==true){say('STOPPED at '+s.do+': '+r);return false}
+      if(r!==true){el.dataset.frames=String(frames);el.dataset.tPaused=String(Math.round(pausedMs));say('STOPPED at '+s.do+': '+r);return false}
     }
     if(hitches)console.info('[qa-spawn]',spawn.id,hitches+' frame hitch pause(s) resumed on the way')
+    const tReady=performance.now()
+    el.dataset.tReady=String(Math.round(tReady-t0));el.dataset.frames=String(frames);el.dataset.tPaused=String(Math.round(pausedMs))
     say('ready'+(note?' ('+note+')':''))
     await settle()
+    el.dataset.tSettled=String(Math.round(performance.now()-tReady))
     return true
   }catch(e){
     if(e instanceof Stop)return false
