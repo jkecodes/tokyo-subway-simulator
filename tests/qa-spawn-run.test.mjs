@@ -45,6 +45,8 @@ for(const spawn of qaSpawns){
       for(const k of ['tLoad','tReady','tSettled','tPaused','frames'])assert.match(String(ds[k]),/^\d+$/,'data-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+' = '+ds[k])
       assert.equal(ds.settled,'settled')
       t.diagnostic(`t-load ${ds.tLoad} ms · t-ready ${ds.tReady} ms · t-settled ${ds.tSettled} ms · ${ds.frames} frames`)}
+    // p57: data-t-walk, the wall ms inside the step drivers: whole ms, within t-ready (0 when no step walks).
+    {const ds=elements.get('qa-spawn-tag').dataset;assert.match(String(ds.tWalk),/^\d+$/,'data-t-walk = '+ds.tWalk);assert.ok(+ds.tWalk<=+ds.tReady,'t-walk within t-ready')}
     assert.equal(world.boarded,false,'never steps back onto the train')
     const last=spawn.steps.at(-1),w=world.walker
     // No spawn writes a fare: the IC balances are the game's starting ones, whatever the gates did.

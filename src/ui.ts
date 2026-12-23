@@ -56,8 +56,21 @@ export function readPreferences(raw?:string|null):Preferences{
 export const prefs=readPreferences()
 export function savePrefs(){try{localStorage.setItem('ts:prefs:v1',JSON.stringify(prefs))}catch{}}
 let timer=0
-export function toast(message:string,duration=3100){
+/** p57: the toast on screen (`hold`: not to be replaced by a `yield` toast before `end`) and the one waiting behind it. */
+let showing:{message:string;end:number;hold:boolean}|undefined,queued:{message:string;duration:number}|undefined
+/**
+ * One toast at a time. By default a new toast replaces the one on screen. `hold` (the fare receipt, fare-strip.ts) stays
+ * its whole duration against `yield` toasts (the station area's place names): one of those arriving meanwhile waits and
+ * shows when it ends; a plain toast on screen when a `hold` one comes is put back after it for the rest of its time.
+ */
+export function toast(message:string,duration=3100,mode?:'hold'|'yield'){
+  const now=Date.now()
+  if(mode==='yield'&&showing?.hold&&showing.end>now){queued={message,duration};return}
+  queued=mode==='hold'&&showing&&!showing.hold&&showing.end>now?{message:showing.message,duration:Math.max(1500,showing.end-now)}:undefined
+  showToast(message,duration,mode==='hold')
+}
+function showToast(message:string,duration:number,hold:boolean){
   const el=$('#toast')
-  el.textContent=displayText(message);el.hidden=false
-  window.clearTimeout(timer);timer=window.setTimeout(()=>el.hidden=true,duration)
+  el.textContent=displayText(message);el.hidden=false;showing={message,end:Date.now()+duration,hold}
+  window.clearTimeout(timer);timer=window.setTimeout(()=>{el.hidden=true;showing=undefined;const q=queued;queued=undefined;if(q)showToast(q.message,q.duration,false)},duration)
 }

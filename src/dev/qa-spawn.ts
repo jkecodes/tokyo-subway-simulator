@@ -26,6 +26,7 @@ import type {Journey,Network} from '../lines.ts'
 import type {ShibuyaExit} from '../shibuya/plan.ts'
 import type {PropName} from '../station-access/concourse-props.ts'
 import {th as shinagawaTh} from '../shinagawa-ends/geometry.ts'
+import {liftDFace} from '../shinjuku-busta/lift-d.ts'
 
 export const QA_SPAWN_PARAM='qa-spawn'
 export type Point=readonly [number,number]
@@ -120,6 +121,11 @@ const konanStreetSteps:QaStep[]=[{do:'enter-commerce'},{do:'link',key:'shinagawa
 const closedWest=Math.min(...westPlaza.closed[0].map(p=>p[0])),closedAt:Point=[closedWest-3,-60],closedFace:Point=[closedWest+5,-60]
 
 const busta2:QaStep[]=[{do:'enter-commerce'},{do:'stand',site:'takashimaya-deck',at:pt(deck.plaza),toward:pt(deck.lift)}]
+/** p57: 2 m straight out from the middle of lift D's door face on the 2F deck (lift-d.ts liftDFace: the shaft side toward the
+ * walk anchor), facing it. 2 m frames the leaves, the frame and the transom sign; from 2.5 m out the walk's own hanging
+ * 「D エレベーター」 plaque (at the anchor, about 1.4 m out) already covers the transom sign (tests/busta-lift-d-spawn.test.mjs). */
+const LIFT_D_FRONT=2
+const liftDFront:Point=[liftDFace.mid[0]+liftDFace.out[0]*LIFT_D_FRONT,liftDFace.mid[1]+liftDFace.out[1]*LIFT_D_FRONT]
 const busta3:QaStep[]=[...busta2,{do:'link',key:'busta-lift-d-2-3:out'},{do:'stand',site:'busta-3f',at:pt(arr.lift),toward:pt(arr.info)}]
 
 export const qaSpawns:readonly QaSpawn[]=[
@@ -259,6 +265,10 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-prop',prop:'concourse-aed',at:1.3}]},
   {id:'ginza-gate-display',title:'銀座 改札外 発車案内表示（改札横）',shows:'Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), then 1.4 m straight in front of the departure display nearest that gate on the unpaid side, facing it (looking up at it: it hangs at 2 m): a header in the line\'s colour 「<line name as the game shows it>　発車案内」, the next three departures and 「銀座駅　HH:MM 現在」. The ready note gives the header and directions.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-prop',prop:'concourse-display',at:1.4}]},
+  // p57: lift D's 2F door front up close (p56 QA walked past it from busta-2f; the 3F / 4F fronts were seen from busta-3f / -4f).
+  {id:'busta-2f-lift-d',title:'バスタ新宿 2F エレベーターD 正面（近く）',shows:'Busta 2F deck, 2 m straight in front of the lift D door, facing it: two hairline stainless leaves with a dark seam, set back in a dark green-grey frame, the transom sign 「D エレベーター」, the floor indicator and the call plate. The HUD offers the lift up to 3F (F). Walking route from busta-2f: docs/qa/dev-spawn.md.',
+    entry:{kind:'commerce',line:'J',stop:'J17',site:'takashimaya-deck'},
+    steps:[{do:'enter-commerce'},{do:'stand',site:'takashimaya-deck',at:liftDFront,toward:pt(liftDFace.mid),offers:'busta-lift-d-2-3:out'}]},
 ]
 
 /** The spawn named by the page query, only on the dev server. Anything else (no parameter, an
