@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {parseCsv,exitTable,transferTable,render,read,exitsCsv,transfersCsv,outFile,EXIT_HEADER,TRANSFER_HEADER} from '../scripts/stations/build-exits.mjs'
-import {stationExits,transferRow,project,exitName,NEAR_NUMBERED} from '../src/station-access/exits.ts'
+import {stationExits,transferRow,project,exitName,NEAR_NUMBERED,DUPLICATE_RADIUS} from '../src/station-access/exits.ts'
 import {networkFrom} from '../src/lines.ts'
 import {setLanguage} from '../src/i18n.ts'
 import {stationSurvey} from '../src/station-access/atlas.ts'
@@ -125,4 +125,65 @@ test('signs, panels and the station map name an exit by its label, never by a ra
     assert.doesNotMatch(src(f),/'OSM '|'（OSM）'/,f)
   assert.match(src('station-access/complex-control.ts'),/exitName\(e,'ja'\)/)
   assert.match(src('station-map/ui.ts'),/e\.names\?tr\(/);assert.match(src('station-map/render2d.ts'),/e\.names\?tr\(/)
+})
+
+// Muse/まどか browser QA (p53): the 大手町 移動先 list read 「出口 A5」 twice. Those are two OSM entrance nodes tagged
+// ref=A5 (2484571305 and 6548679599), 155 m apart, neither step-free nor a lift in the data: separate exits sharing a
+// number, so each says on which side of the other it lies. One exit mapped twice (two nodes a few metres apart, nothing
+// else different) is merged instead.
+const allStations=()=>{
+  const net=networkFrom(JSON.parse(readFileSync(new URL('../public/data/rail.json',import.meta.url))))
+  const atlas=JSON.parse(readFileSync(new URL('../public/data/stations/passenger-atlas.json',import.meta.url)))
+  const seen=new Set(),out=[]
+  for(const l of Object.values(net))for(const s of l.stops){
+    const k=s.name+'@'+Math.round(s.x/500)+','+Math.round(s.y/500);if(seen.has(k))continue;seen.add(k)
+    out.push({name:s.name,exits:stationExits(s.name,{x:s.x,y:s.y},stationSurvey({name:s.name,x:s.x,y:s.y},atlas))})
+  }
+  return out
+}
+test('大手町: the two OSM entrances tagged A5 are told apart in the exit menu, in ja, en and zh-Hant; the number stays A5',()=>{
+  const st=allStations().find(s=>s.name==='大手町'),a5=st.exits.filter(e=>e.id==='A5')
+  assert.deepEqual(a5.map(e=>e.osm).sort(),[2484571305,6548679599])
+  assert.ok(a5.every(e=>e.source==='survey'&&e.stepFree===undefined))
+  const by=Object.fromEntries(a5.map(e=>[e.osm,e]))
+  assert.ok(Math.hypot(by[2484571305].x-by[6548679599].x,by[2484571305].z-by[6548679599].z)>150)
+  assert.deepEqual(by[2484571305].names,{ja:'A5（南寄り）',en:'A5 (south)',zh:'A5（偏南）'})
+  assert.deepEqual(by[6548679599].names,{ja:'A5（北寄り）',en:'A5 (north)',zh:'A5（偏北）'})
+  try{for(const lang of ['ja','en','zh-Hant']){setLanguage(lang);assert.notEqual(a5[0].label,a5[1].label,lang)}}finally{setLanguage('ja')}
+})
+test('no station\'s exit menu (label · detail) lists the same text twice, in ja, en or zh-Hant',()=>{
+  const stations=allStations(),bad=[];let qualified=0
+  try{
+    for(const lang of ['ja','en','zh-Hant']){setLanguage(lang)
+      for(const s of stations){
+        const seen=new Set()
+        for(const e of s.exits){const t=e.label+(e.detail?' · '+e.detail:'');if(seen.has(t))bad.push(lang+' '+s.name+' '+t);seen.add(t)}
+      }
+    }
+    setLanguage('ja')
+    for(const s of stations)for(const e of s.exits)if(/寄り）$|段差なし）$|寄り（番号なし）$/.test(e.label))qualified++
+  }finally{setLanguage('ja')}
+  assert.deepEqual(bad,[],'no irreducible exceptions are expected')
+  assert.ok(qualified>=100,qualified+' exits carry a same-number qualifier')
+})
+test('same-number exits: a near twin is merged (better source kept), the step-free one is named so, ties fall back to the station side',()=>{
+  const row=(id,lat,lon,osm,extra={})=>({station:'X',codes:['X01'],id,lat,lon,connects:'street',osm,confidence:'medium',...extra})
+  const [cx,cz]=project(35.68,139.75),centre={x:cx,y:cz}
+  // B1 twice, ~3 m apart, nothing else different: one exit; the high-confidence record wins.
+  const twin=stationExits('X',centre,undefined,[row('B1',35.6805,139.7505,11),row('B1',35.68052,139.75051,12,{confidence:'high'})])
+  assert.equal(twin.length,1);assert.equal(twin[0].osm,12);assert.equal(twin[0].label,'B1');assert.equal(twin[0].names,undefined)
+  assert.ok(DUPLICATE_RADIUS>=3&&DUPLICATE_RADIUS<=6)
+  // Same number, 3 m apart but one is step-free: two exits.
+  const lift=stationExits('X',centre,undefined,[row('C1',35.6805,139.7505,21),row('C1',35.68052,139.75051,22,{stepFree:true})])
+  assert.deepEqual(lift.map(e=>e.label).sort(),['C1','C1（段差なし）'])
+  assert.equal(lift.find(e=>e.stepFree).names.en,'C1 (step-free)');assert.equal(lift.find(e=>e.stepFree).names.zh,'C1（無障礙）')
+  // Three A1s: one far south-east, two north-west of the group's centre: those two say their side of the station instead.
+  const three=stationExits('X',centre,undefined,[row('A1',35.684,139.746,31),row('A1',35.6835,139.7465,32),row('A1',35.676,139.754,33)])
+  const by=Object.fromEntries(three.map(e=>[e.osm,e.label]))
+  assert.equal(by[33],'A1（南東寄り）');assert.match(by[31],/^A1（北西側 約\d+m）$/);assert.match(by[32],/^A1（北西側 約\d+m）$/);assert.notEqual(by[31],by[32])
+  assert.ok(three.every(e=>e.id==='A1'),'the real number stays the id')
+  // Two unnumbered entrances 7 m apart, due north at the same distance, read the same: each keeps 「（番号なし）」 at the end of the qualified label.
+  const blank=stationExits('X',centre,undefined,[row('',35.6820,139.74996,41),row('',35.6820,139.75004,42)])
+  for(const e of blank){assert.match(e.names.ja,/^北側 約\d+m・(東|西)寄り（番号なし）$/);assert.match(e.names.en,/, (east|west) \(unnumbered\)$/);assert.match(e.names.zh,/・偏(東|西)（無編號）$/)}
+  assert.notEqual(blank[0].label,blank[1].label)
 })

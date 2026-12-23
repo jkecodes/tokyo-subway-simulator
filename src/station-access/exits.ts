@@ -48,6 +48,68 @@ function unnumberedNames(out:RealExit[],blank:Set<RealExit>,centre:{x:number;y:n
     Object.defineProperty(e,'label',{get:()=>tr(n.ja,n.en,n.zh),enumerable:true,configurable:true})
   }
 }
+/** Two records with the same number (or both without one), the same name and detail, the same step-free flag and
+ * no further apart than this are one exit mapped twice (e.g. two OSM door nodes of one stair, 2–4 m apart): only the
+ * better-sourced one is kept. Further apart they are separate exits sharing a number (p56: 大手町 has two OSM
+ * entrances tagged ref=A5, 155 m apart), and `sameNumberNames` tells them apart. */
+export const DUPLICATE_RADIUS=5
+const RANK={high:2,medium:1,low:0}
+/** Better-sourced first: confidence, then a known step-free flag, then a detail, then the older (lower) OSM node. */
+const better=(a:RealExit,b:RealExit)=>RANK[b.confidence]-RANK[a.confidence]||+(b.stepFree!==undefined)-+(a.stepFree!==undefined)
+  ||+!!b.detail-+!!a.detail||(a.osm??Infinity)-(b.osm??Infinity)
+function dropDuplicates(out:RealExit[],named:boolean){
+  // Before naming only numbered (or named) records are compared; an unnumbered one is compared by its plain label
+  // afterwards, so only twins that would read the same are merged and every other plain label stays as it was.
+  const text=(e:RealExit)=>named?e.names?.ja??e.label:e.label
+  const same=(a:RealExit,b:RealExit)=>!!text(a)&&text(a)===text(b)&&(a.detail??'')===(b.detail??'')&&a.stepFree===b.stepFree
+    &&Math.hypot(a.x-b.x,a.z-b.z)<=DUPLICATE_RADIUS
+  const kept:RealExit[]=[]
+  for(const e of [...out].sort(better)){if(!kept.some(k=>same(k,e)))kept.push(e)}
+  return out.filter(e=>kept.includes(e))
+}
+/** Where one member of a same-number group sits relative to the others (centroid), in each language. */
+const SIDES:[string,string,string][]=[['北寄り','north','偏北'],['北東寄り','northeast','偏東北'],['東寄り','east','偏東'],['南東寄り','southeast','偏東南'],['南寄り','south','偏南'],['南西寄り','southwest','偏西南'],['西寄り','west','偏西'],['北西寄り','northwest','偏西北']]
+const STEP_FREE:[string,string,string]=['段差なし','step-free','無障礙']
+/** Separate exits that would read the same in a menu or on a sign (same label and detail) get a qualifier built only
+ * from the data: 「段差なし」 for the one step-free member, else the side it lies on relative to the others
+ * (「A5（北寄り）」 / "A5 (north)" / 「A5（偏北）」); two on the same side say their side of the station and distance instead.
+ * The real number stays in `id`; the qualifier is not part of any real exit name. */
+function sameNumberNames(out:RealExit[],centre:{x:number;y:number}){
+  const key=(e:RealExit)=>(e.names?.ja??e.label)+'\u0000'+(e.detail??'')
+  const groups=new Map<string,RealExit[]>()
+  for(const e of out)groups.set(key(e),[...(groups.get(key(e))??[]),e])
+  for(const g of groups.values()){
+    if(g.length<2)continue
+    const q=new Map<RealExit,[string,string,string]>()
+    const free=g.filter(e=>e.stepFree===true)
+    if(free.length===1)q.set(free[0],STEP_FREE)
+    const rest=g.filter(e=>!q.has(e))
+    if(rest.length>1){
+      const cx=rest.reduce((s,e)=>s+e.x,0)/rest.length,cz=rest.reduce((s,e)=>s+e.z,0)/rest.length
+      const side=(e:RealExit)=>SIDES[Math.round(((Math.atan2(e.x-cx,cz-e.z)*180/Math.PI+360)%360)/45)%8]
+      const count=new Map<string,number>();for(const e of rest)count.set(side(e)[0],(count.get(side(e)[0])??0)+1)
+      // Two on the same side of the group (浅草 A1: three nodes, two of them north-west): those say where they are
+      // from the station centre instead, as the unnumbered labels do (side, then distance in 10 m, else 1 m, steps).
+      const tied=rest.filter(e=>(count.get(side(e)[0])??0)>1)
+      for(const e of rest)if(!tied.includes(e))q.set(e,side(e))
+      const far=(e:RealExit,step:number)=>{
+        const [ja,en,zh]=compass(centre.x,centre.y,e.x,e.z),d=Math.hypot(e.x-centre.x,e.z-centre.y),m=Math.max(step,Math.round(d/step)*step)
+        return [`${ja}側 約${m}m`,`${en} side, ~${m} m`,`${zh}側 約${m}m`] as [string,string,string]
+      }
+      const tens=tied.map(e=>far(e,10)[0]),step=new Set(tens).size<tens.length?1:10
+      for(const e of tied)q.set(e,far(e,step))
+    }
+    for(const [e,[ja,en,zh]] of q){
+      const base:ExitNames=e.names??{ja:e.label,en:e.label,zh:e.label}
+      // An unnumbered label keeps its 「（番号なし）」 at the end: 「北西側 約147m・北寄り（番号なし）」.
+      const add=(t:string,x:string,tail:string,open:string,close:string)=>t.endsWith(tail)?t.slice(0,-tail.length)+x+tail:t+open+x+close
+      const n:ExitNames={ja:add(base.ja,(e.names?'・':'')+ja,'（番号なし）','（','）'),en:add(base.en,(e.names?', ':'')+en,' (unnumbered)',' (',')'),
+        zh:add(base.zh,(e.names?'・':'')+zh,'（無編號）','（','）')}
+      e.names=n
+      Object.defineProperty(e,'label',{get:()=>tr(n.ja,n.en,n.zh),enumerable:true,configurable:true})
+    }
+  }
+}
 const R=6378137*Math.cos(35.68*Math.PI/180),Y0=Math.asinh(Math.tan(35.68*Math.PI/180))
 /** WGS84 → the game's local Mercator ground metres (same projection as the atlas importer). */
 export function project(lat:number,lon:number):[number,number]{
@@ -82,9 +144,12 @@ export function stationExits(name:string,centre:{x:number;y:number},survey?:Comp
       stepFree:e.wheelchair==='yes'?true:e.wheelchair==='no'?false:undefined,source:'atlas',confidence:'low'}
     out.push(x);if(!e.ref)blank.add(x)
   }
-  unnumberedNames(out,blank,centre)
+  const records=dropDuplicates(out,false)
+  unnumberedNames(records,blank,centre)
+  const kept=dropDuplicates(records,true)
+  sameNumberNames(kept,centre)
   // Natural order: 1, 2, 10, A1, A2, A10, B…
-  return out.sort((a,b)=>a.id.localeCompare(b.id,'ja',{numeric:true})||a.key.localeCompare(b.key))
+  return kept.sort((a,b)=>a.id.localeCompare(b.id,'ja',{numeric:true})||a.key.localeCompare(b.key))
 }
 const matches=(tokens:string[],code:string,line:string)=>tokens.some(t=>t===code||t===line)
 /** Surveyed transfer between the stop `from` and `to` of one complex, in either direction. Only rows
