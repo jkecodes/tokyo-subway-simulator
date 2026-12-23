@@ -22,7 +22,24 @@ export function signPlaque(ja:string,en:string,accent:string,width:number,height
   p.fillStyle='#22272b';p.fillRect(0,0,768,172);p.fillStyle=accent;p.fillRect(0,0,15,172)
   p.fillStyle='white';p.font='bold 56px sans-serif';p.textBaseline='middle';p.fillText(ja,31,53,706)
   p.fillStyle='#e7e9e3';p.font='36px sans-serif';p.fillText(en,32,124,702)
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const g=new T.PlaneGeometry(width,height),m=plainBack(new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));keep({g,m,t});return new T.Mesh(g,m)
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const g=new T.PlaneGeometry(width,height),m=plainBack(new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));keep({g,m,t})
+  // Its text, for checks of how it reads (area/view.ts signFit).
+  const mesh=new T.Mesh(g,m);mesh.userData.sign={ja,en,accent,width,height};return mesh
+}
+/** A sign of two or more rows, each Japanese over English, 0.46 m a row (p57: one board for the transfer doorways of
+ * several lines that share one gate point). */
+export const SIGN_ROW=.46
+export function signRows(rows:readonly {ja:string;en:string}[],accent:string,width:number,keep:Keep){
+  const n=rows.length,c=document.createElement('canvas');c.width=768;c.height=150*n;const p=c.getContext('2d')!
+  p.fillStyle='#22272b';p.fillRect(0,0,768,150*n);p.fillStyle=accent;p.fillRect(0,0,15,150*n)
+  p.textBaseline='middle'
+  rows.forEach((r,i)=>{
+    p.fillStyle='white';p.font='bold 50px sans-serif';p.fillText(r.ja,31,150*i+48,706)
+    p.fillStyle='#e7e9e3';p.font='32px sans-serif';p.fillText(r.en,32,150*i+110,702)
+    if(i)p.fillStyle='#3a4045',p.fillRect(15,150*i-2,753,3)
+  })
+  const height=SIGN_ROW*n,t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const g=new T.PlaneGeometry(width,height),m=plainBack(new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));keep({g,m,t})
+  const mesh=new T.Mesh(g,m);mesh.userData.sign={ja:rows.map(r=>r.ja).join('\n'),en:rows.map(r=>r.en).join('\n'),accent,width,height,rows:rows.map(r=>({...r}))};return mesh
 }
 /** One flight (stair or escalator) from a to b, width across: treads, the closed space under it (skirts down to
  * `baseFloor`, a floor under the flight, an end wall under its top step), and either walls up to the street slab

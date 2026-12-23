@@ -12,7 +12,7 @@ import * as T from 'three'
 import {drawProps,placeProps,propInfo,solidTest,type PropPlace} from '../concourse-props.ts'
 import {concourseFront,drawFronts,type Shop} from '../shopfronts.ts'
 import {finishMetres,finishTexture,worldUV} from '../../scene/passage-finishes.ts'
-import {drawSlabs,exitTopGroup,flightBoxes,mergeBuckets,signPlaque,type Box,type Climb,type Keep,type Slab} from '../corridor-build.ts'
+import {drawSlabs,exitTopGroup,flightBoxes,mergeBuckets,signPlaque,signRows,SIGN_ROW,type Box,type Climb,type Keep,type Slab} from '../corridor-build.ts'
 import {provisionalHouse,styleFor,type Ground} from '../exit-street.ts'
 import type {Light,StreetInput,HouseMaterials} from '../exit-scene.ts'
 import {outdoorLight,skyDome} from '../exit-scene.ts'
@@ -76,11 +76,65 @@ class AreaClearance{
 }
 /** A hanging sign board: centre, rotation about y (three.js: its face looks along +z turned by yaw), width, height. */
 export interface Hung{x:number;y:number;z:number;yaw:number;w:number;h:number}
-/** Distances (m) out from an unpaid concourse node along its way tried for an exit board, in order (p55). */
-const EXIT_BOARD_AT=[4.2,5.4,6.6,7.8,3.4]
+/** Distances (m) out from an unpaid concourse node along its way tried for an exit board, in order (p55; p57 to 15 m). */
+const EXIT_BOARD_AT=[4.2,5.4,6.6,7.8,9,10.2,11.4,12.6,13.8,15,3.4,2.6]
+/** The places tried for a row of exit boards across its way, best first (p57): `d` m out along the way, its centre
+ * `y` m over the concourse floor. One board: 2.6 m wide on the way's line at each of EXIT_BOARD_AT, then 0.8 m to a
+ * side, then all those hung 0.25 m lower; then the same with a 1.9 m board. Two boards side by side (0.2 m apart): 2.1 m, then
+ * 1.9 m, wide. */
+const EXIT_BOARD_SPOTS=[2.6,1.9].flatMap(w=>[2.55,2.3].flatMap(y=>[0,-.8,.8].flatMap(s=>EXIT_BOARD_AT.map(d=>({d,y,boards:[{s,w}]})))))
+const EXIT_PAIR_SPOTS=[2.1,1.9].flatMap(w=>[2.55,2.3].flatMap(y=>EXIT_BOARD_AT.map(d=>({d,y,boards:[{s:-(w+.2)/2,w},{s:(w+.2)/2,w}]}))))
+/** The narrowest a board's text is drawn (glyph width over its natural width): signPlaque draws its Japanese line in
+ * 56 px and its English line in 36 px on a 768 × 172 canvas, each condensed into 706 px where longer, and the canvas
+ * is stretched onto the board's own width and height. Full-width (Japanese) characters count a whole em, the others
+ * 0.58 em (an estimate: no fonts are measured). */
+export function signFit(ja:string,en:string,w:number,h:number){
+  const px=(s:string,size:number)=>[...s].reduce((n,c)=>n+(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f]/.test(c)?size:size*.58),0)
+  return Math.min(1,706/px(ja,56),702/px(en,36))*(w/h)/(768/172)
+}
+/** signFit of a board as drawn (its userData.sign, corridor-build.ts): a sign of rows (signRows: 50 and 32 px on 150 px
+ * a row) by its narrowest row; its width as hung (`w`, the board's own width times its scale). */
+export function boardFit(sign:{ja:string;en:string;height:number;rows?:{ja:string;en:string}[]},w:number){
+  if(!sign.rows)return signFit(sign.ja,sign.en,w,sign.height)
+  const px=(s:string,size:number)=>[...s].reduce((n,c)=>n+(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f]/.test(c)?size:size*.58),0)
+  return Math.min(...sign.rows.map(r=>Math.min(1,706/px(r.ja,50),702/px(r.en,32))))*(w/SIGN_ROW)/(768/150)
+}
+/** One board's text for the signs of several ways (p57): those that end the same (「…　のりかえ」, 「…　方面」) name
+ * their lines or exits together before it (「山手線・京浜東北線　のりかえ」, English 「Transfer · Yamanote · Keihin」),
+ * the others follow after 「・」. */
+export function mergedSign(parts:readonly {ja:string;en:string}[]){
+  const ja=new Map<string,string[]>(),en=new Map<string,string[]>()
+  for(const p of parts){
+    const k=p.ja.lastIndexOf('　'),key=k>0?p.ja.slice(k):'',name=k>0?p.ja.slice(0,k):p.ja,l=ja.get(key)??[]
+    if(!l.includes(name))l.push(name);ja.set(key,l)
+    const e=p.en.indexOf(' · '),ek=e>0?p.en.slice(0,e+3):'',en1=e>0?p.en.slice(e+3):p.en,le=en.get(ek)??[]
+    if(!le.includes(en1))le.push(en1);en.set(ek,le)
+  }
+  return {ja:[...ja].map(([k,l])=>l.join('・')+k).join('・'),en:[...en].map(([k,l])=>k+l.join(' · ')).join(' / ')}
+}
+/** The moves tried for a sign that meets another (p57), first first: slid along its face up to 0.7 m (s), then drawn
+ * narrower (w: 2 m, then 1.7 m, its text condensed, not below SIGN_FIT), then hung 0.2 or 0.35 m lower (y), then out
+ * 0.4 or 0.8 m in front of its door or stair mouth (n, over floor). */
+const SIGN_TRIES=[0,.4,.8].flatMap(n=>[0,-.2,-.35].flatMap(y=>[0,2,1.7].flatMap(w=>[0,.25,-.25,.45,-.45,.7,-.7].map(s=>({s,w,y,n}))))).slice(1)
+/** No sign is drawn narrower than this when it is narrowed to keep clear of another (p57). */
+export const SIGN_FIT=.6
+/** Exit boards are never drawn narrower than this where their numbers can be split (p57). */
+export const EXIT_BOARD_FIT=.75
+/** The exit numbers of one way on the boards of its rows (in order): all on one 2.6 m board where they read at
+ * EXIT_BOARD_FIT there, else split onto 2.1 m boards that each do (a lone long number on its own), two to a row
+ * (p57: past six exits the rest were cut to 「…」, and boards of one way one behind the other showed under each other). */
+export function exitBoardRows(labels:readonly string[]):string[][]{
+  const fits=(l:readonly string[],w:number)=>{const t=l.join('・');return signFit('出口 '+t+' →','Exit '+t+' →',w,.52)>=EXIT_BOARD_FIT}
+  if(fits(labels,2.6))return [[labels.join('・')]]
+  const out:string[]=[];let cur:string[]=[]
+  for(const l of labels){if(cur.length&&!fits([...cur,l],2.1)){out.push(cur.join('・'));cur=[l]}else cur.push(l)}
+  if(cur.length)out.push(cur.join('・'))
+  const rows:string[][]=[];for(let i=0;i<out.length;i+=2)rows.push(out.slice(i,i+2))
+  return rows
+}
 /** A sign plaque (corridor-build.ts signPlaque: a plane with its canvas text). */
 export const isPlaque=(o:T.Object3D):o is T.Mesh=>(o as T.Mesh).isMesh&&(o as T.Mesh).geometry?.type==='PlaneGeometry'&&!!((o as T.Mesh).material as T.MeshBasicMaterial)?.map?.isTexture&&((o as T.Mesh).material as T.MeshBasicMaterial).map instanceof T.CanvasTexture
-export const hungOf=(o:T.Mesh):Hung=>{const g=(o.geometry as T.PlaneGeometry).parameters;return {x:o.position.x,y:o.position.y,z:o.position.z,yaw:o.rotation.y,w:g.width,h:g.height}}
+export const hungOf=(o:T.Mesh):Hung=>{const g=(o.geometry as T.PlaneGeometry).parameters;return {x:o.position.x,y:o.position.y,z:o.position.z,yaw:o.rotation.y,w:g.width*o.scale.x,h:g.height*o.scale.y}}
 /** A board's two ends in plan. */
 export const boardEnds=(b:Hung):[XZ,XZ]=>{const ux=Math.cos(b.yaw),uz=-Math.sin(b.yaw);return [[b.x-ux*b.w/2,b.z-uz*b.w/2],[b.x+ux*b.w/2,b.z+uz*b.w/2]]}
 /** Two boards that cross or touch (plan segments within `gap` m, heights overlapping): one shows through the other. */
@@ -91,6 +145,64 @@ export function boardsClash(a:Hung,b:Hung,gap=.15){
   if(cr(p1,p2,p3)*cr(p1,p2,p4)<0&&cr(p3,p4,p1)*cr(p3,p4,p2)<0)return true
   const pd=(p:XZ,q:XZ,r:XZ)=>{const dx=r[0]-q[0],dz=r[1]-q[1],t=Math.max(0,Math.min(1,((p[0]-q[0])*dx+(p[1]-q[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(q[0]+dx*t-p[0],q[1]+dz*t-p[1])}
   return Math.min(pd(p1,p3,p4),pd(p2,p3,p4),pd(p3,p1,p2),pd(p4,p1,p2))<gap
+}
+/** What a reader of the hanging boards can see: the floor under a place (its height near `near`, undefined where there
+ * is none), and whether a wall of the area stands between an eye and a point. */
+export interface Sight{floor:(x:number,z:number,near:number)=>number|undefined;blocked?:(e:{x:number;y:number;z:number},p:{x:number;y:number;z:number})=>boolean}
+/** Where a hanging board is read from (p57, QA 銀座 from a 日比谷線 train: from 2.3 m before the 日比谷線 gate the
+ * 「出口 B10 →」 board 3.6 m beyond the gate sign showed across its lower edge): out in front of its face at 2.5 and 4 m,
+ * straight on and 0.45 and 0.9 m to either side, eyes 1.64 m over the floor there (none where no floor is under the place). */
+export function readPlaces(b:Hung,sight:Sight){
+  const nx=Math.sin(b.yaw),nz=Math.cos(b.yaw),px=Math.cos(b.yaw),pz=-Math.sin(b.yaw),out:{x:number;y:number;z:number}[]=[]
+  for(const d of [2.5,4])for(const s of [-.9,-.45,0,.45,.9]){
+    const x=b.x+nx*d+px*s,z=b.z+nz*d+pz*s,f=sight.floor(x,z,b.y-2.6)
+    if(f!==undefined)out.push({x,y:f+1.64,z})
+  }
+  return out
+}
+/** A board's outline as seen from an eye looking level toward `at` (tangent space: across and up over the depth),
+ * and its nearest depth; undefined where any corner is not well in front of the eye. */
+function seen(b:Hung,eye:{x:number;y:number;z:number},at:{x:number;z:number}){
+  let fx=at.x-eye.x,fz=at.z-eye.z;const l=Math.hypot(fx,fz)||1;fx/=l;fz/=l
+  const ux=Math.cos(b.yaw),uz=-Math.sin(b.yaw),r={x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity,near:Infinity}
+  for(const [a,c] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+    const vx=b.x+ux*a*b.w/2-eye.x,vz=b.z+uz*a*b.w/2-eye.z,vy=b.y+c*b.h/2-eye.y,depth=vx*fx+vz*fz
+    if(depth<.4)return undefined
+    const sx=(vx*fz-vz*fx)/depth,sy=vy/depth
+    r.x0=Math.min(r.x0,sx);r.x1=Math.max(r.x1,sx);r.y0=Math.min(r.y0,sy);r.y1=Math.max(r.y1,sy);r.near=Math.min(r.near,depth)
+  }
+  return r
+}
+/** Two boards on one level one of which, read from in front of the other (readPlaces), stands across it on the view
+ * (with `margin`, about 0.5° of the view, between them), nearer it or up to `behind` m beyond it, no wall between:
+ * the one hides part of the other's text, or the two read as one board. Boards touching in plan are boardsClash. */
+export function boardsHide(a:Hung,b:Hung,sight:Sight,margin=.008,behind=6){
+  // (Too far apart to meet on the view: read from at most 4 m and 0.9 m to a side, the other at most `behind` beyond.)
+  if(Math.abs(a.y-b.y)>1.5||Math.hypot(a.x-b.x,a.z-b.z)>4+.9+4.4+behind+(a.w+b.w)/2)return false
+  let seenBy=placesOf.get(sight);if(!seenBy)placesOf.set(sight,seenBy=new WeakMap())
+  for(const [o,q] of [[a,b],[b,a]] as const){
+    let eyes=seenBy.get(o);if(!eyes)seenBy.set(o,eyes=readPlaces(o,sight))
+    for(const eye of eyes){
+      const so=seen(o,eye,o),sq=seen(q,eye,o);if(!so||!sq||sq.near>so.near+behind)continue
+      if(sq.x0<so.x1+margin&&sq.x1>so.x0-margin&&sq.y0<so.y1+margin&&sq.y1>so.y0-margin&&!sight.blocked?.(eye,o)&&!sight.blocked?.(eye,q))return true
+    }
+  }
+  return false
+}
+/** The read places of each board (per Sight), worked out once. */
+const placesOf=new WeakMap<Sight,WeakMap<Hung,{x:number;y:number;z:number}[]>>()
+/** An area's Sight: its level floors (stairs are not where boards are read from) and its edge walls (a wall stands
+ * from just under its floor to 3.3 m over it; fare fences and stair shafts are low or open, so are seen over). */
+export function areaSight(plan:AreaPlan,index:AreaIndex):Sight{
+  const walls=plan.walls.filter(w=>w.kind==='wall')
+  const cr=(o:XZ,q:XZ,r:XZ)=>(q[0]-o[0])*(r[1]-o[1])-(q[1]-o[1])*(r[0]-o[0])
+  return {
+    floor:(x,z,near)=>{let b:number|undefined;for(const o of index.at(x,z))if(o.s.kind==='floor'&&Math.abs(o.h-near)<.6&&(b===undefined||Math.abs(o.h-near)<Math.abs(b-near)))b=o.h;return b},
+    blocked:(e,p)=>{
+      const p1:XZ=[e.x,e.z],p2:XZ=[p.x,p.z],lo=Math.min(e.y,p.y),hi=Math.max(e.y,p.y)
+      return walls.some(w=>w.y-.3<hi&&w.y+3.3>lo&&cr(p1,p2,w.a)*cr(p1,p2,w.b)<0&&cr(w.a,w.b,p1)*cr(w.a,w.b,p2)<0)
+    },
+  }
 }
 export interface AreaStats{triangles:number;drawCalls:number;meshes:number;buildMs:number}
 export class AreaView{
@@ -113,6 +225,11 @@ export class AreaView{
   readonly boardsLeftOut:string[]=[]
   /** What each doorway shows beyond its door line (area/vestibule.ts), in plan.portals order. */
   readonly vestibules:Vestibule[]=[]
+  /** The boards that, as hung, still meet another (boardsClash or boardsHide; each marked userData.crowded): no place
+   * or move tried was clear of it (p57: the JR concourses drawn as a schematic, all lines' doorways at one gate point). */
+  readonly boardsCrowded:string[]=[]
+  /** What a reader of the area's hanging boards sees (boardsHide): its floors and its edge walls (p57). */
+  readonly sight:Sight
   /** Concourse props placed (drawn once their models load). */
   props=0
   /** Where they stand: placed with the scene, synchronously, from the plan alone (the same for every build of a plan). */
@@ -122,7 +239,7 @@ export class AreaView{
   readonly buildMs:number
   constructor(plan:AreaPlan,complex:Complex,signs:AreaSigns,light:Light='day',index=new AreaIndex(plan)){
     const t0=performance.now()
-    this.plan=plan;this.index=index;this.light=light;this.complex=complex;this.signs=signs
+    this.plan=plan;this.index=index;this.light=light;this.complex=complex;this.signs=signs;this.sight=areaSight(plan,index)
     const scene=this.scene,keep:Keep=d=>this.extra.push(d)
     scene.background=new T.Color(0x2e3134);scene.fog=new T.Fog(0x2e3134,40,140)
     scene.add(new T.HemisphereLight(0xfff8ec,0x6e6a64,2.1))
@@ -259,12 +376,62 @@ export class AreaView{
     }
     // At each line's unpaid concourse: boards to the exits leaving it, grouped by the way their corridor leaves.
     // p55 (新橋 B1 改札外: two boards of neighbouring ways met at a corner, each through the other's text): every board
-    // hung so far is kept, and a board goes at the first distance out along its way (4.2 m, then further, then nearer)
-    // where it clashes with none of them and its centre hangs over the floor of its concourse; where there is none it is
-    // left out (boardsLeftOut).
-    const hung:Hung[]=[]
-    for(const o of scene.children)if(isPlaque(o))hung.push(hungOf(o))
+    // hung so far is kept, and a board goes at the first place out along its way where it clashes with none of them and
+    // its centre hangs over the floor of its concourse; where there is none it is left out (boardsLeftOut).
+    // p57 (QA 銀座 from a 日比谷線 train: 「出口 B10 →」 showed across the 日比谷線 gate sign, seen through the gate): nor
+    // where, read from in front of it or of any board hung before it, the one stands across the other on the view
+    // (boardsHide). The places tried, best first (EXIT_BOARD_SPOTS): 4.2 m out, then further along the way (to 15 m),
+    // then nearer, then 0.8 m to a side, then hung 0.25 m lower, then a narrower 1.9 m board. The exits of a way go on as
+    // many boards as their numbers need, two side by side to a row (exitBoardRows). The rows of a concourse with the
+    // fewest places go first.
+    const meets=(o:Hung,q:Hung)=>boardsClash(o,q)||boardsHide(o,q,this.sight)
+    /** Move a sign clear of `others` (SIGN_TRIES, the first clear one): false where none is (it stays). */
+    const settle=(b:T.Mesh,others:readonly Hung[],meet=meets)=>{
+      const h=hungOf(b),ux=Math.cos(h.yaw),uz=-Math.sin(h.yaw),nx=Math.sin(h.yaw),nz=Math.cos(h.yaw),sign=b.userData.sign
+      const near=others.filter(o=>Math.hypot(o.x-h.x,o.z-h.z)<24)
+      return SIGN_TRIES.some(t=>{
+        const w=t.w&&t.w<h.w?t.w:h.w,c:Hung={...h,x:h.x+ux*t.s+nx*t.n,z:h.z+uz*t.s+nz*t.n,y:h.y+t.y,w}
+        if(sign&&w<h.w&&boardFit(sign,w)<SIGN_FIT||near.some(o=>meet(o,c)))return false
+        if(t.n&&this.sight.floor(c.x,c.z,c.y-2.6)===undefined)return false
+        b.position.set(c.x,c.y,c.z);b.scale.x*=w/h.w;return true
+      })
+    }
+    // ---- p57: the signs hung so far (gates, doorways, stair mouths, exit stair feet) read on their own.
+    // Signs that face the same way (within 30°) and touch (boardsClash) share one board naming all their ways
+    // (mergedSign): two doorways on one spot (銀座 from a 日比谷線 train: the passage doorway off the 日比谷線 unpaid
+    // concourse on the exit B2 doorway pair's door, p55), the transfer doorways of lines sharing one gate point (東京 JR:
+    // where their names read narrower than SIGN_FIT on one row, on a board of two rows hung from the same top). A sign
+    // that, read from in front of it or of another, stands across the other on the view (boardsHide) or touches it
+    // (boardsClash) is moved (SIGN_TRIES); where none of these is clear it stays (or takes the first move touching none),
+    // and is named in boardsCrowded.
+    {
+      let fixed=scene.children.filter(isPlaque) as T.Mesh[]
+      for(let merged=true;merged;){
+        merged=false
+        for(let i=0;i<fixed.length&&!merged;i++)for(let j=i+1;j<fixed.length&&!merged;j++){
+          const a=fixed[i],b=fixed[j],ha=hungOf(a),hb=hungOf(b),sa=a.userData.sign,sb=b.userData.sign
+          if(!sa||!sb||Math.cos(ha.yaw-hb.yaw)<Math.cos(Math.PI/6)||!boardsClash(ha,hb))continue
+          const parts=[...(sa.parts??[sa]),...(sb.parts??[sb])],t=mergedSign(parts),base=sa.base??sa
+          const accent=parts.every(p=>p.accent===parts[0].accent)?parts[0].accent:'#6d7b84',top=a.position.y+(sa.top??sa.height/2)
+          // Where the names read narrower than SIGN_FIT on one row, they go on two (the board's top kept where it was).
+          const half=Math.ceil(parts.length/2),rows=[mergedSign(parts.slice(0,half)),mergedSign(parts.slice(half))]
+          const two=signFit(t.ja,t.en,base.width,base.height)<SIGN_FIT&&parts.length>1
+          const m=two?signRows(rows,accent,base.width,keep):signPlaque(t.ja,t.en,accent,base.width,base.height,keep)
+          Object.assign(m.userData.sign,{parts,base,top:two?SIGN_ROW:base.height/2})
+          m.position.copy(a.position);m.position.y=top-(two?SIGN_ROW:base.height/2);m.rotation.copy(a.rotation);m.scale.copy(a.scale);m.name=a.name
+          scene.remove(a,b);scene.add(m);fixed=fixed.map(o=>o===a?m:o).filter(o=>o!==b);merged=true
+        }
+      }
+      for(const b of fixed){
+        const h=hungOf(b);if(!fixed.some(o=>o!==b&&meets(hungOf(o),h)))continue
+        // (Where no move is clear of the others on the view, at least one that touches none of them, if it touches one.)
+        const others=fixed.filter(o=>o!==b).map(hungOf)
+        if(!settle(b,others)&&others.some(o=>boardsClash(o,h)))settle(b,others,boardsClash)
+      }
+    }
+    const before=scene.children.filter(isPlaque) as T.Mesh[],hung:Hung[]=before.map(hungOf)
     const overFloor=(x:number,z:number,y:number)=>index.at(x,z).some(o=>o.s.kind==='floor'&&Math.abs(o.h-y)<.05)
+    const free=(by:readonly Hung[],b:Hung)=>!by.some(o=>boardsClash(o,b)||boardsHide(o,b,this.sight))
     for(const line of complex.lines){
       const U=plan.nodes['U:'+line];if(!U)continue
       const ways=new Map<number,RealExit[]>()
@@ -272,17 +439,57 @@ export class AreaView{
         const e=complex.exit(r.role.exit);if(!e)continue
         const ang=Math.round(Math.atan2(r.b.z-r.a.z,r.b.x-r.a.x)/(Math.PI/6)),l=ways.get(ang)??[];l.push(e);ways.set(ang,l)
       }
-      for(const [ang,list] of [...ways].sort((a,b)=>a[0]-b[0])){
-        const t=ang*Math.PI/6,ux=Math.cos(t),uz=Math.sin(t),yaw=Math.atan2(ux,uz)+Math.PI,y=U.y+2.55
-        // (Then, where no place is clear for it, a narrower board: 1.9 m, its text drawn condensed to fit.)
-        const spot=[2.6,1.9].flatMap(w=>EXIT_BOARD_AT.map(d=>({x:U.x+ux*d,y,z:U.z+uz*d,yaw,w,h:.52}))).find(b=>{
-          if(clear.blocks(b.x,b.y,b.z,b.w,b.h,.02,yaw-Math.PI)||!overFloor(b.x,b.z,U.y))return false
-          return !hung.some(o=>boardsClash(o,b))
+      const jobs=[...ways].sort((a,b)=>a[0]-b[0]).flatMap(([ang,list])=>{
+        const t=ang*Math.PI/6,ux=Math.cos(t),uz=Math.sin(t),yaw=Math.atan2(ux,uz)+Math.PI
+        return exitBoardRows(list.map(e=>e.label)).map(labels=>{
+          const text=(l:string,w:number)=>signFit('出口 '+l+' →','Exit '+l+' →',w,.52),widest=labels.length>1?2.1:2.6
+          const spots=(labels.length>1?EXIT_PAIR_SPOTS:EXIT_BOARD_SPOTS).map(o=>o.boards.map(q=>({x:U.x+ux*o.d-uz*q.s,y:U.y+o.y,z:U.z+uz*o.d+ux*q.s,yaw,w:q.w,h:.52})))
+            .filter(row=>row.every((b,i)=>text(labels[i],b.w)>=Math.min(EXIT_BOARD_FIT*.8,text(labels[i],widest)-1e-9)&&!clear.blocks(b.x,b.y,b.z,b.w,b.h,.02,yaw-Math.PI)&&overFloor(b.x,b.z,U.y)))
+          return {labels,spots}
         })
-        const labels=list.map(e=>e.label).slice(0,6).join('・')+(list.length>6?' …':'')
-        if(!spot){this.boardsLeftOut.push(line+': '+labels);continue}
-        const p=signPlaque('出口 '+labels+' →','Exit '+labels+' →','#d8a23a',spot.w,.52,keep);p.position.set(spot.x,y,spot.z);p.rotation.y=yaw;p.name='area-exit-board';scene.add(p);hung.push(spot)
+      }).sort((a,b)=>a.spots.length-b.spots.length)
+      const known=new Map<Hung,boolean>(),clearOfHung=(b:Hung)=>{let v=known.get(b);if(v===undefined)known.set(b,v=free(hung,b));return v}
+      // Each row at the first of its places clear of the boards hung so far; where one is left with none, the
+      // concourse is tried again with the rows left out going first (up to 6 times; the try leaving out fewest kept).
+      let best:{placed:{labels:string;spot:Hung}[];left:typeof jobs}|undefined,order=jobs
+      for(let k=0;k<6;k++){
+        const mine:Hung[]=[],placed:{labels:string;spot:Hung}[]=[],left:typeof jobs=[]
+        for(const j of order){
+          const row=j.spots.find(r=>r.every(b=>clearOfHung(b)&&free(mine,b)))
+          if(row){mine.push(...row);row.forEach((spot,i)=>placed.push({labels:j.labels[i],spot}))}else left.push(j)
+        }
+        if(!best||left.length<best.left.length)best={placed,left}
+        if(!left.length)break
+        order=[...left,...order.filter(j=>!left.includes(j))]
       }
+      const crowded:{labels:string;spot:Hung}[]=[]
+      for(const {spot} of best!.placed)hung.push(spot)
+      // Where a row has no such place: one where a single sign hung before it is in the way and can move clear of it and
+      // of the rest (settle); else its first place touching no board (p55's rule) all the same, named in boardsCrowded;
+      // only where there is none of those either is it left out.
+      for(const j of best!.left){
+        // First a place where one sign hung before (not an exit board) stands in the way and can itself move clear.
+        let moved:Hung[]|undefined
+        for(const r of j.spots.slice(0,30)){
+          const by=before.filter((_,i)=>r.some(b=>meets(hung[i],b)));if(by.length!==1)continue
+          const i=before.indexOf(by[0]),rest=hung.filter((_,k)=>k!==i)
+          if(r.some(b=>!free(rest,b)))continue
+          if(settle(by[0],[...rest,...r])){hung[i]=hungOf(by[0]);known.clear();moved=r;break}
+        }
+        if(moved){hung.push(...moved);moved.forEach((spot,i)=>best!.placed.push({labels:j.labels[i],spot}));continue}
+        const row=j.spots.find(r=>r.every(b=>!hung.some(o=>boardsClash(o,b))))
+        if(!row){this.boardsLeftOut.push(...j.labels.map(l=>line+': '+l));continue}
+        row.forEach((spot,i)=>{hung.push(spot);crowded.push({labels:j.labels[i],spot})})
+      }
+      for(const {labels,spot} of [...best!.placed,...crowded]){
+        const p=signPlaque('出口 '+labels+' →','Exit '+labels+' →','#d8a23a',spot.w,.52,keep);p.position.set(spot.x,spot.y,spot.z);p.rotation.y=spot.yaw;p.name='area-exit-board';scene.add(p)
+      }
+    }
+    // The signs that, as hung, still meet another on the view (boardsCrowded; userData.crowded).
+    {
+      const all=scene.children.filter(isPlaque) as T.Mesh[],hs=all.map(hungOf)
+      for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)if(meets(hs[i],hs[j]))all[i].userData.crowded=all[j].userData.crowded=true
+      for(const m of all)if(m.userData.crowded)this.boardsCrowded.push(m.userData.sign?.ja.replace('\n',' / ')??m.name)
     }
     // ---- Ceiling lights along every level corridor, and the gold guide line on its floor.
     for(const r of plan.runs){
