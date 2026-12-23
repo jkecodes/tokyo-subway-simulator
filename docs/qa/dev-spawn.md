@@ -395,3 +395,31 @@ Notes:
   (`doors open: G boards now, doors close in N s`) or when the next train is due.
 - Not available: spawning inside the gates without boarding, or on a train between stations. Those
   would need a paid state set by hand, which this tool does not do.
+
+## Settle after `ready` in real time (p56)
+
+Real-time browser QA on `busta-2f` (SwiftShader, 57.5 fps once running) ended with `data-settled="timeout"` and the game
+paused. Cause, as far as it can be traced without a browser here (未實測): every frame that takes over 2 s both
+restarts the runner's count of calm frames and makes `Game.frame` pause the game (its hitch pause). Under SwiftShader
+such frames come when a scene's shaders are compiled the first time it is seen, and when a harness takes a screenshot.
+With a 10 s window a few of them were enough for `timeout`, and a stall after the window closed left the hitch pause
+up, because nothing resumed it any more. The fixture-tick mode never stalls on the wall clock, so it settled.
+
+The rule now (`QA_SETTLE` in `src/dev/qa-runner.ts`, dev server only):
+
+- **Settled** = 90 frames in a row, each under 2 s, while the game runs. A hitch pause in that time is resumed and the
+  count starts again. At steady 17 ms frames that is about 1.5 s.
+- **Window** = at most 30 s after `ready` (was 10 s); then `data-settled="timeout"`.
+- **Hitch guard** = for 180 s after `ready`, the hitch pause is resumed the moment `Game.frame` makes it (the game
+  calls the runner: `QaHost.onHitch`), during the window and after it, so a stall while QA looks or takes a
+  screenshot leaves no pause layer up. `data-hitches` on the tag counts the pauses resumed after `ready`. A new run
+  (another spawn, the 0 key) takes the guard over. After 180 s a hitch pause stays, as in the game.
+- **Never resumed**: a pause the player makes (Esc, the pause button, the map, the route panel), which clears the hitch
+  flag, and the pause `main.ts` makes when the tab is hidden (`visibilitychange`). If one of these comes during the
+  window, it ends at once with `data-settled="paused"` and `data-pause="tab-hidden"` (the tab was hidden) or
+  `data-pause="not-hitch"` (anything else: the player, or a lost WebGL context). Keep the QA tab in front: a hidden
+  tab also stops its frames.
+- For a screenshot, wait for `document.querySelector('#qa-spawn-tag').dataset.settled==='settled'` and avoid taking
+  screenshots while waiting (each one can be a stall that restarts the count). Tests:
+  `tests/qa-settle-realtime.test.mjs` (a real-time-like clock: steady 17 ms frames, 2.5 s stalls) and
+  `tests/qa-settle.test.mjs`.

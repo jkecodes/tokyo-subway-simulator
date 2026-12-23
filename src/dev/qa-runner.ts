@@ -28,16 +28,25 @@ export interface QaHost{
   view:()=>void
   /** If the game paused itself after a frame hitch (not the player's pause), resume it and say true. */
   resumeAfterHitch?:()=>boolean
+  /** Have the game call `listener` right after Game.frame makes its hitch pause (undefined: stop). Dev server only. */
+  onHitch?:(listener:(()=>void)|undefined)=>void
 }
 const frame=()=>new Promise<void>(r=>requestAnimationFrame(()=>r()))
 /** After `ready`: the runner keeps resuming the game's own hitch pause (never the player's) until this many frames in a
- * row ran, each under the game's 2 s hitch limit, or for at most this many seconds (p53: the first frames after a spawn
- * build the area or the street, the hitch pause came up over the screenshot, and nothing resumed it). */
-export const QA_SETTLE={frames:90,seconds:10,hitch:2000} as const
+ * row ran, each under the game's 2 s hitch limit, or for at most `seconds` (p53: the first frames after a spawn
+ * build the area or the street, the hitch pause came up over the screenshot, and nothing resumed it).
+ * p56: real-time QA on busta-2f (SwiftShader, 57.5 fps once running) ended `timeout` with the game paused. The window
+ * was 10 s, and every frame over 2 s (SwiftShader compiling the shaders of a scene seen for the first time, or a
+ * screenshot taken by the harness) both restarts the 90-frame count and makes Game.frame pause; a stall after the
+ * window closed left that pause up, as nothing resumed it any more. Now the window is 30 s, and a hitch guard goes on
+ * resuming that pause alone for `guard` seconds after `ready` (Game tells it at once: `QaHost.onHitch`). */
+export const QA_SETTLE={frames:90,seconds:30,hitch:2000,guard:180} as const
 /** Wall-time bounds (s) of the free-walk area spawns (p55): the complex settling before the area is built, and the
  * concourse prop models drawing once the area is (placement itself is synchronous: AreaView.propPlaces). */
 export const QA_AREA={settle:240,props:120} as const
 class Stop extends Error{}
+/** Runs started so far: the hitch guard belongs to the newest. */
+let runs=0
 
 /** World positions of the instances of every mesh named `name` (a model has one mesh per part: deduplicated). */
 export function scenePoints(scene:T.Object3D,match:(name:string)=>boolean){
@@ -68,7 +77,9 @@ function tag(){
 export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
   const el=tag(),world=host.world
   // A run after an earlier one (the 0 key's to-gate after a spawn) starts unsettled, with no progress of the last walk.
-  delete el.dataset.settled;delete el.dataset.progress
+  delete el.dataset.settled;delete el.dataset.progress;delete el.dataset.pause;delete el.dataset.hitches
+  // A new run takes over the hitch guard of the one before (or there is none until this one is ready).
+  const run=++runs;host.onHitch?.(undefined)
   let state='',extra=''
   const show=()=>{el.textContent='DEV QA spawn: '+spawn.id+' · '+state+(extra?' · '+extra:'')}
   const say=(text:string)=>{state=text;extra='';show();el.dataset.qaSpawn=spawn.id;el.dataset.state=text;console.info('[qa-spawn]',spawn.id,text)}
@@ -101,13 +112,27 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
       await frame();if(!host.alive())return
       const now=performance.now(),slow=now-last>QA_SETTLE.hitch;last=now
       if(!host.running()){
-        if(!host.resumeAfterHitch?.()){how='paused';break}
-        hitches++;calm=0;console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause) after ready');continue
+        if(!host.resumeAfterHitch?.()){
+          // Not the hitch pause: the player's (Esc, the map), or the tab was hidden (main.ts pauses on visibilitychange).
+          how='paused';el.dataset.pause=typeof document!=='undefined'&&document.hidden?'tab-hidden':'not-hitch';break
+        }
+        hitches++;calm=0;el.dataset.hitches=String(hitches);console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause) after ready');continue
       }
       calm=slow?0:calm+1
       if(calm>=QA_SETTLE.frames){how='settled';break}
     }
     el.dataset.settled=how
+  }
+  /** The hitch guard (p56): for QA_SETTLE.guard s after `ready`, the hitch pause is resumed the moment Game.frame makes
+   * it, so a stall while QA looks or takes a screenshot leaves no pause layer up. Only that pause: a pause the player
+   * makes clears Game.hitchPaused, so resumeAfterHitch refuses it. Ends early when another run starts. */
+  const guard=()=>{
+    if(!host.onHitch)return
+    const until=performance.now()+QA_SETTLE.guard*1000
+    host.onHitch(()=>{
+      if(run!==runs||performance.now()>until||!host.alive()){if(run===runs)host.onHitch?.(undefined);return}
+      if(host.resumeAfterHitch?.()){hitches++;el.dataset.hitches=String(hitches);console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause), hitch guard')}
+    })
   }
   const drive=(g:Generator<unknown,boolean>)=>driveFrames(g,tick)
   const until=async(ok:()=>boolean,seconds:number)=>{const end=performance.now()+seconds*1000;while(!ok()){if(performance.now()>end)return false;await tick()}return true}
@@ -437,6 +462,7 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
     }
     if(hitches)console.info('[qa-spawn]',spawn.id,hitches+' frame hitch pause(s) resumed on the way')
     say('ready'+(note?' ('+note+')':''))
+    guard()
     await settle()
     return true
   }catch(e){

@@ -128,7 +128,7 @@ export class Game {
       const {runQaSpawn}=await import('./dev/qa-runner.ts')
       return runQaSpawn(spawn,{world:this.world,alive:()=>!this.abort.signal.aborted&&this.stage!=='off',running:()=>this.stage==='on',
         view:()=>{this.keys.clear();this.hud.view(this.world.mode,this.world.car)},
-        resumeAfterHitch:()=>{if(this.stage!=='pause'||!this.hitchPaused)return false;this.resume();return true}})
+        resumeAfterHitch:()=>{if(this.stage!=='pause'||!this.hitchPaused)return false;this.resume();return true},onHitch:l=>{this.qaHitch=l}})
     }
     return false
   }
@@ -155,7 +155,7 @@ export class Game {
     // The integrator already substeps at 60 Hz. Consume the entire visible
     // frame interval, including a loading hitch. A long OS suspension is
     // a real pause, never an unseen drive past a station.
-    if(dt>2){this.autoPause();this.hitchPaused=true;return}
+    if(dt>2){this.autoPause();this.hitchPaused=true;this.qaHitch?.();return}
     const s=this.sim
     if(s.plan.train?.basis==='live'&&t-this.lastObservation>=300){
       const data=this.host.vehicles()
@@ -606,7 +606,7 @@ export class Game {
         this.keys.clear()
         void import('./dev/qa-runner.ts').then(({runQaToGate})=>runQaToGate({world:this.world,alive:()=>!this.abort.signal.aborted&&this.stage!=='off',running:()=>this.stage==='on',
           view:()=>{this.keys.clear();this.hud.view(this.world.mode,this.world.car)},
-          resumeAfterHitch:()=>{if(this.stage!=='pause'||!this.hitchPaused)return false;this.resume();return true}})).catch(e=>console.error('[qa-to-gate]',e))
+          resumeAfterHitch:()=>{if(this.stage!=='pause'||!this.hitchPaused)return false;this.resume();return true},onHitch:l=>{this.qaHitch=l}})).catch(e=>console.error('[qa-to-gate]',e))
         return
       }
     }
@@ -669,6 +669,8 @@ export class Game {
   }
   /** The current pause is the one Game.frame made after a frame hitch over 2 s (cleared by any other pause or a resume). */
   private hitchPaused=false
+  /** Dev server only: the QA runner's hitch guard (qa-runner.ts), told when Game.frame makes that pause. Never set in production. */
+  private qaHitch?:()=>void
   private pause(end=false,restoreOnResume=false){
     this.hitchPaused=false
     if(this.hud.hidden)this.hud.toggle()
