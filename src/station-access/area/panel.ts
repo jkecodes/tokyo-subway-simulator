@@ -5,7 +5,7 @@
  */
 import {lineName,tr} from '../../i18n.ts'
 import type {RailWorld} from '../../scene/world.ts'
-import {fareReader,practiceDestination,showFareStrip} from '../fare-strip.ts'
+import {fareReader,practiceDestination,recentReceipt,showFareStrip} from '../fare-strip.ts'
 
 export const areaControls='<label id="area-select" hidden><span></span><select name="area-target"></select></label><button data-act="area-start" hidden></button>'
 /** Returns true while the area has the screen (the caller then leaves the strip to it). */
@@ -48,7 +48,9 @@ export function showArea(el:HTMLElement,world:RailWorld){
   const practice=fareReader(world),strip=new Map<string,string>()
   if(practice)showFareStrip(el,world,practice,(id,text)=>strip.set(id,text))
   label('#foot-zone',strip.get('#foot-zone')??tr(p.ja,p.en,p.zh))
-  label('#foot-directions',strip.get('#foot-directions')??hint+tr(' · 通路は模式・出口位置は実測',' · corridors schematic, exit positions mapped',' · 通道為示意・出口位置為實測'))
+  // p57: away from the reader, the last tap-out's receipt stays ahead of the hint for a while (fare-strip.ts recentReceipt).
+  const recent=strip.has('#foot-directions')?undefined:recentReceipt(world)
+  label('#foot-directions',strip.get('#foot-directions')??(recent?recent+' · ':'')+hint+tr(' · 通路は模式・出口位置は実測',' · corridors schematic, exit positions mapped',' · 通道為示意・出口位置為實測'))
   btn('station-map').hidden=false
   // Fare adjustment and the choice of payment stay where the gate needs them (set by showAccess before this).
   const due=world.extraFare,adjust=btn('fare-adjust');adjust.hidden=due<=0

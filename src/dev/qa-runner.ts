@@ -103,9 +103,12 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
   // p56 timing (docs/qa/dev-spawn.md, "Timing attributes"): wall-clock ms, performance.now() (0 = the page's navigation
   // start) when this run starts, then the spans start → ready and ready → settled, and the frames the run waited for.
   const t0=performance.now()
-  for(const k of ['tLoad','tReady','tSettled','tPaused','frames'])delete el.dataset[k]
+  for(const k of ['tLoad','tReady','tSettled','tPaused','tWalk','frames'])delete el.dataset[k]
   el.dataset.tLoad=String(Math.round(t0))
   let frames=0,pausedMs=0
+  // p57: data-t-walk, the wall ms inside the step drivers (qa-walk.ts drive: walking, climbing, tapping, its frames), not the
+  // waits for data or the complex (docs/qa/dev-spawn.md, "Timing attributes: exact definitions").
+  let walkMs=0
   let state='',extra=''
   const show=()=>{el.textContent='DEV QA spawn: '+spawn.id+' · '+state+(extra?' · '+extra:'')}
   const say=(text:string)=>{state=text;extra='';show();el.dataset.qaSpawn=spawn.id;el.dataset.state=text;console.info('[qa-spawn]',spawn.id,text)}
@@ -178,7 +181,7 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
       if(host.resumeAfterHitch?.()){hitches++;el.dataset.hitches=String(hitches);console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause), hitch guard')}
     })
   }
-  const drive=(g:Generator<unknown,boolean>)=>driveFrames(g,tick)
+  const drive=async(g:Generator<unknown,boolean>)=>{const w0=performance.now();try{return await driveFrames(g,tick)}finally{walkMs+=performance.now()-w0}}
   const until=async(ok:()=>boolean,seconds:number)=>{const end=performance.now()+seconds*1000;while(!ok()){if(performance.now()>end)return false;await tick()}return true}
   const platform:PlatformMover={get walker(){return world.walker},move:(a,l)=>world.walkPlatformAxis(a,l),
     tap:()=>!world.surface&&!world.fares.open&&!!world.walker?.tap()}
@@ -566,11 +569,11 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
     for(const s of spawn.steps){
       say(s.do+' …')
       const r=await step(s)
-      if(r!==true){el.dataset.frames=String(frames);el.dataset.tPaused=String(Math.round(pausedMs));say('STOPPED at '+s.do+': '+r);return false}
+      if(r!==true){el.dataset.frames=String(frames);el.dataset.tPaused=String(Math.round(pausedMs));el.dataset.tWalk=String(Math.round(walkMs));say('STOPPED at '+s.do+': '+r);return false}
     }
     if(hitches)console.info('[qa-spawn]',spawn.id,hitches+' frame hitch pause(s) resumed on the way')
     const tReady=performance.now()
-    el.dataset.tReady=String(Math.round(tReady-t0));el.dataset.frames=String(frames);el.dataset.tPaused=String(Math.round(pausedMs))
+    el.dataset.tReady=String(Math.round(tReady-t0));el.dataset.frames=String(frames);el.dataset.tPaused=String(Math.round(pausedMs));el.dataset.tWalk=String(Math.round(walkMs))
     say('ready'+(note?' ('+note+')':''))
     guard()
     await settle()

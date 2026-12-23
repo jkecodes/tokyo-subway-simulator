@@ -6,7 +6,7 @@
  */
 import {stationName,tr} from '../i18n.ts'
 import type {RailWorld} from '../scene/world.ts'
-import {charge,destination,icFare,paperFare} from './fares.ts'
+import {charge,destination,icFare,paperFare,type FareWallet} from './fares.ts'
 
 /** A walker at a fare gate's reader, as far as the strip reads it (the platform Walker or the area's AreaWalker). */
 export interface FareReader{readonly atReader:unknown;readonly paid:boolean;readonly permit:unknown}
@@ -57,10 +57,42 @@ export function showFareStrip(el:HTMLElement,world:RailWorld,w:FareReader,label:
       topUp.textContent=tr('IC チャージ','Top up IC','IC 加值')+' ¥'+charge
     }
   }else if(!w.paid&&!w.permit&&fares.receipt?.to===code){
-    const result=fares.receipt.paper?tr('きっぷ回収済み','Ticket collected','已回收車票')
-      :'IC −¥'+icFare+' · '+tr('残額','Balance','餘額')+' ¥'+fares.ic
-    label('#foot-directions',result)
+    label('#foot-directions',receiptText(fares)!)
   }else if(w.paid&&fares.riding&&!w.permit){
     label('#foot-directions',fares.riding.to!==code?tr('練習区間外','Outside practice route','超出練習區間'):ticket?tr('きっぷで出場','Exit with ticket','持票出站'):'IC −¥'+icFare)
+  }
+}
+
+/**
+ * p57 (QA kept missing the tap-out receipt at 新橋: the strip shows it only while the walker stands in the gate lane at the
+ * reader, about a second after the tap, and the station area's place-name toast came up as the walker left the gate).
+ * Three ways the same receipt now stays readable, none of them touching a fare (the amounts are fares.ts's, the balance
+ * the wallet's own):
+ * - a toast of the receipt for RECEIPT_TOAST_MS when the wallet makes it (ReceiptToast, called by Game every frame on
+ *   foot), held: the place-name toast that follows waits behind it (ui.ts toast 'hold' / 'yield');
+ * - the strip line 「直近：IC −¥178 · 残額 ¥822」 ahead of the walking hint, at the receipt's station, for
+ *   RECEIPT_RECENT_MS after the tap-out or until the next crossing clears the receipt (recentReceipt);
+ * - at the reader, the receipt as before.
+ */
+export const RECEIPT_TOAST_MS=6000
+export const RECEIPT_RECENT_MS=60000
+/** The receipt of the last tap-out at the practice route's end (paper ticket collected, or the IC fare and balance). */
+export function receiptText(fares:Pick<FareWallet,'receipt'|'ic'>):string|undefined{
+  const r=fares.receipt;if(!r)return
+  return r.paper?tr('きっぷ回収済み','Ticket collected','已回收車票'):'IC −¥'+icFare+' · '+tr('残額','Balance','餘額')+' ¥'+fares.ic
+}
+/** 「直近：…」 while the player is still at the station of a tap-out made less than RECEIPT_RECENT_MS ago. */
+export function recentReceipt(world:Pick<RailWorld,'fares'|'footStation'>,now=Date.now()):string|undefined{
+  const f=world.fares,r=f.receipt
+  if(!r||f.receiptAt===undefined||now-f.receiptAt>RECEIPT_RECENT_MS||world.footStation?.stop.code!==r.to)return
+  return tr('直近：','Last: ','最近一筆：')+receiptText(f)
+}
+/** Toasts each new receipt once, when the wallet makes it (not one already there when the watch starts). */
+export class ReceiptToast{
+  private last?:object;private primed=false
+  check(fares:Pick<FareWallet,'receipt'|'ic'>,show:(text:string,ms:number)=>void){
+    const r=fares.receipt
+    if(this.primed&&r&&r!==this.last){const t=receiptText(fares);if(t)show(t,RECEIPT_TOAST_MS)}
+    this.last=r;this.primed=true
   }
 }

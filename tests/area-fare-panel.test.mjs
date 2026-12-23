@@ -152,3 +152,60 @@ test('the platform walker\'s concourse machine is unchanged: open, buy a 普通�
   assert.equal(world.fares.cash,2000-paperFare);assert.equal(btn(el,'access-tap').textContent,'きっぷを通す（X）')
   assert.match(text(el,'#foot-directions'),/^✓ 普通券を購入 −¥180 · 練習用現金 ¥1820 · IC ¥0 · → 新橋 購入済み/)
 })
+
+// p57 (p56 QA: 「残額 ¥822」 was never caught on screen: after exiting only the place-name toast remained). The receipt
+// was shown only in the strip while the walker stood at the reader (about a second after the tap, then the walking
+// hint), and the station area's place toast (game.ts areaChange) came up as the walker left the gate. Now: the receipt
+// is toasted when made and held RECEIPT_TOAST_MS (6 s) against the place toast, which waits behind it; and the strip keeps
+// 「直近：IC −¥178 · 残額 ¥822」 ahead of the hint at that station for RECEIPT_RECENT_MS (60 s) or until the next crossing.
+// The real ui.ts toast over a stub #toast element, the real ReceiptToast (fare-strip.ts) as Game calls it every frame,
+// mocked timers and clock. Amounts are the wallet's (fares.ts), unchanged.
+test('tap-out at 新橋: the receipt stays readable after the place toast and after 4 s (toast and strip)',async t=>{
+  t.mock.timers.enable({apis:['setTimeout','Date'],now:1_000_000})
+  const toastEl={hidden:true,textContent:''},doc=globalThis.document,q=doc.querySelector
+  doc.querySelector=sel=>sel==='#toast'?toastEl:q?.call(doc,sel)
+  const win=globalThis.window;win.setTimeout=(f,ms)=>setTimeout(f,ms);win.clearTimeout=id=>clearTimeout(id)
+  try{
+    const {toast}=await import('../src/ui.ts')
+    const {ReceiptToast,RECEIPT_TOAST_MS,RECEIPT_RECENT_MS}=await import('../src/station-access/fare-strip.ts')
+    assert.equal(RECEIPT_TOAST_MS,6000);assert.equal(RECEIPT_RECENT_MS,60000)
+    const watch=new ReceiptToast(),frame=f=>watch.check(f,(text,ms)=>toast(text,ms,'hold'))
+    // 銀座: IC チャージ ¥1,000, in through the gate (as the area test above), the watch running all along.
+    const world=areaWorld('G09');frame(world.fares)
+    assert.ok(world.fares.topUp());world.fares.cross('G09',-1,true);frame(world.fares)
+    assert.equal(toastEl.hidden,true,'no receipt toast on the way in')
+    // 新橋: inside the gates at the reader, then out (RailWorld.crossGate's tap-out).
+    const there=areaWorld('G08');there.fares=world.fares;const w=there.area.walker;w.paid=true
+    const h=hud();showAccess(h.root,there)
+    there.fares.cross('G08',-1,false);w.paid=false;frame(there.fares);showAccess(h.root,there)
+    assert.equal(there.fares.ic,822);assert.equal(there.fares.cash,1000)
+    const receipt='IC −¥178 · 残額 ¥822'
+    assert.equal(text(h.el,'#foot-directions'),receipt,'at the reader: the receipt, as before')
+    assert.equal(toastEl.hidden,false);assert.equal(toastEl.textContent,receipt,'the receipt toast')
+    frame(there.fares);assert.equal(toastEl.textContent,receipt,'toasted once')
+    // Out of the gate lane: no reader; the place changes and the game toasts its name ('yield').
+    t.mock.timers.tick(800);w.reader=undefined;toast('新橋駅 B1 改札外',2200,'yield');showAccess(h.root,there)
+    assert.equal(toastEl.textContent,receipt,'the place toast does not replace the receipt')
+    assert.match(text(h.el,'#foot-directions'),/^直近：IC −¥178 · 残額 ¥822 · WASD で歩く/,'the strip keeps the receipt ahead of the hint')
+    t.mock.timers.tick(3200);frame(there.fares);showAccess(h.root,there)   // 4 s after the tap-out
+    assert.equal(toastEl.hidden,false);assert.equal(toastEl.textContent,receipt,'still the receipt toast after 4 s')
+    assert.match(text(h.el,'#foot-directions'),/^直近：IC −¥178 · 残額 ¥822 · /,'still in the strip after 4 s')
+    t.mock.timers.tick(2000)
+    assert.equal(toastEl.hidden,false);assert.equal(toastEl.textContent,'新橋駅 B1 改札外','then the place name, which waited')
+    t.mock.timers.tick(2200);assert.equal(toastEl.hidden,true)
+    t.mock.timers.tick(30000);showAccess(h.root,there);assert.match(text(h.el,'#foot-directions'),/^直近：/,'36 s on: still there')
+    t.mock.timers.tick(RECEIPT_RECENT_MS);showAccess(h.root,there)
+    assert.equal(text(h.el,'#foot-directions'),'WASD で歩く・Shift で走る・マウスで見回す・ホーム階段を下りるとホームへ・出口の階段を上ると地上へ · 通路は模式・出口位置は実測','gone after a minute')
+    // Elsewhere (another station) it never shows; a new crossing clears it.
+    const g09=areaWorld('G09');g09.fares=there.fares;g09.fares.receiptAt=Date.now();g09.area.walker.reader=undefined
+    const h2=hud();showAccess(h2.root,g09);assert.doesNotMatch(text(h2.el,'#foot-directions'),/直近/)
+    there.fares.cross('G08',1,true);showAccess(h.root,there);assert.doesNotMatch(text(h.el,'#foot-directions'),/直近/)
+    assert.equal(there.fares.ic,822,'no fare written by any of this')
+    // A plain toast already up when a held one comes is shown again after it, for the rest of its time.
+    toast('ブレーキ補助をオンにしました',1800);t.mock.timers.tick(500);toast(receipt,RECEIPT_TOAST_MS,'hold')
+    assert.equal(toastEl.textContent,receipt);t.mock.timers.tick(RECEIPT_TOAST_MS)
+    assert.equal(toastEl.textContent,'ブレーキ補助をオンにしました');t.mock.timers.tick(1499);assert.equal(toastEl.hidden,false,'at least 1.5 s');t.mock.timers.tick(1);assert.equal(toastEl.hidden,true)
+    // Without a held toast, a 'yield' toast shows at once (place names as before).
+    toast('新橋駅 B1 改札外',2200,'yield');assert.equal(toastEl.textContent,'新橋駅 B1 改札外');t.mock.timers.tick(2200)
+  }finally{doc.querySelector=q}
+})

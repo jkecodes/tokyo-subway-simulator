@@ -14,6 +14,8 @@ export class FareWallet{
   ticket?:Trip
   riding?:Trip
   receipt?:Trip
+  /** p57: when the receipt was made (Date.now() at the tap-out), so the HUD can keep showing it for a while. */
+  receiptAt?:number
   open=false
   /** Last successful machine action, so the HUD can confirm it briefly. */
   done?:{kind:'paper'|'charge';at:number}
@@ -37,6 +39,7 @@ export class FareWallet{
   cross(code:string,dir:number,entering:boolean){
     this.open=false
     this.receipt=undefined
+    this.receiptAt=undefined
     if(entering){
       const to=destination(code,dir)
       if(!to)return
@@ -47,6 +50,7 @@ export class FareWallet{
     }else{
       if(this.riding?.to===code){
         this.receipt=this.riding
+        this.receiptAt=Date.now()
         if(!this.riding.paper)this.ic-=icFare
       }
       this.riding=undefined

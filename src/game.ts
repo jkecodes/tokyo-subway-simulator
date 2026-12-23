@@ -22,7 +22,7 @@ import {COMPLEX_RADIUS} from './station-access/complex-plan.ts'
 import {Dispatch} from './platform-service/dispatch.ts'
 import {streetPortals,type StreetEnd} from './surface-transfer/corridor.ts'
 import {showAccess} from './station-access/panel.ts'
-import {practiceDestination} from './station-access/fare-strip.ts'
+import {practiceDestination,ReceiptToast} from './station-access/fare-strip.ts'
 import {trainForRun} from './station-picker/formation.ts'
 import type {Network,Journey,Vehicle} from './lines.ts'
 import type {Mode} from './simulation.ts'
@@ -173,6 +173,7 @@ export class Game {
     this.world.complexTrip?.tick(dt)
     this.world.tickArea()
     this.areaChange()
+    this.receiptToast.check(this.world.fares,(text,ms)=>toast(text,ms,'hold'))
     this.world.facilities.active?.tick(dt)
     // The train continues without a passenger who stepped off; their station stays loaded.
     this.world.stepService(dt*this.rate)
@@ -187,10 +188,13 @@ export class Game {
     if(this.sim.phase==='end'&&!this.world.onPlatform&&!(this.sim.mode==='ride'&&this.world.atKamataTerminal))this.pause(true)
   }
   private lastPlace?:object
+  /** p57: the practice wallet's tap-out receipt as a toast when it is made (fare-strip.ts). */
+  private receiptToast=new ReceiptToast()
   /** The station area (p50): name each place briefly on entering it; take another line's platform stair to its course. */
   private areaChange(){
     const w=this.world,p=w.inArea?w.areaPlace:undefined
-    if(p&&p!==this.lastPlace&&p.ja)toast(tr(p.ja,p.en,p.zh),2200)
+    // p57: 'yield': a place name waits behind the fare receipt's toast instead of replacing it (fare-strip.ts ReceiptToast).
+    if(p&&p!==this.lastPlace&&p.ja)toast(tr(p.ja,p.en,p.zh),2200,'yield')
     this.lastPlace=p
     const t=w.pendingTransfer,c=w.area?.complex;if(!t)return
     w.pendingTransfer=undefined

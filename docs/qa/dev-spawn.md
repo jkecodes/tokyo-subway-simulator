@@ -210,6 +210,7 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `shinagawa-takanawa-lift` | 品川 高輪口 エレベーター前（2F → 1F） | commerce landing J J25 (shinagawa-east-west-2f) → enter-commerce → stand (offers `shinagawa-takanawa-lift-west:out`) | p52: 2F Takanawa hall, 0.8 m before the Route 15 side lift door, facing it; 「エレベーター ↓ 1F 高輪口　国道15号（第一京浜）歩道 (F)」. F → 6 s ride → street, at the lift's ground door. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-takanawa-lift> |
 | `shinagawa-konan-stair-top` | 品川 港南口 大階段上（2F デッキ → 1F 駅前広場） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand (offers `shinagawa-konan-stair-top:out`) | p52: 2F Konan deck, 0.8 m before the head of the 8 m main stair, facing down it; 「階段 ↓ 1F 港南口　駅前広場・バスのりば (F)」, offered across the whole stair width. F → onto the stair; W ≈ 17 m down; F at the foot → plaza / bus island. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-stair-top> |
 | `shinagawa-konan-escalator` | 品川 港南口 エスカレーター乗り口（1F → 2F、上り専用） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-konan-stair-top:out → link shinagawa-konan-stair-foot:out → stand (offers `shinagawa-konan-escalator-foot:out`) | p52: Konan plaza, 0.8 m before the escalator foot, facing up it; 「エスカレーター ↑ 2F 自由通路・JR線（上り専用） (F)」. F → onto the escalator; W ≈ 19 m up; F at the top → 2F passage beside the JR gates. Up only: there is no F down. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-escalator> |
+| `busta-2f-lift-d` | バスタ新宿 2F エレベーターD 正面（近く） | commerce landing J J17 (takashimaya-deck) → enter-commerce → stand (offers `busta-lift-d-2-3:out`) | p57: Busta 2F deck, 2 m straight in front of the lift D door, facing it square on (level): the two hairline stainless leaves with the dark seam, the dark green-grey frame, the transom sign 「D エレベーター」, the floor indicator and the call plate. Walking route from `busta-2f`: *Busta lift D 2F door front (p57)*. | <http://127.0.0.1:5287/?qa-spawn=busta-2f-lift-d> |
 
 
 ## 品川 2F 自由通路の上下移動（p52）
@@ -501,6 +502,96 @@ from the AED. Three more spawns stand 1.3–1.4 m straight in front of one prop 
   `dataset.settled==='settled'`, then screenshot without moving the mouse. The spawn waits up to 240 s for the 銀座
   complex to settle and up to 120 s for the prop models (`QA_AREA`), so allow at least that under SwiftShader. Read the
   timing attributes below with the screenshot.
+
+## Busta lift D 2F door front (p57)
+
+p56 QA saw lift D's 3F and 4F fronts (`busta-3f`, `busta-4f`) but not the 2F one up close: from `busta-2f` it walked past
+the door. `busta-2f-lift-d` stands there directly:
+
+- **Where.** On the 2F deck (`takashimaya-deck`), on the normal of the door face (`liftDFace` in
+  `src/shinjuku-busta/lift-d.ts`: the side of the glass shaft toward the lift's walk anchor), 2.0 m out from its middle,
+  facing it square on, pitch 0. The HUD offers `エレベーター … 3F (F)` there (the lift's threshold is 0.9 m away, within
+  the 1.65 m reach).
+- **Why 2 m.** The walk's own hanging plaque 「D エレベーター → 3F 高速バス到着・タクシー方面」 hangs at the lift anchor,
+  about 1.4 m out from the door. From 2 m the rays from the eye (1.6 m) to the leaves, the indicator and the transom sign
+  meet the lift front first; from 2.5 m out the plaque already covers the transom sign (headless raycast,
+  `tests/busta-lift-d-spawn.test.mjs`). What the screen shows is 未實測 (no browser was used).
+- **Walking route from `busta-2f`** (for QA that starts there instead). `busta-2f` stands at the plaza anchor facing the
+  lift anchor, 23.4 m ahead. The door does not face the plaza: it is on the south side of the glass shaft, so walking
+  straight on passes alongside it (this is how QA walked past it). Walk straight on (W, no turning) about 24 m: the plaque
+  「D エレベーター → 3F …」 comes overhead and the HUD offers the lift (F) from about 21.7 m on; go on about 0.7 m past
+  the plaque. Then turn **left** about 90° with the mouse (A/D step sideways on this floor): the door is straight ahead,
+  about 1.45 m away, under the plaque. Step back (S) about 0.5 m for the spawn's 2 m view. Do not press F: that rides the
+  lift to 3F. (Straight line checked standable every 0.1 m against the deck floor, distances and the 90.8° turn computed
+  from `levels.ts` and `liftDFace`; not walked in a browser.)
+
+## Fare receipt after the tap-out (p57)
+
+p56 QA did not catch `IC −¥178 · 残額 ¥822` on screen at 新橋: after the exit only the place-name toast remained. Cause
+(read in the code, not seen in a browser): the receipt was never a toast. It was the strip text (`#foot-directions`)
+that `showFareStrip` (`src/station-access/fare-strip.ts`) sets only while the walker stands at the practice line's reader
+on the unpaid side, which is the lane itself: one or two steps on (about a second at walking speed) the strip went back to
+the walking hint. At the same moment the station area named the new place (`新橋駅 B1 改札外`) with a 2.2 s toast
+(`Game.areaChange`), so the place name was the only text left. Now (no fare amount or calculation changed; the wallet's
+own receipt and balance are shown):
+
+- **Toast.** When the practice wallet makes a receipt (`FareWallet.cross` on the way out at the ride's end), the game
+  toasts it once, for 6 s (`RECEIPT_TOAST_MS`), held: the place-name toast that comes meanwhile waits and shows after it
+  (`toast(…,'hold')` / `toast(…,'yield')` in `src/ui.ts`). Other toasts (an error, a setting) still replace it at once.
+- **Strip.** Away from the reader, the strip keeps `直近：IC −¥178 · 残額 ¥822` ahead of the walking hint for 60 s
+  (`RECEIPT_RECENT_MS`) at the station of the tap-out, or until the next crossing clears the receipt. At the reader it
+  shows the receipt alone, as before.
+- **QA.** After X and W at the 新橋 reader, the toast at the bottom centre (`#toast`) reads `IC −¥178 · 残額 ¥822` for
+  6 s, then `新橋駅 B1 改札外`; the strip line reads `直近：IC −¥178 · 残額 ¥822 · …` for a minute. Headless test:
+  `tests/area-fare-panel.test.mjs` (the receipt still in the toast after the place toast and after 4 s, then the place
+  name; still in the strip after 4 s and 36 s, gone after a minute). In a browser 未實測.
+
+## Timing attributes: exact definitions (p57)
+
+All five are set on `#qa-spawn-tag` by `runQaSpawn` (`src/dev/qa-runner.ts`) and are whole milliseconds of
+`performance.now()`: the page's high-resolution monotonic clock, 0 at the page's navigation start (`timeOrigin`), the
+browser's own wall time (not the game's clock, not frames). A run of the 0 key's `to-gate` clears and sets them again
+from its own start. They describe the spawn runner, not a player:
+
+| attribute | starts | ends | includes | excludes |
+|---|---|---|---|---|
+| `data-t-load` | navigation start of the page (0) | `runQaSpawn` begins (its `t0`) | everything before the spawn's first step: fetching and, **on the dev server, transforming every module on request** (`vite` turns each `.ts` into JS when the browser asks for it, the dev-only `src/dev/qa-spawn.ts` with its imports and `src/dev/qa-runner.ts` included, each loaded by a dynamic `import()`); the network data (`rail.json`, tracks, dispatch, station models); `Game.open`: the world build for the start (map ride's station or commerce landing) | nothing: it is an absolute time stamp |
+| `data-t-ready` | `t0` | the last step returned (`ready`) | every step: the waits by wall time for the station complex to settle and the free-walk area to be built (`QA_AREA.settle`), the exit's street data (up to 40 s), the prop models; the walk itself; lift rides (4 s each); frames drawn meanwhile | the settle window after `ready` |
+| `data-t-walk` (new in p57) | sum over the steps' drivers | | only the wall time inside the step drivers (`drive` in `src/dev/qa-walk.ts`, wrapped in `qa-runner.ts`): walking, climbing, the gate's tap and the frames those drivers wait for (with whatever the browser draws in them) | the waits for data, for the complex to settle, for the area build, for a lift's arrival; `stand` and `link` steps (0 for a commerce stand) |
+| `data-t-paused` | | | of `data-t-ready`, the ms of frames during which the game stayed paused by the player (Esc, the pause button, the map); 0 in an unattended run | a pause the runner resumed by itself after a frame hitch |
+| `data-frames` | `t0` | `ready` (or STOPPED) | animation frames the runner waited for (`requestAnimationFrame`), in its steps | the settle window's frames |
+| `data-t-settled` | `ready` | `data-settled` set | the settle window (see the settle section) | |
+
+`data-t-load` therefore cannot be converted into a player's load time: a production build serves one bundle (no
+per-module transform, no dev modules) and starts from the map, not from a spawn. Compare `data-t-load` only between runs
+on the same dev server, machine and browser. `data-t-ready − data-t-walk` is the time the runner spent waiting for data
+and builds; `data-frames ÷ (data-t-walk / 1000)` is about the frame rate while it walked.
+
+Headless (Node, files from disk, nothing drawn; measured on this branch, 2 runs each): `ikebukuro-exit-14` t-ready
+8.6 / 9.0 s, of which t-walk 1.4 / 1.5 s, 45 / 47 frames; `busta-2f-lift-d` t-ready 0.4 s, t-walk 0, 0 frames. Browser
+figures: none here (未實測).
+
+## ikebukuro-exit-14: a player's time for the route (p57)
+
+This supersedes the distances and player times of *ikebukuro-exit-14: expected times and how to measure them (p56)*
+below, which summed the area plan's route (414 m on the unpaid side: it runs out to a concourse node and back about
+60 m, a corner the walker, like a player, cuts).
+
+- **The route (measured headless on this branch, from the game data; not in a browser).** On the 池袋 J platform from the
+  alighting door to the stair foot about 5 m (4.1 m to 1.2 m short of it, then 1.2 m); the platform stair, 8.8 m run,
+  4.7 m rise; in the free-walk area 255 m walked (`AreaWalker.travel` at `ready`: 3.5 m on the paid side to the gate,
+  the gate, the unpaid corridors through one doorway pair to exit 14, up to its top); then the street, where the spawn
+  ends at the start of the 84 m street walk. About **269 m** in all to the street.
+- **A player's real time for it (computed, not measured).** On foot 2.35 m/s, running with Shift ×2 = 4.7 m/s
+  (`footSpeed` in `src/controls/foot-step.ts`): about **115 s walking** or **about 57 s running**, plus the tap at the
+  gate (a few seconds to step into a lane, press X and walk through) and F at the exit top. That does not depend on the
+  hardware once the station is in. The station menu's fast travel to an exit skips the walk.
+- **How QA should measure a player's time.** Not from the spawn's attributes: the runner walks as fast as 24 ms of work a
+  frame allows, so `data-t-walk` is the runner's walking time (and, under a slow renderer, mostly its frames), not a
+  player's. For a player's time, play the route by hand: open the dev server without `qa-spawn`, start a ride at 池袋
+  (J13, toward 目白: the spawn's own entry) from the map, press G to get off, and time with a stopwatch from the first W
+  to the street view after F at the exit 14 top. Report it with the renderer (hardware GPU or SwiftShader) and whether
+  Shift was held; SwiftShader's frame rate limits a player there too.
 
 ## Timing attributes on the tag (p56)
 
