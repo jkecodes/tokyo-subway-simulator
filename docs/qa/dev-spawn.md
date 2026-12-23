@@ -97,10 +97,25 @@ the player there:
   checks: in the 新橋 area, 2.3 m before the G gate in a lane, facing it, still inside the gates, not tapped, IC G09 → G08
   held, IC ¥1,000 and cash ¥1,000, no gate crossed; again from the stair-top landing; then W, X, W: IC ¥822, cash ¥1,000; and
   that outside the gates it refuses. In a browser 未實測.
-- **新橋 without the key:** off a 渋谷-bound 銀座線 train at 新橋, the platform stair stands in the middle of the platform
-  (about 5 m in from the track edge), a little behind the platform's centre: its foot faces the rear of the train and it
-  climbs toward the train's front. Coming from a door ahead of it, walk back past the stair's side first, then turn round
-  at its foot. At its top (the area takes over) the 銀座線 gate is straight ahead, about 10 m on.
+- **新橋 without the key (p56, from the game's own layout, headless):** the plain player route after a 銀座 → 新橋 ride
+  (G09 → G08, 渋谷 direction; the platform HUD reads `新橋 · ホーム · 1番線`). The platform and its one stair are the
+  game's per-direction model (schematic: `stationStairSpec` puts the stair foot 9.5 m behind the platform's centre; the
+  real 新橋 layout is not surveyed).
+  1. **Platform → stair foot.** The stair stands about 3.8 m in from the track edge, its foot facing the rear of the
+     train (the 銀座 end) and climbing toward the train's front (the 虎ノ門 / 渋谷 end). The HUD hint
+     `階段入口：↑x m · →y m （進行方向基準）` points to the foot (↑ = toward the train's front; → here = away from the track). From a
+     door behind the foot (toward 銀座) walk forward along the track edge, then step across to the foot; from a door ahead
+     of it (between the foot and the 虎ノ門 end) walk back along the track edge past the stair's side first, then step
+     across behind the foot and turn round to face up it (walking at the stair from its side or its top end is blocked).
+     From the door nearest the stair this is about 2.5 m along and 3.6 m across.
+  2. **Stair (W).** HUD `新橋 · ホーム階段 · 1番線`; about 7.6 m of stair (W, no other key). At its top the free-walk area
+     takes over: HUD `新橋駅 B1 改札内（青山線）` (the game shows its own fictional line names: 銀座線 is 「青山線」 on screen).
+  3. **To the gate.** No doorway, no other floor: the 銀座線 gate is on the same floor (B1), a little to the right of
+     straight ahead as you come off the stair (about 25°), about 10 m off. Walk about 10 m to the lane (2.3 m short of the
+     gate line), then about 1.8 m more (W) to the reader: the hint reads `入出場とも IC タッチ（X）が必要`.
+  4. **X, then W** through the lane. Foot panel: `IC −¥178 · 残額 ¥822` (cash stays ¥1,000); HUD `新橋駅 B1 改札外`.
+  `tests/qa-spawn-run.test.mjs` (`the G09 → G08 fare journey in node …`) walks exactly this, keys only (no 0 key): off at
+  新橋, along the platform to the stair foot, W up the stair, on to the reader, X, W, IC ¥822. In a browser 未實測.
 
 ## What a spawn may and may not do
 
@@ -182,6 +197,8 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `ginza-free-m` | 銀座 丸ノ内線 改札内 改札の手前（自由歩行） | ride M M16 dir +1 → alight → area-enter gate | p53: off a 丸ノ内線 train, up its platform stair into the area, along the 丸ノ内線 paid side (through its doorway pair) to 2.3 m before the 丸ノ内線's own gate, in a lane, facing it, not tapped. X taps, W walks through to the 丸ノ内線 unpaid concourse. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-m> |
 | `ginza-free-h` | 銀座 日比谷線 改札内 改札の手前（B2 中二階経由） | ride H H09 dir +1 → alight → area-enter gate | p53: off a 日比谷線 train, up its platform stair to the 日比谷線 paid mezzanine on B2 (schematic), along it and through its doorway up to the 中央改札 paid concourse (B1), then to 2.3 m before the 日比谷線's own gate, in a lane, facing it, not tapped. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-h> |
 | `ginza-free-h-mezzanine` | 銀座 日比谷線 B2 中二階（模式） | ride H H09 dir +1 → alight → area-enter mezzanine | p53: up the 日比谷線 platform stair onto its B2 paid mezzanine (schematic), along it to 2.5 m short of its doorway up to the 中央改札 paid concourse, facing it. W into the doorway arrives on B1. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-h-mezzanine> |
+| `ginza-h-platform` | 銀座 日比谷線 北千住方面ホーム 階段下（B2 中二階へ） | ride H H09 dir +1 → alight → stair-foot | p56: off a 北千住-bound 日比谷線 train, on the platform inside the gates, 1.2 m short of the platform stair's foot, in line with it, facing up it. W climbs to the B2 mezzanine (schematic), then the route in *日比谷線 at 銀座: platform to gate (p56)* below. | <http://127.0.0.1:5287/?qa-spawn=ginza-h-platform> |
+| `ginza-h-platform-nakameguro` | 銀座 日比谷線 中目黒方面ホーム 階段下（B2 中二階へ） | ride H H09 dir −1 → alight → stair-foot | p56: the same from the 中目黒-bound platform. | <http://127.0.0.1:5287/?qa-spawn=ginza-h-platform-nakameguro> |
 | `ginza-free-concourse` | 銀座 改札外（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter exits | Up into the area, through the 銀座線 gate (tap), on its unpaid concourse facing the exit corridors and their boards. Every exit can be walked to; up an exit stair goes out onto its street. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-concourse> |
 | `otemachi-free-concourse` | 大手町 改札外（自由歩行の駅構内・三田線） | ride I I09 dir +1 → alight → area-enter exits | Up into the area, through the 三田線 gate (tap), on its unpaid concourse; the other lines' gates are along the unpaid corridors. | <http://127.0.0.1:5287/?qa-spawn=otemachi-free-concourse> |
 | `ginza-fare-g09-g08` | 銀座 新橋方面 改札外（IC 運賃確認用） | ride G G09 dir -1 → alight → tap-out → reader | Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822. | <http://127.0.0.1:5287/?qa-spawn=ginza-fare-g09-g08> |
@@ -378,6 +395,28 @@ Notes:
   日比谷線 gate. From `ginza-free-h-mezzanine`: W into the doorway ahead arrives on the 中央改札 paid concourse (B1);
   walking back into that doorway returns to B2. The B2 mezzanine (its depth, the two stair landings and the doorway up) is
   schematic: the real 日比谷線 銀座 levels are not in the survey.
+- **日比谷線 at 銀座: platform to gate (p56).** p53 QA only checked `ginza-free-h-mezzanine` (spawned on the mezzanine). The
+  whole way up is connected for both 日比谷線 platforms; checked headless with the game's own layout and collision, keys
+  only, in `tests/ginza-h-route.test.mjs` (both directions; in a browser 未實測). Start at `ginza-h-platform` (北千住方面,
+  next stop 東銀座) or `ginza-h-platform-nakameguro` (中目黒方面, next stop 日比谷), or ride in and step off. Each platform has
+  one stair (the game's per-direction model): its foot is 9.5 m behind the platform's centre, about 3.6 m in from the track
+  edge, and it climbs toward the train's front; the hint `階段入口：↑x m · →y m` points to its foot. (Built from a 日比谷線
+  train, the area mirrors with the direction: the turns below are the same for both.)
+  1. **Platform → stair (W).** HUD `銀座 · ホーム`, then `銀座 · ホーム階段`; about 9 m of stair (W only; from the spawn about
+     10 m of W). At the top the free-walk area takes over on the **B2 日比谷線 paid mezzanine** (schematic): HUD
+     `銀座駅 B2 改札内（恵比寿線）` (on screen the game names 日比谷線 「恵比寿線」, its own fictional name).
+  2. **Along the mezzanine.** You arrive facing on, away from the stair. Walk about 2.5 m to the end of the stair-top landing,
+     then bear right (about 60°) along the short corridor; it passes the other 日比谷線 platform's stair top (walking down
+     that one goes to the other platform: the HUD there reads `…方面 ホームへ`), and ends at the doorway up, about 50° right
+     of where you faced at the stair top, about 11 m off in a straight line (about 14 m walked). The spawn
+     `ginza-free-h-mezzanine` stands 2.5 m short of this doorway.
+  3. **Doorway (W).** Keep walking into it with W (no F, no other key): you arrive on **B1**, the 中央改札 paid concourse,
+     facing out of the doorway; HUD `銀座駅 B1 改札内（恵比寿線）`. The stair between B2 and B1 is not walked: the doorway
+     pair joins the two floors (schematic). Walking back into it returns to B2.
+  4. **To the gate.** The 日比谷線 gate is about 25° to the left, about 8 m off: about 7 m to its lane (2.3 m short of the gate
+     line), then about 1.8 m more (W) to the reader (`入出場とも IC タッチ（X）が必要`).
+  5. **X, then W** through: HUD `銀座駅 B1 改札外`, the 日比谷線 unpaid concourse. (A map ride's admission: the fare ledger
+     decides at the gate; the practice-wallet ¥178 strip is for the 銀座線 only.)
 - **The stair floating at the right-rear of the 丸ノ内線 gate (p54).** Gemini QA at `ginza-free-m` saw, behind and to the right,
   a stair section sticking out through a wall over a doorway. A ray scan from the spawn point (headless, the area's own
   triangles) finds one stair seen from there: exit **B5**'s, about 23 m off along the 銀座線 gate's unpaid corridors. In the

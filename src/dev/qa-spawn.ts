@@ -73,6 +73,10 @@ export type QaStep=
    * it, where the train berths at its stopping mark), `lane` m in from the edge (within boarding reach), facing the
    * track. It never skips time: with the doors open G boards from here, otherwise J (the player's) brings the next. */
   |{do:'board-door';lane:number}
+  /** p56: on the platform floor inside the gates, from the alighting door to 1.2 m short of the platform stair's foot, in
+   * line with it, facing up it (the stair the HUD hint 「階段入口」 points to; it climbs toward the train's front). W from
+   * here climbs it; at its top a free-walk station area takes over. Nothing is tapped, no time is skipped. */
+  |{do:'stair-foot'}
   /** RailWorld.beginShibuya({kind:'exit'}) from the arrival platform, through the gate (tap). */
   |{do:'shibuya-exit';exit:ShibuyaExit;until:'street'}
   /** p54, the 0 key's helper (not a spawn of its own: Game.qaToGate, docs/qa/dev-spawn.md): from where the player stands
@@ -233,6 +237,11 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'H',stop:'H09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'gate'}]},
   {id:'ginza-free-h-mezzanine',title:'銀座 日比谷線 B2 中二階（模式）',shows:'Ginza H: off a 日比谷線 train at H09, up its platform stair onto the 日比谷線 paid mezzanine on B2 (schematic: the assignment of the stairs and the doorway up is not surveyed), along it to 2.5 m short of its doorway up to the 中央改札 paid concourse, facing it. Walking into the doorway arrives on B1.',
     entry:{kind:'ride',line:'H',stop:'H09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'mezzanine'}]},
+  // p56: the whole 日比谷線 way up from its platform, walked by QA (p53 QA only saw the mezzanine spawn's own walk).
+  {id:'ginza-h-platform',title:'銀座 日比谷線 北千住方面ホーム 階段下（B2 中二階へ）',shows:'Ginza H (direction 北千住): off a 日比谷線 train at H09, on the platform inside the gates, 1.2 m short of the platform stair\'s foot, facing up it. W climbs it (about 9 m) to the 日比谷線 paid mezzanine on B2 (schematic); on along the mezzanine (about 14 m, bearing right), W into its doorway arrives on B1 by the 日比谷線 gate (about 9 m on, a little left). Route: docs/qa/dev-spawn.md.',
+    entry:{kind:'ride',line:'H',stop:'H09',dir:1},steps:[{do:'alight',near:'stair'},{do:'stair-foot'}]},
+  {id:'ginza-h-platform-nakameguro',title:'銀座 日比谷線 中目黒方面ホーム 階段下（B2 中二階へ）',shows:'Ginza H (direction 中目黒): as ginza-h-platform, from the other 日比谷線 platform: 1.2 m short of its stair\'s foot, facing up it; the same walk up to the B2 mezzanine, its doorway and the 日比谷線 gate on B1.',
+    entry:{kind:'ride',line:'H',stop:'H09',dir:-1},steps:[{do:'alight',near:'stair'},{do:'stair-foot'}]},
   {id:'ginza-free-concourse',title:'銀座 改札外（自由歩行の駅構内）',shows:'Ginza G: up into the station area, through the gate (tap), at the 銀座線 unpaid concourse facing the exit corridors and their direction boards. Every exit can be walked to; walking up an exit stair goes out onto its street.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
   {id:'otemachi-free-concourse',title:'大手町 改札外（自由歩行の駅構内・三田線）',shows:'Otemachi I: up into the station area, through the 三田線 gate (tap), at its unpaid concourse facing the exit corridors; the other lines\' gates are reached along the unpaid corridors.',
