@@ -178,3 +178,12 @@ export function* descend(m:PlatformMover):Generator<void,boolean>{
   }
   return false
 }
+/** Dev-only to-gate helper: from anywhere on the platform floor to 1.2 m short of the stair's foot, on its centre line:
+ * first across to lane `edgeX` (by the track edge, clear of the stair box, benches and pillars) and along it to the
+ * foot's distance, then across to the stair. A fitting that stops the edge-lane leg leaves the rest to platformTo. */
+export function* stairFoot(m:PlatformMover,edgeX:number):Drive{
+  const w=m.walker;if(!w||w.upper)return false
+  const goal=w.stair.d-1.2
+  if(Math.abs(w.d-goal)>.06)yield* laneTo(m,goal,edgeX)
+  return yield* platformTo(m,goal,w.stair.x)
+}

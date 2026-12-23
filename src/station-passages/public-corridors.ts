@@ -2,7 +2,7 @@ import type {CommerceEnd,CommerceSite,Place,SiteLook} from '../commerce/registry
 import {within} from '../commerce/walk.ts'
 import {decoratePassage,passagePlan,shinagawaIndoor,type Column} from './scenery.ts'
 import {context as SE} from '../shinagawa-ends/context.ts'
-import {drawShinagawaEnds} from '../shinagawa-ends/scenery.ts'
+import {drawShinagawaEnds,lift2fOpenings} from '../shinagawa-ends/scenery.ts'
 
 type Point=[number,number]
 const tokyoSource='https://www.jreast.co.jp/en/estation/stations/1039.html'
@@ -64,7 +64,7 @@ export const stationPublicCorridors:readonly CommerceSite[]=[
   source:shinagawaSource,guide:shinagawa,
   // p48: the roofed 2F (the 20 m passage to the East Building's east face, with the 高輪口 2F hall and its branch to the
   // 京急 side) and the open 港南口 deck: scripts/shinagawa-ends/context.py, the passage strip itself built as floor() does.
-  floor:[[...SE.enclosed.map(ring),...shinagawaColumns.map(hole)],SE.deck.map(ring)],openAirFloors:[1],openings:SE.openings.map(ring),
+  floor:[[...SE.enclosed.map(ring),...shinagawaColumns.map(hole)],SE.deck.map(ring)],openAirFloors:[1],openings:[...SE.openings,...lift2fOpenings].map(ring),
   elevation:()=>0,look:shinagawaLook,viewFar:420,
   ends:[
    end('J25','J','品川','Shinagawa','JR 中央改札','JR Central Gate','JR 中央閘口外',shinagawa[1],-Math.PI/2),

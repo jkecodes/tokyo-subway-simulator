@@ -597,6 +597,18 @@ export class Game {
     if(this.world.fares.open&&['KeyW','KeyA','KeyS','KeyD'].includes(code)){
       ev.preventDefault();return
     }
+    // Dev server only (docs/qa/dev-spawn.md): Digit0 on foot walks from inside the gates to 2.3 m before the line's gate,
+    // not tapped (qa-runner.ts runQaToGate). Production build drops the block with import.meta.env.DEV === false.
+    if(import.meta.env.DEV){
+      if(code==='Digit0'&&this.stage==='on'&&this.world.onPlatform&&!this.world.fares.open){
+        ev.preventDefault();if(ev.repeat)return
+        this.keys.clear()
+        void import('./dev/qa-runner.ts').then(({runQaToGate})=>runQaToGate({world:this.world,alive:()=>!this.abort.signal.aborted&&this.stage!=='off',running:()=>this.stage==='on',
+          view:()=>{this.keys.clear();this.hud.view(this.world.mode,this.world.car)},
+          resumeAfterHitch:()=>{if(this.stage!=='pause'||!this.hitchPaused)return false;this.resume();return true}})).catch(e=>console.error('[qa-to-gate]',e))
+        return
+      }
+    }
     // A focused native control keeps its standard accept/step behavior.
     if(['Enter','Space'].includes(code)&&target?.matches('button,a,summary')&&target.id!=='horn')return
     const context=this.bindingContext(target)

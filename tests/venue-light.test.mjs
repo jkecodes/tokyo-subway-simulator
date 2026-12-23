@@ -37,7 +37,10 @@ test('changing the light setting re-lights an open street at once: sky, fog, sun
   assert.equal(shader.uniforms.finDark.value,0);assert.equal(skyShader.uniforms.finSky.value,kit.sky);assert.equal(skyMat.color.r,.5)
   assert.ok(wall.castShadow&&wall.receiveShadow,'meshes take the sun once shadows are on')
   mode='dusk';v.painter.render(scene,cam);l=v.lightOf(scene)
-  assert.equal(l.fog,0x9a8583);assert.equal(l.sun,1.3);assert.equal(film.exposure,.86);assert.equal(shader.uniforms.finDark.value,.62);assert.ok(l.lamps>0)
+  assert.equal(l.fog,0x7a564c);assert.equal(l.sun,.85);assert.equal(film.exposure,.60);assert.equal(shader.uniforms.finDark.value,.62);assert.ok(l.lamps>0)
+  assert.ok(l.sun>.16&&l.sun<2.6,'dusk sun sits between night and day')
+  assert.ok(film.exposure<.66,'dusk exposure is dimmer than day so dusk never reads brighter than day')
+  assert.ok(l.hemisphere<.78,'dusk hemisphere is dimmer than day')
   assert.equal(scene.children.filter(o=>o.isPointLight).length,6,'one lamp pool, not one per change')
 })
 test('a roofed passage keeps its own lights through any number of changes (scaled once, not again per change)',()=>{

@@ -45,12 +45,14 @@ An unknown id does nothing (the map opens as usual; the console lists the known 
   `shinagawa-mid`, `ginza-board-door`, `ginza-fare-g09-g08`, `ginza-c4` and `ginza-free-paid`: the first frames after a
   spawn draw the scene it built, one took over 2 s, and the runner had already stopped, so nothing resumed it and the
   pause layer covered the screenshot. Now, after `ready`, the runner keeps resuming that pause only (the same
-  `resumeAfterHitch` hook: `Game.hitchPaused`, set by `Game.frame` and cleared by any other pause) until 90 frames in a
-  row have run, each under 2 s, or 10 s have passed (`QA_SETTLE` in `src/dev/qa-runner.ts`). A pause the player makes
-  (Esc, the pause button, the map) is never resumed: it ends the settle window at once. The tag then sets
-  `data-settled` to `settled`, `paused` (the player paused) or `timeout`; for a clean screenshot wait for
+  `resumeAfterHitch` hook: `Game.hitchPaused`, set by `Game.frame` and cleared by any other pause) until either 90 calm
+  frames in a row have run, or at least 6 calm frames have run across 1.5 s of calm wall time (so real-time SwiftShader
+  at low FPS still settles cleanly instead of timing out), up to 25 s total (`QA_SETTLE` in `src/dev/qa-runner.ts`), and
+  resumes any trailing hitch pause if the timeout is reached. A pause the player makes (Esc, the pause button, the map)
+  is never resumed: it ends the settle window at once. The tag then sets `data-settled` to `settled`, `paused` (the
+  player paused) or `timeout`; for a clean screenshot wait for
   `document.querySelector('#qa-spawn-tag').dataset.settled==='settled'`. Dev server only (the runner is imported under
-  `import.meta.env.DEV`); in a browser 未實測.
+  `import.meta.env.DEV`).
 - **The tag shows progress.** While a step walks, the tag (and `data-progress`) adds how far it has come:
   `<n> m walked` in the station area, `<distance>/<length> m` on a guided walk, `on the street` once out. A
   number that grows means the spawn is moving, however slowly frames come.
@@ -59,9 +61,44 @@ An unknown id does nothing (the map opens as usual; the console lists the known 
   area (`ikebukuro-exit-14`, `ikebukuro-exit-37`, `ueno-exit-8`, `ueno-exit-5b`, `otemachi-*`, `ginza-*`) wait
   mostly for data: the station complex (up to 40 s), then the exit's street map data at the top (up to 40 s;
   without it the spawn ends `ready (at the exit top; street data still loading …)`). The two Ikebukuro exits
-  have the longest walks (about 120 m in the area) and the densest street data, so give them the longest wait;
-  allowing 90 s for them under SwiftShader should be ample, but that figure is an estimate, not measured in a
-  browser (未實測).
+  have the longest walks (about 120 m in the area) and the densest street data, so give them the longest wait.
+  **How to measure `ikebukuro-exit-14` ready time:** measure real wall-clock milliseconds from `#qa-spawn-tag`
+  first showing `data-state="starting"` (or page `navigationStart`) until `data-state.startsWith('ready')` in real-time
+  mode (without artificial virtual-clock/fixture stepping). On GPU Chrome in real-time mode this measured ~6.0 s from
+  `starting` (~10.2 s from navigation, `data-settled="settled"` at ~12.9 s, `278 m walked`). Fixed-step harness runs
+  (`readyMs` ≈ 175 s) include initial app load, complex build, street-map fetch, and fixture tick overhead and are not
+  comparable to player wall-clock time.
+
+### To the gate: the `0` key (`Digit0`) and 新橋 G08 player route
+
+To verify the final `IC −¥178 · 残額 ¥822` tap-out after riding from 銀座 (G09) to 新橋 (G08), QA can either walk manually
+or use the **dev-server-only `0` key** (`KeyboardEvent.code === 'Digit0'`, main number row):
+
+- **Manual player route from 新橋 (G08) platform to the 銀座線 gate:** After alighting on the G08 platform, walk along the
+  platform toward the platform stair (the HUD platform hint names the direction and distance to the stair entrance; avoid
+  taking the `F` transfer link or `U` transfer menu on the platform, which routes to a transfer corridor rather than the
+  B1 fare gate). Climb the platform stair to the top so the 新橋 free-walk station area (B1 paid concourse) takes over,
+  follow the paid concourse corridor to the 銀座線 ticket gate line, step up to the reader, press **X** to tap out, and
+  walk **W** through the gate. The foot panel then shows `IC −¥178 · 残額 ¥822` (practice cash remains ¥1,000).
+- **Dev-only `0` key (`to-gate`) helper:** While on foot inside the gates (anywhere on the platform, on the platform stair,
+  or on the paid side of a free-walk station area; close the ticket machine panel first), press **`0` (`Digit0`)**. Using
+  only the real collision-respecting walk drivers (`src/dev/qa-walk.ts`, `src/dev/qa-area.ts`), it walks up the platform
+  stair into the B1 paid concourse and stops **2.3 m before the gate of the line just ridden, in a lane, facing it,
+  without tapping** (`data-qa-spawn="to-gate"`, `data-state^="ready"`, `data-settled="settled"`). Then press **W** to the
+  reader, **X** to tap out, and **W** through. Pressing `0` outside the gates refuses with
+  `STOPPED at to-gate: outside the gates: tap in first` (it never taps in or modifies fare state). Strictly inside
+  `if(import.meta.env.DEV){…}` in `src/game.ts`; excluded from `npm run build` (`dist/`).
+
+### 銀座 日比谷線 B2 中二階（月台 → 中二階 → 改札全程路線）
+
+The Hibiya line (H09) paid route at 銀座 is connected end-to-end (schematic B2 mezzanine):
+1. From the H09 platform, walk to the platform stair and climb up until the 銀座 station area takes over on the **B2 paid
+   mezzanine** (`y = -8 m`, schematic layout).
+2. Follow the B2 paid mezzanine corridor to its doorway stub (`ginza-free-h-mezzanine` spawns 2.5 m short of this doorway,
+   facing it).
+3. Walk into the doorway (`W`): the doorway pair hands the walker up to the **B1 中央改札 paid concourse** (`y = -4 m`).
+4. Walk along the 日比谷線 sector to the 日比谷線 gate line (`ginza-free-h` stops 2.3 m before it, facing it), press **X**
+   to tap out, and walk **W** through to the unpaid concourse.
 
 ## What a spawn may and may not do
 
@@ -137,7 +174,8 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `ginza-c4-top` | 銀座 出口C4 階段上（地上に出る前） | ride G G09 dir +1 → alight → tap-out → exit-walk C4 (top) | Ginza G: out through the gate (tap), up the exit C4 stair to its top; press F for the street. | <http://127.0.0.1:5287/?qa-spawn=ginza-c4-top> |
 | `otemachi-d3` | 大手町 出口D3 階段下（三田線） | ride I I09 dir +1 → alight → tap-out → exit-walk D3 (stair-foot) | Otemachi I: out through the gate (tap), along the corridor to 1.2 m short of the exit D3 stair, facing up it. | <http://127.0.0.1:5287/?qa-spawn=otemachi-d3> |
 | `otemachi-d3-top` | 大手町 出口D3 階段上（三田線） | ride I I09 dir +1 → alight → tap-out → exit-walk D3 (top) | Otemachi I: out through the gate (tap), up the exit D3 stair to its top; press F for the street. | <http://127.0.0.1:5287/?qa-spawn=otemachi-d3-top> |
-| `ginza-gate-props` | 銀座 改札外 AED（A9 方面通路の始め） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-aed) | Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), on toward A9, stopped about 2.5 m from the AED cabinet just past the gate, facing it. The gate's departure displays hang on the walls before and past the gate line (within 12 m). | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-props> |
+| `ginza-gate-props` | 銀座 改札外 AED（A9 方面通路の始め） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-aed) | Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), on toward A9, stopped about 2.5 m from the AED cabinet just past the gate, facing it. The gate's departure displays hang on the walls before and past the gate line (within 12 m). To inspect a poster manually from here, continue along the A9 corridor a few metres (posters line both walls every ~6.2 m) or use `ginza-gate-poster`. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-props> |
+| `ginza-gate-poster` | 銀座 改札外 ポスター近景（A9 方面通路） | ride G G09 dir +1 → alight → tap-out → exit-walk A9 (prop concourse-poster) | Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), on toward A9, stopped about 2.5 m from the first concourse poster past the gate, facing it so the poster artwork is legible close up. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-poster> |
 | `speed-board` | 秋葉原 山手線ホーム端（速度制限標識） | ride J J03 dir +1 → alight → platform-end (front, 0.8 m in) | Akihabara J platform (next stop 御徒町): walked to the front end of the platform, 0.8 m in from the edge, facing along the track; the 55 km/h trackside speed board stands about 18 m ahead, left of the track. Wait for the train to leave. | <http://127.0.0.1:5287/?qa-spawn=speed-board> |
 | `ginza-free-paid` | 銀座 改札内（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter concourse | p50 free-walk station area: up the platform stair into the area, on the stair-top landing inside the gates, facing along the way into the paid concourse (p53: down the landing toward its doorway to the 中央改札 paid concourse; before, it faced a slanted wall 1.3 m off). Walk anywhere with WASD. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-paid> |
 | `ginza-free-m` | 銀座 丸ノ内線 改札内 改札の手前（自由歩行） | ride M M16 dir +1 → alight → area-enter gate | p53: off a 丸ノ内線 train, up its platform stair into the area, along the 丸ノ内線 paid side (through its doorway pair) to 2.3 m before the 丸ノ内線's own gate, in a lane, facing it, not tapped. X taps, W walks through to the 丸ノ内線 unpaid concourse. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-m> |

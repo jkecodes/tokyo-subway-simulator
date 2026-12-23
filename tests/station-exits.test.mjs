@@ -126,3 +126,25 @@ test('signs, panels and the station map name an exit by its label, never by a ra
   assert.match(src('station-access/complex-control.ts'),/exitName\(e,'ja'\)/)
   assert.match(src('station-map/ui.ts'),/e\.names\?tr\(/);assert.match(src('station-map/render2d.ts'),/e\.names\?tr\(/)
 })
+
+test('same-number physical exits at one station (e.g. 大手町 A5) are kept and disambiguated by compass side in ja/en/zh-Hant',()=>{
+  const net=networkFrom(JSON.parse(readFileSync(new URL('../public/data/rail.json',import.meta.url))))
+  const atlas=JSON.parse(readFileSync(new URL('../public/data/stations/passenger-atlas.json',import.meta.url)))
+  const otemachi=Object.values(net).flatMap(l=>l.stops).find(s=>s.name==='大手町')
+  const exits=stationExits('大手町',{x:otemachi.x,y:otemachi.y},stationSurvey({name:'大手町',x:otemachi.x,y:otemachi.y},atlas))
+  const a5=exits.filter(e=>e.id==='A5')
+  assert.equal(a5.length,2,'both physical A5 OSM nodes are retained')
+  assert.ok(Math.hypot(a5[0].x-a5[1].x,a5[0].z-a5[1].z)>100,'the two A5 entrances are >100 m apart')
+  assert.deepEqual(a5.map(e=>exitName(e,'ja')).sort(),['A5（北側）','A5（南側）'])
+  assert.deepEqual(a5.map(e=>exitName(e,'en')).sort(),['A5 (N side)','A5 (S side)'])
+  assert.deepEqual(a5.map(e=>exitName(e,'zh')).sort(),['A5（北側）','A5（南側）'])
+  // Across all stations, no two numbered/named exits at the same station share an identical player-visible label.
+  const dupes=[],seen=new Set()
+  for(const l of Object.values(net))for(const s of l.stops){
+    const k=s.name+'@'+Math.round(s.x/500)+','+Math.round(s.y/500);if(seen.has(k))continue;seen.add(k)
+    const list=stationExits(s.name,{x:s.x,y:s.y},stationSurvey({name:s.name,x:s.x,y:s.y},atlas)).filter(e=>!e.id.startsWith('#'))
+    const labels=new Set()
+    for(const e of list){if(labels.has(e.label))dupes.push(s.name+': '+e.label);labels.add(e.label)}
+  }
+  assert.deepEqual(dupes,[])
+})

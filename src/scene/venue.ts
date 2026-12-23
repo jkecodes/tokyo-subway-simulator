@@ -48,7 +48,7 @@ export class Venue{
     return {mode:d.mode,exposure:this.exposure(d),background:scene.background instanceof T.Color?scene.background.getHex():undefined,fog:fog?.color.getHex(),
       sun:d.sun?.intensity,hemisphere:hemi?.intensity,windows:this.windows.value,lamps:d.pool.reduce((a,l)=>a+l.intensity,0),shadows:!!d.sun?.castShadow}
   }
-  private exposure(d:Dressed){return d.outdoor?by(d.mode,1.05,.86,.66):d.sky?by(d.mode,.86,.78,.68):.70}
+  private exposure(d:Dressed){return d.outdoor?by(d.mode,1.05,.60,.66):d.sky?by(d.mode,.86,.60,.68):.70}
   private render(scene:T.Scene,camera:T.PerspectiveCamera){
     let d=this.scenes.get(scene)
     if(!d)this.scenes.set(scene,d=this.open(scene,camera))
@@ -84,20 +84,20 @@ export class Venue{
     const {sky,outdoor}=d
     this.windows.value=by(mode,1,.62,0);this.beyond.value=by(mode,.10,.5,1)
     this.skyMap.value=mode==='day'?this.kit.sky:this.kit.darkSky
-    scene.traverse(o=>{if(!(o instanceof T.Mesh))return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.userData.sky&&this.seen.has(m))(m as T.MeshBasicMaterial).color.setScalar(by(mode,.03,.6,.5))})
+    scene.traverse(o=>{if(!(o instanceof T.Mesh))return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.userData.sky&&this.seen.has(m))(m as T.MeshBasicMaterial).color.setScalar(by(mode,.03,.38,.5))})
     const env=this.env(sky);if(env)scene.environment=env
-    scene.environmentIntensity=sky?by(mode,.05,.5,.55):.42
+    scene.environmentIntensity=sky?by(mode,.05,.28,.55):.42
     if(sky){
       scene.background=mode==='day'?this.kit.sky:this.kit.darkSky
-      scene.backgroundIntensity=by(mode,.03,.72,.95)
+      scene.backgroundIntensity=by(mode,.03,.38,.95)
       const fog=scene.fog as T.Fog|T.FogExp2|null
-      fog?.color.set(by(mode,0x101a28,0x9a8583,0x9fb0ba))
+      fog?.color.set(by(mode,0x101a28,0x7a564c,0x9fb0ba))
       if(fog instanceof T.FogExp2)fog.density=Math.min(fog.density,.0019)
       for(const o of scene.children)if(o instanceof T.HemisphereLight){
-        o.intensity=by(mode,.62,.62,.78)
-        o.color.set(by(mode,0x8093b4,0xffe2c8,0xfffaf0));o.groundColor.set(by(mode,0x4a4238,0x8d7f70,0xc7bfad))
+        o.intensity=by(mode,.62,.40,.78)
+        o.color.set(by(mode,0x8093b4,0xffae70,0xfffaf0));o.groundColor.set(by(mode,0x4a4238,0x624e42,0xc7bfad))
       }
-      if(d.sun){d.sun.intensity=by(mode,.16,1.3,2.6);d.sun.color.set(by(mode,0x9db4e0,0xffc796,0xfff1d2))}
+      if(d.sun){d.sun.intensity=by(mode,.16,.85,2.6);d.sun.color.set(by(mode,0x9db4e0,0xff944d,0xfff1d2))}
     }
     const s=d.sun
     if(s&&this.high()&&mode!=='night'){
@@ -159,7 +159,7 @@ export class Venue{
   }
   /** The sky over an exit stair: the panorama the street outside has, not a flat colour. */
   private sky(m:T.MeshBasicMaterial,mode:LightMode){
-    m.color.setScalar(by(mode,.03,.6,.5))
+    m.color.setScalar(by(mode,.03,.38,.5))
     m.onBeforeCompile=s=>{
       s.uniforms.finSky=this.skyMap
       s.vertexShader='varying vec3 vSkyRay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSkyRay=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;')
@@ -184,7 +184,7 @@ export class Venue{
     const edge=near.length>POOL?Math.sqrt(near[POOL].q):60
     d.pool.forEach((l,i)=>{
       const n=near[i];if(!n){l.intensity=0;return}
-      l.position.set(n.p.x,n.p.y-.45,n.p.z);l.intensity=(d.outdoor?mode==='night'?52:26:8.5)*(1-T.MathUtils.smoothstep(Math.sqrt(n.q),edge*.6,edge))
+      l.position.set(n.p.x,n.p.y-.45,n.p.z);l.intensity=(d.outdoor?mode==='night'?52:18:8.5)*(1-T.MathUtils.smoothstep(Math.sqrt(n.q),edge*.6,edge))
     })
   }
 }

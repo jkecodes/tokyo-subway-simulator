@@ -48,6 +48,41 @@ function unnumberedNames(out:RealExit[],blank:Set<RealExit>,centre:{x:number;y:n
     Object.defineProperty(e,'label',{get:()=>tr(n.ja,n.en,n.zh),enumerable:true,configurable:true})
   }
 }
+/** When multiple distinct physical entrances at one station carry the same numbered/named label (e.g. 大手町 has two
+ * separate OSM nodes ~155 m apart both tagged ref=A5), add their compass side relative to the group's centroid so the
+ * exit menu and signs tell them apart (falling back to 1, 2, ... if two still share a compass side). Leaves `e.id` and
+ * unnumbered exits untouched. */
+function disambiguateNamed(out:RealExit[],blank:Set<RealExit>){
+  const groups=new Map<string,RealExit[]>()
+  for(const e of out){
+    if(blank.has(e))continue
+    const list=groups.get(e.label);if(list)list.push(e);else groups.set(e.label,[e])
+  }
+  for(const [base,list] of groups){
+    if(list.length<2)continue
+    const gx=list.reduce((s,e)=>s+e.x,0)/list.length,gz=list.reduce((s,e)=>s+e.z,0)/list.length
+    const cand=new Map<RealExit,[string,string,string]>()
+    const count=new Map<string,number>()
+    for(const e of list){
+      const d=compass(gx,gz,e.x,e.z)
+      cand.set(e,d);count.set(d[0],(count.get(d[0])??0)+1)
+    }
+    const seen=new Map<string,number>()
+    const ordered=[...list].sort((a,b)=>a.z-b.z||a.x-b.x||a.key.localeCompare(b.key))
+    for(const e of ordered){
+      const [ja,en,zh]=cand.get(e)!
+      let n:ExitNames
+      if((count.get(ja)??0)>1){
+        const idx=(seen.get(ja)??0)+1;seen.set(ja,idx)
+        n={ja:`${base}（${ja}側 ${idx}）`,en:`${base} (${en} side ${idx})`,zh:`${base}（${zh}側 ${idx}）`}
+      }else{
+        n={ja:`${base}（${ja}側）`,en:`${base} (${en} side)`,zh:`${base}（${zh}側）`}
+      }
+      e.names=n
+      Object.defineProperty(e,'label',{get:()=>tr(n.ja,n.en,n.zh),enumerable:true,configurable:true})
+    }
+  }
+}
 const R=6378137*Math.cos(35.68*Math.PI/180),Y0=Math.asinh(Math.tan(35.68*Math.PI/180))
 /** WGS84 → the game's local Mercator ground metres (same projection as the atlas importer). */
 export function project(lat:number,lon:number):[number,number]{
@@ -83,6 +118,7 @@ export function stationExits(name:string,centre:{x:number;y:number},survey?:Comp
     out.push(x);if(!e.ref)blank.add(x)
   }
   unnumberedNames(out,blank,centre)
+  disambiguateNamed(out,blank)
   // Natural order: 1, 2, 10, A1, A2, A10, B…
   return out.sort((a,b)=>a.id.localeCompare(b.id,'ja',{numeric:true})||a.key.localeCompare(b.key))
 }

@@ -35,6 +35,29 @@ export function endsSolids(v:EndsView):Solid[]{
  if(v.view==='2f')add('deck-rim',C.deckRim,-DECK_T,0,{walls:false,bottom:false})   // the slab's rim beside the walk
  return out
 }
+export type LiftDoorSpec={
+ id:string;floor:'2f'|'1f';cx:number;faceZ:number;outZ:1|-1;y:number;wallHeight:number;surroundW:number;label:{ja:string;en:string}
+}
+/** 2F wall cutouts for the two 高輪口 lifts so CommerceView does not draw beige tile walls over the lift doors (#15). */
+export const lift2fOpenings:readonly (readonly (readonly number[])[])[]=C.lifts.map(l=>{
+ const [x0,z0,x1]=l.shaft,z=l.door2f==='south'?C.landingN:z0
+ const xa=l.door2f==='south'?x0-.05:x0+.15,xb=l.door2f==='south'?x1-.25:x1+.05
+ return [[xa,z-.3],[xb,z-.3],[xb,z+.3],[xa,z+.3],[xa,z-.3]]
+})
+/** The four 高輪口 lift door portals (two shafts × 2F and 1F), each positioned on its passage-facing wall/shaft face. */
+export function liftDoorSpecs():LiftDoorSpec[]{
+ const out:LiftDoorSpec[]=[]
+ for(const l of C.lifts){
+  const [x0,z0,x1,z1]=l.shaft,cx=(x0+x1)/2,cz=(z0+z1)/2,g=streetY('takanawa',cx,cz)
+  const out2f:1|-1=l.door2f==='south'?1:-1
+  const wall2f=l.door2f==='south'?C.landingN:z0
+  out.push({id:l.id,floor:'2f',cx,faceZ:wall2f-out2f*.06,outZ:out2f,y:0,wallHeight:4.2,surroundW:2.84,label:{ja:'エレベーター　1F',en:'Lift · 1F Route 15 / buses'}})
+  const out1f:1|-1=l.doorGround==='south'?1:-1
+  const wall1f=l.doorGround==='south'?z1:z0
+  out.push({id:l.id,floor:'1f',cx,faceZ:wall1f+out1f*.08,outZ:out1f,y:g,wallHeight:3.2,surroundW:2.64,label:{ja:'エレベーター　2F',en:'Lift · 2F free passage / JR'}})
+ }
+ return out
+}
 /** Boxes: deck parapets, piers, stairs, the escalator, lift shafts and doors, bus stop poles. */
 export function endsBlocks(v:EndsView):Block[]{
  const out:Block[]=[]
@@ -101,15 +124,24 @@ export function endsBlocks(v:EndsView):Block[]{
    }
   }
  }
- // Lifts: glass shafts with a steel frame, doors on the 2F and street faces.
+ // Lifts: glass shafts with a steel frame, and architectural Shinagawa Takanawa lift door portals on both 2F and 1F (#15).
  for(const l of C.lifts){
   const [x0,z0,x1,z1]=l.shaft,cx=(x0+x1)/2,cz=(z0+z1)/2,g=streetY('takanawa',cx,cz)
   out.push({kind:'lift',x:cx,z:cz,w:x1-x0,d:z1-z0,yaw:0,y0:g,y1:MASS_TOP+.4})
   for(const [x,z] of [[x0,z0],[x0,z1],[x1,z0],[x1,z1]])out.push({kind:'frame',x,z,w:.14,d:.14,yaw:0,y0:g,y1:MASS_TOP+.45})
-  const door=(face:string,y:number)=>{const z=face==='south'?z1-.06:z0+.06   // just inside the glass shaft
-   for(const k of [-.48,.48])out.push({kind:'door',x:cx+k,z,w:.94,d:.05,yaw:0,y0:y,y1:y+2.1})
-   out.push({kind:'frame',x:cx,z,w:2.2,d:.08,yaw:0,y0:y+2.1,y1:y+2.3})}
-  door(l.door2f,0);door(l.doorGround,g)
+ }
+ for(const d of liftDoorSpecs()){
+  const {cx,faceZ,outZ,y,wallHeight,surroundW}=d,jambW=(surroundW-2)/2,jambOff=1+jambW/2
+  // Outer dark anodized bronze/charcoal surround: seals the 2F wall opening and frames the 1F shaft entrance.
+  for(const s of [-1,1])out.push({kind:'lift-surround',x:cx+s*jambOff,z:faceZ,w:jambW,d:.08,yaw:0,y0:y,y1:y+2.15})
+  out.push({kind:'lift-surround',x:cx,z:faceZ,w:surroundW,d:.08,yaw:0,y0:y+2.15,y1:y+wallHeight})
+  // Inner satin-stainless door reveal: jamb strips, transom bar, grooved threshold sill, and dark center-split recess.
+  for(const s of [-1,1])out.push({kind:'lift-frame',x:cx+s*.96,z:faceZ-outZ*.01,w:.08,d:.07,yaw:0,y0:y,y1:y+2.14})
+  out.push({kind:'lift-frame',x:cx,z:faceZ-outZ*.01,w:2.0,d:.07,yaw:0,y0:y+2.10,y1:y+2.18})
+  out.push({kind:'lift-frame',x:cx,z:faceZ,w:2.0,d:.08,yaw:0,y0:y,y1:y+.02})
+  out.push({kind:'lift-gap',x:cx,z:faceZ-outZ*.06,w:.08,d:.03,yaw:0,y0:y,y1:y+2.10})
+  // Twin recessed center-opening door leaves (rendered with bespoke brushed-stainless CanvasTexture below).
+  for(const k of [-.465,.465])out.push({kind:'door',x:cx+k,z:faceZ-outZ*.045,w:.89,d:.04,yaw:0,y0:y+.02,y1:y+2.10})
  }
  // Warning tactile strips (点状ブロック, yellow, 0.3 m deep: JIS T 9251 manner, placement generic, not surveyed) across
  // every stair head and foot, before each lift door and at both escalator landings (p52): they also show where F works.
@@ -125,8 +157,8 @@ export function endsBlocks(v:EndsView):Block[]{
  }
  for(const l of C.lifts){
   const [x0,z0,x1,z1]=l.shaft,cx=(x0+x1)/2,g=streetY('takanawa',cx,(z0+z1)/2)
-  const at=(face:string,y:number)=>face==='south'?strip([cx,z1],[0,1],.3,.6,.6,y):strip([cx,z0],[0,-1],.3,.6,.6,y)
-  at(l.door2f,0);at(l.doorGround,g)
+  const at=(face:string,y:number,wallSouth:number)=>face==='south'?strip([cx,wallSouth],[0,1],.3,.6,.6,y):strip([cx,z0],[0,-1],.3,.6,.6,y)
+  at(l.door2f,0,C.landingN);at(l.doorGround,g,z1)
  }
  {const e=escPlan(),f=[esc.top[0]+e.u[0]*(e.L+1.05),esc.top[1]+e.u[1]*(e.L+1.05)]
   strip(esc.top,e.u,-.8,-.5,.55,0)
@@ -206,6 +238,87 @@ const LOOK:Record<string,{color:number;finish?:PassageFinish;glass?:boolean;roug
  pier:{color:0xb1ada3,finish:'stair'},tread:{color:0x8f8c86,finish:'stair'},nosing:{color:0xd9b21c,rough:.5},tactile:{color:0xe4b417,rough:.72},
  'esc-step':{color:0x5d6468,rough:.45},'esc-truss':{color:0x9da3a4,rough:.5},'esc-rail':{color:0x1f2324,rough:.3},well:{color:0xd3d1ca,finish:'wall-panel'},
  lift:{color:0x9fb6bd,glass:true},frame:{color:0x6d7676,rough:.4},door:{color:0xb9bfc1,rough:.25},pole:{color:0x7b8282,rough:.4},
+ 'lift-surround':{color:0x363a40,rough:.42},'lift-frame':{color:0xa8afb4,rough:.28},'lift-gap':{color:0x15181c,rough:.85},
+}
+/** Procedural Shinagawa Takanawa brushed-stainless elevator door leaf texture (no userData.finish so Venue keeps it). */
+function liftLeafTexture(side:'L'|'R'):T.CanvasTexture{
+ const c=document.createElement('canvas');c.width=256;c.height=512
+ const t=c.getContext?.('2d')
+ if(t){
+  // Brushed warm-champagne stainless steel base
+  const grad=t.createLinearGradient(0,0,256,0)
+  if(grad){grad.addColorStop(0,'#adb3b8');grad.addColorStop(.5,'#cfd4d8');grad.addColorStop(1,'#a2a8ae');t.fillStyle=grad}
+  else t.fillStyle='#bcc2c7'
+  t.fillRect(0,0,256,512)
+  // Fine vertical hairline brush grain
+  for(let x=0;x<256;x+=2){t.fillStyle=x%4===0?'rgba(255,255,255,0.09)':'rgba(40,46,52,0.06)';t.fillRect(x,0,1,512)}
+  // Subtle horizontal panel seam & lower kickplate
+  t.fillStyle='#8c9399';t.fillRect(0,432,256,80)
+  t.fillStyle='rgba(30,34,38,0.35)';t.fillRect(0,430,256,3)
+  // Recessed narrow safety sight-glass window showing warm-lit cab interior
+  const wx=side==='L'?148:44
+  t.fillStyle='#2a2e33';t.fillRect(wx-6,68,70,224)
+  const wg=t.createLinearGradient(wx,74,wx,286)
+  if(wg){wg.addColorStop(0,'#50483c');wg.addColorStop(.45,'#c9b28a');wg.addColorStop(1,'#6b5e4c');t.fillStyle=wg}
+  else t.fillStyle='#a89472'
+  t.fillRect(wx,74,58,212)
+  t.fillStyle='rgba(255,255,255,0.22)';t.fillRect(wx+5,80,10,198)
+  // Dark rubber safety meeting edge on the center-split side + specular bevel
+  const edgeX=side==='L'?242:0,bevelX=side==='L'?236:14
+  t.fillStyle='#1d2024';t.fillRect(edgeX,0,14,512)
+  t.fillStyle='rgba(255,255,255,0.45)';t.fillRect(bevelX,0,5,512)
+  // Outer jamb shadow line
+  t.fillStyle='rgba(20,24,28,0.32)';t.fillRect(side==='L'?0:248,0,8,512)
+ }
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex
+}
+/** Illuminated dark-glass floor & direction transom display above each 高輪口 lift door. */
+function liftIndicatorTexture(floor:'2f'|'1f'):T.CanvasTexture{
+ const c=document.createElement('canvas');c.width=512;c.height=128
+ const t=c.getContext?.('2d')
+ if(t){
+  t.fillStyle='#181c20';t.fillRect(0,0,512,128)
+  t.strokeStyle='#8e969d';t.lineWidth=6;t.strokeRect(4,4,504,120)
+  t.fillStyle='#0d1115';t.fillRect(14,14,484,100)
+  // Floor indicator LED text
+  t.textBaseline='middle';t.textAlign='center'
+  t.fillStyle='#ffd27d';t.font='700 66px sans-serif';t.fillText(floor==='2f'?'2F':'1F',156,66)
+  // Active direction arrow (down to 1F from 2F; up to 2F from 1F)
+  t.fillStyle=floor==='2f'?'#ff9e44':'#5ae68a'
+  t.beginPath()
+  if(floor==='2f'){t.moveTo(272,38);t.lineTo(316,38);t.lineTo(294,90)}
+  else{t.moveTo(294,38);t.lineTo(316,90);t.lineTo(272,90)}
+  t.closePath();t.fill()
+  // Elevator cabin pictogram
+  t.strokeStyle='#e2e8ed';t.lineWidth=4;t.strokeRect(374,28,76,72)
+  t.fillStyle='#e2e8ed';t.beginPath();t.arc(400,48,6,0,Math.PI*2);t.arc(424,48,6,0,Math.PI*2);t.fill()
+  t.fillRect(393,57,14,28);t.fillRect(417,57,14,28)
+ }
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex
+}
+/** Brushed stainless hall call button panel on the lift jamb. */
+function liftCallPanelTexture(floor:'2f'|'1f'):T.CanvasTexture{
+ const c=document.createElement('canvas');c.width=128;c.height=256
+ const t=c.getContext?.('2d')
+ if(t){
+  t.fillStyle='#b8bec4';t.fillRect(0,0,128,256)
+  t.strokeStyle='#3c4248';t.lineWidth=8;t.strokeRect(4,4,120,248)
+  t.fillStyle='#24282d';t.fillRect(18,22,92,152)
+  // Up & down illuminated call buttons
+  const drawBtn=(cy:number,up:boolean,active:boolean)=>{
+   t.fillStyle=active?'#ffb84d':'#464e56';t.beginPath();t.arc(64,cy,22,0,Math.PI*2);t.fill()
+   t.fillStyle='#191c20';t.beginPath();t.arc(64,cy,17,0,Math.PI*2);t.fill()
+   t.fillStyle=active?'#ffe3a3':'#c8cfd6';t.beginPath()
+   if(up){t.moveTo(64,cy-9);t.lineTo(74,cy+7);t.lineTo(54,cy+7)}
+   else{t.moveTo(54,cy-7);t.lineTo(74,cy-7);t.lineTo(64,cy+9)}
+   t.closePath();t.fill()
+  }
+  drawBtn(64,true,floor==='1f');drawBtn(132,false,floor==='2f')
+  // Lower accessibility/braille badge
+  t.fillStyle='#1e4c8a';t.fillRect(34,192,60,42)
+  t.fillStyle='#ffffff';t.font='700 22px sans-serif';t.textAlign='center';t.textBaseline='middle';t.fillText('EV',64,214)
+ }
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex
 }
 const OSM_TINTS=[0xedeef1,0xcac1b5,0xe2d6c9,0xbcb8aa,0xbac2c5]
 export function drawShinagawaEnds(scene:T.Scene,v:EndsView){
@@ -260,8 +373,44 @@ export function drawShinagawaEnds(scene:T.Scene,v:EndsView){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.nor,3))
   const {m,metres}=material(k);if(m.map?.userData.finish==='facade')skinWalls(g,k);else if(metres)worldUV(g,metres);g.computeBoundingSphere();geos.push(g)
   const mesh=new T.Mesh(g,m);mesh.name='shinagawa-'+k;if((m as T.MeshStandardMaterial).transparent)mesh.renderOrder=2;group.add(mesh)}
- for(const [k,ms] of blocks){const {m}=material(k),im=new T.InstancedMesh(unit,m,ms.length);ms.forEach((mm,i)=>im.setMatrixAt(i,mm));im.computeBoundingSphere();im.name='shinagawa-'+k
+ for(const [k,ms] of blocks){if(k==='door')continue
+  const {m}=material(k),im=new T.InstancedMesh(unit,m,ms.length);ms.forEach((mm,i)=>im.setMatrixAt(i,mm));im.computeBoundingSphere();im.name='shinagawa-'+k
   if((m as T.MeshStandardMaterial).transparent)im.renderOrder=2;group.add(im)}
+ // Bespoke textured lift door leaves, illuminated floor/direction transom displays, and hall call panels (#15).
+ const leafTexL=liftLeafTexture('L'),leafTexR=liftLeafTexture('R')
+ const indTex2f=liftIndicatorTexture('2f'),indTex1f=liftIndicatorTexture('1f')
+ const callTex2f=liftCallPanelTexture('2f'),callTex1f=liftCallPanelTexture('1f')
+ texs.push(leafTexL,leafTexR,indTex2f,indTex1f,callTex2f,callTex1f)
+ const leafMat=(tex:T.CanvasTexture)=>{const m=new T.MeshStandardMaterial({map:tex,metalness:.52,roughness:.30});mats.push(m);return m}
+ const leafMatL=leafMat(leafTexL),leafMatR=leafMat(leafTexR)
+ const indMat=(tex:T.CanvasTexture)=>{const m=new T.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.85,roughness:.22,metalness:.15});mats.push(m);return m}
+ const callMat=(tex:T.CanvasTexture)=>{const m=new T.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.55,roughness:.32,metalness:.45});mats.push(m);return m}
+ const indMat2f=indMat(indTex2f),indMat1f=indMat(indTex1f),callMat2f=callMat(callTex2f),callMat1f=callMat(callTex1f)
+ const leafGeo=new T.PlaneGeometry(.89,2.08),indGeo=new T.PlaneGeometry(1.18,.28),callGeo=new T.PlaneGeometry(.16,.34)
+ geos.push(leafGeo,indGeo,callGeo)
+ for(const d of liftDoorSpecs()){
+  const yawFace=d.outZ>0?0:Math.PI
+  // Left & right leaves oriented as viewed from the passage facing the door.
+  for(const side of [-1,1] as const){
+   const isLeft=(d.outZ>0?side<0:side>0)
+   const mesh=new T.Mesh(leafGeo,isLeft?leafMatL:leafMatR)
+   mesh.name=`shinagawa-lift-door-${d.id}-${d.floor}-${isLeft?'L':'R'}`
+   mesh.position.set(d.cx+side*.465,d.y+1.06,d.faceZ-d.outZ*.022)
+   mesh.rotation.y=yawFace
+   mesh.userData.liftDoor={id:d.id,floor:d.floor,outZ:d.outZ}
+   group.add(mesh)
+  }
+  const ind=new T.Mesh(indGeo,d.floor==='2f'?indMat2f:indMat1f)
+  ind.name=`shinagawa-lift-indicator-${d.id}-${d.floor}`
+  ind.position.set(d.cx,d.y+2.33,d.faceZ+d.outZ*.044)
+  ind.rotation.y=yawFace
+  group.add(ind)
+  const call=new T.Mesh(callGeo,d.floor==='2f'?callMat2f:callMat1f)
+  call.name=`shinagawa-lift-call-${d.id}-${d.floor}`
+  call.position.set(d.cx+d.outZ*1.16,d.y+1.05,d.faceZ+d.outZ*.044)
+  call.rotation.y=yawFace
+  group.add(call)
+ }
  // Boards straight into the scene (Boards: the walk clearance audit sees them); lift and bus plates too.
  const boards=new Boards(scene)
  for(const s of endsBoards(v)){boards.board(s)
@@ -269,9 +418,9 @@ export function drawShinagawaEnds(scene:T.Scene,v:EndsView){
   if(s.post)boards.box(0x5b6264,s.post[0],top/2,s.post[1],.12,top,.12)                                   // parapet post
   for(const q of s.posts??[])boards.box(0x5b6264,q[0],(s.postBase!+top)/2,q[1],.1,top-s.postBase!,.1)   // portal legs
   if(s.post||s.posts)boards.box(0x5b6264,s.x,top-.03,s.z,s.posts?Math.hypot(s.posts[0][0]-s.posts[1][0],s.posts[0][1]-s.posts[1][1])+.1:s.width+.5,.06,.06,s.yaw)}
- for(const l of C.lifts){const [x0,z0,x1,z1]=l.shaft,cx=(x0+x1)/2,g=streetY('takanawa',cx,(z0+z1)/2)
-  boards.face(cx,2.55,l.door2f==='south'?z1+.07:z0-.07,l.door2f==='south'?0:Math.PI,1.6,'jr-gate',{ja:'エレベーター　1F',en:'Lift · 1F Route 15 / buses'},'lift-plate')
-  boards.face(cx,g+2.55,l.doorGround==='south'?z1+.07:z0-.07,l.doorGround==='south'?0:Math.PI,1.6,'jr-gate',{ja:'エレベーター　2F',en:'Lift · 2F free passage / JR'},'lift-plate')}
+ for(const d of liftDoorSpecs()){
+  boards.face(d.cx,d.y+2.85,d.faceZ+d.outZ*.046,d.outZ>0?0:Math.PI,1.6,'jr-gate',d.label,'lift-plate')
+ }
  for(const side of ['takanawa','konan'] as Side[])for(const b of C.bus[side]){const [x,z]=b.at,y=streetY(side,x,z)
   boards.board({x:x+b.face[0]*.06,y:y+2.35,z:z+b.face[1]*.06,yaw:yaw([-b.face[1],b.face[0]]),width:1.1,style:'notice',front:{ja:b.name,en:'Bus stop',sub:b.routes??'都営バス'},back:{ja:b.name,en:'Bus stop',sub:b.routes??'都営バス'},name:'bus-stop'})}
  boards.finish()

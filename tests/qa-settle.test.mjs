@@ -34,7 +34,7 @@ test('a hitch pause in the frames right after ready is resumed, and the settle w
   const r=await run((f,g)=>{if(f===1||f===5)g.hitch()})
   assert.ok(r.ok);assert.equal(r.state,'ready')
   assert.equal(r.resumed,2,'both hitch pauses after ready resumed');assert.equal(r.stage,'on','the game runs')
-  assert.equal(r.settled,'settled');assert.ok(r.frames>=5+QA_SETTLE.frames,'a full run of calm frames after the last hitch')
+  assert.equal(r.settled,'settled');assert.ok(r.frames>=5+QA_SETTLE.minFrames,'calm frames ran after the last hitch')
 })
 
 test('the player\'s own pause after ready is never resumed: the window ends and the pause stays',async()=>{
@@ -46,7 +46,7 @@ test('the player\'s own pause after ready is never resumed: the window ends and 
 
 test('without hitches the window is a short run of frames; without the hook a pause is left alone',async()=>{
   const r=await run(()=>{})
-  assert.equal(r.settled,'settled');assert.equal(r.frames,QA_SETTLE.frames)
+  assert.equal(r.settled,'settled');assert.ok(r.frames>=QA_SETTLE.minFrames&&r.frames<=QA_SETTLE.frames,`settled in ${r.frames} calm frames`)
   elements.clear();frames=0
   let stage='on'
   onFrame=f=>{if(f===2)stage='hitch'}
@@ -59,4 +59,17 @@ test('the window is dev-only code: the production entry never reaches it',async(
   const game=readFileSync(new URL('../src/game.ts',import.meta.url),'utf8')
   assert.match(game,/if\(import\.meta\.env\.DEV\)\{\s*const \{runQaSpawn\}=await import\('\.\/dev\/qa-runner\.ts'\)/,'Game.qaSpawn imports the runner only under import.meta.env.DEV')
   assert.match(game,/resumeAfterHitch:\(\)=>\{if\(this\.stage!=='pause'\|\|!this\.hitchPaused\)return false/,'the hook resumes only the hitch pause')
+})
+
+test('slow SwiftShader frame rates (~5 FPS) settle cleanly via calm wall-time without timing out',async()=>{
+  const origRaf=globalThis.requestAnimationFrame,origNow=performance.now.bind(performance)
+  let fakeNow=1000
+  performance.now=()=>fakeNow
+  globalThis.requestAnimationFrame=cb=>setTimeout(()=>{frames++;fakeNow+=220;onFrame(frames);cb(fakeNow)},0)
+  try{
+    const r=await run((f,g)=>{if(f===1)g.hitch()})
+    assert.ok(r.ok);assert.equal(r.resumed,1);assert.equal(r.stage,'on')
+    assert.equal(r.settled,'settled','settled cleanly at ~4.5 FPS instead of timing out')
+    assert.ok(r.frames>=QA_SETTLE.minFrames&&r.frames<QA_SETTLE.frames,`settled in ${r.frames} slow frames`)
+  }finally{globalThis.requestAnimationFrame=origRaf;performance.now=origNow}
 })

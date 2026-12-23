@@ -14,7 +14,7 @@ const {publicLinks}=await import('../src/commerce/links.ts')
 const {publicChoices,publicApproach,reachOf,LINK_REACH,LINK_APPROACH}=await import('../src/commerce/public-links.ts')
 const {shinagawaEndSites,shinagawaLinks,LIFT_SECONDS,dropFloor}=await import('../src/shinagawa-ends/index.ts')
 const {ctx,stairPlan,escPlan,th}=await import('../src/shinagawa-ends/geometry.ts')
-const {endsSolids,endsBlocks,endsBoards,inPoly}=await import('../src/shinagawa-ends/scenery.ts')
+const {endsSolids,endsBlocks,endsBoards,inPoly,inRing,liftDoorSpecs,lift2fOpenings}=await import('../src/shinagawa-ends/scenery.ts')
 const {mainTextHeight,boardHeight}=await import('../src/station-passages/boards.ts')
 const D=JSON.parse((await import('node:fs')).readFileSync(new URL('../docs/stations/shinagawa/passage-ends.json',import.meta.url),'utf8'))
 const site=id=>sites.find(s=>s.id===id)
@@ -294,4 +294,40 @@ test('no public link label names its floor twice or repeats a word (every link t
   if(new Set(floors).size<floors.length||words.some((w,i)=>i&&w===words[i-1]))bad.push(l.id+' '+k+': '+t)
  }
  assert.deepEqual(bad,[]);assert.ok(n>=90,n+' labels')
+})
+
+// Issue #15: both 高輪口 lifts must have recognizable elevator doors (twin leaves, floor/direction indicator, call panel)
+// on both 2F and 1F, facing the passage, inside 2F wall openings, with dedicated textured materials distinct from walls.
+test('Takanawa lifts (#15): both shafts have framed doors, indicators and call panels on 2F and 1F facing the passage',()=>{
+ const specs=liftDoorSpecs()
+ assert.equal(specs.length,ctx.lifts.length*2,'2F and 1F door specs for every lift')
+ for(const d of specs){
+  const t=th[d.id][d.floor==='2f'?'2f':'ground']
+  const dz=t[1]-d.faceZ
+  assert.ok(Math.sign(dz)===d.outZ&&Math.abs(dz)>0.3&&Math.abs(dz)<1.8,`${d.id} ${d.floor} faces threshold (${d.faceZ} -> ${t[1]})`)
+  if(d.floor==='2f'){
+   assert.ok(passage.openings.some(r=>inRing(d.cx,d.faceZ+d.outZ*.06,r)),`${d.id} 2F door sits inside a 2F wall opening`)
+   assert.ok(lift2fOpenings.some(r=>inRing(d.cx,d.faceZ+d.outZ*.06,r)),`${d.id} 2F opening exported`)
+  }
+ }
+ for(const s of [passage,site('shinagawa-takanawa-street')]){
+  const v=new CommerceView(s,s.ends[0]??{point:s.guide[0],facing:0,code:'',line:'',name:'',en:'',gate:''})
+  const byName=new Map()
+  v.scene.traverse(o=>{if(o.isMesh&&o.name.startsWith('shinagawa-lift-'))byName.set(o.name,o)})
+  for(const d of specs){
+   const expectedYaw=d.outZ>0?0:Math.PI
+   for(const leaf of ['L','R']){
+    const m=byName.get(`shinagawa-lift-door-${d.id}-${d.floor}-${leaf}`)
+    assert.ok(m,`missing door leaf ${d.id} ${d.floor} ${leaf} in ${s.id}`)
+    assert.equal(m.rotation.y,expectedYaw)
+    assert.ok(m.material.map&&!m.material.map.userData?.finish,'door leaf has bespoke texture (not wall/paving finish)')
+   }
+   const ind=byName.get(`shinagawa-lift-indicator-${d.id}-${d.floor}`)
+   const call=byName.get(`shinagawa-lift-call-${d.id}-${d.floor}`)
+   assert.ok(ind&&ind.material.map&&ind.material.emissiveMap,`${d.id} ${d.floor} has illuminated floor/direction indicator`)
+   assert.ok(call&&call.material.map,`${d.id} ${d.floor} has hall call button panel`)
+   assert.equal(ind.rotation.y,expectedYaw);assert.equal(call.rotation.y,expectedYaw)
+  }
+  v.dispose()
+ }
 })

@@ -578,6 +578,39 @@ test('the G09 → G08 fare journey in node: top-up, tap in, down to a door, G bo
   assert.equal(world.fares.ic,1000-icFare);assert.equal(world.fares.ic,822);assert.equal(world.fares.cash,1000);assert.equal(world.fares.riding,undefined)
 })
 
+test('dev 0-key to-gate at 新橋: off G09 → G08 practice ride, walks to 2.3 m before G gate (still paid, not tapped), then W/X/W → IC ¥822',{timeout:240000},async()=>{
+  const {runQaToGate}=await import('../src/dev/qa-runner.ts')
+  const {walkTo,follow}=await import('../src/dev/qa-area.ts')
+  const {world}=await run(qaSpawns.find(s=>s.id==='ginza-fare-g09-g08'))
+  const drive=g=>{let r=g.next(),n=0;while(!r.done){world.frame();r=g.next();assert.ok(++n<20000,'driver runs away')}return r.value}
+  const platform={get walker(){return world.walker},move:(a,l)=>world.walkPlatformAxis(a,l),tap:()=>!!world.walker?.tap()}
+  const m={get area(){return world.inArea?world.area:undefined},walk:f=>{world.walkPlatform(f,0)}}
+  assert.ok(world.fares.topUp())
+  if(world.inArea)assert.ok(drive(areaTapIn(m,world.complexes.originFace.line,world.complexes.face)),'tap in and down the stair')
+  else{const w=world.walker;assert.ok(w.tap());for(let i=0;i<40&&!w.paid;i++)world.walkPlatformAxis(-.12,0)}
+  assert.ok(drive(descend(platform)))
+  const c=world.course,st=world.footStation,t=world.train,stair=stationStairSpec(c,st)
+  const doorsAt=p=>doorLine({halfTrain:c.halfTrain,carLength:t.length,cars:t.cars.length,doorPositions:i=>t.doorPositions(i),doorWidth:c.line.train.doorWidth},p.d)
+    .filter(q=>Math.abs(q.d-p.d)<=p.half-.3).sort((a,b)=>Math.abs(a.d-stationStairSpec(c,p).d)-Math.abs(b.d-stationStairSpec(c,p).d))
+  const door=doorsAt(st).filter(q=>q.d<stair.d-.6)[0]
+  assert.ok(drive(platformTo(platform,door.d,world.walker.x)));assert.ok(drive(laneTo(platform,door.d,st.side*(st.edge+.4))))
+  assert.ok(world.getOn(),'G boards at 銀座')
+  const g08=c.stations.find(s=>s.stop.code==='G08');world.sim={current:g08,position:g08.d}
+  const off=doorsAt(g08).at(-1);world.passengerChoice(off.car);assert.ok(world.getOff(off.z),'off at 新橋, farthest door from stair')
+  const held={from:'G09',to:'G08',paper:false},crossed=[...world.crossings]
+  const helper=async()=>{current=world;try{return await runQaToGate({world,alive:()=>true,running:()=>true,view(){}})}finally{current=undefined}}
+  const tag=()=>elements.get('qa-spawn-tag').dataset
+  assert.ok(await helper(),tag().state);assert.equal(tag().qaSpawn,'to-gate');assert.match(tag().state,/^ready \(G gate 2\.3 m ahead/);assert.equal(tag().settled,'settled')
+  assert.ok(world.inArea,'in 新橋 station area')
+  const a=world.area,aw=a.walker,g=a.plan.gates.find(q=>q.line==='G'),lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
+  assert.ok(aw.paid,'still inside the gates');assert.equal(aw.permit,0,'not tapped');assert.deepEqual(world.fares.riding,held)
+  assert.equal(world.fares.ic,1000);assert.equal(world.fares.cash,1000);assert.deepEqual(world.crossings,crossed)
+  assert.ok(drive(walkTo(m,g.x-g.ux*.5+px*lane,g.z-g.uz*.5+pz*lane)),'W up to reader');assert.equal(aw.atReader,g)
+  assert.ok(aw.tap(),'X taps');assert.ok(drive(walkTo(m,g.x+g.ux*2.3+px*lane,g.z+g.uz*2.3+pz*lane)),'W through')
+  assert.ok(!aw.paid,'outside the gates');assert.equal(world.fares.ic,822);assert.equal(world.fares.cash,1000);assert.equal(world.fares.riding,undefined)
+  assert.equal(await helper(),false);assert.match(tag().state,/^STOPPED at to-gate: outside the gates/);assert.equal(world.fares.ic,822)
+})
+
 test('boarding: the walker boards only in front of an open door, within reach of the edge, inside the gates',()=>{
   const c=L.courses.find(q=>q.line.code==='G'&&q.dir===-1),st=c.stations.find(s=>s.stop.code==='G09'),tr=c.line.train
   const train={halfTrain:c.halfTrain,carLength:tr.length,cars:tr.count,doorPositions:()=>tr.doors,doorWidth:tr.doorWidth}

@@ -1,5 +1,13 @@
 # Tokyo simulator: integration and independent player QA
 
+## Post-p53 QA 修復（`agy/p53-post-qa-fixes`，基底 `claude/p53-qa-fixes @ 7af45467`）
+
+- **#15 品川高輪口電梯門外觀（1F／2F）：** 在 `shinagawa-east-west-2f` 開出兩座高輪口電梯 2F 牆面開口（`lift2fOpenings`），並於 `src/shinagawa-ends/scenery.ts` 為兩座電梯（`n6435373301`、`n6435373302`）的 2F 與 1F 製作獨立品川高輪口風格電梯門：深灰銅色外框、拉絲不鏽鋼內框與門檻、帶中縫膠條與透視窗的雙開不鏽鋼門扇（自訂程序貼圖，不被 Venue 覆寫成混凝土材質）、發光樓層與方向指示燈（`2F ▼`／`1F ▲`）、右側呼叫按鈕面板，以及移至門框前側的 `lift-plate` 標牌與 2F 點字磚。已補 `tests/shinagawa-ends.test.mjs` 回歸測試並於實機 Chrome 確認 2F／1F 門外觀與淨空通過。
+- **G09→G08 票價刷出 ¥822 路徑：** 新增僅限開發伺服器的主鍵盤 `0` 鍵（`Digit0`）`to-gate` 輔助（`src/dev/qa-runner.ts`、`src/dev/qa-walk.ts`、`src/dev/qa-area.ts`、`src/game.ts` 的 `if(import.meta.env.DEV)` 區塊內，僅用真實碰撞移動、不刷卡也不寫票價，改札外按 `0` 回報 `STOPPED at to-gate: outside the gates: tap in first`），並於 `docs/qa/dev-spawn.md` 與 `docs/controls.md` 詳列新橋月台手動上 B1 閘門路線。已在實機 Chrome 走通 G09→G08 全程刷出 `IC −¥178 · 残額 ¥822`，`dist/` 搜尋不到 `qa-spawn`／`to-gate`／`runQaToGate`。
+- **夕方（dusk）光照：** 調整 `src/scene/venue.ts` 的夕方曝光、日光、半球光、霧色、環境光與路燈強度（不動昼與夜），並於實機 Chrome 實測 `busta-2f`（day luma 91.4 → dusk 66.4 → night 40.4）與品川 2F 天橋（day 114.7 → dusk 85.0 → night 44.2），呈現明確暖色黃昏且亮度介於昼與夜之間。
+- **大手町兩個「出口 A5」結論與修復：** 查核 `docs/stations/exits/exits.csv` 與 `exits.generated.ts`，大手町確實有兩個相距約 155 m 的獨立實體 OSM 出口節點（`node/2484571305` 南側、`node/6548679599` 北側）同標 `ref=A5`（非重複列）。於 `src/station-access/exits.ts` 新增 `disambiguateNamed()`，對同站同編號／同名出口依群組質心方位加上區別標示（如 `A5（南側）`／`A5（北側）`、`A5 (S side)`／`A5 (N side)`），不更動 `e.id` 亦不影響無編號出口命名規則；已補 `tests/station-exits.test.mjs` 並於實機 Chrome 確認大手町選單顯示「出口 A5（南側）」「出口 A5（北側）」、無 OSM 編號。
+- **QA 可驗證性補強：** 新增開發用 `ginza-gate-poster` 傳送點（實機 Chrome 已確認海報內容清晰、不空白）；更新 `QA_SETTLE`／`settle()` 支援低 FPS 實時模式以連續平穩時間收斂並於逾時前解除尾端卡頓自動暫停（不解除玩家 Esc 暫停），已於實時 SwiftShader Chrome 驗證 `busta-2f` 達 `data-settled="settled"` 且 `pause=false`；並於 `docs/qa/dev-spawn.md` 補齊 `ikebukuro-exit-14` 實時量測方式與實測值，以及日比谷線 H09 月台→B2 中二樓→B1 閘門完整路線。
+
 ## Codex P34 · 29 站番線資料
 
 分支 `codex/p34-tracks`，由 `claude/p31-urban-exits@aa034bfb27ee4951485da49326a3f0b15e727a31` 開出；番線資料提交 `1a8024228f8792c672a1650947d0d6e6b0215a49`（本段 STATUS 為後續文件提交）。[資料、逐站來源、授權與缺口](stations/tracks/README.md)。29 站、361 筆番號及 17 筆通過／引上等配線紀錄；34 筆地理順序可核對，327 筆為「查無」。已核對站名、JSON 欄位、逐筆來源和遊戲路線代號，未修改程式、測試、閘門或票價。無瀏覽器遊玩或截圖驗證。
