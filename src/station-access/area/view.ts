@@ -20,8 +20,9 @@ import type {Part} from '../headhouse-parts.ts'
 import type {Complex} from '../complex.ts'
 import {staysBelow} from '../complex.ts'
 import type {RealExit} from '../exits.ts'
-import {AREA,subtractPoly,shaftPoly,type AreaPlan,type XZ} from './plan.ts'
+import {AREA,hull,subtractPoly,shaftPoly,type AreaPlan,type XZ} from './plan.ts'
 import {AreaIndex,type AreaWalker} from './walker.ts'
+import {vestibuleFor,type VBlock,type Vestibule} from './vestibule.ts'
 import type {Sign} from '../guided-view.ts'
 
 export interface AreaSigns{
@@ -29,7 +30,7 @@ export interface AreaSigns{
   exit:(exit:RealExit)=>Sign
   gate:(line:string)=>Sign
   /** A transfer doorway toward `line` (paid: in-gate transfer; unpaid: the other line's concourse). */
-  portal:(line:string,paid:boolean)=>Sign
+  portal:(line:string,paid:boolean,way?:'gate'|'platform')=>Sign
   exitLabel:(e:RealExit)=>{title:string;sub:string}
   /** Station code of the line an exit's corridor leaves from (its headhouse's operator). */
   code:(e:RealExit)=>string
@@ -110,6 +111,8 @@ export class AreaView{
   private complex:Complex;private signs:AreaSigns
   /** Exit boards of the unpaid concourses with no place clear of the other boards (line: exits), p55. */
   readonly boardsLeftOut:string[]=[]
+  /** What each doorway shows beyond its door line (area/vestibule.ts), in plan.portals order. */
+  readonly vestibules:Vestibule[]=[]
   /** Concourse props placed (drawn once their models load). */
   props=0
   /** Where they stand: placed with the scene, synchronously, from the plan alone (the same for every build of a plan). */
@@ -221,16 +224,27 @@ export class AreaView{
       const s=signs.gate(g.line)
       for(const side of [-1,1]){const p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep);p.position.set(g.x+g.ux*side*1.6,g.y+2.45,g.z+g.uz*side*1.6);p.rotation.y=yaw+(side<0?0:Math.PI);scene.add(p)}
     }
-    // ---- Transfer doorways: the passage beyond, closed by a dark door panel, its sign above.
+    // ---- Transfer doorways: the door wall open onto the start of the passage beyond (area/vestibule.ts, p57: it was
+    // a dark door panel that read as a black hole), its sign above, a wall sign where the passage turns.
+    const taken:XZ[][]=[]
+    // What else stands beyond the plan's shapes there: each platform slab with its track beds (drawSlabs above).
+    const blocks:VBlock[]=slabs.map(q=>{const px=q.az,pz=-q.ax,l=q.length/2+.3,w=q.width/2+3.4,y=q.floor*4
+      return {poly:hull([[q.x+q.ax*l+px*w,q.z+q.az*l+pz*w],[q.x+q.ax*l-px*w,q.z+q.az*l-pz*w],[q.x-q.ax*l+px*w,q.z-q.az*l+pz*w],[q.x-q.ax*l-px*w,q.z-q.az*l-pz*w]]),y0:y-1.3,y1:y+3.8}})
     for(const p of plan.portals){
       const yaw=Math.atan2(p.ux,p.uz),px=-p.uz,pz=p.ux
-      solid(p.x+p.ux*.2,p.y+(AREA.ceiling+.2)/2-.3,p.z+p.uz*.2,p.half*2+.5,AREA.ceiling+.76,.14,0xd5d1c5,yaw)
       // The floor and the ceiling carried on over the door line to the door wall (no gap under or over it).
       solid(p.x+p.ux*.15,p.y-.06,p.z+p.uz*.15,p.half*2+.5,.12,.5,0x8e8a80,yaw)
       solid(p.x+p.ux*.15,p.y+AREA.ceiling+.12,p.z+p.uz*.15,p.half*2+.5,.12,.5,0xe4e1d8,yaw)
-      solid(p.x+p.ux*.1,p.y+1.2,p.z+p.uz*.1,2.6,2.4,.05,0x242a30,yaw)
       for(const side of [-1,1])solid(p.x+p.ux*.08+px*side*1.35,p.y+1.25,p.z+p.uz*.08+pz*side*1.35,.1,2.5,.1,0xb8c0c2,yaw)
-      const s=signs.portal(p.toLine,p.zone==='paid'),sp=signPlaque(s.ja,s.en,s.accent,2.6,.58,keep)
+      // A doorway pair within one line's own paid side (a platform stair's landing to its paid concourse, a mezzanine):
+      // its sign says which way it goes, not のりかえ (p57, 銀座: 「青山線 のりかえ」 over the way to the 銀座線's own gates).
+      const K=p.zone==='paid'&&p.toLine===p.line?plan.nodes['K:'+p.line]:undefined,q=plan.portals[p.to]
+      const way=K&&q?(Math.hypot(q.x-K.x,q.z-K.z)<Math.hypot(p.x-K.x,p.z-K.z)?'gate' as const:'platform' as const):undefined
+      const v=vestibuleFor(plan,index,p,taken,blocks);this.vestibules.push(v)
+      for(const b of v.boxes)solid(b.x,b.y,b.z,b.w,b.h,b.d,b.col,b.yaw)
+      const s=signs.portal(p.toLine,p.zone==='paid',way),sp=signPlaque(s.ja,s.en,s.accent,2.6,.58,keep)
+      if(v.sign){const a=v.sign.arrow,w=signPlaque(a==='←'?a+' '+s.ja:a?s.ja+' '+a:s.ja,a==='←'?a+' '+s.en:a?s.en+' '+a:s.en,s.accent,2.3,.52,keep)
+        w.position.set(v.sign.x,v.sign.y,v.sign.z);w.rotation.y=v.sign.yaw;w.name='area-vestibule-sign';scene.add(w)}
       sp.position.set(p.x-p.ux*.02,p.y+2.75,p.z-p.uz*.02);sp.rotation.y=yaw+Math.PI;scene.add(sp)
     }
     // ---- Direction boards: over each platform stair mouth (line, direction), each exit stair mouth (its number).

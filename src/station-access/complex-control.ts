@@ -176,10 +176,13 @@ export class ComplexControl{
       face:(id:string)=>g.label({kind:'face',face:id}),
       exit:(e:RealExit)=>g.label({kind:'exit',exit:e.key}),
       gate:g.gate,exitLabel:g.exitLabel,
-      portal:(line:string,paid:boolean)=>{
+      // `way`: a doorway pair within the line's own paid side (area/view.ts) leads to its gates or to its platforms.
+      portal:(line:string,paid:boolean,way?:'gate'|'platform')=>{
         if(line==='passage')return {ja:'地下連絡通路',en:'Underground passage',accent:'#6d7b84'}
         if(line.startsWith('exit:')){const e=c.exit(line.slice(5));return {ja:'出口 '+(e?exitName(e,'ja'):'')+'　方面',en:'To exit '+(e?exitName(e,'en'):''),accent:'#d8a23a'}}
         const f=c.plan.faces.find(x=>x.line===line),name=f?lineName(f.code):line,accent=f?net[f.code]?.color??'#888888':'#888888'
+        if(paid&&way==='gate')return {ja:name+'　改札方面',en:'To the '+name+' gates',accent}
+        if(paid&&way==='platform')return {ja:name+'　のりば',en:name+' · platforms',accent}
         return paid?{ja:name+'　のりかえ',en:'Transfer · '+name,accent}:{ja:name+'　改札方面',en:'To the '+name+' gates',accent}
       },
     }
