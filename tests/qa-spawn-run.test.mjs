@@ -225,6 +225,15 @@ for(const spawn of qaSpawns){
         assert.equal(world.ledger.ic,1000,'fare ledger IC as the game starts it')
         break
       }
+      case 'stair-foot':{
+        // p56: on the platform inside the gates (no gate crossed), 1.2 m short of the stair foot in line with it, facing
+        // up it (the stair climbs toward +d, rot 0): W from here climbs it.
+        assert.ok(!w.upper&&w.paid&&world.crossings.length===0&&w.permit===0,'on the platform, inside the gates, not tapped')
+        assert.equal(world.skips,0,'the spawn never skips time');assert.equal(w.positionName,'platform')
+        assert.ok(Math.abs(w.d-(w.stair.d-1.2))<.07&&Math.abs(w.x-w.stair.x)<.07,'1.2 m short of the stair foot, in line with it')
+        assert.equal(world.rot,0,'facing up the stair');assert.ok(w.top>w.stair.d)
+        break
+      }
       case 'board-door':{
         // On the platform inside the gates (never through a gate), in front of a door within reach, facing the track:
         // the boarding test says G boards here (the stand-in's train is berthed with its doors open).
@@ -347,7 +356,7 @@ test('a pause the game makes after a frame hitch does not hold a spawn; a player
   assert.equal(lateResumed,1,'resumed after ready');assert.equal(lateStage,'on');assert.equal(elements.get('qa-spawn-tag').dataset.settled,'settled')
 })
 
-test('the G09 → G08 fare journey in node: top-up, tap in, down to a door, G boards, 新橋 tap out → IC ¥822',async()=>{
+test('the G09 → G08 fare journey in node: top-up, tap in, down to a door, G boards, 新橋: up its stair to the reader (keys only), tap out → IC ¥822',async()=>{
   // From ginza-fare-g09-g08's end (at the reader outside the gates), each call is what a button or key does: the
   // 券売機 IC チャージ button, then X at the reader and W through the gate (the same area drivers the spawns use), down
   // the platform stair, along to a door at the boarding lane, G (getOn, the real boarding test on a berthed train),
@@ -372,7 +381,30 @@ test('the G09 → G08 fare journey in node: top-up, tap in, down to a door, G bo
   // 新橋 (the next stop this way), off at a door short of its stair, out through its gate.
   const g08=c.stations.find(s=>s.stop.code==='G08');assert.equal(g08.index,st.index+1);world.sim={current:g08,position:g08.d}
   const off=doorsAt(g08)[0];world.passengerChoice(off.car);assert.ok(world.getOff(off.z),'off at 新橋')
-  assert.ok(world.crossGate(false),'tap out at 新橋')
+  // p56: the plain player route to the 新橋 reader (docs/controls.md, docs/qa/dev-spawn.md), keys only, no 0 key: along the
+  // platform by the lane at the track edge, across to the stair's foot (the HUD's 「階段入口」 point), W up the stair until
+  // the station area takes over at its top, on with the mouse and W to the 銀座線 gate, W to its reader, X, W through.
+  const {stairFoot}=await import('../src/dev/qa-walk.ts'),{walkTo,follow}=await import('../src/dev/qa-area.ts')
+  const fw=world.walker,g08st=world.footStation;assert.equal(g08st.stop.code,'G08');assert.equal(fw.positionName,'platform')
+  assert.ok(fw.stair.d<g08st.d&&fw.top>fw.stair.d,'the 新橋 stair: foot behind the platform centre, climbing toward the train\'s front')
+  for(let i=0;i<4000&&!(world.complexes.settled&&world.complexes.face);i++)await new Promise(r=>setTimeout(r,25))
+  assert.ok(world.complexes.settled&&world.areaReady,'新橋 is a free-walk station area')
+  assert.ok(drive(stairFoot(platform,g08st.side*(g08st.edge+.6))),'along the platform to the stair foot');assert.ok(!fw.upper&&fw.paid)
+  const zones=new Set();for(let i=0;i<400&&!world.inArea;i++){world.walkPlatformAxis(.12,0);if(!world.inArea)zones.add(fw.positionName)}
+  assert.ok(world.inArea,'W up the stair: the area takes over at its top');assert.deepEqual([...zones],['platform','platform-stairs'])
+  const a=world.area,ap=a.plan,face=world.complexes.face,gl=world.complexes.originFace.line
+  assert.equal(ap.station,'新橋');assert.equal(gl,'G');assert.equal(a.walker.floor,'B1');assert.equal(a.placeName().ja,'新橋駅 B1 改札内（G）')
+  const g=ap.gates.find(q=>q.line==='G'),lane=(AREA.pedestals[0]+AREA.pedestals[1])/2,px=-g.uz,pz=g.ux
+  const top=ap.stairTops[face];assert.ok(Math.hypot(g.x-top.x,g.z-top.z)<14,'the gate about 10 m from the stair top');assert.ok(Math.abs(g.y-top.y)<.3,'on the same floor (B1)')
+  const am={get area(){return world.inArea?world.area:undefined},walk:f=>{world.walkPlatform(f,0)}},aw=a.walker
+  const path=areaPath(ap,'L:S:'+face,'K:G',['paid'])??areaPath(ap,'S:'+face,'K:G',['paid']);assert.ok(path&&!path.some(q=>q.jump),'no doorway on the way')
+  assert.ok(drive(walkTo(am,path[0].x,path[0].z,.3))&&drive(follow(am,path)),'on to the gate')
+  assert.ok(drive(walkTo(am,g.x-g.ux*.5+px*lane,g.z-g.uz*.5+pz*lane)),'W up to the reader');assert.equal(aw.atReader,g)
+  assert.ok(aw.travel<16,`${aw.travel.toFixed(1)} m from the stair top to the reader`)
+  assert.ok(aw.paid&&aw.permit===0);assert.deepEqual(world.fares.riding,{from:'G09',to:'G08',paper:false},'still held: nothing tapped on the way')
+  const crossed=world.crossings.length
+  assert.ok(aw.tap(),'X taps');assert.ok(drive(walkTo(am,g.x+g.ux*2.3+px*lane,g.z+g.uz*2.3+pz*lane)),'W through');assert.ok(!aw.paid,'outside the gates')
+  assert.deepEqual(world.crossings.slice(crossed),[false],'tapped out once, at the 新橋 銀座線 gate');assert.equal(a.placeName().ja,'新橋駅 B1 改札外')
   assert.equal(world.fares.ic,1000-icFare);assert.equal(world.fares.ic,822);assert.equal(world.fares.cash,1000);assert.equal(world.fares.riding,undefined)
 })
 

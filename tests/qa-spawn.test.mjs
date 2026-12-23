@@ -47,7 +47,9 @@ test('the parser maps every id to its spawn on the dev server only',()=>{
     // p52
     'ginza-board-door',
     // p53: 丸ノ内線 / 日比谷線 at 銀座 into the free-walk area
-    'ginza-free-m','ginza-free-h','ginza-free-h-mezzanine'])
+    'ginza-free-m','ginza-free-h','ginza-free-h-mezzanine',
+    // p56: the 日比谷線 platforms at 銀座, at the stair foot (the whole walk up to the gate)
+    'ginza-h-platform','ginza-h-platform-nakameguro'])
     assert.ok(parseQaSpawn('?qa-spawn='+want,true),want)
 })
 

@@ -358,6 +358,17 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
         if(!w.atReader||w.paid)return 'not at the reader on the unpaid side'
         world.facePlatform(Math.PI);return true
       }
+      case 'stair-foot':{
+        // p56: in line with the platform stair, 1.2 m short of its foot, facing up it (rot 0: the stair climbs toward +d).
+        const w=world.walker;if(!w||w.upper||!w.paid||!world.footStation)return 'not on the platform floor inside the gates'
+        // A free-walk area takes over at the stair top: let the station's complex settle first, so W climbs into the
+        // layout the game ends with (not a provisional one); a stop without an area is fine too.
+        const area=await areaStop()
+        if(!await drive(platformTo(platform,w.stair.d-1.2,w.stair.x)))return 'could not walk to the stair foot'
+        world.facePlatform(0)
+        note='platform stair foot 1.2 m ahead, facing up it: W climbs'+(area?' into the station area':'')
+        return true
+      }
       case 'board-door':{
         const w=world.walker,st=world.footStation,c=world.course,t=world.train;if(!w||w.upper||!w.paid||!st)return 'not on the platform inside the gates'
         // The door nearest the stair foot, short of it, as this platform's train berths (at the stopping mark).
