@@ -452,8 +452,9 @@ export class RailWorld extends ServiceStage {
   private fog=new T.FogExp2(0x070c12,.012)
   private pmrem?:T.PMREMGenerator
   private env?:T.WebGLCubeRenderTarget
-  private skyEnv?:T.WebGLCubeRenderTarget
-  private skySource?:T.Texture
+  /** One baked sky light per panorama (day, night, and the graded dusk of walk scenes): a walk scene keeps
+   * pointing at its own, so going back to the train view never re-bakes the sky under an open walk scene. */
+  private skyEnvs=new Map<T.Texture,T.WebGLCubeRenderTarget>()
   private localEnv?:T.WebGLCubeRenderTarget
   private reflectionAt=-1
   private shadowPlane=new T.PlaneGeometry()
@@ -504,7 +505,7 @@ export class RailWorld extends ServiceStage {
     this.renderer.toneMapping=T.NoToneMapping
     this.renderer.outputColorSpace=T.SRGBColorSpace
     this.film=new Film(this.renderer)
-    this.venue=new Venue(this.film,this.kit,outdoor=>outdoor?this.prepareSky(this.day==='day'?this.kit.sky:this.kit.darkSky).texture:this.env?.texture,()=>this.day,()=>prefs.quality!=='low')
+    this.venue=new Venue(this.film,this.kit,(outdoor,panorama)=>outdoor?this.prepareSky(panorama).texture:this.env?.texture,()=>this.day,()=>prefs.quality!=='low')
     this.sim=sim;this.course=sim.course;this.net=net;this.mode=mode;this.cursor()
     for(const [i,[at,under]] of sim.course.track.zones.entries()){
       if(i&&sim.course.track.zones[i-1][1]!==under)this.portals.push({at,out:under?-1:1})
@@ -1053,13 +1054,13 @@ export class RailWorld extends ServiceStage {
   // Match the 256px station-probe face size and mip/roughness scale. The
   // background still uses the untouched full-resolution panorama.
   private prepareSky(map:T.Texture){
-    if(this.skySource===map&&this.skyEnv)return this.skyEnv
+    const ready=this.skyEnvs.get(map);if(ready)return ready
     const cube=new T.WebGLCubeRenderTarget(this.env!.width,{depthBuffer:false})
     try{
       cube.fromEquirectangularTexture(this.renderer,map)
-      this.skyEnv=this.pmrem!.fromCubemap(cube.texture,this.skyEnv)
-      this.skySource=map
-      return this.skyEnv
+      const baked=this.pmrem!.fromCubemap(cube.texture) as unknown as T.WebGLCubeRenderTarget
+      this.skyEnvs.set(map,baked)
+      return baked
     }finally{cube.dispose()}
   }
   private lights(probes=true){
@@ -1200,7 +1201,7 @@ export class RailWorld extends ServiceStage {
     this.trackside.dispose()
     for(const b of this.stations.values())b.dispose()
     this.track.clear();this.stations.clear()
-    this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();for(const g of this.ghosts.values())g.train.dispose();this.ghosts.clear();this.env?.dispose();this.skyEnv?.dispose();this.pmrem?.dispose()
+    this.corridorStreet.dispose();this.crossings.dispose();this.city.dispose();this.rivers.dispose();this.traffic?.dispose();this.train?.dispose();for(const g of this.ghosts.values())g.train.dispose();this.ghosts.clear();this.env?.dispose();for(const t of this.skyEnvs.values())t.dispose();this.skyEnvs.clear();this.pmrem?.dispose()
     this.direct.shadow.dispose();this.lamp.shadow.dispose()
     this.localEnv?.dispose();this.shadowPlane.dispose()
     this.kit.dispose();this.venue.dispose();this.film.dispose();this.renderer.dispose()

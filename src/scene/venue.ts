@@ -3,6 +3,7 @@ import type {Film} from './post.ts'
 import type {LightMode,Surfaces} from './materials.ts'
 import {applyFinish,type Finish} from './finish-shader.ts'
 import {finishColour,finishMetres,type PassageFinish} from './passage-finishes.ts'
+import {gradeDusk} from './dusk-sky.ts'
 
 /** What a walked scene's view needs of a renderer. */
 export type Painter=Pick<T.WebGLRenderer,'setRenderTarget'|'render'>
@@ -18,10 +19,18 @@ const POOL=6
 interface Dressed{
   /** The light the scene is shown in now: it follows the game's light setting while the scene is open. */
   mode:LightMode;origin:T.Vector3;objects:number;lamps:T.Vector3[];pool:T.PointLight[];sun?:T.DirectionalLight
+  /** Where the scene's own sun came from (unit vector, and its distance), kept so dusk can lower it and day restore it. */
+  sunFrom?:T.Vector3;sunReach?:number
   outdoor:boolean;/** Some of the scene is under the open sky (a street, or a deck beside a roofed passage). */sky:boolean
 }
 /** What a venue has made of an open scene's light: for tests and QA (no renderer needed). */
-export interface VenueLight{mode:LightMode;exposure:number;background?:number;fog?:number;sun?:number;hemisphere?:number;windows:number;lamps:number;shadows:boolean}
+export interface VenueLight{mode:LightMode;exposure:number;background?:number;fog?:number;sun?:number;hemisphere?:number;windows:number;lamps:number;shadows:boolean
+  /** Sun colour (hex) and height above the horizon (radians); hemisphere sky and ground colours (hex). */
+  sunColour?:number;sunElevation?:number;hemisphereSky?:number;hemisphereGround?:number
+  /** Image-based light and backdrop strengths, the panorama both come from, and how bright the sky over an exit stair is drawn. */
+  environment:number;backdrop:number;panorama:T.Texture;skyOverStair:number;beyond:number}
+/** Height of the sun at dusk (radians): low and orange, so walls facing it glow and shadows run long. */
+export const DUSK_SUN=.35
 const by=<V>(mode:LightMode,night:V,dusk:V,day:V)=>mode==='night'?night:mode==='dusk'?dusk:day
 
 /** Walked scenes (passages, station areas, streets) drawn like the main scene: the same HDR film
@@ -32,11 +41,13 @@ export class Venue{
   private shadowed=new Map<T.Scene,T.DirectionalLight>()
   private seen=new WeakSet<T.Material>()
   private film:Film;private kit:Surfaces
-  private env:(outdoor:boolean)=>T.Texture|undefined
+  /** The image-based light of a scene: under the sky it is baked from the panorama given. */
+  private env:(outdoor:boolean,panorama:T.Texture)=>T.Texture|undefined
+  private dusk?:T.Texture
   private mode:()=>LightMode;private high:()=>boolean
   // Shared by every finished material and sky, so a change of light reaches them without recompiling.
   private windows={value:0};private beyond={value:1};private skyMap:{value:T.Texture|null}={value:null}
-  constructor(film:Film,kit:Surfaces,env:(outdoor:boolean)=>T.Texture|undefined,mode:()=>LightMode,high:()=>boolean){
+  constructor(film:Film,kit:Surfaces,env:(outdoor:boolean,panorama:T.Texture)=>T.Texture|undefined,mode:()=>LightMode,high:()=>boolean){
     this.film=film;this.kit=kit;this.env=env;this.mode=mode;this.high=high
   }
   readonly painter:Painter={setRenderTarget:()=>{},render:(scene,camera)=>this.render(scene as T.Scene,camera as T.PerspectiveCamera)}
@@ -46,9 +57,22 @@ export class Venue{
     const d=this.scenes.get(scene);if(!d)return
     const fog=scene.fog as T.Fog|T.FogExp2|null,hemi=scene.children.find(o=>o instanceof T.HemisphereLight) as T.HemisphereLight|undefined
     return {mode:d.mode,exposure:this.exposure(d),background:scene.background instanceof T.Color?scene.background.getHex():undefined,fog:fog?.color.getHex(),
-      sun:d.sun?.intensity,hemisphere:hemi?.intensity,windows:this.windows.value,lamps:d.pool.reduce((a,l)=>a+l.intensity,0),shadows:!!d.sun?.castShadow}
+      sun:d.sun?.intensity,hemisphere:hemi?.intensity,windows:this.windows.value,lamps:d.pool.reduce((a,l)=>a+l.intensity,0),shadows:!!d.sun?.castShadow,
+      sunColour:d.sun?.color.getHex(),sunElevation:d.sun?Math.asin(T.MathUtils.clamp(d.sun.position.clone().sub(d.sun.target.position).normalize().y,-1,1)):undefined,
+      hemisphereSky:hemi?.color.getHex(),hemisphereGround:hemi?.groundColor.getHex(),
+      environment:scene.environmentIntensity,backdrop:scene.backgroundIntensity,panorama:this.panorama(d.mode),skyOverStair:by(d.mode,.03,.45,.5),beyond:this.beyond.value}
   }
-  private exposure(d:Dressed){return d.outdoor?by(d.mode,1.05,.86,.66):d.sky?by(d.mode,.86,.78,.68):.70}
+  /** The sky a mode is drawn with. The dusk file is a bright blue-hour sky (brighter than the day one), so dusk
+   * gets a graded copy of it (dusk-sky.ts): orange low, deep blue high. Night keeps the file as it is, dimmed. */
+  private panorama(mode:LightMode){
+    if(mode==='day')return this.kit.sky
+    if(mode==='night')return this.kit.darkSky
+    if(!this.dusk||this.dusk.userData.from!==this.kit.darkSky){this.dusk=gradeDusk(this.kit.darkSky);this.dusk.userData.from=this.kit.darkSky}
+    return this.dusk
+  }
+  // Dusk sits between day and night: the film is opened a little against the dimmer sky, far less than at
+  // night, so the scene reads darker than noon (venue-light.test.mjs checks the order with a luminance proxy).
+  private exposure(d:Dressed){return d.outdoor?by(d.mode,1.05,.92,.66):d.sky?by(d.mode,.86,.80,.68):.70}
   private render(scene:T.Scene,camera:T.PerspectiveCamera){
     let d=this.scenes.get(scene)
     if(!d)this.scenes.set(scene,d=this.open(scene,camera))
@@ -83,21 +107,32 @@ export class Venue{
     d.mode=mode
     const {sky,outdoor}=d
     this.windows.value=by(mode,1,.62,0);this.beyond.value=by(mode,.10,.5,1)
-    this.skyMap.value=mode==='day'?this.kit.sky:this.kit.darkSky
-    scene.traverse(o=>{if(!(o instanceof T.Mesh))return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.userData.sky&&this.seen.has(m))(m as T.MeshBasicMaterial).color.setScalar(by(mode,.03,.6,.5))})
-    const env=this.env(sky);if(env)scene.environment=env
+    const pano=this.panorama(mode)
+    this.skyMap.value=pano
+    scene.traverse(o=>{if(!(o instanceof T.Mesh))return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.userData.sky&&this.seen.has(m))(m as T.MeshBasicMaterial).color.setScalar(by(mode,.03,.45,.5))})
+    const env=this.env(sky,pano);if(env)scene.environment=env
     scene.environmentIntensity=sky?by(mode,.05,.5,.55):.42
     if(sky){
-      scene.background=mode==='day'?this.kit.sky:this.kit.darkSky
-      scene.backgroundIntensity=by(mode,.03,.72,.95)
+      scene.background=pano
+      scene.backgroundIntensity=by(mode,.03,.85,.95)
       const fog=scene.fog as T.Fog|T.FogExp2|null
-      fog?.color.set(by(mode,0x101a28,0x9a8583,0x9fb0ba))
+      // Dusk haze is warm and darker than the horizon glow, so far buildings settle into it.
+      fog?.color.set(by(mode,0x101a28,0x806456,0x9fb0ba))
       if(fog instanceof T.FogExp2)fog.density=Math.min(fog.density,.0019)
       for(const o of scene.children)if(o instanceof T.HemisphereLight){
-        o.intensity=by(mode,.62,.62,.78)
-        o.color.set(by(mode,0x8093b4,0xffe2c8,0xfffaf0));o.groundColor.set(by(mode,0x4a4238,0x8d7f70,0xc7bfad))
+        o.intensity=by(mode,.62,.8,.78)
+        o.color.set(by(mode,0x8093b4,0xffd0a8,0xfffaf0));o.groundColor.set(by(mode,0x4a4238,0x806856,0xc7bfad))
       }
-      if(d.sun){d.sun.intensity=by(mode,.16,1.3,2.6);d.sun.color.set(by(mode,0x9db4e0,0xffc796,0xfff1d2))}
+      if(d.sun){
+        const s=d.sun
+        if(!d.sunFrom){const v=s.position.clone().sub(s.target.position);d.sunReach=v.length()||1;d.sunFrom=v.normalize()}
+        // Dusk: the same bearing, low over the horizon (the scene's own sun by day and night).
+        const from=d.sunFrom.clone()
+        if(mode==='dusk'){const flat=new T.Vector3(from.x,0,from.z);if(flat.lengthSq()<1e-6)flat.set(1,0,0);flat.normalize().multiplyScalar(Math.cos(DUSK_SUN));from.copy(flat).setY(Math.sin(DUSK_SUN))}
+        if(this.shadowed.has(scene))s.userData.offset=from.clone().multiplyScalar(200)
+        else s.position.copy(s.target.position).addScaledVector(from,d.sunReach!)
+        s.intensity=by(mode,.16,2.6,2.6);s.color.set(by(mode,0x9db4e0,0xffb070,0xfff1d2))
+      }
     }
     const s=d.sun
     if(s&&this.high()&&mode!=='night'){
@@ -105,7 +140,7 @@ export class Venue{
         const c=s.shadow.camera
         s.shadow.mapSize.set(2048,2048);Object.assign(c,{left:-70,right:70,top:70,bottom:-70,near:1,far:420});c.updateProjectionMatrix()
         s.shadow.bias=-.0004;s.shadow.normalBias=.05;s.shadow.radius=2.5
-        s.userData.offset=s.position.clone().normalize().multiplyScalar(200);scene.add(s.target);this.shadowed.set(scene,s)
+        s.userData.offset=s.position.clone().sub(s.target.position).normalize().multiplyScalar(200);scene.add(s.target);this.shadowed.set(scene,s)
       }
       // Meshes are set to cast and take shadows when the scene is next dressed.
       if(!s.castShadow){s.castShadow=true;d.objects=-1}
@@ -159,7 +194,7 @@ export class Venue{
   }
   /** The sky over an exit stair: the panorama the street outside has, not a flat colour. */
   private sky(m:T.MeshBasicMaterial,mode:LightMode){
-    m.color.setScalar(by(mode,.03,.6,.5))
+    m.color.setScalar(by(mode,.03,.45,.5))
     m.onBeforeCompile=s=>{
       s.uniforms.finSky=this.skyMap
       s.vertexShader='varying vec3 vSkyRay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSkyRay=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;')
@@ -184,7 +219,7 @@ export class Venue{
     const edge=near.length>POOL?Math.sqrt(near[POOL].q):60
     d.pool.forEach((l,i)=>{
       const n=near[i];if(!n){l.intensity=0;return}
-      l.position.set(n.p.x,n.p.y-.45,n.p.z);l.intensity=(d.outdoor?mode==='night'?52:26:8.5)*(1-T.MathUtils.smoothstep(Math.sqrt(n.q),edge*.6,edge))
+      l.position.set(n.p.x,n.p.y-.45,n.p.z);l.intensity=(d.outdoor?mode==='night'?52:20:8.5)*(1-T.MathUtils.smoothstep(Math.sqrt(n.q),edge*.6,edge))
     })
   }
 }
