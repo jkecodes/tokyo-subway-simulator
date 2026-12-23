@@ -39,6 +39,12 @@ for(const spawn of qaSpawns){
     t.diagnostic(state+' · '+world.frames+' frames')
     assert.ok(ok,spawn.id+': '+state)
     assert.match(state,/^ready/,spawn.id)
+    // p56: the tag's timing attributes (docs/qa/dev-spawn.md, "Timing attributes"): whole ms and a frame count (0 for a
+    // commerce spawn that only stands: it waits for no frame).
+    {const ds=elements.get('qa-spawn-tag').dataset
+      for(const k of ['tLoad','tReady','tSettled','tPaused','frames'])assert.match(String(ds[k]),/^\d+$/,'data-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+' = '+ds[k])
+      assert.equal(ds.settled,'settled')
+      t.diagnostic(`t-load ${ds.tLoad} ms · t-ready ${ds.tReady} ms · t-settled ${ds.tSettled} ms · ${ds.frames} frames`)}
     assert.equal(world.boarded,false,'never steps back onto the train')
     const last=spawn.steps.at(-1),w=world.walker
     // No spawn writes a fare: the IC balances are the game's starting ones, whatever the gates did.
@@ -236,11 +242,56 @@ for(const spawn of qaSpawns){
         assert.equal(world.rot,st.side*Math.PI/2,'facing the track')
         break
       }
+      case 'face-prop':{
+        // p56: straight in front of the gate-area prop, facing its centre, out through the gate once (the map ride's
+        // admission), and the face it shows drawn from art that is not blank (painted again on a recording context).
+        assert.ok(world.inArea&&!world.area.onStreet,'in the station area');const a=world.area,aw=a.walker,line=world.complexes.originFace.line
+        assert.ok(!aw.paid,'outside the gates');assert.deepEqual(world.crossings,[false],'tapped out once at the platform gate')
+        const {propLabel}=await import('../src/dev/qa-runner.ts'),{propInfo,FACE,propSize,GATE_REACH}=await import('../src/station-access/concourse-props.ts')
+        const p=a.view.propPlaces.filter(q=>q.name===last.prop).sort((u,v)=>Math.hypot(u.x-aw.x,u.z-aw.z)-Math.hypot(v.x-aw.x,v.z-aw.z))[0]
+        const d=Math.hypot(p.x-aw.x,p.z-aw.z),fx=Math.sin(p.yaw),fz=Math.cos(p.yaw)
+        assert.ok(Math.abs(d-last.at)<=.25&&d>=1.15&&d<=1.65,`${d.toFixed(2)} m from the ${last.prop} (asked ${last.at})`)
+        assert.ok((fx*(aw.x-p.x)+fz*(aw.z-p.z))/d>.97,'straight in front of its face')
+        assert.ok(angle(a.view.yaw,Math.atan2(-(p.x-aw.x),-(p.z-aw.z)))<.02,'facing it')
+        assert.ok(Math.abs(a.view.pitch-Math.atan2(p.y-(aw.y+1.64),d))<.01,'looking at its centre')
+        assert.ok(Math.abs(aw.y-a.plan.gates.find(g=>g.line===line).y)<.3,'on the gate floor')
+        assert.ok(instances(a.view.scene,'prop:'+last.prop).some(q=>Math.hypot(q.x-p.x,q.z-p.z)<.05&&Math.abs(q.y-p.y)<.05),'its model is drawn there')
+        const g=a.plan.gates.find(q=>q.line===line);assert.ok(Math.hypot(p.x-g.x,p.z-g.z)<=(last.exit?15:GATE_REACH),'by the '+line+' gate')
+        const station=a.complex.plan.station,info=propInfo({path:a.plan.gates.map(q=>q.node),complex:a.complex}),label=propLabel(a.view.propPlaces,p,station,info)
+        assert.ok(state.includes(label.text),'the ready note names what it faces: '+label.text)
+        const art=await import('../src/station-access/prop-art.ts')
+        const rec={texts:[],fills:new Set()},ctx=new Proxy({},{get(t,k){
+          if(k in t)return t[k]
+          if(k==='fillText')return s=>{rec.texts.push(String(s));rec.fills.add(String(t.fillStyle))}
+          if(k==='fill'||k==='fillRect')return ()=>{rec.fills.add(String(t.fillStyle))}
+          if(k==='stroke')return ()=>{rec.fills.add(String(t.strokeStyle))}
+          if(k==='createLinearGradient')return ()=>({addColorStop(){}})
+          return ()=>{}
+        },set(t,k,v){t[k]=v;return true}})
+        if(last.prop==='concourse-aed'){
+          const sign=[];a.view.scene.traverse(o=>{if(o.name==='prop-face:aed-sign'&&Math.hypot(o.position.x-p.x,o.position.z-p.z)<.2&&o.position.y>p.y)sign.push(o)})
+          assert.equal(sign.length,1,'its AED sign hangs above it');art.paint(ctx,art.aedArt());assert.ok(rec.texts.includes('AED'))
+        }else{
+          const kind=last.prop==='concourse-poster'?'poster':'display',[w,h,dep]=propSize[last.prop],[,,fzz]=FACE[last.prop],out=fzz*dep+.0015
+          const faces=[];a.view.scene.traverse(o=>{if(o.name==='prop-face:'+kind&&Math.hypot(o.position.x-(p.x+fx*out),o.position.z-(p.z+fz*out))<.02&&Math.abs(o.position.y-p.y)<.02)faces.push(o)})
+          assert.equal(faces.length,1,'its face is drawn on it');const key=faces[0].material.map.name
+          let a2
+          if(kind==='poster'){assert.equal(key,`poster:${station}:${label.design}`);a2=art.posterArt(label.design,station)}
+          else{const b=info.gates[p.reader??0];assert.ok(key.startsWith(`display:${station}:${b.line}:`),key);a2=art.displayArt(b,Number(key.split(':').at(-1)))
+            assert.match(label.text,new RegExp(b.line+'　発車案内'))}
+          art.paint(ctx,a2)
+          assert.ok(rec.texts.some(t=>t.trim())&&rec.fills.size>=2,'the face is not blank: '+JSON.stringify({texts:rec.texts.length,fills:rec.fills.size}))
+          if(kind==='poster')for(const s of label.text.slice(label.text.indexOf('「')+1,-1).split(' '))assert.ok(rec.texts.includes(s),'title line painted: '+s)
+          else assert.ok(rec.texts.some(t=>t.startsWith(station+'駅')),'the display names the station')
+          t.diagnostic(key+' · '+rec.texts.slice(0,4).join(' / '))
+        }
+        break
+      }
       default:assert.fail(last.do)
     }
     // p53: a spawn left in the station area faces at least 1.5 m of floor (not a wall at arm's length), except one that
     // faces a wall prop on purpose (it stands 2.5 m from it).
-    if(world.inArea&&!world.area.onStreet&&!(last.do==='exit-walk'&&last.until==='prop')){
+    if(world.inArea&&!world.area.onStreet&&!(last.do==='exit-walk'&&last.until==='prop')&&last.do!=='face-prop'){
       const ahead=floorAhead(world.area,world.area.view.yaw,OPEN_AHEAD);t.diagnostic('floor ahead '+ahead.toFixed(1)+' m')
       assert.ok(ahead>=OPEN_AHEAD-1e-9,`${spawn.id}: a wall ${ahead.toFixed(1)} m ahead`)
     }

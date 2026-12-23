@@ -423,3 +423,85 @@ The rule now (`QA_SETTLE` in `src/dev/qa-runner.ts`, dev server only):
   screenshots while waiting (each one can be a stall that restarts the count). Tests:
   `tests/qa-settle-realtime.test.mjs` (a real-time-like clock: steady 17 ms frames, 2.5 s stalls) and
   `tests/qa-settle.test.mjs`.
+
+## 銀座 gate-area props up close (p56)
+
+QA had never confirmed the posters of the 銀座線 gate area at reading distance, and `ginza-gate-props` stops about 2.5 m
+from the AED. Three more spawns stand 1.3–1.4 m straight in front of one prop each, facing its centre:
+
+| id | place | entry → steps | what it shows | URL |
+|---|---|---|---|---|
+| `ginza-gate-poster` | 銀座 改札外 ポスター（A9 方面通路の最初の1枚） | ride G G09 dir +1 → alight → tap-out → face-prop poster 1.4 m (way to A9) | The first poster the way from the 銀座線 unpaid concourse toward A9 passes (about 9 m past the gate), 1.4 m in front of it. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-poster> |
+| `ginza-gate-aed-close` | 銀座 改札外 AED（近く） | ride G G09 dir +1 → alight → tap-out → face-prop AED 1.3 m | The AED cabinet nearest the 銀座線 gate on the unpaid side, 1.3 m in front of it, its green AED sign above it. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-aed-close> |
+| `ginza-gate-display` | 銀座 改札外 発車案内表示（改札横） | ride G G09 dir +1 → alight → tap-out → face-prop display 1.4 m | The departure display nearest the 銀座線 gate on the unpaid side (it hangs at 2 m, on the same wall as the AED, about 1.5 m beside it), 1.4 m in front of it, looking up at its centre. | <http://127.0.0.1:5287/?qa-spawn=ginza-gate-display> |
+
+- **Gate crossing.** All three go out through the 銀座線 gate exactly as `ginza-gate-props` does (`tap-out`: the reader is
+  tapped with the map ride's admission, which charges nothing); the new `face-prop` step itself never taps. The node test
+  checks that the IC balance and cash are still the game's starting ones (IC ¥0, cash ¥2,000).
+- **Which prop.** `face-prop` takes the props the area placed (`AreaView.propPlaces`, the same placement drawProps draws)
+  on the walker's floor and fare zone. With an exit (`ginza-gate-poster`: A9) it takes the first of them the area plan's
+  way from the line's unpaid concourse to that exit passes within 4 m of; without one, the one nearest the line's gate on
+  the walker's side of the gate line. It stands at the given distance straight out from the prop's face (or within 0.2 m
+  of it, on floor the walker may stand on), walked over the plan's runs with the area walker's own steps (real collision,
+  fences and gate lines), and turns the camera to the prop's centre (yaw and pitch).
+- **Ready note.** It names what is faced and how far: `ready (facing the poster 「…」, 1.4 m ahead)` with the poster's
+  title (its two largest bold lines, from the same design drawProps paints: `posterDesigns` over the placed posters,
+  seeded by station and place), `ready (facing the departure display 「<line>　発車案内」 (<directions> 行), 1.4 m ahead)`,
+  or `ready (facing the AED cabinet, green 「AED」 sign above it, 1.3 m ahead)`. Headless (node, p56) the poster is design
+  107, 「週末は、 ゆけむり高原へ。」, and the display header uses the line's in-game name: 「青山線　発車案内」 (浅草・渋谷 行),
+  then 3 departures and 「銀座駅　HH:MM 現在」. If the prop models are still loading at the end, the note says
+  `(its model is still loading)`; if a model did not load, `the … model did not load (left out with its face)`.
+  Compare the poster in the screenshot with the title in the note.
+- **Node test** (`tests/qa-spawn-run.test.mjs`, `face-prop`): ready; outside the gates after one tap-out; 1.15–1.65 m from
+  the prop and within 0.25 m of the asked distance; straight in front of its face (cos > 0.97); camera yaw toward it
+  (< 0.02 rad) and pitch at its centre; its model instance drawn there; for the poster and the display, exactly one face
+  plane on it whose texture is that design's / that gate's board, and that art painted again on a recording 2D context
+  is not blank (text and at least two fill colours; the poster's title lines and the station's name are painted); for
+  the AED, its sign above it. Geometry and art only: the look in a browser is 未實測.
+- **QA (real-time).** Open each URL in an ordinary tab (the harness must not step frames itself), wait for
+  `dataset.settled==='settled'`, then screenshot without moving the mouse. The spawn waits up to 240 s for the 銀座
+  complex to settle and up to 120 s for the prop models (`QA_AREA`), so allow at least that under SwiftShader. Read the
+  timing attributes below with the screenshot.
+
+## Timing attributes on the tag (p56)
+
+So that a spawn's time can be split into page/data loading and the spawn's own walk, `#qa-spawn-tag` carries, besides
+`data-qa-spawn`, `data-state`, `data-progress` and `data-settled`:
+
+| attribute | what it measures (wall-clock ms, whole numbers) |
+|---|---|
+| `data-t-load` | `performance.now()` when the runner starts: ms from the page's navigation start until the game has loaded its data, started the trip and handed over to the spawn (page load, network, map, world build). |
+| `data-t-ready` | from the runner's start to `ready` (all steps: waits for the station complex and street data, area build, the walk itself). Not set when the spawn STOPPED. |
+| `data-t-settled` | from `ready` to the end of the settle window (`data-settled` set). |
+| `data-t-paused` | of `data-t-ready`, the ms spent in a pause the game did not resume by itself (the player's Esc or pause button, the map). 0 in an unattended run. |
+| `data-frames` | animation frames the runner waited for from its start to `ready` (also set on STOPPED; 0 for a spawn whose steps need no frame, such as a commerce stand). For a spawn that walks, `data-frames` ÷ (`data-t-ready` / 1000) is about the average frame rate during the spawn. |
+
+The 0 key's `to-gate` run sets them again from its own start. Read them, for example:
+`({...document.querySelector('#qa-spawn-tag').dataset})` once `data-settled` is set.
+
+## ikebukuro-exit-14: expected times and how to measure them (p56)
+
+The claim "ready in about 70 s" could not be checked: QA's harness reported readyMs 176,411 (p53) and 175.9 s (p52), which
+include page and data loading and the harness's own fixture ticks. There is no measured browser figure here (未實測);
+what is measured headless and what a player would take are:
+
+- **What the spawn walks (headless, measured p56 on this branch).** About 25 m on the platform to the stair, then in the
+  free-walk area 426 m walked (by the area plan: 3.5 m on the paid side to the gate, 414 m on the unpaid corridors to exit 14,
+  through one doorway pair), then onto the street at the top of exit 14 (its street walk is 84 m long; the spawn ends at
+  its start). The older figure "about 120 m in the area" in *Pace, pauses and expected waits* is out of date.
+- **Player's real time for the same route (computed, not measured).** The player walks at 2.35 m/s, 4.7 m/s with Shift
+  (`footSpeed` in `src/controls/foot-step.ts`): 451 m is about **190 s walking** or **about 95 s running**, plus the tap
+  at the gate. That is independent of hardware once the scene is in. (The station menu's fast travel to an exit skips the
+  walk.)
+- **The spawn's own time is not a player's time.** The runner steps the walker as fast as 24 ms of work per drawn frame
+  allows (`drive` in `src/dev/qa-walk.ts`), and waits by wall time for data. Headless (Node, files from disk, nothing
+  drawn) `data-t-ready` was 7.5–9.2 s over 5 runs, 43–48 frames, of which about 6 s is the `tap-out` step (waiting for the
+  complex to settle, building the area, up the stair and through the gate) and about 2.3 s the exit walk with the street
+  data. In a browser every frame is also drawn, and data comes over the network, so `data-t-ready` will be longer:
+  estimate (not measured) tens of seconds on a hardware GPU, longer under SwiftShader at about 1 frame a second.
+- **How QA should measure.** Real-time mode only (rAF on the browser's own clock, no fixture ticks or virtual time), a
+  fresh tab, nothing else running in it. Record: `data-t-load`, `data-t-ready`, `data-t-settled`, `data-t-paused`,
+  `data-frames`, `data-settled`, and the renderer (`chrome://gpu`, or WebGL `UNMASKED_RENDERER_WEBGL`: a hardware GPU or
+  SwiftShader), browser and machine. Report hardware and SwiftShader runs separately. Compare `data-t-ready` across runs
+  and machines, not with the player times above; harness totals (readyMs) are about `data-t-load` + `data-t-ready`
+  (+ `data-t-settled` if the harness waits for it).
