@@ -2,6 +2,7 @@ import type {CommerceSite,Place} from '../commerce/registry.ts'
 import type {PublicLink} from '../commerce/public-links.ts'
 import {levels as L} from './levels.ts'
 import {stationInterior} from './scenery.ts'
+import {liftDOpening} from './lift-d.ts'
 import {low,high,len,slopeAt,slopeRing,rise} from './slope.ts'
 type Label={ja:string;en:string;zh:string}
 const text=(ja:string,en:string,zh:string):Label=>({ja,en,zh})
@@ -29,9 +30,9 @@ export function extendTerrace(original:CommerceSite):CommerceSite{
 }
 const join=(...ps:number[][][])=>ps.flatMap((path,i)=>i?path.slice(1):path)
 const arrivals:CommerceSite & {zh:string}={id:'busta-3f',title:'バスタ新宿 3F 到着階',en:'Busta Shinjuku · 3F arrivals',zh:'新宿巴士總站 3 樓抵達層',source:official,
- floor:a.floor,ends:[],guide:join(a.paths['lift:info'],a.paths['info:arrivals'],a.paths['arrivals:taxiDirection']),points:[poi(a.anchors.lift,lift(lift2),'stairs'),poi(a.anchors.info,info),poi(a.anchors.arrivals,curb),poi(a.anchors.taxiDirection,taxi)],elevation:()=>4.5,decorate:scene=>stationInterior(scene,'arrivals')}
+ floor:a.floor,openings:[liftDOpening()],ends:[],guide:join(a.paths['lift:info'],a.paths['info:arrivals'],a.paths['arrivals:taxiDirection']),points:[poi(a.anchors.lift,lift(lift2),'stairs'),poi(a.anchors.info,info),poi(a.anchors.arrivals,curb),poi(a.anchors.taxiDirection,taxi)],elevation:()=>4.5,decorate:scene=>stationInterior(scene,'arrivals')}
 const departures:CommerceSite & {zh:string}={id:'busta-4f',title:'バスタ新宿 4F 出発階',en:'Busta Shinjuku · 4F departures',zh:'新宿巴士總站 4 樓出發層',source:official,
- floor:b.floor,ends:[],guide:join(b.paths['lift:escalator'],b.paths['escalator:hall'],b.paths['hall:wait']),points:[poi(b.anchors.lift,lift(lift3),'stairs'),poi(b.anchors.escalator,lift4,'stairs'),poi(b.anchors.hall,entrance),poi(b.anchors.wait,wait)],
+ floor:b.floor,openings:[liftDOpening()],ends:[],guide:join(b.paths['lift:escalator'],b.paths['escalator:hall'],b.paths['hall:wait']),points:[poi(b.anchors.lift,lift(lift3),'stairs'),poi(b.anchors.escalator,lift4,'stairs'),poi(b.anchors.hall,entrance),poi(b.anchors.wait,wait)],
  elevation:()=>9,decorate:scene=>stationInterior(scene,'departures')}
 export {slopeAt} from './slope.ts'
 // On the moving stair itself the landing names stay HUD / mini-map labels: a hanging plaque over the

@@ -3,6 +3,7 @@ import {drawContext,inside,GROUND} from './structure.ts'
 import {context as C} from './context.ts'
 import {levels as L} from './levels.ts'
 import {footprints} from '../shinjuku-commerce/footprints.ts'
+import {drawLiftD} from './lift-d.ts'
 type Mode='deck'|'arrivals'|'departures'|'slope'
 /** Original passenger-facing finishes, not images or a reproduction of operator plans.
  * Keep objects beside the walk, not across an opening. Upper halls have no station gate.
@@ -12,6 +13,8 @@ export function stationInterior(scene:T.Scene,mode:Mode,at?:(m:number,w?:number)
  const gr=new T.Group();scene.add(gr);const geo=new T.BoxGeometry(),materials=new Map<number,T.MeshStandardMaterial>()
  const batches=new Map<number,T.Matrix4[]>(),d=new T.Object3D(),loaded:T.InstancedMesh[]=[],signs:T.Mesh[]=[],textures:T.CanvasTexture[]=[]
  const cleanups:(()=>void)[]=[]
+ // Lift D, its glass shaft and its doors on all three floors (p56), seen from every Busta scene.
+ cleanups.push(drawLiftD(gr))
  function box(x:number,y:number,z:number,w:number,h:number,b:number,c:number,ang=0){
   d.position.set(x,y,z);d.scale.set(w,h,b);d.rotation.y=ang;d.updateMatrix()
   if(!batches.has(c))batches.set(c,[]);batches.get(c)!.push(d.matrix.clone())

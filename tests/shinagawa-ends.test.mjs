@@ -318,9 +318,10 @@ test('高輪口 lifts: a visible front at both levels, door leaves in a frame an
     const o=new T.Vector3(t[0],f.y+1.6,t[1]),to=new T.Vector3(f.x+dx,f.y+y,y===LIFT_SIGN_Y?f.z-f.n[1]*(f.wall-.02):f.z),h=first(v.scene,o,to.clone().sub(o).normalize())
     names.push(h?.object.name??'nothing')
     assert.ok(h,`${f.id} ${f.level}: something at the door`)
-    assert.ok(h.distance<=o.distanceTo(to)+.05,`${f.id} ${f.level}: met at the lift, ${h.distance.toFixed(2)} m (${h.object.name||'unnamed'})`)
+    // (p56: the leaves stand up to 0.2 m behind the glass face, recessed in their frame)
+    assert.ok(h.distance<=o.distanceTo(to)+.25,`${f.id} ${f.level}: met at the lift, ${h.distance.toFixed(2)} m (${h.object.name||'unnamed'})`)
    }
-   assert.deepEqual(names,['shinagawa-door','shinagawa-door','shinagawa-door','shinagawa-door','lift-sign'],f.id+' '+f.level)
+   assert.deepEqual(names,['shinagawa-lift-door','shinagawa-lift-door','shinagawa-lift-door','shinagawa-lift-door','lift-sign'],f.id+' '+f.level)
    // The frame round it: jambs and head of the lift's own frame, the plate above.
    assert.ok(endsBlocks(viewOf(id)).filter(b=>b.kind==='lift-frame'&&Math.abs(b.x-f.x)<1.2&&Math.abs(b.z-f.z)<.3&&Math.abs(b.y0-f.y)<2.4).length>=3,f.id+' '+f.level+' frame')
    let plate=false;v.scene.traverse(o=>{if(o.name==='lift-plate'&&Math.abs(o.position.x-f.x)<.05&&Math.abs(o.position.z-f.z)<.3&&o.position.y>f.y+LIFT_SIGN_Y)plate=true});assert.ok(plate,f.id+' '+f.level+' plate')
@@ -328,3 +329,68 @@ test('高輪口 lifts: a visible front at both levels, door leaves in a frame an
  }
 })
 const LIFT_SIGN_Y=2.52
+
+// p56 (issue #15, QA p53 lift-2f-door.png / lift-1f-back.png / lift-1f-near.png: the 2F front still read as a tiled
+// wall, the 1F front as a concrete wall). At every 高輪口 lift door, 2F and street: two leaves split by a dark seam and
+// set back in their frame, the frame's jambs and head, a hall indicator in the head (numeral, ▲ / ▼ lamps lit for the
+// way the car goes from that floor) and a call plate on the jamb, all facing the walk; the glass shaft open in front
+// of the door; frame and leaves in hairline metal, unlike the wall round them. Rays from eye height on the approach
+// (every standable spot 1.5–8 m out, ±3 m across, both levels) meet the lift front first. Headless (未實測 in a browser).
+test('高輪口 lifts (p56): leaves with a centre seam, recessed in a metal frame, indicator and call plate, seen first from the approach',async()=>{
+ const T=await import('three')
+ const {liftFronts}=await import('../src/shinagawa-ends/geometry.ts')
+ const {LIFT_JAMB,LIFT_HEAD,LIFT_RECESS,LIFT_SEAM,LIFT_DOOR_H,liftGlassOpening}=await import('../src/shinagawa-ends/scenery.ts')
+ const hitFirst=(scene,o,to)=>{const r=new T.Raycaster(o,to.clone().sub(o).normalize(),0,14)
+  return r.intersectObjects(scene.children,true).find(h=>h.object.isMesh&&!h.object.material?.transparent)}
+ const along=(f,b)=>(f.z-b.z)*f.n[1]   // metres from the glass face toward the walk (geometry.ts liftFronts: z = f.z − n·k)
+ for(const f of liftFronts()){
+  const id=f.level==='2f'?P:'shinagawa-takanawa-street',s=site(id),blocks=endsBlocks(viewOf(id)),near=b=>Math.abs(b.x-f.x)<1.2&&Math.abs(b.z-f.z)<.4&&b.y0>=f.y-.05&&b.y0<f.y+2.4
+  const leaves=blocks.filter(b=>b.kind==='lift-door'&&near(b)).sort((a,b)=>a.x-b.x),seam=blocks.filter(b=>b.kind==='lift-seam'&&near(b))
+  const frame=blocks.filter(b=>b.kind==='lift-frame'&&near(b)&&b.y1>f.y+1)
+  const what=f.id+' '+f.level
+  assert.equal(leaves.length,2,what+' two leaves');assert.equal(seam.length,1,what+' seam')
+  assert.ok(leaves[1].x-leaves[1].w/2-(leaves[0].x+leaves[0].w/2)>=LIFT_SEAM-1e-6,what+': a gap between the leaves')
+  assert.ok(Math.abs(seam[0].x-f.x)<1e-6&&along(f,seam[0])<Math.min(...leaves.map(b=>along(f,b))),what+': the seam behind the gap')
+  for(const b of leaves)assert.ok(Math.abs(b.y1-b.y0-LIFT_DOOR_H)<1e-6&&b.y0===f.y,what+' leaf height')
+  const frameFace=Math.max(...frame.map(b=>along(f,b)+b.d/2)),leafFace=Math.max(...leaves.map(b=>along(f,b)+b.d/2))
+  assert.ok(frame.length>=3,what+' jambs and head');assert.ok(frameFace-leafFace>=LIFT_RECESS-1e-6,what+': leaves set back '+(frameFace-leafFace).toFixed(3))
+  assert.ok(frameFace<=f.wall+1e-6,what+': the frame stays behind the walk edge')
+  // The glass of the shaft is open in front of the door, up to the panels / the transom over it.
+  const glass=blocks.filter(b=>b.kind==='lift'&&Math.abs(b.z-f.z)<.05&&Math.abs(b.x-f.x)<LIFT_JAMB+.06-1e-6)
+  for(const b of glass)assert.ok(b.y1<=f.y||b.y0>=f.y+liftGlassOpening(f)-1e-6,what+': glass across the door at '+b.y0.toFixed(2)+'–'+b.y1.toFixed(2))
+  const v=new CommerceView(s,{point:s.guide[0],facing:0,code:'',line:'',name:'',en:'',gate:''})
+  try{
+   v.scene.updateMatrixWorld(true)
+   const meshes=new Map();v.scene.traverse(o=>{if(o.isMesh)meshes.set(o.name,[...(meshes.get(o.name)??[]),o])})
+   // Indicator and call plate: on the head and on the right-hand jamb, facing the walk, with this floor's lamps.
+   const facing=o=>{const n=new T.Vector3(0,0,1).applyQuaternion(o.getWorldQuaternion(new T.Quaternion()));return n.x*-f.n[0]+n.z*-f.n[1]>.99}
+   const right=[-f.n[1],f.n[0]]
+   const ind=(meshes.get('lift-indicator')??[]).filter(o=>Math.abs(o.position.x-f.x)<.05&&Math.abs(o.position.z-f.z)<.4&&Math.abs(o.position.y-(f.y+LIFT_HEAD-.1))<.05)
+   const call=(meshes.get('lift-call')??[]).filter(o=>Math.abs(o.position.x-(f.x+right[0]*LIFT_JAMB))<.05&&Math.abs(o.position.z-(f.z+right[1]*LIFT_JAMB))<.4&&Math.abs(o.position.y-(f.y+1.1))<.05)
+   assert.equal(ind.length,1,what+' indicator');assert.equal(call.length,1,what+' call plate')
+   for(const o of [...ind,...call]){assert.ok(facing(o),what+' '+o.name+' faces the walk');assert.equal(o.material.side,T.FrontSide)}
+   // Metal, and not the wall's material: leaves and frame differ from the wall panels round them and from each other.
+   const mat=n=>meshes.get(n)?.[0]?.material,leaf=mat('shinagawa-lift-door'),fr=mat('shinagawa-lift-frame'),wall=mat(f.level==='2f'?'shinagawa-lift-wall':'shinagawa-lift-transom')
+   assert.ok(leaf&&fr&&wall,what+' materials')
+   for(const m of [leaf,fr]){assert.ok(m.metalness>=.4,what+' metal');assert.ok(m.map&&m.map!==wall.map,what+' its own finish')}
+   assert.notEqual(leaf.map,fr.map,what+': leaves and frame differ')
+   if(f.level==='2f')assert.equal(wall.map?.userData?.finish,'wall-panel')
+   // From the approach: the first opaque thing toward the leaves (and the indicator) is the lift front.
+   let rays=0;const leafAt=leafFace
+   for(let d=1.5;d<=8;d+=.5)for(let a=-3;a<=3;a+=.5){const x=f.x+a,z=f.z-f.n[1]*d;if(!canStand(s,x,z))continue
+    const o=new T.Vector3(x,s.elevation(x,z)+1.6,z)
+    for(const [dx,y,z0] of [[-.45,1.2,leafAt],[.45,1.2,leafAt],[0,1.2,leafAt],[0,LIFT_HEAD-.1,f.wall-.05]]){   // aimed at the leaves' face, the head's face
+     const to=new T.Vector3(f.x+dx,f.y+y,f.z-f.n[1]*z0),h=hitFirst(v.scene,o,to);rays++
+     assert.ok(h&&/^(shinagawa-lift-|lift-)/.test(h.object.name),`${what}: from ${x.toFixed(1)},${z.toFixed(1)} met ${h?.object.name||'unnamed'} first`)
+     assert.ok(h.distance<=o.distanceTo(to)+(dx?.05:.12),`${what}: met ${h.object.name} at ${h.distance.toFixed(2)} of ${o.distanceTo(to).toFixed(2)} m`)
+    }
+   }
+   assert.ok(rays>=80,what+' rays '+rays)
+   // Straight at the centre line: the seam between the leaves.
+   const t=th[f.id][f.level==='2f'?'2f':'ground'],o=new T.Vector3(t[0],f.y+1.6,t[1])
+   assert.equal(hitFirst(v.scene,o,new T.Vector3(f.x,f.y+1,f.z))?.object.name,'shinagawa-lift-seam',what+' seam seen')
+   assert.equal(hitFirst(v.scene,o,new T.Vector3(f.x,f.y+LIFT_HEAD-.1,f.z-f.n[1]*(f.wall-.05)))?.object.name,'lift-indicator',what+' indicator seen')
+  }finally{v.dispose()}
+ }
+})
+

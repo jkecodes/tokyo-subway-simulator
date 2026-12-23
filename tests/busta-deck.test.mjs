@@ -156,3 +156,60 @@ test('every sign is two single-sided faces back to back, never one double-sided 
   v.scene.traverse(o=>{if(o.isMesh&&o.material?.map&&o.geometry?.type==='PlaneGeometry')assert.notEqual(o.material.side,T.DoubleSide,id)})
   v.dispose()}
 })
+
+// p56 (p55 STATUS: lift D was a plain glass box with no door leaves, frame or sign). On each of its floors (2F deck,
+// 3F, 4F): two leaves split by a dark seam, set back in a frame, a transom with the lift D sign, the indicator and the
+// call plate, all inside the shaft ring (nothing on a walk), facing the walk anchor; the glass open over the door;
+// leaves and frame in hairline metal, not the cores' wall panel or the shaft glass. Rays from eye height on the
+// approach (standable spots 1.5–7 m out, ±2 m across) meet the lift front first. Headless (未實測 in a browser).
+test('lift D: a recognisable door on every floor, seen first from the approach',async()=>{
+ const {liftDFace:F,liftDParts,LIFT_D,LIFT_D_FLOORS,LIFT_D_FACE}=await import('../src/shinjuku-busta/lift-d.ts')
+ const ring=context.holes.find(h=>h.kind==='lift').rings[0]
+ const toward=[L=>L.deck,L=>L.arrivals,L=>L.departures]
+ const {levels}=await import('../src/shinjuku-busta/levels.ts')
+ assert.deepEqual(LIFT_D_FLOORS.map(f=>f.y),[0,4.5,9])
+ // The face looks at the walk anchor of every floor (the same point on all three).
+ for(const pick of toward){const a=pick(levels).anchors.lift,k=(a[0]-F.mid[0])*F.out[0]+(a[1]-F.mid[1])*F.out[1],s=(a[0]-F.mid[0])*F.u[0]+(a[1]-F.mid[1])*F.u[1]
+  assert.ok(k>.8&&k<2.5&&Math.abs(s)<1.2,`anchor ${a} in front of the door: ${k.toFixed(2)} out, ${s.toFixed(2)} across`)}
+ const parts=liftDParts(),leaves=parts.filter(p=>p.kind==='door').sort((a,b)=>a.s-b.s),frame=parts.filter(p=>p.kind==='frame')
+ assert.equal(leaves.length,2);assert.equal(parts.filter(p=>p.kind==='seam').length,1);assert.ok(frame.length>=3)
+ assert.ok(leaves[1].s-leaves[1].w/2-(leaves[0].s+leaves[0].w/2)>=LIFT_D.seam-1e-6,'a gap between the leaves')
+ assert.ok(Math.max(...frame.map(p=>p.k+p.d/2))-Math.max(...leaves.map(p=>p.k+p.d/2))>=LIFT_D.recess-1e-6,'leaves set back in the frame')
+ for(const p of parts){assert.ok(p.k+p.d/2<=0,p.kind+' inside the shaft face')
+  for(const e of [-1,1])for(const f of [-1,1]){const s=p.s+e*p.w/2,k=p.k+f*p.d/2,x=F.mid[0]+F.u[0]*s+F.out[0]*k,z=F.mid[1]+F.u[1]*s+F.out[1]*k
+   assert.ok(inside(x,z,ring)||k>-.006,p.kind+' corner inside the ring')}}
+ const sites={'takashimaya-deck':0,'busta-3f':4.5,'busta-4f':9}
+ for(const [id,y] of Object.entries(sites)){
+  const s=site(id),v=new CommerceView(s,s.ends[0]??{point:s.guide[0],facing:0});v.scene.updateMatrixWorld(true)
+  try{
+   const named=n=>{const out=[];v.scene.traverse(o=>{if(o.name===n)out.push(o)});return out}
+   const here=o=>{const p=o.getWorldPosition(new T.Vector3());return Math.abs(p.y-y)<3.2&&p.y>=y-.01}
+   const facing=o=>{const n=new T.Vector3(0,0,1).applyQuaternion(o.getWorldQuaternion(new T.Quaternion()));return n.x*F.out[0]+n.z*F.out[1]>.99}
+   for(const n of ['lift-d-sign','lift-indicator','lift-call']){const o=named(n).filter(here);assert.equal(o.length,1,id+' '+n);assert.ok(facing(o[0]),id+' '+n+' faces the walk');assert.equal(o[0].material.side,T.FrontSide)}
+   const leaf=named('busta-lift-door')[0]?.material,fr=named('busta-lift-frame')[0]?.material,glass=named('busta-lift-glass')[0]
+   assert.ok(leaf&&fr&&glass,id+' lift parts drawn')
+   for(const m of [leaf,fr]){assert.ok(m.metalness>=.4&&m.map,id+' hairline metal');assert.ok(!m.transparent)}
+   assert.notEqual(leaf.map,fr.map);assert.notEqual(fr.color.getHex()===0xcdc8bc&&!fr.map,true)
+   // the glass of the door face is open over the door, up to the transom
+   const m=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),sc=new T.Vector3()
+   for(let i=0;i<glass.count;i++){glass.getMatrixAt(i,m);m.decompose(p,q,sc)
+    const k=(p.x-F.mid[0])*F.out[0]+(p.z-F.mid[1])*F.out[1],a=(p.x-F.mid[0])*F.u[0]+(p.z-F.mid[1])*F.u[1]
+    if(Math.abs(k)<.05&&Math.abs(a)<LIFT_D.half)assert.ok(p.y+sc.y/2<=y+1e-6||p.y-sc.y/2>=y+LIFT_D.transom-1e-6,id+' glass across the door')}
+   let rays=0
+   // From every standable spot with a straight walk to the door (no floor edge, so no wall, in between).
+   const anchor=[L=>L.deck,L=>L.arrivals,L=>L.departures][Object.keys(sites).indexOf(id)](levels).anchors.lift
+   for(let d=1.5;d<=7;d+=.5)for(let a=-2;a<=2;a+=.5){const x=F.mid[0]+F.u[0]*a+F.out[0]*d,z=F.mid[1]+F.u[1]*a+F.out[1]*d;if(!canStand(s,x,z))continue
+    let walk=true;for(let t=0;t<=1;t+=.02){const e=F.mid[0]+F.out[0]*.35,f=F.mid[1]+F.out[1]*.35;if(!canStand(s,x+(e-x)*t,z+(f-z)*t)){walk=false;break}}
+    if(!walk)continue
+    const o=new T.Vector3(x,s.elevation(x,z)+1.6,z)
+    for(const [da,dy,k] of [[-.3,1.2,LIFT_D_FACE-LIFT_D.recess],[.3,1.2,LIFT_D_FACE-LIFT_D.recess],[0,LIFT_D.head-.1,LIFT_D_FACE]]){
+     const to=new T.Vector3(F.mid[0]+F.u[0]*da+F.out[0]*k,y+dy,F.mid[1]+F.u[1]*da+F.out[1]*k),r=new T.Raycaster(o,to.clone().sub(o).normalize(),0,12)
+     const h=r.intersectObjects(v.scene.children,true).find(h=>h.object.isMesh&&!h.object.material?.transparent);rays++
+     // (the walk's own lift D plaque, hung at the anchor, may stand in front of the indicator: it names the lift too)
+     if(h&&Math.abs(h.point.z-anchor[1])<.05&&Math.abs(h.point.x-anchor[0])<1.3&&h.object.geometry?.type==='PlaneGeometry')continue
+     assert.ok(h&&/^(busta-lift-|lift-)/.test(h.object.name),`${id}: from ${x.toFixed(1)},${z.toFixed(1)} met ${h?.object.name||'unnamed'} first`)
+     assert.ok(h.distance<=o.distanceTo(to)+.05,`${id}: met ${h.object.name} at ${h.distance.toFixed(2)} of ${o.distanceTo(to).toFixed(2)}`)}}
+   assert.ok(rays>=30,id+' rays '+rays)
+  }finally{v.dispose()}
+ }
+})
