@@ -3,6 +3,7 @@ import * as T from 'three'
 import {finishMetres,finishTexture,worldUV,type PassageFinish} from '../scene/passage-finishes.ts'
 import {Boards,type BoardSpec,type Face} from '../station-passages/boards.ts'
 import {ctx as C,streetY,sideOf,stairPlan,escPlan,esc,liftFronts,LIFT_GAP,type Side} from './geometry.ts'
+import {hairline,indicator,callPlate,type LiftFinish} from '../commerce/lift-hall.ts'
 /** What stands around the two ends of the 品川 2F 東西自由通路 (p48): the OSM buildings (urban pack footprints and
  * heights, their lower storeys carved back where a walk passes), streets, the passage's own 2F mass seen from
  * outside, the 港南口 deck slab with parapets and piers, the stairs (treads, soffits, glass balustrades), the
@@ -24,6 +25,12 @@ export const LIFT_JAMB=1.02,LIFT_HEAD=2.32
 /** How far behind the walk's edge (m, toward the shaft) the panels round a lift's 2F door and its signs stand: the
  * signs in front of the panels (0.02 m thick), both off the walk. */
 export const LIFT_SET={panel:.04,sign:.02} as const
+/** p56 (issue #15): the door leaves' height (m), how far their face stands back from the frame's face, and the dark gap
+ * between the two leaves where they meet (wide enough to read as the split from across the hall). Generic sizes. */
+export const LIFT_DOOR_H=2.1,LIFT_RECESS=.08,LIFT_SEAM=.03
+/** How high (m above the door's floor) the glass shaft is open at a door: the 2F passage's wall height, at the street
+ * the transom over the frame that carries the sign and the plate. */
+export const liftGlassOpening=(f:{level:'2f'|'ground'})=>f.level==='2f'?PASSAGE_HEIGHT:3.3
 export const inRing=(x:number,z:number,r:Ring)=>{let yes=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes}return yes}
 export const inPoly=(x:number,z:number,p:Poly)=>inRing(x,z,p[0])&&!p.slice(1).some(h=>inRing(x,z,h))
 const opening=(x:number,z:number)=>C.openings.some(r=>inRing(x,z,r))
@@ -108,31 +115,40 @@ export function endsBlocks(v:EndsView):Block[]{
    }
   }
  }
- // Lifts: glass shafts with a steel frame, doors on the 2F and street faces.
+ // Lifts: glass shafts with a steel frame. p56 (issue #15): the glass is open where each door stands, 2F and street
+ // (liftGlassOpening), so the door front below is seen directly, not through tinted glass.
  for(const l of C.lifts){
-  const [x0,z0,x1,z1]=l.shaft,cx=(x0+x1)/2,cz=(z0+z1)/2,g=streetY('takanawa',cx,cz)
-  out.push({kind:'lift',x:cx,z:cz,w:x1-x0,d:z1-z0,yaw:0,y0:g,y1:MASS_TOP+.4})
+  const [x0,z0,x1,z1]=l.shaft,cx=(x0+x1)/2,cz=(z0+z1)/2,g=streetY('takanawa',cx,cz),top=MASS_TOP+.4,t=.02
+  const glass=(x:number,z:number,w:number,d:number,y0:number,y1:number)=>{if(w>.01&&d>.005&&y1-y0>.01)out.push({kind:'lift',x,z,w,d,yaw:0,y0,y1})}
+  glass(x0+t/2,cz,t,z1-z0,g,top);glass(x1-t/2,cz,t,z1-z0,g,top);glass(cx,cz,x1-x0,z1-z0,top-t,top)
+  for(const [face,z] of [['north',z0+t/2],['south',z1-t/2]] as const){
+   const half=LIFT_JAMB+.06,doors=liftFronts().filter(f=>f.id===l.id&&(f.n[1]>0)===(face==='north')).map(f=>[f.y-.02,f.y+liftGlassOpening(f)]).sort((a,b)=>a[0]-b[0])
+   glass((x0+cx-half)/2,z,cx-half-x0,t,g,top);glass((x1+cx+half)/2,z,x1-cx-half,t,g,top)
+   let y=g;for(const [a,b] of doors){glass(cx,z,2*half,t,y,a);y=b}glass(cx,z,2*half,t,y,top)
+  }
   for(const [x,z] of [[x0,z0],[x0,z1],[x1,z0],[x1,z1]])out.push({kind:'frame',x,z,w:.14,d:.14,yaw:0,y0:g,y1:MASS_TOP+.45})
-  const door=(face:string,y:number)=>{const z=face==='south'?z1-.06:z0+.06   // just inside the glass shaft
-   for(const k of [-.48,.48])out.push({kind:'door',x:cx+k,z,w:.94,d:.05,yaw:0,y0:y,y1:y+2.1})
-   out.push({kind:'frame',x:cx,z,w:2.2,d:.08,yaw:0,y0:y+2.1,y1:y+2.3})}
-  door(l.door2f,0);door(l.doorGround,g)
  }
- // p55 (QA, ?qa-spawn=shinagawa-takanawa-lift: the lift front read as a plain tiled wall): at each lift door, 2F and
- // street, a stainless frame (two jambs and a head) and a sill; on 2F, where the passage wall is cut open in front of
- // the door (liftOpenings), wall panels close the cut round the frame. All between the walk's edge and the glass (or
- // behind the glass where the two meet): nothing in the walk. Generic, not the real lift's front.
+ // p55 (QA, ?qa-spawn=shinagawa-takanawa-lift: the lift front read as a plain tiled wall) and p56 (issue #15: still no
+ // door to be seen, the 1F front read as a concrete wall): at each lift door, 2F and street, a frame (two jambs and a
+ // head, darker hairline steel), two hairline stainless leaves 0.08 m back in the frame with a dark gap between them
+ // (lift-seam), a sill; on 2F, where the passage wall is cut open in front of the door (liftOpenings), wall panels close
+ // the cut round the frame; at the street a transom over the frame carries the sign. All between the walk's edge and
+ // the glass (or behind the glass face where the two meet): nothing in the walk. Generic, not the real lift's front.
  for(const f of liftFronts()){
   const kf=f.wall-LIFT_SET.panel,kj=kf-.05,yaw=0,at=(s:number,k:number)=>({x:f.x+s,z:f.z-f.n[1]*k})
   const put=(kind:string,s:number,k:number,w:number,d:number,y0:number,y1:number)=>{const p=at(s,k);out.push({kind,x:p.x,z:p.z,w,d,yaw,y0:f.y+y0,y1:f.y+y1})}
   for(const s of [-LIFT_JAMB,LIFT_JAMB])put('lift-frame',s,kj,.12,.08,0,LIFT_HEAD)
   put('lift-frame',0,kj,2*LIFT_JAMB+.12,.08,LIFT_HEAD-.2,LIFT_HEAD)
+  const leaf=(LIFT_JAMB-.07-LIFT_SEAM/2),kd=kj+.04-LIFT_RECESS-.025
+  for(const s of [-1,1])put('lift-door',s*(LIFT_SEAM/2+leaf/2),kd,leaf,.05,0,LIFT_DOOR_H)
+  put('lift-seam',0,kd-.035,LIFT_SEAM+.04,.01,0,LIFT_DOOR_H)
+  put('lift-sill',0,kj-.04,2*LIFT_JAMB-.1,.2,-.02,.004)
   if(f.wall>.05)put('lift-frame',0,(f.wall-.02)/2,2*LIFT_JAMB,f.wall-.02,-.02,.005)
   if(f.level==='2f'){
    const w=LIFT_GAP+.45-(LIFT_JAMB+.06)
    put('lift-wall',0,kf,2*(LIFT_JAMB+.06),.02,LIFT_HEAD,PASSAGE_HEIGHT)
    for(const side of [-1,1])put('lift-wall',side*(LIFT_JAMB+.06+w/2),kf,w,.02,0,PASSAGE_HEIGHT)
-  }
+  }else put('lift-transom',0,kf,2*(LIFT_JAMB+.06),.02,LIFT_HEAD,liftGlassOpening(f))
  }
  // Warning tactile strips (点状ブロック, yellow, 0.3 m deep: JIS T 9251 manner, placement generic, not surveyed) across
  // every stair head and foot, before each lift door and at both escalator landings (p52): they also show where F works.
@@ -220,7 +236,7 @@ function prism(b:Bucket,top:Bucket|null,bottom:Bucket|null,poly:Poly,y0:number,y
   }
  }
 }
-const LOOK:Record<string,{color:number;finish?:PassageFinish;glass?:boolean;rough?:number}>={
+const LOOK:Record<string,{color:number;finish?:PassageFinish;glass?:boolean;rough?:number;metal?:number;hair?:'leaf'|'frame'}>={
  osm:{color:0xe2d6c9,finish:'facade'},'osm-roof':{color:0x8f8e8a},station:{color:0xcfd2d0,finish:'facade'},'station-roof':{color:0x9a9c99},
  deck:{color:0xbdbab1,finish:'stair'},'deck-top':{color:0xb8b2a6,finish:'paving'},
  'paving-takanawa':{color:0xb7b4ad,finish:'paver'},'paving-konan':{color:0xc7b9a6,finish:'paver'},
@@ -228,10 +244,18 @@ const LOOK:Record<string,{color:number;finish?:PassageFinish;glass?:boolean;roug
  upstand:{color:0xb3b0a7,finish:'stair'},glass:{color:0xa8c3c8,glass:true},handrail:{color:0xc9cdcd,rough:.35},
  pier:{color:0xb1ada3,finish:'stair'},tread:{color:0x8f8c86,finish:'stair'},nosing:{color:0xd9b21c,rough:.5},tactile:{color:0xe4b417,rough:.72},
  'esc-step':{color:0x5d6468,rough:.45},'esc-truss':{color:0x9da3a4,rough:.5},'esc-rail':{color:0x1f2324,rough:.3},well:{color:0xd3d1ca,finish:'wall-panel'},
- lift:{color:0x9fb6bd,glass:true},frame:{color:0x6d7676,rough:.4},door:{color:0xb9bfc1,rough:.25},pole:{color:0x7b8282,rough:.4},
- 'lift-frame':{color:0xa9b0b2,rough:.22},'lift-wall':{color:0xdadddd,finish:'wall-panel'},
+ lift:{color:0x9fb6bd,glass:true},frame:{color:0x6d7676,rough:.4},pole:{color:0x7b8282,rough:.4},
+ // p56: the lift front in hairline metal (TAKANAWA_LIFT), unlike the passage's wall panels (0xdadddd, wall-panel) and
+ // the glass shaft: light stainless leaves, a frame and transom in the darker steel of the shaft's own frame.
+ 'lift-frame':{color:0xffffff,rough:.34,metal:.45,hair:'frame'},'lift-transom':{color:0xffffff,rough:.38,metal:.4,hair:'frame'},
+ 'lift-door':{color:0xffffff,rough:.26,metal:.5,hair:'leaf'},'lift-seam':{color:0x15191a,rough:.9},'lift-sill':{color:0x9a9f9c,rough:.45,metal:.3},
+ 'lift-wall':{color:0xdadddd,finish:'wall-panel'},
 }
 const OSM_TINTS=[0xedeef1,0xcac1b5,0xe2d6c9,0xbcb8aa,0xbac2c5]
+/** The 高輪口 lifts' fittings (p56, schematic): light hairline stainless leaves, a frame in the darker steel of the
+ * glass shafts' own frame (LOOK.frame), amber lamps on a black indicator, a satin plate with white buttons. */
+export const TAKANAWA_LIFT:LiftFinish={leaf:'#c9cfd0',leafEdge:'#3b4244',frame:'#7d8788',frameEdge:'#2f3536',
+ indicator:'#101213',lamp:'#ffad2e',lampOff:'#3a2f22',plate:'#b9bfc0',button:'#f2f2ee',ring:'#56606a'}
 /** The lift sign (p55): a blue square with a lift car, a person in it and the up and down arrows (original drawing, in
  * the manner of the JIS Z 8210 elevator symbol, not a copy of it), then エレベーター／Elevator on a light plate. */
 function liftSign(){
@@ -290,8 +314,9 @@ export function drawShinagawaEnds(scene:T.Scene,v:EndsView){
   const tinted=k.startsWith('osm')&&k!=='osm-roof',look=LOOK[tinted?'osm':k]??{color:0xbbbbbb}
   const color=tinted?OSM_TINTS[+k.slice(3)%OSM_TINTS.length]:look.color
   const m=look.glass?new T.MeshStandardMaterial({color,roughness:.08,metalness:.1,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide})
-   :new T.MeshStandardMaterial({color,roughness:look.rough??.78,side:k==='station'?T.DoubleSide:T.FrontSide})
+   :new T.MeshStandardMaterial({color,roughness:look.rough??.78,metalness:look.metal??0,side:k==='station'?T.DoubleSide:T.FrontSide})
   if(look.finish){const t=finishTexture(look.finish);texs.push(t);m.map=t}
+  if(look.hair){const F=TAKANAWA_LIFT,t=look.hair==='leaf'?hairline(F.leaf,F.leafEdge):hairline(F.frame,F.frameEdge,1);if(t){texs.push(t);m.map=t}}
   // Paving slabs and roads never win over a walkable floor drawn in the same plane.
   if(k.startsWith('paving')||k==='road'||k==='ground'||k==='deck-top'){m.polygonOffset=true;m.polygonOffsetFactor=2;m.polygonOffsetUnits=4}
   mats.push(m);return {m,metres:look.finish?finishMetres[look.finish]:0}
@@ -315,6 +340,14 @@ export function drawShinagawaEnds(scene:T.Scene,v:EndsView){
  if(sign){texs.push(sign)}
  for(const f of liftFronts()){
   const k=f.wall-LIFT_SET.sign,x=f.x,z=f.z-f.n[1]*k,ry=Math.atan2(-f.n[0],-f.n[1])
+  // p56: the hall indicator in the frame's head (the floor the car waits at, the lamp of the way it goes from here lit:
+  // a two-stop lift, so ▼ on 2F and ▲ at the street) and the call plate on the jamb to the right of the door.
+  {const up=f.level==='ground',kh=f.wall-LIFT_SET.panel-.05+.042,zh=f.z-f.n[1]*kh,right=[-f.n[1],f.n[0]]
+   const plane=(name:string,t:T.Texture|undefined,w:number,h:number,px:number,py:number,pz:number)=>{if(!t)return;texs.push(t)
+    const g=new T.PlaneGeometry(w,h),m=new T.MeshBasicMaterial({map:t});geos.push(g);mats.push(m)
+    const o=new T.Mesh(g,m);o.name=name;o.position.set(px,py,pz);o.rotation.y=ry;group.add(o)}
+   plane('lift-indicator',indicator(TAKANAWA_LIFT,up?'1':'2',up,!up),.52,.16,x,f.y+LIFT_HEAD-.1,zh)
+   plane('lift-call',callPlate(TAKANAWA_LIFT,up,!up),.09,.27,x+right[0]*LIFT_JAMB,f.y+1.1,zh+right[1]*LIFT_JAMB)}
   if(sign){const g=new T.PlaneGeometry(1.1,.34),m=new T.MeshBasicMaterial({map:sign});geos.push(g);mats.push(m)
    const o=new T.Mesh(g,m);o.name='lift-sign';o.position.set(x,f.y+LIFT_HEAD+.2,z);o.rotation.y=ry;group.add(o)}
   const plate=f.level==='2f'?{ja:'エレベーター　1F',en:'Lift · 1F Route 15 / buses'}:{ja:'エレベーター　2F',en:'Lift · 2F free passage / JR'}

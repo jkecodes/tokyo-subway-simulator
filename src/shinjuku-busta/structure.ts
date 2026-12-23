@@ -28,7 +28,8 @@ export function contextSolids(view:View):Solid[]{
  if(view==='deck')add('apron',C.aprons,-DECK_T,0,{walls:false,bottom:false})
  const standing={bottom:false}
  add('planter',C.gaps,0,.45,standing)
- for(const h of C.holes)add(h.kind==='lift'?'lift':h.kind==='well'?'planter':'core',h.rings,0,h.top,standing)
+ // Lift D's glass walls are drawn with its doors (lift-d.ts, p56): here only its roof.
+ for(const h of C.holes)add(h.kind==='lift'?'lift':h.kind==='well'?'planter':'core',h.rings,0,h.top,h.kind==='lift'?{...standing,walls:false}:standing)
  add('station',C.station,GROUND,4.1,standing)
  add('takashimaya',C.takashimaya,GROUND,GROUND+C.takashimayaHeight,standing)   // OSM footprint and height
  add('takashimaya',C.takashimayaDoor,GROUND,8.5,standing)                         // ≈ the 2F JR entrance block
