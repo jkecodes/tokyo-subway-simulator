@@ -213,3 +213,24 @@ test('lift D: a recognisable door on every floor, seen first from the approach',
   }finally{v.dispose()}
  }
 })
+
+// p58 (QA p56, busta-3f): beside the frame the hall wall was open to the shaft and the void behind it. From standable
+// spots in the 3F and 4F halls, rays at both sides of the front, low to high, stop at the door face, never past it.
+test('lift D: the 3F and 4F hall wall closes on the front, no gap beside or over the frame',async()=>{
+ const {liftDFace:F,LIFT_D,HALL}=await import('../src/shinjuku-busta/lift-d.ts')
+ for(const [id,y] of [['busta-3f',4.5],['busta-4f',9]]){
+  const s=site(id),v=new CommerceView(s,s.ends[0]??{point:s.guide[0],facing:0});v.scene.updateMatrixWorld(true)
+  try{
+   let rays=0;const edge=LIFT_D.half+LIFT_D.jamb,targets=[]
+   for(const a of [-1.34,-1.05,-edge-.02,edge+.02,1.05,1.34])for(const h of [.1,.6,1.6,2.5,HALL.height-.05])targets.push([a,h])
+   for(const a of [-.6,0,.6])targets.push([a,HALL.height-.04])
+   for(let d=1;d<=4;d+=.5)for(let a=-1;a<=1;a+=.5){
+    const x=F.mid[0]+F.u[0]*a+F.out[0]*d,z=F.mid[1]+F.u[1]*a+F.out[1]*d;if(!canStand(s,x,z))continue
+    const o=new T.Vector3(x,y+1.6,z)
+    for(const [b,h] of targets){const to=new T.Vector3(F.mid[0]+F.u[0]*b,y+h,F.mid[1]+F.u[1]*b),r=new T.Raycaster(o,to.clone().sub(o).normalize(),0,30)
+     const hit=r.intersectObjects(v.scene.children,true).find(q=>q.object.isMesh&&!q.object.material?.transparent);rays++
+     assert.ok(hit&&hit.distance<=o.distanceTo(to)+.02,`${id}: open at ${b.toFixed(2)}, ${h} from ${d} m: ${hit?.object.name} ${hit?.distance.toFixed(2)}`)}}
+   assert.ok(rays>200,id+' rays '+rays)
+  }finally{v.dispose()}
+ }
+})

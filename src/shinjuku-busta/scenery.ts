@@ -14,7 +14,7 @@ export function stationInterior(scene:T.Scene,mode:Mode,at?:(m:number,w?:number)
  const batches=new Map<number,T.Matrix4[]>(),d=new T.Object3D(),loaded:T.InstancedMesh[]=[],signs:T.Mesh[]=[],textures:T.CanvasTexture[]=[]
  const cleanups:(()=>void)[]=[]
  // Lift D, its glass shaft and its doors on all three floors (p56), seen from every Busta scene.
- cleanups.push(drawLiftD(gr))
+ cleanups.push(drawLiftD(gr,mode==='arrivals'?4.5:mode==='departures'?9:undefined))
  function box(x:number,y:number,z:number,w:number,h:number,b:number,c:number,ang=0){
   d.position.set(x,y,z);d.scale.set(w,h,b);d.rotation.y=ang;d.updateMatrix()
   if(!batches.has(c))batches.set(c,[]);batches.get(c)!.push(d.matrix.clone())

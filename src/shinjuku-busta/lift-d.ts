@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {context as C} from './context.ts'
 import {levels as L} from './levels.ts'
+import {finishMetres,finishTexture,worldUV} from '../scene/passage-finishes.ts'
 import {hairline,indicator,callPlate,type LiftFinish} from '../commerce/lift-hall.ts'
 /** Busta Shinjuku lift D (p56; p55 noted it was a plain glass box with no door, frame or sign): its glass shaft (the
  * TMG obstacle ring, context.ts holes 'lift', 0–12.6 m) open at one door on each of its three floors (2F deck 0 m, 3F
@@ -46,11 +47,19 @@ export function liftDParts():LiftDPart[]{
  for(const s of [-1,1]){out.push({kind:'frame',s:s*(D.half+D.jamb/2),k:j,w:D.jamb,d:.08,y0:0,y1:D.head})
   out.push({kind:'door',s:s*(D.seam/2+leaf/2),k:kd,w:leaf,d:.05,y0:0,y1:D.door})}
  out.push({kind:'frame',s:0,k:j,w:2*(D.half+D.jamb),d:.08,y0:D.head-.2,y1:D.head})
- out.push({kind:'seam',s:0,k:kd-.035,w:D.seam+.04,d:.01,y0:0,y1:D.door})
+ // The dark back behind the leaves: past the jambs and the head's lower edge, so no light shows round the leaves (p58).
+ out.push({kind:'seam',s:0,k:kd-.035,w:2*D.half+D.jamb,d:.01,y0:0,y1:D.head-.1})
  out.push({kind:'sill',s:0,k:j-.05,w:2*D.half,d:.17,y0:-.02,y1:.004})
  out.push({kind:'transom',s:0,k:j+.03,w:2*(D.half+D.jamb),d:.02,y0:D.head,y1:D.transom})
  return out
 }
+/** p58 (QA, busta-3f: the hall wall is cut open along the whole door face, 2.75 m, but the front is 1.48 m wide, so the
+ * shaft and the void behind it showed on both sides of the frame): the hall wall made good round the front on the
+ * floor the player is on, [s0,s1,y0,y1] on the door face, from the frame to the wall's corners and over the transom.
+ * HALL: the hall's height, wall, skirting and rail as CommerceView draws them for these two floors. */
+export const HALL={height:3.1,wall:0xcec6b7,base:0x8b877d,rail:0x938879} as const
+export const liftDWall=():[number,number,number,number][]=>{const e=liftDFace.len/2+.02,f=LIFT_D.half+LIFT_D.jamb
+ return [[-e,-f,0,HALL.height],[f,e,0,HALL.height],[-f,f,LIFT_D.transom,HALL.height]]}
 function liftSignD(){
  const c=document.createElement('canvas');c.width=512;c.height=160;const p=c.getContext('2d')!
  p.fillStyle='#f1f2ee';p.fillRect(0,0,512,160)
@@ -60,8 +69,9 @@ function liftSignD(){
  p.fillStyle='#3a3a3a';p.font='34px sans-serif';p.fillText('Elevator D · 2F 3F 4F',174,118,326)
  const t=new T.CanvasTexture(c as HTMLCanvasElement);t.colorSpace=T.SRGBColorSpace;return t
 }
-/** Draws lift D's shaft glass and its three fronts into `parent`; returns the disposer. */
-export function drawLiftD(parent:T.Object3D){
+/** Draws lift D's shaft glass and its three fronts into `parent`, and the hall wall round the front of the floor at
+ * `hall` m (3F or 4F, when the player is in that hall); returns the disposer. */
+export function drawLiftD(parent:T.Object3D,hall?:number){
  const g=new T.Group();g.name='busta-lift-d';parent.add(g)
  const geos:T.BufferGeometry[]=[],mats:T.Material[]=[],texs:T.Texture[]=[],box=new T.BoxGeometry();geos.push(box)
  const F=liftDFace,yaw=-Math.atan2(F.u[1],F.u[0]),ry=Math.atan2(F.out[0],F.out[1])
@@ -91,6 +101,19 @@ export function drawLiftD(parent:T.Object3D){
  for(const fl of LIFT_D_FLOORS)for(const b of liftDParts()){const [x,z]=at(b.s,b.k);put(b.kind,x,z,b.w,b.d,fl.y+b.y0,fl.y+b.y1)}
  for(const [kind,ms] of batches){const m=look(kind),im=new T.InstancedMesh(box,m,ms.length);ms.forEach((mm,i)=>im.setMatrixAt(i,mm));im.computeBoundingSphere()
   im.name='busta-lift-'+kind;if(kind==='glass')im.renderOrder=2;g.add(im)}
+ if(hall!==undefined){
+  // 4 mm in front of the shaft glass, which it hides; panels in world metres like the wall they join.
+  const pos:number[]=[],k=.004
+  for(const [s0,s1,y0,y1] of liftDWall()){const [ax,az]=at(s0,k),[bx,bz]=at(s1,k),a=hall+y0,b=hall+y1
+   pos.push(ax,a,az, bx,a,bz, bx,b,bz, ax,a,az, bx,b,bz, ax,b,az)}
+  const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(pos,3));wg.computeVertexNormals();worldUV(wg,finishMetres['wall-panel']);geos.push(wg)
+  const tex=finishTexture('wall-panel'),wm=new T.MeshStandardMaterial({color:HALL.wall,map:tex,roughness:.73});wm.color.multiplyScalar(1.12);texs.push(tex);mats.push(wm)
+  const w=new T.Mesh(wg,wm);w.name='lift-d-wall';g.add(w)
+  // The hall's skirting and handrail carried on to the frame (same sizes as CommerceView's).
+  for(const [name,color,y,h,d] of [['lift-d-skirting',HALL.base,.16,.31,.09],['lift-d-rail',HALL.rail,1.1,.075,.095]] as [string,number,number,number,number][]){
+   const m=new T.MeshStandardMaterial({color,roughness:.73});mats.push(m)
+   for(const [s0,s1] of liftDWall().slice(0,2)){const [x,z]=at((s0+s1)/2,0),o=new T.Mesh(box,m);o.name=name;o.position.set(x,hall+y,z);o.scale.set(s1-s0,h,d);o.rotation.y=yaw;g.add(o)}}
+ }
  // Sign on the transom, indicator in the head, call plate on the right-hand jamb, all facing the walk.
  const plane=(name:string,tex:T.Texture|undefined,w:number,h:number,s:number,k:number,y:number)=>{if(!tex)return;texs.push(tex)
   const pg=new T.PlaneGeometry(w,h),pm=new T.MeshBasicMaterial({map:tex});geos.push(pg);mats.push(pm)

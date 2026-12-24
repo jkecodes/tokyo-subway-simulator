@@ -1,5 +1,6 @@
 import {platformExitNumbers} from '../wayfinding/exit-numbers.ts'
 import {stationSurvey} from '../station-access/atlas.ts'
+import {boardTracks,trackCells,tracksFor} from '../station-access/tracks.ts'
 import {paintStationDiagram} from '../station-access/diagram.ts'
 import {boardLang,paintBoard} from '../platform-service/board.ts'
 import type {Run} from '../platform-service/dispatch.ts'
@@ -99,7 +100,8 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   }
   const directory=levels?make('floor-directory',1024,512,paintLevels):undefined
   const lowerNumbers=['T','F','Y','N','Z','Mb'].includes(line.code)
-  const number=st.platform??sharedTrack(stopLine,st.stop.name,next)??((c.dir===1)===lowerNumbers?'1':'2')
+  // The real 番線, as the HUD reads them (hud-tracks.ts): by st.i, the place in line.stops, never st.index (issue #9).
+  const numbers=boardTracks(tracksFor(line,st.i,c.dir),st.platform??sharedTrack(stopLine,st.stop.name,next),(c.dir===1)===lowerNumbers?'1':'2')
   const alight=alightOnly(stopLine,st.stop.name,next)
   const name=make('name',1536,320,(p,w,h)=>{
     const s=st.stop,side=-st.side
@@ -165,7 +167,7 @@ export function signs(kit:Surfaces,c:Course,st:Platform,net:Network,queue?:(()=>
   const paintPlatform=(p:Ctx,w:number,h:number)=>{
     p.fillStyle=dark;p.fillRect(0,0,w,h)
     p.fillStyle=own.color;p.fillRect(0,211,w,45);p.fillRect(0,0,174,h)
-    text(p,number,87,120,184,'#121c26',150,'center',780,true)
+    for(const n of trackCells(numbers))text(p,n.text,174*n.x,h*n.y,h*n.size,'#121c26',174*n.w,'center',780,true)
     if(numbered)disc(p,line,279,107,75,line.code)
     else drawOperator(p,stopLine,279,107,58)
     const ja=alight?fitText([alightHeading.ja],'','',measurer(p,sty,false),842,62,44,1):fitText(heads.map(s=>s.name),'・',' 方面',measurer(p,sty,false),842,62,44)

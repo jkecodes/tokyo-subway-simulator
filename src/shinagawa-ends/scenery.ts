@@ -141,7 +141,8 @@ export function endsBlocks(v:EndsView):Block[]{
   put('lift-frame',0,kj,2*LIFT_JAMB+.12,.08,LIFT_HEAD-.2,LIFT_HEAD)
   const leaf=(LIFT_JAMB-.07-LIFT_SEAM/2),kd=kj+.04-LIFT_RECESS-.025
   for(const s of [-1,1])put('lift-door',s*(LIFT_SEAM/2+leaf/2),kd,leaf,.05,0,LIFT_DOOR_H)
-  put('lift-seam',0,kd-.035,LIFT_SEAM+.04,.01,0,LIFT_DOOR_H)
+  // The dark back runs behind the jambs and up behind the head: no light round the leaves (p58).
+  put('lift-seam',0,kd-.035,2*LIFT_JAMB,.01,0,LIFT_HEAD-.1)
   put('lift-sill',0,kj-.04,2*LIFT_JAMB-.1,.2,-.02,.004)
   if(f.wall>.05)put('lift-frame',0,(f.wall-.02)/2,2*LIFT_JAMB,f.wall-.02,-.02,.005)
   if(f.level==='2f'){

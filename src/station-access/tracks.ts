@@ -34,6 +34,25 @@ export function tracksFor(line:Line,index:number,dir:Dir):string[]{
   const out=resolved.filter(r=>r.ways.has(dir)).map(r=>r.number)
   return [...new Set(out)].sort((a,b)=>(parseInt(a)||0)-(parseInt(b)||0))
 }
+/** The numbers a platform's own direction board carries. `known` is the one track the course or the shared-platform
+ * table names for this platform: it stays when it is among the route's real tracks, or when those are unknown.
+ * Otherwise the board says what the HUD says; `guess` (1 / 2 by direction) only where nothing is surveyed. */
+export function boardTracks(tracks:readonly string[],known:string|undefined,guess:string):string[]{
+  if(!tracks.length)return [known??guess]
+  return known&&tracks.includes(known)?[known]:[...tracks]
+}
+/** Where each number stands in the board's square (centre x, y and font size, as fractions of its side):
+ * one fills it, two stand one above the other, more stand two to a row. */
+export function trackCells(numbers:readonly string[]):{text:string;x:number;y:number;size:number;w:number}[]{
+  const n=numbers.length
+  if(n===1)return [{text:numbers[0],x:.5,y:.47,size:numbers[0].length>1?.58:.72,w:.86}]
+  if(n===2)return numbers.map((text,i)=>({text,x:.5,y:.27+i*.46,size:.44,w:.8}))
+  const rows=Math.ceil(n/2),step=.92/rows
+  return numbers.map((text,i)=>{
+    const r=Math.floor(i/2),alone=i===n-1&&n%2===1
+    return {text,x:alone?.5:i%2?.74:.26,y:.04+step*(r+.5),size:Math.min(.36,step*.86),w:.42}
+  })
+}
 /** "14番線" / "7・8番線" in the UI language, or '' when unknown. */
 export function trackLabel(numbers:readonly string[],lang:'ja'|'en'|'zh'){
   if(!numbers.length)return ''
