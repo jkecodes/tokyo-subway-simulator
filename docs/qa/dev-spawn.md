@@ -708,3 +708,59 @@ For a screenshot, wait until `data-settled` is set, then read `data-settled-reas
 `({...document.querySelector('#qa-spawn-tag').dataset})`. Tests: `tests/qa-settle-wall.test.mjs` (real-time-like clocks:
 60 fps, 2 fps, 1 fps with 2.5 s hitches early, hitches that never stop, every frame over 2 s, loads that never finish or
 finish late, player pause and hidden tab), with `tests/qa-settle-realtime.test.mjs` and `tests/qa-settle.test.mjs`.
+
+## Hanging sign boards in crowded station areas (p58)
+
+p57 left `boardsCrowded` (boards that still clash with or stand across another on the view) at 東京, 上野, 赤坂見附,
+大手町 from a 三田線 train and 新宿. p58 clears them with the **same sight check** (`boardsClash`, `boardsHide` in
+`src/station-access/area/view.ts`, unchanged): once every board is hung, each board still meeting another is, in turn,
+
+1. **moved**, smallest move first (`REPAIR_MOVES`): along its face up to ±1 m (exit boards ±0.7 m); out toward its
+   readers or back from them (exit boards up to 6 m along their way; gate signs from 0.8 m before the gate line to
+   2.5 m beyond it; doorway and stair-mouth signs up to 3 m out over the floor in front of them; a vestibule wall sign
+   only along its wall); 0.15 m up or 0.2 / 0.35 m down; drawn 2.0 / 1.85 / 1.7 m wide (text not below `SIGN_FIT`).
+   A moved board stays over its own floor, does not reach through a wall, hangs with its lower edge at least 1.95 m
+   over the floor and its top at most 2.94 m (under the ceiling lights);
+2. **shared** with a board it meets that faces the same way (within 30°): signs of ways that end the same are named
+   together (`mergedSign`, e.g. 赤坂見附 「青山線・赤坂線　改札」, the two lines' gates one behind the other in the
+   schematic); two exit boards, or a doorway's way and an exit board, become **one board of two rows** (each row its
+   own accent bar, top 2.94 m over the floor, lower edge 2.02 m);
+3. the two **moved together** where they meet only each other, or moved where it meets at most two, those then moved;
+4. an exit board **stacked** over another exit board of its way that it does not meet;
+
+and where a round clears none, a round only lessens the crossings, then clearing again. Where boards are still
+crowded, the whole pass runs again from the boards as first hung in two other orders and the best run is kept.
+A way whose exits would need more than one row of boards names its **unnumbered** exits by side only on its boards
+(`exitBoardLabel`: 「南東側 約430m（番号なし）」 → 「南東側（番号なし）」, once for all of that side; numbered exits and
+「A5付近（番号なし）」-style names keep their labels). Nothing here moves a gate, a doorway, a fence or a walk.
+
+**Result (headless, `node` builds of each area, English and Japanese text): no crowded board left** at 東京
+(丸ノ内線 M17 and every JR arrival J01 JK26 JC01 JT01 JE01 JO19 JU01 JF19), 上野 (G16 H18 J05 JK30 JJ01 JU02),
+赤坂見附 (G05 M13), 大手町 (I09 M18 C11 T09 Z08) and 新宿 (M08 S01 E27 J17 JC05 JB10 JA11 JS20); 新橋 (G08 A10) and
+銀座 (G09 M16 H09) stay clear. `view.boardsCrowded` is `[]` for all of them, and `view.boardsLeftOut` too.
+`tests/area-sign-boards.test.mjs` holds 新橋 G08/A10, 銀座 G09/M16/H09, 大手町 M18/C11/I09, 東京 M17/JK26, 上野
+G16/J05, 赤坂見附 G05/M13 and 新宿 M08/S01/E27 strictly (no clash, none across another, none crowded), I09 M17 G16
+G05 M08 also in Japanese.
+
+**What QA can look at (未實測: no browser here; text widths are an estimate, no fonts measured).**
+
+- 赤坂見附 (off a 青山線 train, area entered): the 青山線 and 赤坂線 gates stand one behind the other in the schematic;
+  their gate signs on the approach side are one board 「青山線・赤坂線　改札」, and the two transfer doorways' signs one
+  board 「青山線・赤坂線　のりかえ・赤坂線　のりば」.
+- 大手町 from a 三田線 train (`?qa-spawn=otemachi-free-concourse`): the 「地下連絡通路」 doorway sign and the
+  「出口 D2 →」 board (the same way) are one board of two rows.
+- 東京 / 上野 JR concourses: gate signs moved over or just before their gate line, or a little higher; doorway signs
+  moved out from their door; at the short unpaid stub beyond the JC line's gate (東京 builds JT01, JE01, JO19: about
+  4 m from the gate to the unpaid node, the floor ending 3 m beyond it) the exit boards narrower (1.7–1.85 m) and
+  beside the gate sign, the unnumbered exits by side.
+- 新宿 (the 新宿線 and 大江戸線 unpaid concourses, the JR 南口 side): exit boards stacked in two rows, unnumbered exits by
+  side.
+
+**Known limits.** The plan a station area is built from can differ between two loads of the same station: at a big
+interchange `ComplexControl.prepare` turns exits to their street data while the other lines' courses still load,
+so the tracks a headhouse keeps clear of depend on timing (seen at 新宿 M08: 204 or 208 boards). Both variants seen
+were checked; another variant could leave a board crowded, which `view.boardsCrowded` would name. Build time of the
+area view (`view.buildMs`, headless node, one run each, p57 → p58): 赤坂見附 G05 536 → 492 ms, 大手町 I09 1281 → 1203,
+東京 M17 1199 → 1600, 上野 G16 968 → 1193, 新宿 M08 2765 → 3223, S01 2886 → 3804, E27 2944 → 3025, 東京 JO19 1402 →
+3904 (the boards cleared only on a second run of the pass); areas already clear about +3–8 % (銀座 G09 839 → 868,
+新橋 G08 870 → 930, 銀座 H09 762 → 827, 大手町 M18 1126 → 1137). The machine was shared, so treat these as rough.

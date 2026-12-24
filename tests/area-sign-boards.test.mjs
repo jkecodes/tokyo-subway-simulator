@@ -14,6 +14,11 @@ import {readFileSync} from 'node:fs'
 // placed clear of that, and the other signs are moved, narrowed, lowered or (facing the same way and touching) merged
 // into one board. Exit numbers are no longer cut to 「…」 past six. The p55 exception (the passage doorway and exit
 // B2's doorway on one spot in the 日比谷線 build) is one board naming both.
+// p58 (QA p57: boardsCrowded still named boards at 東京, 上野, 赤坂見附, 大手町 from a 三田線 train and 新宿): once all
+// boards are hung, each still meeting another is moved (along its face, out or back, up or down, narrower), or shares
+// one board with one it meets that faces the same way (two gates' signs, two doorways' signs, two exit boards stacked
+// as two rows, a doorway's way over an exit board), or the two are moved together; a way needing more than one row
+// of exit boards names its unnumbered exits by side only. No station area here is crowded any more.
 // Headless: the area scene the game builds (AreaView, no render), geometry and an estimate of the text's width only
 // (未實測 in a browser: no fonts are measured, no pixels drawn).
 const L=await import('../scripts/stations/clearance-lib.mjs')
@@ -21,7 +26,8 @@ const L=await import('../scripts/stations/clearance-lib.mjs')
 globalThis.fetch=async p=>{try{return new Response(readFileSync(new URL('../public'+p,import.meta.url)))}catch{return new Response('',{status:404})}}
 const {ComplexControl}=await import('../src/station-access/complex-control.ts')
 const {buildArea,AREA}=await import('../src/station-access/area/plan.ts')
-const {AreaView,isPlaque,hungOf,boardsClash,boardEnds,boardsHide,boardFit,signFit,mergedSign,exitBoardRows,EXIT_BOARD_FIT,SIGN_FIT}=await import('../src/station-access/area/view.ts')
+const {AreaView,isPlaque,hungOf,boardsClash,boardEnds,boardsHide,boardFit,signFit,mergedSign,exitBoardRows,exitBoardLabel,EXIT_BOARD_FIT,SIGN_FIT}=await import('../src/station-access/area/view.ts')
+const I18N=await import('../src/i18n.ts')
 const net=L.network
 
 async function area(code,dir=1){
@@ -75,32 +81,46 @@ test('mergedSign and exitBoardRows: shared endings named once, exit numbers spli
   assert.deepEqual(exitBoardRows(['5','7']),[['5・7']],'a short way: one board')
 })
 
-// The stations of the QA reports and the p55 fix: every sign of the area reads on its own (no clash, none across another
-// on the view, none crowded). Elsewhere (東京 and 上野: JR concourses drawn as a schematic, their lines' doorways round
-// one gate point; 赤坂見附: two lines' gates side by side; 大手町 from a 三田線 train): no clash at all, and any sign across
-// another on the view is one the area itself names (boardsCrowded). Everywhere: no exit board left out, every exit of a
-// way on a board, no text cut.
-const strict=new Set(['G08','A10','G09','M16','H09','M18','C11'])
-for(const [code,station] of [['G08','新橋'],['A10','新橋'],['G09','銀座'],['M16','銀座'],['H09','銀座'],['M18','大手町'],['C11','大手町'],['I09','大手町'],['M17','東京'],['G16','上野'],['G05','赤坂見附']]){
-  test(`${station} (${code}): no two hanging sign boards of the station area clash or stand across each other`,{timeout:300000},async()=>{
+test('exitBoardLabel: an unnumbered exit named by side and distance is named by its side alone; every other exit by its label',()=>{
+  const names={ja:'南東側 約430m（番号なし）',en:'SE side, ~430 m (unnumbered)',zh:'東南側 約430m（無編號）'}
+  const want={ja:'南東側（番号なし）',en:'SE side (unnumbered)',zh:'東南側（無編號）'}
+  assert.equal(exitBoardLabel({label:names[I18N.isEnglish()?'en':'ja'],names}),want[I18N.isEnglish()?'en':'ja'])
+  const tied={ja:'北側 約257m・西寄り（番号なし）',en:'N side, ~257 m, west (unnumbered)',zh:'北側 約257m・偏西（無編號）'},side={ja:'北側（番号なし）',en:'N side (unnumbered)',zh:'北側（無編號）'}
+  assert.equal(exitBoardLabel({label:tied[I18N.isEnglish()?'en':'ja'],names:tied}),side[I18N.isEnglish()?'en':'ja'])
+  for(const n of [{ja:'A5付近（番号なし）',en:'near A5 (unnumbered)',zh:'A5附近（無編號）'},{ja:'北側（番号なし）',en:'N side (unnumbered)',zh:'北側（無編號）'}])
+    assert.equal(exitBoardLabel({label:n[I18N.isEnglish()?'en':'ja'],names:n}),n[I18N.isEnglish()?'en':'ja'])
+  assert.equal(exitBoardLabel({label:'7 (SW side, ~440 m)'}),'7 (SW side, ~440 m)')
+})
+
+// Every station area that QA has asked about (p55, p57: 新橋, 銀座, 大手町; p58: 東京 from a 丸ノ内線 train and the JR
+// lines, 上野 from a 銀座線 train and the JR lines, 赤坂見附, 大手町 from a 三田線 train, 新宿 from a 丸ノ内線, 新宿線
+// or 大江戸線 train): every sign of the area reads on its own (no clash, none across another on the view, none
+// crowded), no exit board left out, every exit of a way on a board, no text cut. p57 listed 東京, 上野, 赤坂見附 and
+// 大手町 (三田線) as crowded (their JR concourses are drawn as a schematic, the lines' doorways round one gate point; two
+// lines' gates one behind the other): p58 moves, merges and stacks the boards still meeting (area/view.ts REPAIR_MOVES).
+// Headless, in the language the tests run in (navigator: English here) and, for the p58 stations, in Japanese too
+// (the in-game default; the boards' text widths differ).
+const builds=[['G08','新橋'],['A10','新橋'],['G09','銀座'],['M16','銀座'],['H09','銀座'],['M18','大手町'],['C11','大手町'],['I09','大手町'],
+  ['M17','東京'],['JK26','東京'],['G16','上野'],['J05','上野'],['G05','赤坂見附'],['M13','赤坂見附'],['M08','新宿'],['S01','新宿'],['E27','新宿']]
+const inJapanese=new Set(['I09','M17','G16','G05','M08'])
+for(const [code,station,lang] of [...builds,...builds.filter(([c])=>inJapanese.has(c)).map(([c,s])=>[c,s,'ja'])]){
+  test(`${station} (${code}${lang?', '+lang:''}): no two hanging sign boards of the station area clash or stand across each other`,{timeout:300000},async()=>{
+    const was=I18N.isEnglish()?'en':'ja'
+    if(lang)try{I18N.setLanguage(lang)}catch{}  // (document.title and the like are not there headless: the language is set before)
+    try{
     const {c,plan,view}=await area(code)
     try{
       assert.equal(plan.station,station)
       // Every plaque of the scene, the street headhouses' too: none touch (p55).
       const every=plaques(view.scene).map(info),clash=[]
-      assert.ok(every.length>(code==='G05'?15:40),every.length+' boards')
+      assert.ok(every.length>(station==='赤坂見附'?15:40),every.length+' boards')
       for(let i=0;i<every.length;i++)for(let j=i+1;j<every.length;j++)if(boardsClash(every[i],every[j]))clash.push(say(every[i])+' × '+say(every[j]))
       assert.deepEqual(clash,[],'boards touching')
       // The area's own signs (hung in its scene): read from in front of each (p57).
       const own=view.scene.children.filter(isPlaque).map(info),hide=[]
       for(let i=0;i<own.length;i++)for(let j=i+1;j<own.length;j++)if(boardsHide(own[i],own[j],view.sight))hide.push([own[i],own[j]])
-      if(strict.has(code)){
-        assert.deepEqual(hide.map(p=>p.map(say).join(' × ')),[],'boards across each other on the view')
-        assert.deepEqual(view.boardsCrowded,[])
-      }else{
-        assert.deepEqual(hide.filter(p=>!p[0].crowded||!p[1].crowded).map(p=>p.map(say).join(' × ')),[],'every pair across each other named crowded')
-        assert.equal(view.boardsCrowded.length,own.filter(b=>b.crowded).length)
-      }
+      assert.deepEqual(hide.map(p=>p.map(say).join(' × ')),[],'boards across each other on the view')
+      assert.deepEqual(view.boardsCrowded,[])
       assert.deepEqual(view.boardsLeftOut,[],'every exit board has a place')
       // The text: never cut, exit boards not drawn narrower than 0.55 of their letters (an estimate), signs narrowed
       // to keep clear not below SIGN_FIT.
@@ -109,15 +129,21 @@ for(const [code,station] of [['G08','新橋'],['A10','新橋'],['G09','銀座'],
       assert.deepEqual(own.filter(b=>b.sign&&(b.sign.ja+b.sign.en).includes('…')).map(say),[],'text cut')
       assert.deepEqual(exits.filter(b=>boardFit(b.sign,b.w)<.55).map(say),[],'exit boards drawn too narrow')
       assert.deepEqual(own.filter(b=>b.scale<.999&&boardFit(b.sign,b.w)<SIGN_FIT-1e-9).map(say),[],'narrowed signs too condensed')
-      // Every exit whose corridor leaves a line's unpaid concourse is named on a board there.
-      const named=new Set(exits.flatMap(b=>b.sign.ja.replace(/^出口 /,'').replace(/ →$/,'').split('・')))
+      // Every exit whose corridor leaves a line's unpaid concourse is named on a board there (a board of two rows: each
+      // row 「出口 … →」, or a doorway's way over the exits; an unnumbered exit by its side alone, exitBoardLabel).
+      const named=new Set(exits.flatMap(b=>b.sign.ja.split('\n').filter(r=>r.startsWith('出口 ')).flatMap(r=>r.replace(/^出口 /,'').replace(/ →$/,'').split('・'))))
       const missing=[]
-      for(const r of plan.runs)if(r.kind==='corridor'&&r.from.startsWith('U:')&&r.role&&'exit' in r.role){const e=c.exit(r.role.exit);if(e&&!named.has(e.label))missing.push(e.label)}
+      for(const r of plan.runs)if(r.kind==='corridor'&&r.from.startsWith('U:')&&r.role&&'exit' in r.role){const e=c.exit(r.role.exit);if(e&&!named.has(e.label)&&!named.has(exitBoardLabel(e)))missing.push(e.label)}
       assert.deepEqual(missing,[],'exits on no board')
+      // A hanging board high enough to walk under (its lower edge at least 1.8 m over its floor: p57's lowest move) and
+      // under the ceiling.
+      for(const b of own.filter(b=>/^area-(gate|portal|stair|exit-foot)-sign$|^area-exit-board$/.test(b.name))){const f=view.sight.floor(b.x,b.z,b.y-2.6);if(f===undefined)continue
+        assert.ok(b.y-b.h/2>=f+1.8-1e-6&&b.y+b.h/2<=f+AREA.ceiling+1e-6,say(b)+' height')}
       // No two signs on one spot (p55's known exception is gone).
       const same=[];for(let i=0;i<own.length;i++)for(let j=i+1;j<own.length;j++)if(Math.hypot(own[i].x-own[j].x,own[i].z-own[j].z)<.05&&Math.abs(own[i].y-own[j].y)<.05)same.push(say(own[i]))
       assert.deepEqual(same,[])
     }finally{view.dispose()}
+    }finally{if(lang)try{I18N.setLanguage(was)}catch{}}
   })
 }
 
