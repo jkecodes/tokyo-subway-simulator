@@ -298,6 +298,49 @@ for(const spawn of qaSpawns){
         }
         break
       }
+      case 'face-exit-board':{
+        // p58: on the unpaid side, `at` m straight in front of the exit board naming the exit, facing its centre, out
+        // through the gate once (the map ride's admission), never through a doorway on the way, and nothing else in the
+        // way: the whole board within the view, no opaque part of the scene between the eye and its middle (centre, and
+        // 0.6 of its half width to either side at 0.9 of its half height), and no other hanging board across it on the
+        // view (nearer it, or up to 6 m beyond it). Its four corners (0.95 / 0.9 in) are reported, not asserted: at 銀座
+        // the right (arrow) end of 「出口 B10 →」 reaches 2.41 m from its corridor's axis (half width 2.2 m), into the side
+        // wall at the corner with the 丸ノ内線 corridors, so the rays to its right corners meet that wall (p58 finding,
+        // docs/qa/dev-spawn.md).
+        assert.ok(world.inArea&&!world.area.onStreet,'in the station area');const a=world.area,aw=a.walker
+        assert.ok(!aw.paid,'outside the gates');assert.deepEqual(world.crossings,[false],'tapped out once at the platform gate')
+        const {isPlaque,hungOf}=await import('../src/station-access/area/view.ts')
+        const own=a.view.scene.children.filter(isPlaque),nums=m=>String(m.userData.sign?.ja??'').replace(/^出口 /,'').replace(/ →$/,'').split('・')
+        const m=own.filter(q=>q.name==='area-exit-board'&&nums(q).includes(last.exit)).sort((p,q)=>Math.hypot(p.position.x-aw.x,p.position.z-aw.z)-Math.hypot(q.position.x-aw.x,q.position.z-aw.z))[0]
+        assert.ok(m,'an exit board names exit '+last.exit);const b=hungOf(m),d=Math.hypot(b.x-aw.x,b.z-aw.z),fx=Math.sin(b.yaw),fz=Math.cos(b.yaw)
+        assert.ok(Math.abs(d-last.at)<=.25,`${d.toFixed(2)} m from the board (asked ${last.at})`)
+        assert.ok((fx*(aw.x-b.x)+fz*(aw.z-b.z))/d>.97,'straight in front of its face')
+        assert.ok(angle(a.view.yaw,Math.atan2(-(b.x-aw.x),-(b.z-aw.z)))<.02,'facing it')
+        assert.ok(Math.abs(a.view.pitch-Math.atan2(b.y-(aw.y+1.64),d))<.01,'looking at its centre')
+        assert.ok(b.y-aw.y>2.3&&b.y-aw.y<2.8,'hung over the walker\'s floor: '+(b.y-aw.y).toFixed(2))
+        assert.ok(state.includes('「'+m.userData.sign.ja+'」'),'the ready note gives its text: '+m.userData.sign.ja)
+        const cam=new T.PerspectiveCamera(66,16/9,.05,420),eye=new T.Vector3(aw.x,aw.y+1.64,aw.z)
+        cam.position.copy(eye);cam.rotation.set(a.view.pitch,a.view.yaw,0,'YXZ');cam.updateMatrixWorld();a.view.scene.updateMatrixWorld(true)
+        const ux=Math.cos(b.yaw),uz=-Math.sin(b.yaw),at=([s,k])=>new T.Vector3(b.x+ux*s*b.w/2,b.y+k*b.h/2,b.z+uz*s*b.w/2)
+        const middle=[[0,0],[-.6,-.9],[.6,-.9],[.6,.9],[-.6,.9]].map(at),corners=[[-.95,-.9],[.95,-.9],[.95,.9],[-.95,.9]].map(at)
+        for(const p of [...middle,...corners]){const n=p.clone().project(cam);assert.ok(Math.abs(n.x)<1&&Math.abs(n.y)<1&&n.z<1,'within the view (16:9)')}
+        const meshes=[];a.view.scene.traverse(o=>{if(o.isMesh&&o!==m)meshes.push(o)})
+        // (Only names and distances go into a message: a hit holds the whole scene.)
+        const cut=p=>{const rc=new T.Raycaster(eye,p.clone().sub(eye).normalize(),.05,eye.distanceTo(p)-.02),h=rc.intersectObjects(meshes,true).find(q=>!q.object.material?.transparent)
+          return h?`${h.object.name||h.object.type} at ${h.distance.toFixed(2)} m (board ${eye.distanceTo(p).toFixed(2)} m)`:''}
+        for(const p of middle){const c=cut(p);assert.ok(!c,'the line to the board\'s middle is cut by '+c)}
+        t.diagnostic('corner rays: '+corners.map(p=>cut(p)||'clear').join(' | '))
+        const fwd=[-Math.sin(a.view.yaw),-Math.cos(a.view.yaw)],seen=q=>{const qx=Math.cos(q.yaw),qz=-Math.sin(q.yaw),r={x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity,d:Infinity}
+          for(const [s,k] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const vx=q.x+qx*s*q.w/2-eye.x,vz=q.z+qz*s*q.w/2-eye.z,vy=q.y+k*q.h/2-eye.y,dd=vx*fwd[0]+vz*fwd[1]
+            if(dd<.3)return undefined;const sx=(vx*fwd[1]-vz*fwd[0])/dd,sy=vy/dd;r.x0=Math.min(r.x0,sx);r.x1=Math.max(r.x1,sx);r.y0=Math.min(r.y0,sy);r.y1=Math.max(r.y1,sy);r.d=Math.min(r.d,dd)}
+          return r}
+        const sb=seen(b),across=[]
+        for(const q of own){if(q===m)continue;const v=seen(hungOf(q));if(!v||v.d>sb.d+6)continue
+          if(v.x0<sb.x1+.004&&v.x1>sb.x0-.004&&v.y0<sb.y1+.004&&v.y1>sb.y0-.004)across.push(q.userData.sign?.ja??q.name)}
+        assert.deepEqual(across,[],'other boards across it on the view')
+        t.diagnostic(`${m.userData.sign.ja} at (${b.x.toFixed(2)}, ${b.y.toFixed(2)}, ${b.z.toFixed(2)}) yaw ${(b.yaw*180/Math.PI).toFixed(0)}°, walker (${aw.x.toFixed(2)}, ${aw.y.toFixed(2)}, ${aw.z.toFixed(2)}) view yaw ${(a.view.yaw*180/Math.PI).toFixed(1)}° pitch ${(a.view.pitch*180/Math.PI).toFixed(1)}°`)
+        break
+      }
       default:assert.fail(last.do)
     }
     // p53: a spawn left in the station area faces at least 1.5 m of floor (not a wall at arm's length), except one that

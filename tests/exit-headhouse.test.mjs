@@ -45,6 +45,19 @@ const atlas=JSON.parse(pub('stations/passenger-atlas.json'))
 const cityRaw=(()=>{const b=gunzipSync(pub('city13.bin'));return new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))})()
 const urbanIndex=JSON.parse(pub('urban/index.json')),packCache=new Map()
 const pack=id=>{if(!packCache.has(id))packCache.set(id,JSON.parse(gunzipSync(pub('urban/'+id+'.bin'))));return packCache.get(id)}
+// p58 (QA: under `npm test` beside a browser the whole file was killed, no assertion named; alone it passed): each exit's
+// street data was unpacked afresh from its urban cells (new point arrays for every way and building within 260 m) and
+// kept for the file's whole run, about 2,000 copies of overlapping cells: a peak of about 5.4 GB. Each cell is now
+// unpacked once and shared (nothing here or in the code under test writes to these arrays), and a pack's raw cells are
+// dropped once all of its cells are unpacked.
+const packOf=new Map(Object.entries(urbanIndex.packs).flatMap(([id,list])=>list.map(k=>[k,id])))
+const cellCache=new Map(),packLeft=new Map(Object.entries(urbanIndex.packs).map(([id,list])=>[id,list.length]))
+function cellData(k){
+  let v=cellCache.get(k);if(v)return v
+  const id=packOf.get(k);v=unpackCells(pack(id),[k]);cellCache.set(k,v)
+  const left=packLeft.get(id)-1;packLeft.set(id,left);if(!left)packCache.delete(id)
+  return v
+}
 const courses=Object.keys(tracks).flatMap(code=>[1,-1].map(dir=>new Course(net[code],dir,tracks)))
 const byKey=new Map(courses.map(c=>[c.line.code+c.dir,c]))
 const ground=S.groundOf((x,z)=>dem.at(x,z),0)
@@ -53,10 +66,9 @@ const names=[...new Set(Object.values(net).flatMap(l=>l.stops.map(s=>s.name)))].
 
 /** Street data around a point, as ComplexControl loads it (urban packs, else the basemap). */
 function dataFor(x,z,r){
-  const keys=S.cellsNear(x,z,r),packs=new Set()
-  for(const k of keys)for(const [id,list] of Object.entries(urbanIndex.packs))if(list.includes(k))packs.add(id)
+  const keys=S.cellsNear(x,z,r).filter(k=>packOf.has(k))
   let ways=[],buildings=[],data='none'
-  if(packs.size){const cells=Object.assign({},...[...packs].map(pack));({ways,buildings}=unpackCells(cells,keys));if(ways.length)data='urban'}
+  if(keys.length){for(const k of keys){const c=cellData(k);ways.push(...c.ways);buildings.push(...c.buildings)};if(ways.length)data='urban'}
   if(!ways.length){ways=S.cityStreets(cityRaw,x,z,r);buildings=[];data=ways.length?'basemap':'none'}
   return {ways,buildings,data}
 }
@@ -77,7 +89,12 @@ function station(name){
   const plan=make();plan.inward=orient
   return {c:new Complex(plan),raw,houses}
 }
-const all=names.map(station).filter(Boolean)
+// Built on first use inside a test (not at import), so a failure while building is reported under that test's name.
+let built
+const stations=()=>built??=names.map(station).filter(Boolean)
+// Generous per-test bounds (p58): alone the slowest test takes about 75 s; a run that stops makes this file fail on a
+// named test rather than hang.
+const LONG={timeout:900000}
 
 test('archetype rules follow the data: building, at grade, narrow street, operator',()=>{
   const e={key:'k',id:'A1',connects:'street'}
@@ -107,7 +124,8 @@ test('archetype rules follow the data: building, at grade, narrow street, operat
   assert.equal(sigs.size,archetypes.length,'every archetype is its own structure')
 })
 
-test('every surfacing exit gets a headhouse; several archetypes, none a single template for all',()=>{
+test('every surfacing exit gets a headhouse; several archetypes, none a single template for all',LONG,()=>{
+  const all=stations()
   const counts={},byGroup={}
   for(const {c,houses} of all)for(const e of c.plan.exits){
     const q=houses.get(e.key);if(!q)continue
@@ -123,7 +141,8 @@ test('every surfacing exit gets a headhouse; several archetypes, none a single t
   assert.equal(byGroup['toei:glazed-canopy']??0,0);assert.equal(byGroup['metro:concrete-box']??0,0)
 })
 
-test('headhouses stay off avenue carriageways and out of other buildings, and stand on the terrain',()=>{
+test('headhouses stay off avenue carriageways and out of other buildings, and stand on the terrain',LONG,()=>{
+  const all=stations()
   let n=0,conflicts=0,mapped=0
   const bad=[]
   for(const {c,houses} of all)for(const e of c.plan.exits){
@@ -151,7 +170,8 @@ test('headhouses stay off avenue carriageways and out of other buildings, and st
   assert.ok(mapped>=100,`${mapped} exits checked against mapped buildings`)
 })
 
-test('the stair the player climbs is the stair the headhouse covers (orientation from the street data)',()=>{
+test('the stair the player climbs is the stair the headhouse covers (orientation from the street data)',LONG,()=>{
+  const all=stations()
   let n=0,same=0,turned=0
   for(const {c,raw,houses} of all)for(const e of c.plan.exits){
     const q=houses.get(e.key);if(!q||!rises(c,e)||q.h.kind==='none')continue
@@ -189,7 +209,8 @@ function streetFor(c,e){
   const d=dataFor(e.x,e.z,260)
   return S.exitStreet({exit:e,others:c.plan.exits,ways:d.ways,buildings:d.buildings,data:d.data,tracks:tracksIndex,ground,inward:q=>c.inward.get(q.key),rises:q=>rises(c,q),code:q=>codeOf(c,q)})
 }
-test('from the stair, every sampled exit top opens onto the street: no wall or slab in the way, light coming down',()=>{
+test('from the stair, every sampled exit top opens onto the street: no wall or slab in the way, light coming down',LONG,()=>{
+  const all=stations()
   let n=0
   const kinds={}
   for(const name of sample){
@@ -222,7 +243,8 @@ test('from the stair, every sampled exit top opens onto the street: no wall or s
   assert.ok(Object.keys(kinds).length>=3,JSON.stringify(kinds))
 })
 
-test('銀座 A-exits and 渋谷 from the Fukutoshin (B5) platform: the exit tops open onto the street',()=>{
+test('銀座 A-exits and 渋谷 from the Fukutoshin (B5) platform: the exit tops open onto the street',LONG,()=>{
+  const all=stations()
   const g=all.find(x=>x.c.plan.station==='銀座').c,f=g.plan.faces[0]
   const a=g.plan.exits.filter(e=>/^A\d/.test(e.id)&&e.connects==='street'&&rises(g,e))
   assert.ok(a.some(e=>e.id==='A9'),'Ginza A9 is a mapped street exit')
@@ -246,7 +268,8 @@ test('銀座 A-exits and 渋谷 from the Fukutoshin (B5) platform: the exit tops
   }
 })
 
-test('tunnel boxes near exits stay under the terrain',()=>{
+test('tunnel boxes near exits stay under the terrain',LONG,()=>{
+  const all=stations()
   const exits=all.flatMap(({c})=>c.plan.exits.map(e=>({name:c.plan.station,e})))
   const grid=new Map();for(const q of exits){const k=Math.floor(q.e.x/64)+','+Math.floor(q.e.z/64);(grid.get(k)??grid.set(k,[]).get(k)).push(q)}
   const over=new Set();let checked=0
@@ -268,7 +291,7 @@ test('tunnel boxes near exits stay under the terrain',()=>{
   assert.deepEqual([...over].sort(),[],[...over].join(' '))
 })
 
-test('in-station walker: the exit landing looks up a stair that reaches street level under a headhouse, with the sky beyond',async()=>{
+test('in-station walker: the exit landing looks up a stair that reaches street level under a headhouse, with the sky beyond',LONG,async()=>{
   const {AccessScene}=await import('../src/station-access/scene.ts')
   const {Walker,endOfExit}=await import('../src/station-access/walker.ts')
   const {stationStairSpec}=await import('../src/station-access/geometry.ts')

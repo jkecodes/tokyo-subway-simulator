@@ -92,6 +92,12 @@ export type QaStep=
    * line. Walked over the area plan's runs with the area walker's own steps (real collision); nothing taps here. The ready
    * note names what it faces (a poster's title, a display's line). */
   |{do:'face-prop';prop:PropName;at:number;exit?:string}
+  /** p58 (p57 QA never saw 銀座's 「出口 B10 →」 board from ginza-free-h): in the free-walk station area, on the walker's side
+   * of the gates, `at` m straight out in front of the face of the exit board (area/view.ts `area-exit-board`) that names
+   * exit `exit` among its numbers (the one nearest the line's own concourse on that side, where several do), facing its
+   * centre (looking up at it: it hangs about 2.55 m over the floor). Walked over the area plan's runs with the area
+   * walker's own steps (real collision); nothing taps here. The ready note gives the board's text, both languages. */
+  |{do:'face-exit-board';exit:string;at:number}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
 
 const site=(id:string)=>{const s=sites.find(q=>q.id===id);if(!s)throw Error('qa-spawn: no site '+id);return s}
@@ -269,6 +275,11 @@ export const qaSpawns:readonly QaSpawn[]=[
   {id:'busta-2f-lift-d',title:'バスタ新宿 2F エレベーターD 正面（近く）',shows:'Busta 2F deck, 2 m straight in front of the lift D door, facing it: two hairline stainless leaves with a dark seam, set back in a dark green-grey frame, the transom sign 「D エレベーター」, the floor indicator and the call plate. The HUD offers the lift up to 3F (F). Walking route from busta-2f: docs/qa/dev-spawn.md.',
     entry:{kind:'commerce',line:'J',stop:'J17',site:'takashimaya-deck'},
     steps:[{do:'enter-commerce'},{do:'stand',site:'takashimaya-deck',at:liftDFront,toward:pt(liftDFace.mid),offers:'busta-lift-d-2-3:out'}]},
+  // p58: 銀座's 「出口 B10 →」 board (p57 moved it 14.4 m out from the 日比谷線 unpaid concourse, off the 日比谷線 gate sign;
+  // QA did not see it in five views from ginza-free-h, where the B2 / passage doorway's door face stands across the line
+  // to it). Out through the 日比谷線 gate as ginza-free-h's line would be (the map ride's admission: no fare is charged).
+  {id:'ginza-b10-board',title:'銀座 日比谷線 改札外 「出口 B10 →」 案内板の正面',shows:'Ginza H: off a 日比谷線 train at H09, up to the 日比谷線 gate on B1 (as ginza-free-h), out through it (tap), then on the unpaid side 3 m straight in front of the hanging exit board 「出口 B10 →」 / 「Exit B10 →」 at the start of the exit B10 corridor, facing it (looking up at it: it hangs 2.55 m over the floor). The ready note gives the board\'s text. Walking route: docs/qa/dev-spawn.md.',
+    entry:{kind:'ride',line:'H',stop:'H09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-exit-board',exit:'B10',at:3}]},
 ]
 
 /** The spawn named by the page query, only on the dev server. Anything else (no parameter, an

@@ -708,3 +708,59 @@ For a screenshot, wait until `data-settled` is set, then read `data-settled-reas
 `({...document.querySelector('#qa-spawn-tag').dataset})`. Tests: `tests/qa-settle-wall.test.mjs` (real-time-like clocks:
 60 fps, 2 fps, 1 fps with 2.5 s hitches early, hitches that never stop, every frame over 2 s, loads that never finish or
 finish late, player pause and hidden tab), with `tests/qa-settle-realtime.test.mjs` and `tests/qa-settle.test.mjs`.
+
+## 銀座 「出口 B10 →」 board (p58)
+
+p57 moved the exit board 「出口 B10 →」 (in the area built from a 日比谷線 train) out along its way so that it no longer
+stands across the 日比谷線 gate sign 「恵比寿線　改札」 (恵比寿線 is the game's name for the 日比谷線). p57 QA did not see the
+board in any of five views from `ginza-free-h`, so whether it is still there could not be confirmed. Headless findings
+(node, `tests/ginza-b10-board.test.mjs` and the scripts behind this section; no browser was used, so what the screen
+shows is 未實測):
+
+- **It exists, once, at the same place in every build.** The area built from a 銀座線 (G09), 丸ノ内線 (M16) or 日比谷線
+  (H09) train has exactly one exit board naming B10: 「出口 B10 →」 / 「Exit B10 →」, 2.6 × 0.52 m, centre at
+  (1251.70, −1.45, 877.83), yaw 30°, hung 2.55 m over the B1 unpaid floor (y −4.00). It hangs in the exit B10 corridor
+  that leaves the 日比谷線 unpaid concourse (node `U:H`), 11.3 m out along it and 1.1 m right of its axis (seen walking out),
+  its face toward `U:H`. The board over the foot of the exit B10 stair, 「出口 B10」, is there too (centre
+  (1229.31, −1.40, 841.38), about 54 m from `U:H`).
+- **Why `ginza-free-h` does not show it.** From that spawn's end pose (paid side, 2.3 m before the 日比谷線 gate, yaw 48°)
+  the board is 15.5 m ahead, beyond the gate, its face toward the camera and wholly inside a 16:9 view near the middle.
+  But of 27 points spread over it only 9 can be seen: most of it is behind the door face of the doorway to exit B2 and
+  the 地下連絡通路 (one doorway, two ways, area/vestibule.ts), about 11.5 m from the eye on the left of the way out, and
+  its right end behind the B10 corridor's right wall (14.5 m). From 2.3 m past the gate in the same lane: 3 of 27; from
+  `U:H`: 9 of 27. So it cannot be read from there; stand in front of it (below).
+- **Its right (arrow) end is in the wall.** Its right end reaches 2.41 m from the corridor's axis (half width 2.2 m), into
+  the corridor's right side wall at the corner with the 丸ノ内線 corridors (C4 / C5 / C7). Read straight on from 3 m, the
+  rays to its right corners meet that wall at 2.85–2.96 m: the last ~0.2 m of the board, where 「→」 is drawn, may be
+  hidden. Reported for the sign placement (area/view.ts); not changed here.
+- **Walking straight to it goes through a doorway.** Walking from `U:H` straight down the middle of the exit B10
+  corridor, the walker goes through the exit B2 / 地下連絡通路 doorway 6.2 m out (headless, the area walker's own steps;
+  it arrives at that doorway's other end). The reach of a doorway (walker.ts: within about 1 m of its door line, within
+  2.0 m of its centre line, heading less than 60° off its own direction) covers most of the B10 corridor 5.8–6.3 m out:
+  walking parallel to its axis, every line from 2.0 m left to 0.5 m right of it goes into the B2 / 地下連絡通路 doorway,
+  and 1.75–2.0 m right of it into the exit B4 doorway; only a strip about 0.75–1.5 m right of the axis gets through.
+  Not changed here (doorway placement, area/plan.ts); a player heading for B10 is likely to be taken through one of the
+  two doorways.
+
+**Spawn `ginza-b10-board`** (`?qa-spawn=ginza-b10-board`): ride H H09 dir +1 → alight → tap-out → face-exit-board B10 3 m.
+Off a 日比谷線 train, up to the 日比谷線 gate on B1, out through it (tap, with the map ride's admission: no fare is charged,
+the IC balance and cash stay the game's starting ones), then on the unpaid side 3.0 m straight in front of the board,
+facing it (camera yaw 30.0°, pitch 16.8° up, at its centre). It stands at (1253.21, −4.00, 880.43). The new step
+`face-exit-board` takes the area's exit board naming that exit and walks there by a way that never walks into a doorway
+(qa-area.ts `doorSafePath`: a 0.2 m grid over the walker's own floor and fare zone, body kept on the floor, off the gate
+lines, straightened where a straight leg keeps to the same rules); it stops (`STOPPED …`) rather than go through one.
+Ready note: `ready (facing 「出口 B10 →」 / 「Exit B10 →」, 3.0 m ahead, hung 2.55 m over the floor (B1, unpaid))`.
+
+- **Node test** (`tests/qa-spawn-run.test.mjs`, `face-exit-board`): ready; outside the gates after one tap-out, never
+  through a doorway; 3 ± 0.25 m from the board, straight in front of its face (cos > 0.97), camera yaw toward it
+  (< 0.02 rad) and pitch at its centre; the whole board inside a 16:9 view at 66° vertical; no opaque part of the scene on
+  the rays to its centre and to 0.6 of its half width either side; no other hanging board across it on the view (nearer,
+  or up to 6 m beyond). The four corner rays are reported as a diagnostic (the right two meet the wall, as above).
+- **Walking there yourself.** From `ginza-free-h`: X taps, W walks through the gate onto the 日比谷線 unpaid concourse.
+  From the middle of that concourse (`U:H`, where the spawn's tap-out stops), the spawn's way is 7.0 m at camera yaw 26°
+  (about 21° right of the gate's through direction, yaw 47°; it ends 1.05 m right of the corridor's axis), then 1.4 m at yaw 45°, then it turns to yaw 30° and looks up
+  17°. In words: after the gate bear right into the exit B10 corridor and keep about 1 m right of its middle (not the middle,
+  which goes through the B2 / 地下連絡通路 doorway on the left, and not hard against the right wall, which goes through the
+  B4 doorway); the board hangs ahead over the corridor, about 11 m from the concourse; stop about 3 m short of it and look
+  up. (Computed from the plan and the walker's rules; not walked in a
+  browser.)
