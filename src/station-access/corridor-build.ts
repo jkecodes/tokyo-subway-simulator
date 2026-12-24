@@ -27,11 +27,12 @@ export function signPlaque(ja:string,en:string,accent:string,width:number,height
   const mesh=new T.Mesh(g,m);mesh.userData.sign={ja,en,accent,width,height};return mesh
 }
 /** A sign of two or more rows, each Japanese over English, 0.46 m a row (p57: one board for the transfer doorways of
- * several lines that share one gate point). */
+ * several lines that share one gate point). A row may carry its own accent bar (p58: a doorway's way over an exit's). */
 export const SIGN_ROW=.46
-export function signRows(rows:readonly {ja:string;en:string}[],accent:string,width:number,keep:Keep){
+export function signRows(rows:readonly {ja:string;en:string;accent?:string}[],accent:string,width:number,keep:Keep){
   const n=rows.length,c=document.createElement('canvas');c.width=768;c.height=150*n;const p=c.getContext('2d')!
-  p.fillStyle='#22272b';p.fillRect(0,0,768,150*n);p.fillStyle=accent;p.fillRect(0,0,15,150*n)
+  p.fillStyle='#22272b';p.fillRect(0,0,768,150*n)
+  rows.forEach((r,i)=>{p.fillStyle=r.accent??accent;p.fillRect(0,150*i,15,150)})
   p.textBaseline='middle'
   rows.forEach((r,i)=>{
     p.fillStyle='white';p.font='bold 50px sans-serif';p.fillText(r.ja,31,150*i+48,706)

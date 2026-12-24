@@ -20,10 +20,11 @@ import type {Part} from '../headhouse-parts.ts'
 import type {Complex} from '../complex.ts'
 import {staysBelow} from '../complex.ts'
 import type {RealExit} from '../exits.ts'
-import {AREA,hull,subtractPoly,shaftPoly,type AreaPlan,type XZ} from './plan.ts'
+import {AREA,hull,insidePoly,subtractPoly,shaftPoly,type AreaPlan,type XZ} from './plan.ts'
 import {AreaIndex,type AreaWalker} from './walker.ts'
 import {vestibuleFor,type VBlock,type Vestibule} from './vestibule.ts'
 import type {Sign} from '../guided-view.ts'
+import {tr} from '../../i18n.ts'
 
 export interface AreaSigns{
   face:(face:string)=>Sign
@@ -116,6 +117,23 @@ export function mergedSign(parts:readonly {ja:string;en:string}[]){
  * narrower (w: 2 m, then 1.7 m, its text condensed, not below SIGN_FIT), then hung 0.2 or 0.35 m lower (y), then out
  * 0.4 or 0.8 m in front of its door or stair mouth (n, over floor). */
 const SIGN_TRIES=[0,.4,.8].flatMap(n=>[0,-.2,-.35].flatMap(y=>[0,2,1.7].flatMap(w=>[0,.25,-.25,.45,-.45,.7,-.7].map(s=>({s,w,y,n}))))).slice(1)
+/** The moves tried for a board that still meets another once all are hung (p58), smallest first: n m out along its
+ * face's normal (toward its readers; back from them where negative), s m along its face, y m up or down, drawn
+ * narrower (w: 2, 1.85 or 1.7 m). By kind: an exit board along its way, back or forth up to 6 m; a gate sign from
+ * 0.8 m before the gate line (n = 2.4; over it at 1.6) to 2.5 m further beyond it; a doorway's or a stair mouth's sign
+ * out over the floor in front of it up to 3 m; a wall sign (a doorway's passage) along its wall only. */
+const REPAIR_MOVES=(()=>{
+  const at=(ns:number[],ss:number[])=>ns.flatMap(n=>ss.flatMap(s=>[0,-.2,.15,-.35].flatMap(y=>[0,2,1.85,1.7].map(w=>({n,s,y,w})))))
+    .filter(t=>t.n||t.s||t.y||t.w).sort((p,q)=>cost(p)-cost(q))
+  const cost=(t:{n:number;s:number;y:number;w:number})=>Math.abs(t.n)+1.5*Math.abs(t.s)+3*Math.abs(t.y)+(t.w?.6+(2.6-t.w):0)
+  const S=[0,.25,-.25,.45,-.45,.7,-.7,1,-1]
+  return {
+    exit:at([0,-.6,.6,-1.2,1.2,-1.8,1.8,-2.4,2.4,-3,3,-4,4,-5,5,-6,6],S.slice(0,7)),
+    gate:at([0,.4,.8,1.2,1.6,-.4,-.8,-1.2,2,-1.6,2.4,-2,-2.5],S),
+    mouth:at([0,.4,.8,1.2,1.6,2,2.5,3],S),
+    wall:at([0],S),
+  }
+})()
 /** No sign is drawn narrower than this when it is narrowed to keep clear of another (p57). */
 export const SIGN_FIT=.6
 /** Exit boards are never drawn narrower than this where their numbers can be split (p57). */
@@ -131,6 +149,17 @@ export function exitBoardRows(labels:readonly string[]):string[][]{
   if(cur.length)out.push(cur.join('・'))
   const rows:string[][]=[];for(let i=0;i<out.length;i+=2)rows.push(out.slice(i,i+2))
   return rows
+}
+/** An exit as named on a direction board that would otherwise need more than one row of boards for its way (p58,
+ * 東京 and 新宿: up to five unnumbered exits of one side down one short way, each alone on a board, the boards one
+ * behind the other): an unnumbered exit named by its compass side and its distance from the station centre
+ * (exits.ts unnumberedNames: 「南東側 約430m（番号なし）」, or with the side it lies on among others of that name,
+ * 「北側 約257m・西寄り（番号なし）」) by its side alone (「南東側（番号なし）」), named once for all of that side. Every other
+ * exit by its label. */
+export function exitBoardLabel(e:Pick<RealExit,'label'|'names'>){
+  const n=e.names;if(!n)return e.label
+  return tr(n.ja.replace(/^(.+側) 約\d+m(・[^（）]+)?（番号なし）$/,'$1（番号なし）'),n.en.replace(/^(.+ side), ~\d+ m(, [^()]+)? \(unnumbered\)$/,'$1 (unnumbered)'),
+    n.zh.replace(/^(.+側) 約\d+m(・[^（）]+)?（無編號）$/,'$1（無編號）'))
 }
 /** A sign plaque (corridor-build.ts signPlaque: a plane with its canvas text). */
 export const isPlaque=(o:T.Object3D):o is T.Mesh=>(o as T.Mesh).isMesh&&(o as T.Mesh).geometry?.type==='PlaneGeometry'&&!!((o as T.Mesh).material as T.MeshBasicMaterial)?.map?.isTexture&&((o as T.Mesh).material as T.MeshBasicMaterial).map instanceof T.CanvasTexture
@@ -181,26 +210,50 @@ export function boardsHide(a:Hung,b:Hung,sight:Sight,margin=.008,behind=6){
   if(Math.abs(a.y-b.y)>1.5||Math.hypot(a.x-b.x,a.z-b.z)>4+.9+4.4+behind+(a.w+b.w)/2)return false
   let seenBy=placesOf.get(sight);if(!seenBy)placesOf.set(sight,seenBy=new WeakMap())
   for(const [o,q] of [[a,b],[b,a]] as const){
-    let eyes=seenBy.get(o);if(!eyes)seenBy.set(o,eyes=readPlaces(o,sight))
-    for(const eye of eyes){
-      const so=seen(o,eye,o),sq=seen(q,eye,o);if(!so||!sq||sq.near>so.near+behind)continue
+    let eyes=seenBy.get(o);if(!eyes){const e=readPlaces(o,sight);seenBy.set(o,eyes=e.map(eye=>({eye,so:seen(o,eye,o)})))}
+    for(const {eye,so} of eyes){
+      if(!so)continue
+      const sq=seen(q,eye,o);if(!sq||sq.near>so.near+behind)continue
       if(sq.x0<so.x1+margin&&sq.x1>so.x0-margin&&sq.y0<so.y1+margin&&sq.y1>so.y0-margin&&!sight.blocked?.(eye,o)&&!sight.blocked?.(eye,q))return true
     }
   }
   return false
 }
-/** The read places of each board (per Sight), worked out once. */
-const placesOf=new WeakMap<Sight,WeakMap<Hung,{x:number;y:number;z:number}[]>>()
+/** The read places of each board (per Sight) and its outline seen from each, worked out once. */
+const placesOf=new WeakMap<Sight,WeakMap<Hung,{eye:{x:number;y:number;z:number};so:ReturnType<typeof seen>}[]>>()
 /** An area's Sight: its level floors (stairs are not where boards are read from) and its edge walls (a wall stands
  * from just under its floor to 3.3 m over it; fare fences and stair shafts are low or open, so are seen over). */
 export function areaSight(plan:AreaPlan,index:AreaIndex):Sight{
   const walls=plan.walls.filter(w=>w.kind==='wall')
   const cr=(o:XZ,q:XZ,r:XZ)=>(q[0]-o[0])*(r[1]-o[1])-(q[1]-o[1])*(r[0]-o[0])
+  // The walls by 4 m cell of their extent in plan (p58: looked up only in the cells a sight line's extent covers).
+  const C=4,cells=new Map<number,typeof walls>(),key=(i:number,j:number)=>(i+K/2)*K+j+K/2
+  for(const w of walls){
+    for(let i=Math.floor(Math.min(w.a[0],w.b[0])/C);i<=Math.floor(Math.max(w.a[0],w.b[0])/C);i++)
+      for(let j=Math.floor(Math.min(w.a[1],w.b[1])/C);j<=Math.floor(Math.max(w.a[1],w.b[1])/C);j++){const k=key(i,j);let l=cells.get(k);if(!l)cells.set(k,l=[]);l.push(w)}
+  }
+  // The level floors by 2 m cell (p58: what index.at(x, z) gives of them, its floors nowhere near `near` not tested).
+  const floors=new Map<number,typeof plan.shapes>()
+  for(const f of plan.shapes)if(f.kind==='floor'){
+    const xs=f.poly.map(p=>p[0]),zs=f.poly.map(p=>p[1])
+    for(let i=Math.floor(Math.min(...xs)/2);i<=Math.floor(Math.max(...xs)/2);i++)for(let j=Math.floor(Math.min(...zs)/2);j<=Math.floor(Math.max(...zs)/2);j++){const k=key(i,j);let l=floors.get(k);if(!l)floors.set(k,l=[]);l.push(f)}
+  }
   return {
-    floor:(x,z,near)=>{let b:number|undefined;for(const o of index.at(x,z))if(o.s.kind==='floor'&&Math.abs(o.h-near)<.6&&(b===undefined||Math.abs(o.h-near)<Math.abs(b-near)))b=o.h;return b},
+    floor:(x,z,near)=>{
+      let b:number|undefined
+      for(const f of floors.get(key(Math.floor(x/2),Math.floor(z/2)))??[]){
+        if(Math.abs(f.y0-near)>=.6||b!==undefined&&Math.abs(f.y0-near)>=Math.abs(b-near)||!insidePoly(f.poly,x,z,-1e-6)||index.shafts.get(f.id)?.some(p=>insidePoly(p,x,z,-1e-6)))continue
+        b=f.y0
+      }
+      return b
+    },
     blocked:(e,p)=>{
       const p1:XZ=[e.x,e.z],p2:XZ=[p.x,p.z],lo=Math.min(e.y,p.y),hi=Math.max(e.y,p.y)
-      return walls.some(w=>w.y-.3<hi&&w.y+3.3>lo&&cr(p1,p2,w.a)*cr(p1,p2,w.b)<0&&cr(w.a,w.b,p1)*cr(w.a,w.b,p2)<0)
+      for(let i=Math.floor(Math.min(e.x,p.x)/C);i<=Math.floor(Math.max(e.x,p.x)/C);i++)for(let j=Math.floor(Math.min(e.z,p.z)/C);j<=Math.floor(Math.max(e.z,p.z)/C);j++){
+        const l=cells.get(key(i,j));if(!l)continue
+        for(const w of l)if(w.y-.3<hi&&w.y+3.3>lo&&cr(p1,p2,w.a)*cr(p1,p2,w.b)<0&&cr(w.a,w.b,p1)*cr(w.a,w.b,p2)<0)return true
+      }
+      return false
     },
   }
 }
@@ -327,7 +380,7 @@ export class AreaView{
     for(const [key,t] of Object.entries(plan.exitTops))if(t.below){
       const e=complex.exit(key)!,yaw=Math.atan2(t.ux,t.uz)
       box(t.x-t.ux*.1,t.y+1.15,t.z-t.uz*.1,1.8,2.3,.08,0x3b4045,yaw)
-      const s=signs.exit(e),p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep);p.position.set(t.x+t.ux*.4,t.y+2.6,t.z+t.uz*.4);p.rotation.y=yaw;scene.add(p)
+      const s=signs.exit(e),p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep);p.position.set(t.x+t.ux*.4,t.y+2.6,t.z+t.uz*.4);p.rotation.y=yaw;p.name='area-below-sign';scene.add(p)
     }
     drawSlabs(scene,slabs,box,(x,y,z,w,d,yaw)=>!clear.blocks(x,y,z,w,.02,d,yaw),keep,'area')
     // ---- Gate lines: pedestals with their readers, the gate sign on both sides.
@@ -339,7 +392,7 @@ export class AreaView{
         solid(x,g.y+1.02,z,.24,.025,.35,0x30a8ca,yaw)
       }
       const s=signs.gate(g.line)
-      for(const side of [-1,1]){const p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep);p.position.set(g.x+g.ux*side*1.6,g.y+2.45,g.z+g.uz*side*1.6);p.rotation.y=yaw+(side<0?0:Math.PI);scene.add(p)}
+      for(const side of [-1,1]){const p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep);p.position.set(g.x+g.ux*side*1.6,g.y+2.45,g.z+g.uz*side*1.6);p.rotation.y=yaw+(side<0?0:Math.PI);p.name='area-gate-sign';scene.add(p)}
     }
     // ---- Transfer doorways: the door wall open onto the start of the passage beyond (area/vestibule.ts, p57: it was
     // a dark door panel that read as a black hole), its sign above, a wall sign where the passage turns.
@@ -362,17 +415,17 @@ export class AreaView{
       const s=signs.portal(p.toLine,p.zone==='paid',way),sp=signPlaque(s.ja,s.en,s.accent,2.6,.58,keep)
       if(v.sign){const a=v.sign.arrow,w=signPlaque(a==='←'?a+' '+s.ja:a?s.ja+' '+a:s.ja,a==='←'?a+' '+s.en:a?s.en+' '+a:s.en,s.accent,2.3,.52,keep)
         w.position.set(v.sign.x,v.sign.y,v.sign.z);w.rotation.y=v.sign.yaw;w.name='area-vestibule-sign';scene.add(w)}
-      sp.position.set(p.x-p.ux*.02,p.y+2.75,p.z-p.uz*.02);sp.rotation.y=yaw+Math.PI;scene.add(sp)
+      sp.position.set(p.x-p.ux*.02,p.y+2.75,p.z-p.uz*.02);sp.rotation.y=yaw+Math.PI;sp.name='area-portal-sign';scene.add(sp)
     }
     // ---- Direction boards: over each platform stair mouth (line, direction), each exit stair mouth (its number).
     for(const [face,t] of Object.entries(plan.stairTops)){
       const s=signs.face(face),yaw=Math.atan2(t.ux,t.uz)+Math.PI,p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep)
-      p.position.set(t.x-t.ux*.5,t.y+2.6,t.z-t.uz*.5);p.rotation.y=yaw;scene.add(p)
+      p.position.set(t.x-t.ux*.5,t.y+2.6,t.z-t.uz*.5);p.rotation.y=yaw;p.name='area-stair-sign';scene.add(p)
     }
     for(const r of plan.runs)if(r.kind==='landing'&&r.to.startsWith('F:')){
       const e=complex.exit(r.to.slice(2));if(!e)continue
       const s=signs.exit(e),ux=(r.b.x-r.a.x)/(Math.hypot(r.b.x-r.a.x,r.b.z-r.a.z)||1),uz=(r.b.z-r.a.z)/(Math.hypot(r.b.x-r.a.x,r.b.z-r.a.z)||1)
-      const p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep);p.position.set(r.b.x-ux*.6,r.b.y+2.6,r.b.z-uz*.6);p.rotation.y=Math.atan2(ux,uz)+Math.PI;scene.add(p)
+      const p=signPlaque(s.ja,s.en,s.accent,2.3,.52,keep);p.position.set(r.b.x-ux*.6,r.b.y+2.6,r.b.z-uz*.6);p.rotation.y=Math.atan2(ux,uz)+Math.PI;p.name='area-exit-foot-sign';scene.add(p)
     }
     // At each line's unpaid concourse: boards to the exits leaving it, grouped by the way their corridor leaves.
     // p55 (新橋 B1 改札外: two boards of neighbouring ways met at a corner, each through the other's text): every board
@@ -396,6 +449,19 @@ export class AreaView{
         b.position.set(c.x,c.y,c.z);b.scale.x*=w/h.w;return true
       })
     }
+    /** One board naming the ways of two signs (mergedSign), hung from the top of `a` where `a` is: where the names read
+     * narrower than SIGN_FIT on one row, on two rows (p57). */
+    const mergeSigns=(a:T.Mesh,b:T.Mesh)=>{
+      const sa=a.userData.sign,sb=b.userData.sign
+      const parts=[...(sa.parts??[sa]),...(sb.parts??[sb])],t=mergedSign(parts),base=sa.base??sa
+      const accent=parts.every(p=>p.accent===parts[0].accent)?parts[0].accent:'#6d7b84',top=a.position.y+(sa.top??sa.height/2)
+      const half=Math.ceil(parts.length/2),rows=[mergedSign(parts.slice(0,half)),mergedSign(parts.slice(half))]
+      const two=signFit(t.ja,t.en,base.width,base.height)<SIGN_FIT&&parts.length>1
+      const m=two?signRows(rows,accent,base.width,keep):signPlaque(t.ja,t.en,accent,base.width,base.height,keep)
+      Object.assign(m.userData.sign,{parts,base,top:two?SIGN_ROW:base.height/2})
+      m.position.copy(a.position);m.position.y=top-(two?SIGN_ROW:base.height/2);m.rotation.copy(a.rotation);m.scale.copy(a.scale);m.name=a.name
+      return m
+    }
     // ---- p57: the signs hung so far (gates, doorways, stair mouths, exit stair feet) read on their own.
     // Signs that face the same way (within 30°) and touch (boardsClash) share one board naming all their ways
     // (mergedSign): two doorways on one spot (銀座 from a 日比谷線 train: the passage doorway off the 日比谷線 unpaid
@@ -411,14 +477,7 @@ export class AreaView{
         for(let i=0;i<fixed.length&&!merged;i++)for(let j=i+1;j<fixed.length&&!merged;j++){
           const a=fixed[i],b=fixed[j],ha=hungOf(a),hb=hungOf(b),sa=a.userData.sign,sb=b.userData.sign
           if(!sa||!sb||Math.cos(ha.yaw-hb.yaw)<Math.cos(Math.PI/6)||!boardsClash(ha,hb))continue
-          const parts=[...(sa.parts??[sa]),...(sb.parts??[sb])],t=mergedSign(parts),base=sa.base??sa
-          const accent=parts.every(p=>p.accent===parts[0].accent)?parts[0].accent:'#6d7b84',top=a.position.y+(sa.top??sa.height/2)
-          // Where the names read narrower than SIGN_FIT on one row, they go on two (the board's top kept where it was).
-          const half=Math.ceil(parts.length/2),rows=[mergedSign(parts.slice(0,half)),mergedSign(parts.slice(half))]
-          const two=signFit(t.ja,t.en,base.width,base.height)<SIGN_FIT&&parts.length>1
-          const m=two?signRows(rows,accent,base.width,keep):signPlaque(t.ja,t.en,accent,base.width,base.height,keep)
-          Object.assign(m.userData.sign,{parts,base,top:two?SIGN_ROW:base.height/2})
-          m.position.copy(a.position);m.position.y=top-(two?SIGN_ROW:base.height/2);m.rotation.copy(a.rotation);m.scale.copy(a.scale);m.name=a.name
+          const m=mergeSigns(a,b)
           scene.remove(a,b);scene.add(m);fixed=fixed.map(o=>o===a?m:o).filter(o=>o!==b);merged=true
         }
       }
@@ -441,7 +500,10 @@ export class AreaView{
       }
       const jobs=[...ways].sort((a,b)=>a[0]-b[0]).flatMap(([ang,list])=>{
         const t=ang*Math.PI/6,ux=Math.cos(t),uz=Math.sin(t),yaw=Math.atan2(ux,uz)+Math.PI
-        return exitBoardRows(list.map(e=>e.label)).map(labels=>{
+        // (A way whose exits need more than one row of boards: its unnumbered exits named by side only, p58.)
+        let rows=exitBoardRows(list.map(e=>e.label))
+        if(rows.length>1){const short=exitBoardRows([...new Set(list.map(exitBoardLabel))]);if(short.flat().length<rows.flat().length)rows=short}
+        return rows.map(labels=>{
           const text=(l:string,w:number)=>signFit('出口 '+l+' →','Exit '+l+' →',w,.52),widest=labels.length>1?2.1:2.6
           const spots=(labels.length>1?EXIT_PAIR_SPOTS:EXIT_BOARD_SPOTS).map(o=>o.boards.map(q=>({x:U.x+ux*o.d-uz*q.s,y:U.y+o.y,z:U.z+uz*o.d+ux*q.s,yaw,w:q.w,h:.52})))
             .filter(row=>row.every((b,i)=>text(labels[i],b.w)>=Math.min(EXIT_BOARD_FIT*.8,text(labels[i],widest)-1e-9)&&!clear.blocks(b.x,b.y,b.z,b.w,b.h,.02,yaw-Math.PI)&&overFloor(b.x,b.z,U.y)))
@@ -484,6 +546,177 @@ export class AreaView{
       for(const {labels,spot} of [...best!.placed,...crowded]){
         const p=signPlaque('出口 '+labels+' →','Exit '+labels+' →','#d8a23a',spot.w,.52,keep);p.position.set(spot.x,spot.y,spot.z);p.rotation.y=spot.yaw;p.name='area-exit-board';scene.add(p)
       }
+    }
+    // ---- p58: every board of the area read on its own (QA p57: 東京, 上野, 赤坂見附, 大手町 from a 三田線 train and 新宿
+    // still had boards across each other, boardsCrowded). Once all are hung, each board that still meets another
+    // (boardsClash or boardsHide, the same sight check) is, in turn, the first of these that leaves it clear of every
+    // other board: moved, the smallest move first (REPAIR_MOVES: along its face, out toward its readers or back from
+    // them, a little higher or lower, narrower); shared with one it meets that faces the same way (within 30°) on one
+    // board (signs of ways that end the same named together, mergedSign; two exit boards, or a doorway's way and an exit
+    // board, as two rows); the two moved together where they meet only each other (pairMove); moved where it meets the
+    // one and at most one other, those then moved (moveBoth); in a second run, also an exit board shared with another
+    // exit board of its way that it does not meet (stacked as two rows where that one hangs). Where a round clears
+    // none, a round only lessens the crossings; then clearing again (`rounds`). Nothing here changes a gate, a doorway,
+    // a fence or a walk: only where the boards hang and how they are lettered.
+    {
+      let all=scene.children.filter(isPlaque) as T.Mesh[]
+      const H=new Map<T.Mesh,Hung>(all.map(m=>[m,hungOf(m)]))
+      const floorOf=new Map<T.Mesh,number>()
+      for(const m of all){const h=H.get(m)!;floorOf.set(m,this.sight.floor(h.x,h.z,h.y-2.6)??h.y-2.6)}
+      const close=(a:Hung,b:Hung)=>Math.abs(a.y-b.y)<1.5&&Math.hypot(a.x-b.x,a.z-b.z)<24
+      const hits=(m:T.Mesh,h:Hung,skip?:T.Mesh)=>all.filter(o=>o!==m&&o!==skip&&close(H.get(o)!,h)&&meets(H.get(o)!,h))
+      /** Whether `h` (a place for `m`) meets any other board: those touching it looked for first. */
+      let last:T.Mesh|undefined
+      const any=(m:T.Mesh,h:Hung,skip?:T.Mesh)=>{
+        // (The board that stood in the way of the last place tried is looked at first: most often it is again.)
+        if(last&&last!==m&&last!==skip&&all.includes(last)){const o=H.get(last)!;if(close(o,h)&&meets(o,h))return true}
+        const by=all.filter(o=>o!==m&&o!==skip&&close(H.get(o)!,h))
+        last=by.find(o=>boardsClash(H.get(o)!,h))??by.find(o=>boardsHide(H.get(o)!,h,this.sight))
+        return !!last
+      }
+      /** A place for a board on its own level: over its floor, its ends not through a wall of the area (unless they were
+       * where it hung, `was`), its bottom at least 1.95 m and its top at most AREA.ceiling − 0.16 m over that floor (the
+       * ceiling lights hang 2.96–3.0 m; a board already higher may stay as high). */
+      const fits=(m:T.Mesh,c:Hung,was:Hung)=>{
+        const f=floorOf.get(m)!,g=this.sight.floor(c.x,c.z,f)
+        if(g===undefined||Math.abs(g-f)>.05)return false
+        if(c.y-c.h/2<f+1.95-1e-6||(c.y+c.h/2>f+AREA.ceiling-.16+1e-6&&c.y>was.y+1e-6))return false
+        const mid={x:c.x,y:f+2.5,z:c.z},from={x:was.x,y:f+2.5,z:was.z}
+        if(this.sight.blocked?.(from,mid))return false
+        // (Its ends through a wall only where they were as it hung.)
+        const through=(b:Hung)=>{const o={x:b.x,y:f+2.5,z:b.z};return boardEnds({...b,w:b.w-.3}).some(([x,z])=>this.sight.blocked?.(o,{x,y:f+2.5,z}))}
+        return !through(c)||through(was)
+      }
+      const kind=(m:T.Mesh):keyof typeof REPAIR_MOVES=>m.userData.kind??(m.name==='area-exit-board'?'exit':m.name==='area-gate-sign'?'gate':m.name==='area-vestibule-sign'?'wall':'mouth')
+      /** The places of REPAIR_MOVES for `m` that fit (smallest move first). */
+      function*places(m:T.Mesh){
+        const h=H.get(m)!,sign=m.userData.sign,ux=Math.cos(h.yaw),uz=-Math.sin(h.yaw),nx=Math.sin(h.yaw),nz=Math.cos(h.yaw)
+        for(const t of REPAIR_MOVES[kind(m)]){
+          const w=t.w&&t.w<h.w?t.w:h.w;if(t.w&&w===h.w)continue
+          if(sign&&w<h.w&&boardFit(sign,w)<SIGN_FIT)continue
+          const c:Hung={...h,x:h.x+ux*t.s+nx*t.n,z:h.z+uz*t.s+nz*t.n,y:h.y+t.y,w}
+          if(fits(m,c,h))yield c
+        }
+      }
+      const put=(m:T.Mesh,c:Hung)=>{const h=H.get(m)!;m.position.set(c.x,c.y,c.z);m.scale.x*=c.w/h.w;H.set(m,c)}
+      /** `m` at the first of its places (up to `limit` of them, 900 at most) clear of every other board. */
+      const move=(m:T.Mesh,limit=900)=>{let n=0;for(const c of places(m)){if(!any(m,c)){put(m,c);return true}if(++n>=limit)break}return false}
+      /** `m` moved where it meets `o` and at most one other board, and those then moved clear of every board (the first
+       * 30 such places of `m`, the first 200 of each). */
+      const moveBoth=(m:T.Mesh,o:T.Mesh)=>{
+        const was=H.get(m)!;let n=0
+        for(const c of places(m)){
+          const by=hits(m,c);if(!by.includes(o)&&by.length||by.length>2)continue
+          // (Each board then in its way moved clear in turn: two at most.)
+          put(m,c);const back=by.map(q=>[q,H.get(q)!] as const)
+          if(by.every(q=>move(q,200)))return true
+          for(const [q,h] of back)put(q,h)
+          put(m,was);if(++n>=30)break
+        }
+        return false
+      }
+      /** One board for `a` and `b` (facing the same way), hung where `a` is or `b` is, or moved from there; none where
+       * neither is clear (or, `lessen`, where it meets as many boards as the two did). */
+      const share=(a:T.Mesh,b:T.Mesh,lessen=false)=>{
+        const sa=a.userData.sign,sb=b.userData.sign,ha=H.get(a)!,hb=H.get(b)!
+        if(!sa||!sb||Math.cos(ha.yaw-hb.yaw)<Math.cos(Math.PI/6)-1e-6||Math.hypot(ha.x-hb.x,ha.z-hb.z)>(kind(a)==="exit"?8:3.5))return false
+        const ka=kind(a),kb=kind(b)
+        if(ka==='wall'||kb==='wall'||ka==='exit'&&kb==='gate'||ka==='gate'&&kb==='exit')return false
+        const exit=ka==='exit'||kb==='exit'
+        // (What the two meet, other than each other, as they hang.)
+        const before=lessen?new Set([...hits(a,ha),...hits(b,hb)].filter(q=>q!==a&&q!==b)).size:0
+        const made:T.Mesh[]=[]
+        if(exit){
+          // Two exit boards (of one way, or of two ways 30° apart), or an exit board and a doorway's or a stair mouth's
+          // sign facing the same way (within 30°): one board of two rows (each row its own accent), its top where the
+          // sign's was, or 2.94 m over the floor where an exit board was; as wide as the wider of the two, else as the
+          // narrower (where its rows read there).
+          const row=(q:{ja:string;en:string;accent:string;rows?:{ja:string;en:string;accent?:string}[]})=>q.rows??[{ja:q.ja,en:q.en,accent:q.accent}]
+          const rows=ka==='exit'&&kb!=='exit'?[...row(sb),...row(sa)]:[...row(sa),...row(sb)]
+          if(rows.length>2)return false
+          const least=Math.min(SIGN_FIT,boardFit(sa,ha.w),boardFit(sb,hb.w))-1e-9
+          for(const w of new Set([Math.max(ha.w,hb.w),Math.min(ha.w,hb.w)]))if(boardFit({ja:'',en:'',height:SIGN_ROW*rows.length,rows},w)>=least){
+            const m=signRows(rows,'#d8a23a',w,keep);m.name='area-exit-board';made.push(m)
+          }
+        }else{
+          const m=mergeSigns(a,b)
+          if(boardFit(m.userData.sign,hungOf(m).w)>=SIGN_FIT-1e-9)made.push(m)
+        }
+        for(const m of made)for(const [o,ho] of [[a,ha],[b,hb]] as const){
+          m.rotation.copy(o.rotation);m.scale.x=1
+          const f=floorOf.get(o)!,top=kind(o)==='exit'?f+2.94:ho.y+(o.userData.sign.top??o.userData.sign.height/2)
+          m.userData.kind=kind(o)
+          m.position.set(ho.x,top-hungOf(m).h/2,ho.z);floorOf.set(m,f);H.set(m,hungOf(m))
+          const h=H.get(m)!
+          all=all.filter(q=>q!==a&&q!==b);all.push(m)
+          if(fits(m,h,ho)&&(lessen?hits(m,h).length<before:!any(m,h))||!lessen&&(move(m,300)||fits(m,h,ho)&&pairWith(m))){scene.remove(a,b);scene.add(m);return true}
+          all=all.filter(q=>q!==m);all.push(a,b)
+        }
+        return false
+      }
+      /** Two boards that meet only each other: each at one of its places (or where it is) clear of every other board
+       * (the first 400 of each), the two clear of each other, the least moved first. */
+      const pairMove=(a:T.Mesh,b:T.Mesh)=>{
+        const own=(m:T.Mesh,o:T.Mesh)=>{const out:Hung[]=[],h=H.get(m)!;if(!any(m,h,o))out.push(h);for(const c of places(m)){if(!any(m,c,o))out.push(c);if(out.length>=400)break}return out}
+        const A=own(a,b);if(!A.length)return false
+        const B=own(b,a)
+        for(let k=0;k<A.length+B.length;k++)for(let i=Math.max(0,k-B.length+1);i<=Math.min(k,A.length-1);i++){
+          const pa=A[i],pb=B[k-i];if(meets(pa,pb))continue
+          put(a,pa);put(b,pb);return true
+        }
+        return false
+      }
+      /** `m` where it meets one board only, the two then moved clear of each other and of the rest (pairMove). */
+      const pairWith=(m:T.Mesh)=>{const by=hits(m,H.get(m)!);return by.length===1&&pairMove(m,by[0])}
+      /** `m` at the first of its places (up to 300) meeting fewer boards than it does as hung, the fewest found. */
+      const fewer=(m:T.Mesh)=>{
+        let best:Hung|undefined,most=hits(m,H.get(m)!).length,k=0
+        for(const c of places(m)){const n=hits(m,c).length;if(n<most){most=n;best=c;if(!n)break}if(++k>=300)break}
+        if(best)put(m,best);return !!best
+      }
+      // (A board tried in vain is tried again only once a board within 25 m of it has moved or been shared since.)
+      const tried=new Map<T.Mesh,number>(),moved:{x:number;z:number}[]=[]
+      const stale=(m:T.Mesh)=>{const k=tried.get(m);if(k===undefined)return false;const h=H.get(m)!;return !moved.slice(k).some(p=>Math.hypot(p.x-h.x,p.z-h.z)<25)}
+      /** The rounds (14 at most): where one clears none, a round that only lessens, each board still crowded moved where
+       * it meets fewer boards or shared with one it meets where the shared board meets fewer than the two did (each such
+       * step leaves fewer pairs meeting in the area, so the rounds end), then clearing again. The rounds, the crowded boards taken most crossed first (`order` 0), least first (1), or in the order hung (2);
+       * with `stack`, an exit board may also be stacked over another exit board of its way that it does not meet. */
+      const rounds=(order:number,stack:boolean)=>{
+        let lessen=false
+        for(let round=0;round<14;round++){
+          const crowded=all.map((m,i)=>({m,i,n:hits(m,H.get(m)!).length})).filter(q=>q.n).sort((p,q)=>order===0?q.n-p.n:order===1?p.n-q.n:p.i-q.i).map(q=>q.m)
+          if(!crowded.length)break
+          let changed=false
+          for(const m of crowded){
+            if(!all.includes(m)||!lessen&&stale(m))continue
+            const by=hits(m,H.get(m)!);if(!by.length)continue
+            const h=H.get(m)!
+            if(lessen?fewer(m)||by.some(o=>share(m,o,true)):move(m)||by.some(o=>share(m,o))||by.length===1&&pairMove(m,by[0])||by.length<=2&&by.some(o=>moveBoth(m,o))||stack&&kind(m)==='exit'&&all.some(o=>o!==m&&!by.includes(o)&&kind(o)==='exit'&&share(m,o))){changed=true;moved.push({x:h.x,z:h.z});tried.delete(m)}
+            else if(!lessen)tried.set(m,moved.length)
+          }
+          if(!changed&&lessen)break
+          lessen=!changed
+        }
+      }
+      // Where boards are still crowded after the rounds, they are run again from the boards as first hung: with exit
+      // boards stacked, then in other orders (four runs at most); the run leaving the fewest crowded is kept.
+      type State={m:T.Mesh;p:T.Vector3;s:number}[]
+      const state=():State=>all.map(m=>({m,p:m.position.clone(),s:m.scale.x}))
+      const restore=(st:State)=>{
+        for(const m of scene.children.filter(isPlaque))scene.remove(m)
+        for(const {m,p,s} of st){m.position.copy(p);m.scale.x=s;scene.add(m)}
+        all=st.map(q=>q.m);H.clear();for(const m of all)H.set(m,hungOf(m))
+      }
+      const first=state();let best:State|undefined,fewest=Infinity
+      for(const [k,[order,stack]] of ([[0,false],[0,true],[1,false],[2,true]] as const).entries()){
+        if(k)restore(first)
+        tried.clear();moved.length=0;last=undefined
+        rounds(order,stack)
+        const n=all.filter(m=>hits(m,H.get(m)!).length).length
+        if(n<fewest){fewest=n;best=state()}
+        if(!n)break
+      }
+      if(best&&fewest>0)restore(best)
     }
     // The signs that, as hung, still meet another on the view (boardsCrowded; userData.crowded).
     {
