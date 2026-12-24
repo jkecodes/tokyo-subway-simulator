@@ -289,6 +289,7 @@ through it:
 - `tests/station-area.test.mjs` checks the area headlessly: reach from a platform stair to every exit top
   and stair at 銀座 / 大手町 / 日本橋 / 新橋, no gate crossing without a tap at any offset or angle, the
   hand-offs, and that no sight line leaves those four areas except through a street opening.
+- p58: what every doorway of every area shows (vestibule / recess / closed leaves, per station, with spot-check picks): `docs/qa/doorway-audit.md`.
 
 The commerce mini-map is the corner inset (`src/pov/location.ts`) in every commerce spawn when the
 POV map setting is on (the default); `commerce-minimap` is just a shop floor for it.
