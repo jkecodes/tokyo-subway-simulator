@@ -19,7 +19,7 @@ import {areaPath,areaTapOut,follow,openYaw,pathFromHere,pathToPoint,stuck,walkTo
 import {propInfo,type PropPlace} from '../station-access/concourse-props.ts'
 import {posterArt,posterDesigns} from '../station-access/prop-art.ts'
 import {AREA} from '../station-access/area/plan.ts'
-import {QA_SETTLE,SettleMeter} from './qa-settle.ts'
+import {QA_SETTLE,SettleMeter,longFrames} from './qa-settle.ts'
 
 export interface QaHost{
   world:RailWorld
@@ -142,6 +142,9 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
       if(world.complexes&&!world.complexes.settled)p.push('complex')
       if(!world.area.view.propsDrawn)p.push('props')
       if(world.area.notice==='loading')p.push('street')
+      // p58: the streets of the nearest exits, fetched ahead (StationArea.tick) and built into the area when they come in
+      // (AreaView.upgrade: headhouses, buildings, shops). p57 counted none of this, so it ran as hitches with "pending none".
+      if(world.area.streetsLoading)p.push('exit-streets')
     }
     if(world.streetState==='loading'&&!p.includes('street'))p.push('street')
     return p
@@ -150,10 +153,12 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
    * pause the player made (Esc, the map) or a hidden tab ends the window at once and stays. `data-settled` on the tag
    * says how it ended (settled / timeout / paused), `data-settled-reason` why, `data-settle-*` the counters. */
   const settle=async()=>{
-    const m=new SettleMeter(performance.now())
+    const m=new SettleMeter(performance.now()),long=longFrames(m.start)
     const write=()=>Object.assign(el.dataset,m.data)
     write()
-    for(;;){
+    // p58: one sample per requestAnimationFrame. The loop awaits nothing but the next frame (pending() and write() are
+    // synchronous reads), so data-settle-frames is the number of frames the page drew in the window.
+    try{for(;;){
       await frame();if(!host.alive()){m.closed();el.dataset.settledReason=m.reason;return}
       let hitch=false
       if(!host.running()){
@@ -164,9 +169,9 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
         }
         hitch=true;hitches++;el.dataset.hitches=String(hitches);console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause) after ready')
       }
-      const how=m.frame(performance.now(),{hitch,pending:pending()});write()
+      const how=m.frame(performance.now(),{hitch,pending:pending(),busy:long.take()});write()
       if(how)break
-    }
+    }}finally{long.stop()}
     write();el.dataset.settled=m.how;el.dataset.settledReason=m.reason
     console.info('[qa-spawn]',spawn.id,'settle: '+m.reason)
   }

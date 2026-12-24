@@ -73,18 +73,21 @@ test('1 fps with 2.5 s hitches early on: settled 3 s after the last hitch; every
 })
 
 test('hitches that never stop: timeout after the window, and the reason names the last hitch and the calm run',async()=>{
-  // Every 3 s of clock: a 2.5 s stall, then frames of 0.25 s: never 3 s of calm (and never 90 frames).
-  const {g,ms,d}=await settle(t=>(t%3000)<200?2500:250)
-  assert.equal(d.settled,'timeout');assert.ok(ms>=QA_SETTLE.seconds*1000&&ms<QA_SETTLE.seconds*1000+2600,ms+' ms')
-  assert.match(d.settledReason,/^timeout: last hitch \d+\.\d s ago, \d+ hitches in 6\d\.\d s; only \d+ calm frames over \d\.\d s \(needs 90, or 3 over 3 s\)$/)
-  assert.ok(Number(d.settleHitches)>=15);assert.notEqual(d.settleHitchAgeMs,'none');assert.equal(g.stage,'on')
+  // p58: every 5 s of clock a 2.1 s stall, then frames of 0.1 s: 2.9 s of calm, never 3 s (and never 90 frames). The
+  // stalls are about 42 % of the window (under QA_SETTLE.frozen), the median 0.1 s: cause "hitches".
+  const {g,ms,d}=await settle(t=>(t%5000)<100?2100:100)
+  assert.equal(d.settled,'timeout');assert.ok(ms>=QA_SETTLE.seconds*1000&&ms<QA_SETTLE.seconds*1000+2200,ms+' ms')
+  assert.equal(d.settleCause,'hitches')
+  assert.match(d.settledReason,/^timeout: hitches keep coming back between normal frames: last hitch \d+\.\d s ago, \d+ hitches in 6\d\.\d s \(stalls 4\d % of the window, median gap 0\.1 s\); only \d+ calm frames over \d\.\d s \(needs 90, or 3 over 3 s\); no long-frame timing in this browser$/)
+  assert.ok(Number(d.settleHitches)>=11);assert.notEqual(d.settleHitchAgeMs,'none');assert.equal(g.stage,'on')
 })
 
-test('every frame over 2 s (0.4 fps): timeout, and the reason says the environment draws no frame under the hitch limit',async()=>{
+test('every frame over 2 s (0.4 fps): timeout, and the reason says the environment is too slow to be representative',async()=>{
   const {d}=await settle(()=>2500)
-  assert.equal(d.settled,'timeout')
-  assert.match(d.settledReason,/^timeout: every frame over 2 s \(\d+ frames in 6\d\.\d s, median 2\.5 s\)$/)
+  assert.equal(d.settled,'timeout');assert.equal(d.settleCause,'slow')
+  assert.match(d.settledReason,/^timeout: environment too slow to be representative: median frame gap 2\.5 s ≥ 2 s \((\d+) of \1 frames over 2 s, \1 frames in 6\d\.\d s\); no long-frame timing in this browser$/)
   assert.equal(d.settleMedianMs,'2500');assert.equal(d.settleCalmFrames,'0');assert.equal(d.settleFrames,d.settleSlowFrames)
+  assert.equal(d.settleStallPct,'100')
 })
 
 /** A free-walk station area as the runner reads it: the complex settled, the prop models drawn, an exit street loading. */
