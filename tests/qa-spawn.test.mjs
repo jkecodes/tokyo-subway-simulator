@@ -51,7 +51,9 @@ test('the parser maps every id to its spawn on the dev server only',()=>{
     // p56: the 日比谷線 platforms at 銀座, at the stair foot (the whole walk up to the gate)
     'ginza-h-platform','ginza-h-platform-nakameguro',
     // p57: lift D's 2F door front up close
-    'busta-2f-lift-d'])
+    'busta-2f-lift-d',
+    // p58: 銀座's 「出口 B10 →」 board up close
+    'ginza-b10-board'])
     assert.ok(parseQaSpawn('?qa-spawn='+want,true),want)
 })
 

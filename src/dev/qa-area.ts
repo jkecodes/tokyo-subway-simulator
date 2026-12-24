@@ -7,6 +7,7 @@
 import {AREA,type AreaPlan,type Run} from '../station-access/area/plan.ts'
 import type {StationArea} from '../station-access/area/control.ts'
 import {AREA_WALK} from '../station-access/area/walker.ts'
+import {BODY_RADIUS} from '../station-access/walker.ts'
 
 export interface AreaMover{readonly area:StationArea|undefined;walk(forward:number):void}
 type P={x:number;z:number}
@@ -106,6 +107,69 @@ export function pathToPoint(a:Pick<StationArea,'walker'|'plan'>,x:number,z:numbe
     if(d<bd){bd=d;best=[...p,{x,z,node:''}]}
   }
   return best
+}
+/** p58: would a walker at (x, z) on floor `y` of fare zone `paid`, heading (hx, hz), go through a doorway (walker.ts `event`:
+ * within reach of its door line, in its stub, walking into it), with `m` m to spare on each bound? */
+export function intoDoorway(plan:AreaPlan,x:number,z:number,y:number,paid:boolean,hx:number,hz:number,m=.15){
+  for(const p of plan.portals){
+    if(Math.abs(p.y-y)>.3||(p.zone==='paid')!==paid)continue
+    const dx=x-p.x,dz=z-p.z,along=dx*p.ux+dz*p.uz,lat=-dx*p.uz+dz*p.ux,into=hx*p.ux+hz*p.uz
+    if(along>-AREA_WALK.portalReach-BODY_RADIUS-m&&along<.5+m&&Math.abs(lat)<p.half-.2+m&&into>.5-m)return true
+  }
+  return false
+}
+/** p58: a way over the walker's own floor and fare zone from where it stands to (x, z) on which it never walks into a
+ * doorway (intoDoorway) and keeps its body (a ring 0.05 m wider than walker.ts BODY_RADIUS) on that floor, off the gate
+ * lines (never across one): a 0.2 m grid within `pad` m round both ends, then straightened wherever a straight leg keeps to the same rules
+ * (checked every 0.1 m). For a place the plan's runs reach only past a doorway's mouth (銀座: the exit B10 corridor leaves
+ * the 日比谷線 unpaid concourse through the reach of the exit B2 / passage doorway, so walking down its middle goes through
+ * that doorway, 6.2 m out). Waypoints in walking order, the target last; undefined where there is no such way. */
+export function doorSafePath(a:Pick<StationArea,'walker'|'plan'|'index'>,x:number,z:number,pad=6):P[]|undefined{
+  const w=a.walker,plan=a.plan,y=w.y,paid=w.paid,G=.2,r=BODY_RADIUS+.05
+  const fits=(px:number,pz:number)=>{
+    const c=a.index.surface(px,pz,y,paid);if(!c||Math.abs(c.h-y)>.05)return false
+    for(let k=0;k<8;k++){const t=k/8*Math.PI*2;if(!a.index.surface(px+Math.cos(t)*r,pz+Math.sin(t)*r,y,paid))return false}
+    // Off the gate lines (their pedestals and the line itself: crossing it needs a tap).
+    return !plan.gates.some(g=>{if(Math.abs(g.y-y)>1)return false;const dx=px-g.x,dz=pz-g.z;return Math.abs(dx*g.ux+dz*g.uz)<AREA.pedestalDepth/2+r+.3&&Math.abs(-dx*g.uz+dz*g.ux)<g.half+.3})
+  }
+  const legOk=(p:P,q:P)=>{
+    const l=Math.hypot(q.x-p.x,q.z-p.z);if(l<1e-9)return true
+    const hx=(q.x-p.x)/l,hz=(q.z-p.z)/l
+    for(let d=0;d<=l+1e-9;d+=.1){const f=Math.min(1,d/l),sx=p.x+(q.x-p.x)*f,sz=p.z+(q.z-p.z)*f;if((d>0&&!fits(sx,sz))||intoDoorway(plan,sx,sz,y,paid,hx,hz))return false}
+    const ex=q.x,ez=q.z;return fits(ex,ez)&&!intoDoorway(plan,ex,ez,y,paid,hx,hz)
+  }
+  const x0=Math.min(w.x,x)-pad,z0=Math.min(w.z,z)-pad,nx=Math.ceil((Math.max(w.x,x)+pad-x0)/G)+1,nz=Math.ceil((Math.max(w.z,z)+pad-z0)/G)+1
+  const at=(i:number,j:number):P=>({x:x0+i*G,z:z0+j*G}),key=(i:number,j:number)=>i*nz+j
+  const ok=new Map<number,boolean>(),okAt=(i:number,j:number)=>{const k=key(i,j);let v=ok.get(k);if(v===undefined){const p=at(i,j);v=i>=0&&j>=0&&i<nx&&j<nz&&fits(p.x,p.z);ok.set(k,v)}return v}
+  const snap=(px:number,pz:number,from?:P)=>{
+    let best:[number,number]|undefined,bd=Infinity
+    for(let i=Math.round((px-x0)/G)-3;i<=Math.round((px-x0)/G)+3;i++)for(let j=Math.round((pz-z0)/G)-3;j<=Math.round((pz-z0)/G)+3;j++){
+      if(!okAt(i,j))continue;const q=at(i,j),d=Math.hypot(q.x-px,q.z-pz)
+      if(d<bd&&(from?legOk(from,q):legOk({x:px,z:pz},q))){bd=d;best=[i,j]}
+    }
+    return best
+  }
+  const here={x:w.x,z:w.z},s=snap(w.x,w.z,here),t=snap(x,z);if(!s||!t)return
+  // Dijkstra over the grid (8 neighbours), each step checked as a leg (body on the floor, never into a doorway).
+  const dist=new Map<number,number>([[key(...s),0]]),prev=new Map<number,number>(),heap:[number,number,number][]=[[0,...s]]
+  const push=(e:[number,number,number])=>{heap.push(e);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}}
+  const pop=()=>{const top=heap[0],last=heap.pop()!;if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,rr=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(rr<heap.length&&heap[rr][0]<heap[m][0])m=rr;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top}
+  const goal=key(...t)
+  while(heap.length){
+    const [d,i,j]=pop(),k=key(i,j);if(d>(dist.get(k)??Infinity))continue;if(k===goal)break
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const ii=i+di,jj=j+dj;if(!okAt(ii,jj))continue
+      const nd=d+Math.hypot(di,dj)*G,kk=key(ii,jj);if(nd>=(dist.get(kk)??Infinity))continue
+      if(!legOk(at(i,j),at(ii,jj)))continue
+      dist.set(kk,nd);prev.set(kk,k);push([nd,ii,jj])
+    }
+  }
+  if(!dist.has(goal))return
+  const cells:P[]=[];for(let k:number|undefined=goal;k!==undefined;k=prev.get(k))cells.unshift(at(Math.floor(k/nz),k%nz))
+  const pts=[here,...cells,{x,z}],out:P[]=[]
+  // Straighten: from each kept point, on to the farthest point a straight leg reaches by the same rules.
+  for(let i=0;i<pts.length-1;){let j=pts.length-1;while(j>i+1&&!legOk(pts[i],pts[j]))j--;out.push(pts[j]);i=j}
+  return out
 }
 /** Where the last walk stopped making headway (for the runner's STOPPED message). */
 export const stuck={at:'',toward:''}
