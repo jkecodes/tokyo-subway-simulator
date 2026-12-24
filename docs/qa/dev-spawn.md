@@ -708,3 +708,57 @@ For a screenshot, wait until `data-settled` is set, then read `data-settled-reas
 `({...document.querySelector('#qa-spawn-tag').dataset})`. Tests: `tests/qa-settle-wall.test.mjs` (real-time-like clocks:
 60 fps, 2 fps, 1 fps with 2.5 s hitches early, hitches that never stop, every frame over 2 s, loads that never finish or
 finish late, player pause and hidden tab), with `tests/qa-settle-realtime.test.mjs` and `tests/qa-settle.test.mjs`.
+
+## Settle timeout causes (p58, issue #14)
+
+Adds to *Settle rule and `data-settled-reason` (p57, issue #14)*: the settle rule itself (calm 90 frames, or 3 s with at
+least 3 frames, no gap over 2 s, nothing loading; window 60 s) is **unchanged**. What changed: one more load is waited
+for, and a timeout says which frame distribution held it. Dev server only (`src/dev/qa-settle.ts`,
+`src/dev/qa-runner.ts`); no effect on collision, the gates, fares or anything the player sees. Browser runs: 未實測
+(the two p57 cases are replayed in `tests/qa-settle-cause.test.mjs` with their exact counters, not in a browser).
+
+**How frames are sampled (checked for the p57 ikebukuro-exit-14 counters).** The settle loop awaits only
+`requestAnimationFrame` each turn; `pending()` and the tag write are synchronous reads, and no fetch, timer or other
+promise sits between two samples. So `data-settle-frames` is the number of frames the page drew in the window, and
+every gap between them is counted (none is left unmeasured). 7 frames in 60.4 s means the page drew 7 frames: three
+stalls of about 18–21 s took 59.4 s (98 %) of the window, with four ordinary frames (median 0.28 s) between them. Those
+are not "occasional long frames resetting the hitch count": at a 0.28 s median a page would have drawn about 214 frames.
+
+**A load p57 did not count: `exit-streets`.** In the free-walk area the two nearest exits within 45 m have their street
+fetched ahead (`StationArea.tick`), and when one comes in it is built into the area (`AreaView.upgrade`: headhouse,
+buildings, shops). That work ran during the settle window with `data-settle-pending=none`. It is now a pending load,
+`exit-streets` (`StationArea.streetsLoading`, the streets in flight; back to 0 when each comes in or fails). It may be
+part of the p57 stalls (both spawns stand near exits); that is not verified in a browser.
+
+**`data-settle-cause`** (set when the window ends) and the timeout reasons, decided in this order:
+
+| cause | when | `data-settled-reason` starts | what QA should conclude |
+|---|---|---|---|
+| `calm` | settled | `calm: …` | screenshot now |
+| `pending` | a load still in flight on the last frame | `timeout: waiting for <loads> (…)` | as p57: near 60 s of waiting = logic or data problem, report it; short = late load, re-run |
+| `slow` | median frame gap ≥ 2 s (`QA_SETTLE.hitch`): most frames are themselves hitches | `timeout: environment too slow to be representative: median frame gap <m> ≥ 2 s (<s> of <n> frames over 2 s, <n> frames in <w>)` | **the environment**, not the scene: the result is not representative. p57 ginza-gate-props (median 9.1 s, 5 of 7 slow) is this. Re-run on a hardware GPU, or judge the picture by eye and write that settle could not be met |
+| `frozen` | median < 2 s, but the gaps over 2 s cover ≥ 80 % (`QA_SETTLE.frozen`) of the window's wall time | `timeout: page frozen most of the window: <k> stalls over 2 s took <x> of <w> (<p> %, longest <l>); only <n> frames drawn, median gap <m> (at that median the page would have drawn about <N>)` | **the page drew almost no frames**: a few normal frames between long freezes. p57 ikebukuro-exit-14 (98 %) is this. Under this distribution a timeout is the expected result of the rule, not an unfixed bug: 3 s of calm cannot fit between freezes that long. Read the `busy` part (below) to tell main-thread work from a throttled browser |
+| `hitches` | median < 2 s and stalls < 80 % | `timeout: hitches keep coming back between normal frames: last hitch <a> ago, <h> hitches in <w> (stalls <p> % of the window, median gap <m>); only <c> calm frames over <d> (needs 90, or 3 over 3 s)` | **hitches keep recurring** sooner than 3 s apart between otherwise normal frames. A timeout here always has stalls ≥ about 40 % (every under-3 s calm run ends in a stall over 2 s). If it repeats on a hardware GPU with nothing polling the page, report it with the counters |
+
+The p57 values `timeout: every frame over 2 s …` and `timeout: last hitch … ago, …` are replaced by `slow` and
+`hitches` above.
+
+**Main-thread timing, appended to `slow`, `frozen` and `hitches`** (Chromium's long-animation-frame timing, else
+`longtask` without script names; read with `takeRecords()` each frame, so the frame that just ended is in):
+
+- `; main thread busy <b> of <w> (longest <l>: <script · file> <t>)` — the page itself was working (the longest frame and
+  the script that took most of it, for example `FrameRequestCallback · game.ts`: the game's frame, rendering).
+  `style, layout, paint or a GPU wait (no script took most of it)` when no script took half of that frame.
+- `; main thread busy only <b> of <w> (…): the browser drew few frames while the page was idle (tab or window throttled or
+  covered, or a GPU process wait)` — long frames covered under 50 % (`QA_SETTLE.idle`) of the stall time: the browser,
+  not the page's own work, held the frames back. Keep the QA window in front and uncovered, and do not poll the page
+  during the window.
+- `; no long-frame timing in this browser` — neither timing exists (also the headless tests).
+
+**New counters** (refreshed every frame of the window): `data-settle-stall-ms` (sum of gaps over 2 s),
+`data-settle-stall-pct` (its share of the window, %), `data-settle-max-gap-ms`, `data-settle-busy-ms` (long frames in the
+window, ms, or `n/a`), `data-settle-cause` (at the end). `data-settle-pending` can now also read `exit-streets`.
+
+Hardware GPU: whether these spawns settle there is still not confirmed by QA. Tests: `tests/qa-settle-cause.test.mjs`
+(both p57 distributions replayed through the real runner; one sample per page frame; the thresholds; long-frame timing
+busy and idle; `exit-streets` holding calm), with `tests/qa-settle-wall.test.mjs` updated for the new reasons.
