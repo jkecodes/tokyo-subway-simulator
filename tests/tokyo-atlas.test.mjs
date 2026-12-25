@@ -42,8 +42,8 @@ test('Map reference is independent of selectable services and local parts actual
   assert.ok(vertices>30000)
   const crosswalk=JSON.parse(readFileSync(new URL('../scripts/lines/atlas-crosswalk.json',import.meta.url)))
   for(const r of inv.lines)assert.deepEqual(r.simulatorRelatedServiceCodes,crosswalk[r.operator]?.[r.name]??[])
-  assert.equal(inv.lines.filter(r=>r.simulatorRelatedServiceCodes.length).length,41)
-  assert.equal(inv.lines.filter(r=>!r.simulatorRelatedServiceCodes.length).length,35)
+  assert.equal(inv.lines.filter(r=>r.simulatorRelatedServiceCodes.length).length,44) // p61: +小田原線 OH, 京王線 KO, 京成本線 KS (was 41)
+  assert.equal(inv.lines.filter(r=>!r.simulatorRelatedServiceCodes.length).length,32)
   assert.ok(inv.lines.some(l=>l.operator==='京王電鉄'&&!l.simulatorRelatedServiceCodes.length))
 })
 test('Unrelated geographic parts start independent subpaths, with correct local metre axes',()=>{

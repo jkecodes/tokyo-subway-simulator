@@ -19,12 +19,13 @@ for(const [code,v] of Object.entries(spec)){
    const a=fw.get(i),b=bw.get(i),survey=stationSurvey(s,stations),ne=survey?.exits.length??0,np=survey?.platforms.length??0
    rows.push([code,i,s.code,s.name,ne,np,a.layout,b.layout,a.src,b.src,ne||np?'partial':'unresolved'].join(','))
  })
- const end=courses[code][0].stops.at(-1).d,forward=cover.routes[code]
+ // A route import-cover.py has not sampled yet (p61 OH/KO/KS) is one explicit unknown run, never an open-surface claim.
+ const end=courses[code][0].stops.at(-1).d,forward=cover.routes[code]??[[0,'unknown']]
  if(courses[code][1].stops.at(-1).d!==end||forward[0][0]!==0||forward.at(-1)[0]>=end)throw Error('Asymmetric private route or invalid span '+code)
  const reverse=forward.map(([,kind],i)=>[Math.round((end-(forward[i+1]?.[0]??end))*100)/100,kind]).reverse()
  structuresDB.routes[code]=[forward,reverse]
 }
-structuresDB.privateRailOverlay={routes:Object.keys(spec),source:cover.source,license:cover.license,sha256:cover.sha256,note:'Same source centreline both directions, mirrored segment order. No identity with GSI or independently surveyed reverse tracks.'}
+structuresDB.privateRailOverlay={routes:Object.keys(spec),unsampled:Object.keys(spec).filter(c=>!cover.routes[c]),source:cover.source,license:cover.license,sha256:cover.sha256,note:'Same source centreline both directions, mirrored segment order. No identity with GSI or independently surveyed reverse tracks.'}
 write(inventory,inv,2);write(structures,structuresDB);fs.writeFileSync(cov,rows.join('\n')+'\n')
 // Preserve the compact, one-operator-per-row format.
 fs.writeFileSync(cross,'{\n'+Object.entries(cw).map(([k,v])=>'  '+JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n}\n')
