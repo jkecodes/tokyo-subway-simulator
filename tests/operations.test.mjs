@@ -218,6 +218,8 @@ test('clearance at every station and door on both tracks',t=>{
     }
   }
   assert.equal(pairs,2622) // p61: +242 for the OH, KO and KS stops (was 2380)
-  assert.ok(largest<.45)
+  // Largest platform–body gap (no collision limit; that is the >.038 floor above). p61 raised .45 → .65: on the MLIT
+  // centrelines 小田急 代々木八幡 (.63, R≈150 m through the platform), 京成船橋 (.53) and 鶴巻温泉 (.51) are curved; IN 井の頭公園 .44.
+  assert.ok(largest<.65)
   t.diagnostic(JSON.stringify({pairs,total,fillers,min,largest,poseGap}))
 })
