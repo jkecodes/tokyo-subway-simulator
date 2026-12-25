@@ -256,6 +256,9 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'H',stop:'H09',dir:-1},steps:[{do:'alight',near:'stair'},{do:'stair-foot'}]},
   {id:'ginza-free-concourse',title:'銀座 改札外（自由歩行の駅構内）',shows:'Ginza G: up into the station area, through the gate (tap), at the 銀座線 unpaid concourse facing the exit corridors and their direction boards. Every exit can be walked to; walking up an exit stair goes out onto its street.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
+  // p61: p59 and p60 QA could not steer round the B10 corridor's bends by timed keys.
+  {id:'ginza-exit-b10',title:'銀座 日比谷線 改札外 → 出口B10 地上（通路を全部歩く）',shows:'Ginza H: off a 日比谷線 train at H09, out through the 日比谷線 gate (tap), the whole exit B10 corridor walked with the real collision and doorways, up its stair, then the street.',
+    entry:{kind:'ride',line:'H',stop:'H09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'B10',until:'street'}]},
   // p60: p59 QA saw the street's pavement come down through the ceiling here (area/station-air.ts).
   {id:'ueno-free-concourse',title:'上野 改札外（自由歩行の駅構内・銀座線）',shows:'Ueno G: up into the station area, through the 銀座線 gate (tap), at its unpaid concourse facing the exit corridors.',
     entry:{kind:'ride',line:'G',stop:'G16',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},

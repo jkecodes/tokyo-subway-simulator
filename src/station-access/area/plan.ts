@@ -867,6 +867,11 @@ export function areaWalls(shapes:readonly Shape[]):WallSeg[]{
       // A stair's first tread where it leaves this floor (a joint just over its mouth): open, not a wall.
       for(const id of around){const o=shapes[id];if(o.kind!=='slope')continue;const t=clipInside(o.poly,p,q);if(!t)continue
         const m=(t[0]+t[1])/2,h=heightOf(o,p[0]+(q[0]-p[0])*m,p[1]+(q[1]-p[1])*m);if(Math.abs(h-s.y0)<.3)keep=subtract(keep,t)}
+      // An edge lying along a stair's mouth (a side passage's long side, p61: 上野 exit 6 was half walled off): open there.
+      const len=Math.hypot(q[0]-p[0],q[1]-p[1]),ex=(q[0]-p[0])/len,ez=(q[1]-p[1])/len,NUDGE=.03
+      for(const id of around){const o=shapes[id];if(o.kind!=='slope'||Math.abs(ex*o.ax+ez*o.az)>.02)continue
+        const p1:XZ=[p[0]+ez*NUDGE,p[1]-ex*NUDGE],q1:XZ=[q[0]+ez*NUDGE,q[1]-ex*NUDGE],t=clipInside(o.poly,p1,q1);if(!t)continue
+        const m=(t[0]+t[1])/2;if(Math.abs(heightOf(o,p1[0]+(q1[0]-p1[0])*m,p1[1]+(q1[1]-p1[1])*m)-s.y0)<.1)keep=subtract(keep,t)}
       const fence:[number,number][]=[]
       for(const id of around){
         const o=shapes[id];if(!sameLevel(s,o)||o.zone===s.zone||o.slab)continue
