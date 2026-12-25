@@ -114,10 +114,14 @@ export class StationArea{
     this.street={view:new ExitStreetView(model,this.host.ground,this.host.signs.exitLabel,this.host.light),exit,model}
     this.street.view.walk.distance=0;this.notice='';return true
   }
+  /** Exit streets being fetched and built for the area (the two nearest exits are fetched ahead in tick()); the
+   * dev QA runner waits for them before it judges the scene settled (src/dev/qa-runner.ts pending()). */
+  streetsLoading=0
   private model(e:RealExit){
     let p=this.models.get(e.key)
     if(!p){
-      p=this.host.street(e).then(r=>{
+      this.streetsLoading++
+      p=this.host.street(e).finally(()=>{this.streetsLoading--}).then(r=>{
         if(r&&!this.disposed){
           this.ready.set(e.key,r.model)
           // The exit top shows the street the street walk will show (relative to the exit's ground).

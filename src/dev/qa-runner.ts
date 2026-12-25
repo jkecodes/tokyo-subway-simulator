@@ -15,11 +15,12 @@ import {plateTime} from '../platform-service/dispatch.ts'
 import {shibuyaFaceAt,shibuyaLanding} from '../shibuya/plan.ts'
 import {linkEnds,lookToward,type QaSpawn,type QaStep} from './qa-spawn.ts'
 import {alongTo,backTo,climbTo,drive as driveFrames,guidedTo,laneTo,lookOffset,nearestAlong,nodeDistance,platformTo,stairFoot,tapOut,type GuidedMover,type PlatformMover} from './qa-walk.ts'
-import {areaPath,areaTapOut,follow,openYaw,pathFromHere,pathToPoint,stuck,walkTo,yawAlong,yawToward,type AreaMover} from './qa-area.ts'
+import {areaPath,areaTapOut,doorSafePath,follow,openYaw,pathFromHere,pathToPoint,stuck,walkTo,yawAlong,yawToward,type AreaMover} from './qa-area.ts'
 import {propInfo,type PropPlace} from '../station-access/concourse-props.ts'
 import {posterArt,posterDesigns} from '../station-access/prop-art.ts'
 import {AREA} from '../station-access/area/plan.ts'
-import {QA_SETTLE,SettleMeter} from './qa-settle.ts'
+import {hungOf,isPlaque} from '../station-access/area/view.ts'
+import {QA_SETTLE,SettleMeter,longFrames} from './qa-settle.ts'
 
 export interface QaHost{
   world:RailWorld
@@ -142,6 +143,9 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
       if(world.complexes&&!world.complexes.settled)p.push('complex')
       if(!world.area.view.propsDrawn)p.push('props')
       if(world.area.notice==='loading')p.push('street')
+      // p58: the streets of the nearest exits, fetched ahead (StationArea.tick) and built into the area when they come in
+      // (AreaView.upgrade: headhouses, buildings, shops). p57 counted none of this, so it ran as hitches with "pending none".
+      if(world.area.streetsLoading)p.push('exit-streets')
     }
     if(world.streetState==='loading'&&!p.includes('street'))p.push('street')
     return p
@@ -150,10 +154,12 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
    * pause the player made (Esc, the map) or a hidden tab ends the window at once and stays. `data-settled` on the tag
    * says how it ended (settled / timeout / paused), `data-settled-reason` why, `data-settle-*` the counters. */
   const settle=async()=>{
-    const m=new SettleMeter(performance.now())
+    const m=new SettleMeter(performance.now()),long=longFrames(m.start)
     const write=()=>Object.assign(el.dataset,m.data)
     write()
-    for(;;){
+    // p58: one sample per requestAnimationFrame. The loop awaits nothing but the next frame (pending() and write() are
+    // synchronous reads), so data-settle-frames is the number of frames the page drew in the window.
+    try{for(;;){
       await frame();if(!host.alive()){m.closed();el.dataset.settledReason=m.reason;return}
       let hitch=false
       if(!host.running()){
@@ -164,9 +170,9 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
         }
         hitch=true;hitches++;el.dataset.hitches=String(hitches);console.info('[qa-spawn]',spawn.id,'resumed after a frame hitch (auto pause) after ready')
       }
-      const how=m.frame(performance.now(),{hitch,pending:pending()});write()
+      const how=m.frame(performance.now(),{hitch,pending:pending(),busy:long.take()});write()
       if(how)break
-    }
+    }}finally{long.stop()}
     write();el.dataset.settled=m.how;el.dataset.settledReason=m.reason
     console.info('[qa-spawn]',spawn.id,'settle: '+m.reason)
   }
@@ -549,6 +555,38 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
         if(!await until(()=>world.area===a&&a.view.propsDrawn,QA_AREA.props))note=label.text+', '+dist.toFixed(1)+' m ahead (its model is still loading)'
         else if(!scenePoints(a.view.scene,n=>n==='prop:'+s.prop).length)note='the '+s.prop+' model did not load (left out with its face)'
         else note='facing the '+label.text+', '+dist.toFixed(1)+' m ahead'
+        return true
+      }
+      case 'face-exit-board':{
+        // p58: straight in front of an exit board, facing it (QA never saw 銀座's 「出口 B10 →」 from ginza-free-h).
+        if(!world.inArea||world.area!.onStreet)return 'not in a free-walk station area'
+        const a=world.area!,plan=a.plan,line=world.complexes.originFace!.line,w=a.walker,zone=w.paid?'paid':'unpaid'
+        const home=plan.nodes[(w.paid?'K:':'U:')+line]??{x:w.x,z:w.z}
+        const numbers=(m:T.Mesh)=>String(m.userData.sign?.ja??'').replace(/^出口 /,'').replace(/ →$/,'').split('・')
+        const boards=a.view.scene.children.filter(isPlaque).filter(m=>m.name==='area-exit-board'&&numbers(m).includes(s.exit))
+          .map(m=>({m,h:hungOf(m)})).sort((p,q)=>Math.hypot(p.h.x-home.x,p.h.z-home.z)-Math.hypot(q.h.x-home.x,q.h.z-home.z))
+        if(!boards.length)return 'no exit board names exit '+s.exit+' in this area'
+        // Out in front of its face (+Z turned by its yaw), `at` m from its centre or the nearest distance within 0.2 m of
+        // it that is floor of the walker's fare zone on its floor; walked by a way that never walks into a doorway
+        // (doorSafePath: at 銀座 the straight way down the exit B10 corridor goes through the exit B2 / passage doorway).
+        let pick:typeof boards[number]|undefined
+        const walkOn=async(way:readonly {x:number;z:number}[])=>{for(const q of way)if(!await drive(walkTo(areaMover,q.x,q.z,.05))||world.area?.walker!==w)return false;return true}
+        for(const b of boards){
+          const fx=Math.sin(b.h.yaw),fz=Math.cos(b.h.yaw)
+          for(const d of [0,-.1,.1,-.2,.2].map(k=>s.at+k)){
+            const x=b.h.x+fx*d,zz=b.h.z+fz*d
+            if(!a.index.surface(x,zz,w.y,w.paid))continue
+            const way=doorSafePath(a,x,zz);if(!way)continue
+            if(await walkOn(way)){pick=b;break}
+            if(world.area?.walker!==w)return 'went through a doorway on the way to the exit '+s.exit+' board'
+          }
+          if(pick)break
+        }
+        if(!pick)return 'could not walk up to the exit '+s.exit+' board'+(stuck.at?' (stopped at '+stuck.at+')':'')
+        const aw=world.area!.walker;if(aw.paid!==w.paid)return 'crossed the gate line on the way'
+        const h=pick.h,dist=Math.hypot(h.x-aw.x,h.z-aw.z),sign=pick.m.userData.sign
+        a.view.yaw=yawToward(aw,h);a.view.pitch=Math.atan2(h.y-(aw.y+EYE),dist)
+        note='facing 「'+sign.ja+'」 / 「'+sign.en+'」, '+dist.toFixed(1)+' m ahead, hung '+(h.y-aw.y).toFixed(2)+' m over the floor ('+aw.floor+', '+zone+')'
         return true
       }
       case 'shibuya-exit':{

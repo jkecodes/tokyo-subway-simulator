@@ -47,6 +47,14 @@ export interface Vestibule{
   depth:number
   /** Side of the turn: +1 the right of someone walking in, −1 the left, 0 straight (no turn fits). */
   turn:-1|0|1
+  /** Inside half-width (VESTIBULE.halves), m; 0 for closed leaves. */
+  half:number
+  /** p58, for the audit (scripts/stations/doorway-audit.mjs) only: what stopped the fuller treatment. For closed leaves,
+   * what stands in the 1.2 m recess; for a recess or a vestibule shallower than the deepest, what stands in the deepest
+   * one (as wide as the opening); for a straight vestibule deep enough to turn, what stands where either turn would go.
+   * 'floor': another floor of the area (its own height band), 'stair': a stair or slope, 'slab': a platform slab with
+   * its track beds (drawn by the view), 'vestibule': a vestibule laid before this one. Absent: nothing was held back. */
+  limit?:{by:('floor'|'stair'|'slab'|'vestibule')[];short:'depth'|'turn'}
   boxes:VBox[]
   /** The wall sign at the end: centre, yaw (three.js: its face looks along +z turned by yaw), and its arrow. */
   sign?:{x:number;y:number;z:number;yaw:number;arrow:''|'←'|'→'}
@@ -84,6 +92,18 @@ export function vestibuleFor(plan:AreaPlan,index:AreaIndex,p:Portal,taken:XZ[][]
     }
     return true
   }
+  /** What stands in that rectangle (every sample, every kind): the audit's reason, read only for a fallback. */
+  const what=(u0:number,u1:number,w0:number,w1:number)=>{
+    const by=new Set<'floor'|'stair'|'slab'|'vestibule'>()
+    const nu=Math.max(1,Math.ceil((u1-u0)/.3)),nw=Math.max(1,Math.ceil((w1-w0)/.3))
+    for(let i=0;i<=nu;i++)for(let j=0;j<=nw;j++){
+      const [x,z]=at(u0+(u1-u0)*i/nu,w0+(w1-w0)*j/nw)
+      for(const o of index.at(x,z))if(o.h>y-3.6&&o.h<y+3.4)by.add(o.s.kind==='slope'?'stair':o.s.slab?'slab':'floor')
+      if(taken.some(f=>insidePoly(f,x,z,-1e-6)))by.add('vestibule')
+      if(near.some(b=>insidePoly(b.poly,x,z,-1e-6)))by.add('slab')
+    }
+    return [...by].sort()
+  }
   // The pair's side: the turn goes toward the doorway it leads to (schematic: the passage is not surveyed).
   const q=plan.portals[p.to],side=q?Math.sign((q.x-p.x)*-p.uz+(q.z-p.z)*p.ux):0
   const prefer=(side>=0?[1,-1]:[-1,1]) as (1|-1)[]
@@ -106,7 +126,8 @@ export function vestibuleFor(plan:AreaPlan,index:AreaIndex,p:Portal,taken:XZ[][]
     const [x,z]=at(.2,0);boxes.push({x,y:y+1.35,z,w:(p.half+.25)*2,h:3.86,d:.14,col:C.wall,yaw})
     for(const s of [-1,1]){const [lx,lz]=at(.1,s*.65);boxes.push({x:lx,y:y+1.2,z:lz,w:1.27,h:2.4,d:.05,col:C.leaf,yaw})}
     const [cx,cz]=at(.09,0);boxes.push({x:cx,y:y+1.2,z:cz,w:.03,h:2.4,d:.06,col:C.seam,yaw})
-    return {portal:p.id,kind:'door',depth:0,turn:0,boxes,foot:[]}
+    const W=V.halves.at(-1)!+T+m
+    return {portal:p.id,kind:'door',depth:0,turn:0,half:0,boxes,foot:[],limit:{by:what(start,V.depths.at(-1)!+T+m,-W,W),short:'depth'}}
   }
   /** A box over u0..u1 × w0..w1 of the frame, from y0 to y1 above the floor. */
   const put=(u0:number,u1:number,w0:number,w1:number,y0:number,y1:number,col:number)=>{
@@ -135,8 +156,12 @@ export function vestibuleFor(plan:AreaPlan,index:AreaIndex,p:Portal,taken:XZ[][]
   }
   put(D,D+T,tl-T,tr+T,-.12,hi,C.end)
   const [sx,sz]=at(D-.02,turn<0?-.25:turn>0?.25:0)
+  // (Read before this footprint joins `taken`, so a vestibule is never its own reason.)
+  let limit:Vestibule['limit']
+  if(D<V.depths[0]){const W=V.halves.at(-1)!+T+m;limit={by:what(start,V.depths[0]+T+m,-W,W),short:'depth'}}
+  else if(!turn){const W=hw+T+m,R=hw+V.turn+T+m;limit={by:[...new Set([...what(D-V.turn-T-m,D+T+m,W,R),...what(D-V.turn-T-m,D+T+m,-R,-W)])].sort(),short:'turn'}}
   const foot=quad(at,.13,D+T,tl-T,tr+T);taken.push(foot)
-  return {portal:p.id,kind:D>=V.depths.at(-2)!?'passage':'recess',depth:D,turn,boxes,sign:{x:sx,y:y+1.85,z:sz,yaw:yaw+Math.PI,arrow:turn>0?'→':turn<0?'←':''},foot}
+  return {portal:p.id,kind:D>=V.depths.at(-2)!?'passage':'recess',depth:D,turn,half:hw,boxes,sign:{x:sx,y:y+1.85,z:sz,yaw:yaw+Math.PI,arrow:turn>0?'→':turn<0?'←':''},foot,...limit?{limit}:{}}
 }
 /** Nearest face of a doorway's door wall beyond its door line (m), and how far a drawn wall overhangs its segment. */
 const DOOR_WALL=.13,OVERHANG=.07

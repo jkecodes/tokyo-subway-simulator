@@ -289,6 +289,7 @@ through it:
 - `tests/station-area.test.mjs` checks the area headlessly: reach from a platform stair to every exit top
   and stair at 銀座 / 大手町 / 日本橋 / 新橋, no gate crossing without a tap at any offset or angle, the
   hand-offs, and that no sight line leaves those four areas except through a street opening.
+- p58: what every doorway of every area shows (vestibule / recess / closed leaves, per station, with spot-check picks): `docs/qa/doorway-audit.md`.
 
 The commerce mini-map is the corner inset (`src/pov/location.ts`) in every commerce spawn when the
 POV map setting is on (the default); `commerce-minimap` is just a shop floor for it.
@@ -708,3 +709,169 @@ For a screenshot, wait until `data-settled` is set, then read `data-settled-reas
 `({...document.querySelector('#qa-spawn-tag').dataset})`. Tests: `tests/qa-settle-wall.test.mjs` (real-time-like clocks:
 60 fps, 2 fps, 1 fps with 2.5 s hitches early, hitches that never stop, every frame over 2 s, loads that never finish or
 finish late, player pause and hidden tab), with `tests/qa-settle-realtime.test.mjs` and `tests/qa-settle.test.mjs`.
+
+## Settle timeout causes (p58, issue #14)
+
+Adds to *Settle rule and `data-settled-reason` (p57, issue #14)*: the settle rule itself (calm 90 frames, or 3 s with at
+least 3 frames, no gap over 2 s, nothing loading; window 60 s) is **unchanged**. What changed: one more load is waited
+for, and a timeout says which frame distribution held it. Dev server only (`src/dev/qa-settle.ts`,
+`src/dev/qa-runner.ts`); no effect on collision, the gates, fares or anything the player sees. Browser runs: 未實測
+(the two p57 cases are replayed in `tests/qa-settle-cause.test.mjs` with their exact counters, not in a browser).
+
+**How frames are sampled (checked for the p57 ikebukuro-exit-14 counters).** The settle loop awaits only
+`requestAnimationFrame` each turn; `pending()` and the tag write are synchronous reads, and no fetch, timer or other
+promise sits between two samples. So `data-settle-frames` is the number of frames the page drew in the window, and
+every gap between them is counted (none is left unmeasured). 7 frames in 60.4 s means the page drew 7 frames: three
+stalls of about 18–21 s took 59.4 s (98 %) of the window, with four ordinary frames (median 0.28 s) between them. Those
+are not "occasional long frames resetting the hitch count": at a 0.28 s median a page would have drawn about 214 frames.
+
+**A load p57 did not count: `exit-streets`.** In the free-walk area the two nearest exits within 45 m have their street
+fetched ahead (`StationArea.tick`), and when one comes in it is built into the area (`AreaView.upgrade`: headhouse,
+buildings, shops). That work ran during the settle window with `data-settle-pending=none`. It is now a pending load,
+`exit-streets` (`StationArea.streetsLoading`, the streets in flight; back to 0 when each comes in or fails). It may be
+part of the p57 stalls (both spawns stand near exits); that is not verified in a browser.
+
+**`data-settle-cause`** (set when the window ends) and the timeout reasons, decided in this order:
+
+| cause | when | `data-settled-reason` starts | what QA should conclude |
+|---|---|---|---|
+| `calm` | settled | `calm: …` | screenshot now |
+| `pending` | a load still in flight on the last frame | `timeout: waiting for <loads> (…)` | as p57: near 60 s of waiting = logic or data problem, report it; short = late load, re-run |
+| `slow` | median frame gap ≥ 2 s (`QA_SETTLE.hitch`): most frames are themselves hitches | `timeout: environment too slow to be representative: median frame gap <m> ≥ 2 s (<s> of <n> frames over 2 s, <n> frames in <w>)` | **the environment**, not the scene: the result is not representative. p57 ginza-gate-props (median 9.1 s, 5 of 7 slow) is this. Re-run on a hardware GPU, or judge the picture by eye and write that settle could not be met |
+| `frozen` | median < 2 s, but the gaps over 2 s cover ≥ 80 % (`QA_SETTLE.frozen`) of the window's wall time | `timeout: page frozen most of the window: <k> stalls over 2 s took <x> of <w> (<p> %, longest <l>); only <n> frames drawn, median gap <m> (at that median the page would have drawn about <N>)` | **the page drew almost no frames**: a few normal frames between long freezes. p57 ikebukuro-exit-14 (98 %) is this. Under this distribution a timeout is the expected result of the rule, not an unfixed bug: 3 s of calm cannot fit between freezes that long. Read the `busy` part (below) to tell main-thread work from a throttled browser |
+| `hitches` | median < 2 s and stalls < 80 % | `timeout: hitches keep coming back between normal frames: last hitch <a> ago, <h> hitches in <w> (stalls <p> % of the window, median gap <m>); only <c> calm frames over <d> (needs 90, or 3 over 3 s)` | **hitches keep recurring** sooner than 3 s apart between otherwise normal frames. A timeout here always has stalls ≥ about 40 % (every under-3 s calm run ends in a stall over 2 s). If it repeats on a hardware GPU with nothing polling the page, report it with the counters |
+
+The p57 values `timeout: every frame over 2 s …` and `timeout: last hitch … ago, …` are replaced by `slow` and
+`hitches` above.
+
+**Main-thread timing, appended to `slow`, `frozen` and `hitches`** (Chromium's long-animation-frame timing, else
+`longtask` without script names; read with `takeRecords()` each frame, so the frame that just ended is in):
+
+- `; main thread busy <b> of <w> (longest <l>: <script · file> <t>)` — the page itself was working (the longest frame and
+  the script that took most of it, for example `FrameRequestCallback · game.ts`: the game's frame, rendering).
+  `style, layout, paint or a GPU wait (no script took most of it)` when no script took half of that frame.
+- `; main thread busy only <b> of <w> (…): the browser drew few frames while the page was idle (tab or window throttled or
+  covered, or a GPU process wait)` — long frames covered under 50 % (`QA_SETTLE.idle`) of the stall time: the browser,
+  not the page's own work, held the frames back. Keep the QA window in front and uncovered, and do not poll the page
+  during the window.
+- `; no long-frame timing in this browser` — neither timing exists (also the headless tests).
+
+**New counters** (refreshed every frame of the window): `data-settle-stall-ms` (sum of gaps over 2 s),
+`data-settle-stall-pct` (its share of the window, %), `data-settle-max-gap-ms`, `data-settle-busy-ms` (long frames in the
+window, ms, or `n/a`), `data-settle-cause` (at the end). `data-settle-pending` can now also read `exit-streets`.
+
+Hardware GPU: whether these spawns settle there is still not confirmed by QA. Tests: `tests/qa-settle-cause.test.mjs`
+(both p57 distributions replayed through the real runner; one sample per page frame; the thresholds; long-frame timing
+busy and idle; `exit-streets` holding calm), with `tests/qa-settle-wall.test.mjs` updated for the new reasons.
+
+## Hanging sign boards in crowded station areas (p58)
+
+p57 left `boardsCrowded` (boards that still clash with or stand across another on the view) at 東京, 上野, 赤坂見附,
+大手町 from a 三田線 train and 新宿. p58 clears them with the **same sight check** (`boardsClash`, `boardsHide` in
+`src/station-access/area/view.ts`, unchanged): once every board is hung, each board still meeting another is, in turn,
+
+1. **moved**, smallest move first (`REPAIR_MOVES`): along its face up to ±1 m (exit boards ±0.7 m); out toward its
+   readers or back from them (exit boards up to 6 m along their way; gate signs from 0.8 m before the gate line to
+   2.5 m beyond it; doorway and stair-mouth signs up to 3 m out over the floor in front of them; a vestibule wall sign
+   only along its wall); 0.15 m up or 0.2 / 0.35 m down; drawn 2.0 / 1.85 / 1.7 m wide (text not below `SIGN_FIT`).
+   A moved board stays over its own floor, does not reach through a wall, hangs with its lower edge at least 1.95 m
+   over the floor and its top at most 2.94 m (under the ceiling lights);
+2. **shared** with a board it meets that faces the same way (within 30°): signs of ways that end the same are named
+   together (`mergedSign`, e.g. 赤坂見附 「青山線・赤坂線　改札」, the two lines' gates one behind the other in the
+   schematic); two exit boards, or a doorway's way and an exit board, become **one board of two rows** (each row its
+   own accent bar, top 2.94 m over the floor, lower edge 2.02 m);
+3. the two **moved together** where they meet only each other, or moved where it meets at most two, those then moved;
+4. an exit board **stacked** over another exit board of its way that it does not meet;
+
+and where a round clears none, a round only lessens the crossings, then clearing again. Where boards are still
+crowded, the whole pass runs again from the boards as first hung in two other orders and the best run is kept.
+A way whose exits would need more than one row of boards names its **unnumbered** exits by side only on its boards
+(`exitBoardLabel`: 「南東側 約430m（番号なし）」 → 「南東側（番号なし）」, once for all of that side; numbered exits and
+「A5付近（番号なし）」-style names keep their labels). Nothing here moves a gate, a doorway, a fence or a walk.
+
+**Result (headless, `node` builds of each area, English and Japanese text): no crowded board left** at 東京
+(丸ノ内線 M17 and every JR arrival J01 JK26 JC01 JT01 JE01 JO19 JU01 JF19), 上野 (G16 H18 J05 JK30 JJ01 JU02),
+赤坂見附 (G05 M13), 大手町 (I09 M18 C11 T09 Z08) and 新宿 (M08 S01 E27 J17 JC05 JB10 JA11 JS20); 新橋 (G08 A10) and
+銀座 (G09 M16 H09) stay clear. `view.boardsCrowded` is `[]` for all of them, and `view.boardsLeftOut` too.
+`tests/area-sign-boards.test.mjs` holds 新橋 G08/A10, 銀座 G09/M16/H09, 大手町 M18/C11/I09, 東京 M17/JK26, 上野
+G16/J05, 赤坂見附 G05/M13 and 新宿 M08/S01/E27 strictly (no clash, none across another, none crowded), I09 M17 G16
+G05 M08 also in Japanese.
+
+**What QA can look at (未實測: no browser here; text widths are an estimate, no fonts measured).**
+
+- 赤坂見附 (off a 青山線 train, area entered): the 青山線 and 赤坂線 gates stand one behind the other in the schematic;
+  their gate signs on the approach side are one board 「青山線・赤坂線　改札」, and the two transfer doorways' signs one
+  board 「青山線・赤坂線　のりかえ・赤坂線　のりば」.
+- 大手町 from a 三田線 train (`?qa-spawn=otemachi-free-concourse`): the 「地下連絡通路」 doorway sign and the
+  「出口 D2 →」 board (the same way) are one board of two rows.
+- 東京 / 上野 JR concourses: gate signs moved over or just before their gate line, or a little higher; doorway signs
+  moved out from their door; at the short unpaid stub beyond the JC line's gate (東京 builds JT01, JE01, JO19: about
+  4 m from the gate to the unpaid node, the floor ending 3 m beyond it) the exit boards narrower (1.7–1.85 m) and
+  beside the gate sign, the unnumbered exits by side.
+- 新宿 (the 新宿線 and 大江戸線 unpaid concourses, the JR 南口 side): exit boards stacked in two rows, unnumbered exits by
+  side.
+
+**Known limits.** The plan a station area is built from can differ between two loads of the same station: at a big
+interchange `ComplexControl.prepare` turns exits to their street data while the other lines' courses still load,
+so the tracks a headhouse keeps clear of depend on timing (seen at 新宿 M08: 204 or 208 boards). Both variants seen
+were checked; another variant could leave a board crowded, which `view.boardsCrowded` would name. Build time of the
+area view (`view.buildMs`, headless node, one run each, p57 → p58): 赤坂見附 G05 536 → 492 ms, 大手町 I09 1281 → 1203,
+東京 M17 1199 → 1600, 上野 G16 968 → 1193, 新宿 M08 2765 → 3223, S01 2886 → 3804, E27 2944 → 3025, 東京 JO19 1402 →
+3904 (the boards cleared only on a second run of the pass); areas already clear about +3–8 % (銀座 G09 839 → 868,
+新橋 G08 870 → 930, 銀座 H09 762 → 827, 大手町 M18 1126 → 1137). The machine was shared, so treat these as rough.
+
+## 銀座 「出口 B10 →」 board (p58)
+
+p57 moved the exit board 「出口 B10 →」 (in the area built from a 日比谷線 train) out along its way so that it no longer
+stands across the 日比谷線 gate sign 「恵比寿線　改札」 (恵比寿線 is the game's name for the 日比谷線). p57 QA did not see the
+board in any of five views from `ginza-free-h`, so whether it is still there could not be confirmed. Headless findings
+(node, `tests/ginza-b10-board.test.mjs` and the scripts behind this section; no browser was used, so what the screen
+shows is 未實測):
+
+- **It exists, once, at the same place in every build.** The area built from a 銀座線 (G09), 丸ノ内線 (M16) or 日比谷線
+  (H09) train has exactly one exit board naming B10: 「出口 B10 →」 / 「Exit B10 →」, 2.6 × 0.52 m, centre at
+  (1251.70, −1.45, 877.83), yaw 30°, hung 2.55 m over the B1 unpaid floor (y −4.00). It hangs in the exit B10 corridor
+  that leaves the 日比谷線 unpaid concourse (node `U:H`), 11.3 m out along it and 1.1 m right of its axis (seen walking out),
+  its face toward `U:H`. The board over the foot of the exit B10 stair, 「出口 B10」, is there too (centre
+  (1229.31, −1.40, 841.38), about 54 m from `U:H`).
+- **Why `ginza-free-h` does not show it.** From that spawn's end pose (paid side, 2.3 m before the 日比谷線 gate, yaw 48°)
+  the board is 15.5 m ahead, beyond the gate, its face toward the camera and wholly inside a 16:9 view near the middle.
+  But of 27 points spread over it only 9 can be seen: most of it is behind the door face of the doorway to exit B2 and
+  the 地下連絡通路 (one doorway, two ways, area/vestibule.ts), about 11.5 m from the eye on the left of the way out, and
+  its right end behind the B10 corridor's right wall (14.5 m). From 2.3 m past the gate in the same lane: 3 of 27; from
+  `U:H`: 9 of 27. So it cannot be read from there; stand in front of it (below).
+- **Its right (arrow) end is in the wall.** Its right end reaches 2.41 m from the corridor's axis (half width 2.2 m), into
+  the corridor's right side wall at the corner with the 丸ノ内線 corridors (C4 / C5 / C7). Read straight on from 3 m, the
+  rays to its right corners meet that wall at 2.85–2.96 m: the last ~0.2 m of the board, where 「→」 is drawn, may be
+  hidden. Reported for the sign placement (area/view.ts); not changed here.
+- **Walking straight to it goes through a doorway.** Walking from `U:H` straight down the middle of the exit B10
+  corridor, the walker goes through the exit B2 / 地下連絡通路 doorway 6.2 m out (headless, the area walker's own steps;
+  it arrives at that doorway's other end). The reach of a doorway (walker.ts: within about 1 m of its door line, within
+  2.0 m of its centre line, heading less than 60° off its own direction) covers most of the B10 corridor 5.8–6.3 m out:
+  walking parallel to its axis, every line from 2.0 m left to 0.5 m right of it goes into the B2 / 地下連絡通路 doorway,
+  and 1.75–2.0 m right of it into the exit B4 doorway; only a strip about 0.75–1.5 m right of the axis gets through.
+  Not changed here (doorway placement, area/plan.ts); a player heading for B10 is likely to be taken through one of the
+  two doorways.
+
+**Spawn `ginza-b10-board`** (`?qa-spawn=ginza-b10-board`): ride H H09 dir +1 → alight → tap-out → face-exit-board B10 3 m.
+Off a 日比谷線 train, up to the 日比谷線 gate on B1, out through it (tap, with the map ride's admission: no fare is charged,
+the IC balance and cash stay the game's starting ones), then on the unpaid side 3.0 m straight in front of the board,
+facing it (camera yaw 30.0°, pitch 16.8° up, at its centre). It stands at (1253.21, −4.00, 880.43). The new step
+`face-exit-board` takes the area's exit board naming that exit and walks there by a way that never walks into a doorway
+(qa-area.ts `doorSafePath`: a 0.2 m grid over the walker's own floor and fare zone, body kept on the floor, off the gate
+lines, straightened where a straight leg keeps to the same rules); it stops (`STOPPED …`) rather than go through one.
+Ready note: `ready (facing 「出口 B10 →」 / 「Exit B10 →」, 3.0 m ahead, hung 2.55 m over the floor (B1, unpaid))`.
+
+- **Node test** (`tests/qa-spawn-run.test.mjs`, `face-exit-board`): ready; outside the gates after one tap-out, never
+  through a doorway; 3 ± 0.25 m from the board, straight in front of its face (cos > 0.97), camera yaw toward it
+  (< 0.02 rad) and pitch at its centre; the whole board inside a 16:9 view at 66° vertical; no opaque part of the scene on
+  the rays to its centre and to 0.6 of its half width either side; no other hanging board across it on the view (nearer,
+  or up to 6 m beyond). The four corner rays are reported as a diagnostic (the right two meet the wall, as above).
+- **Walking there yourself.** From `ginza-free-h`: X taps, W walks through the gate onto the 日比谷線 unpaid concourse.
+  From the middle of that concourse (`U:H`, where the spawn's tap-out stops), the spawn's way is 7.0 m at camera yaw 26°
+  (about 21° right of the gate's through direction, yaw 47°; it ends 1.05 m right of the corridor's axis), then 1.4 m at yaw 45°, then it turns to yaw 30° and looks up
+  17°. In words: after the gate bear right into the exit B10 corridor and keep about 1 m right of its middle (not the middle,
+  which goes through the B2 / 地下連絡通路 doorway on the left, and not hard against the right wall, which goes through the
+  B4 doorway); the board hangs ahead over the corridor, about 11 m from the concourse; stop about 3 m short of it and look
+  up. (Computed from the plan and the walker's rules; not walked in a
+  browser.)
