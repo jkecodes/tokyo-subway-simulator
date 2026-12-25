@@ -33,7 +33,9 @@ function through(plan,segment){
       if(Math.abs(p.y-w.y)>.5)continue
       const e=[into(p,d.a),into(p,d.b)].sort((a,b)=>a[0]-b[0]),l=Math.hypot(e[1][0]-e[0][0],e[1][1]-e[0][1])
       const front=e[0][0]-AREA.wallThick/2*Math.abs(e[1][1]-e[0][1])/l
-      if(e[0][0]>-.5&&front<.125&&e[1][0]>.13&&Math.abs(e[0][1])<1.4)out.push(`door ${p.id} → ${p.toLine}: ${e.map(q=>q.map(v=>v.toFixed(2)))}`)
+      // p60: or a stub under 0.5 m wholly at the door line (銀座, a post across 「赤坂線 のりば」).
+      const stub=l<.5+2*.07&&e[0][0]>-.2&&e.every(q=>Math.abs(q[1])<1.4)
+      if(e[0][0]>-.5&&front<.125&&(e[1][0]>.13||stub)&&Math.abs(e[0][1])<1.4)out.push(`door ${p.id} → ${p.toLine}: ${e.map(q=>q.map(v=>v.toFixed(2)))}`)
     }
   }
   return out

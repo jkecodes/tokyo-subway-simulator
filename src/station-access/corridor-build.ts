@@ -11,6 +11,7 @@ import {addStreet,HouseMaterials,outdoorLight,skyDome,type Light,type StreetInpu
 import type {Ground} from './exit-street.ts'
 import type {Part} from './headhouse-parts.ts'
 import {plainBack} from '../scene/sign-back.ts'
+import type {StationAir} from './area/station-air.ts'
 
 export type Keep=(d:{g?:T.BufferGeometry;m?:T.Material;t?:T.Texture})=>void
 type P3={x:number;y:number;z:number}
@@ -184,13 +185,13 @@ export function drawSlabs(scene:T.Object3D,slabs:Slab[],box:Box,open:(x:number,y
 export type Climb={a:P3;b:P3;ux:number;uz:number}
 /** What a street opening shows (sky, headhouse, street, the light falling down the stair). `ground` is relative to
  * the exit (0 at the exit point); `skip` leaves out parts that would stand where people walk. */
-export function exitTopGroup(c:Climb,street:StreetInput,ground:Ground,light:Light,skip:(p:Part)=>boolean,opts:{radius?:number;step?:number;sky?:boolean;spot?:boolean;cut?:(x:number,z:number)=>boolean}={}){
+export function exitTopGroup(c:Climb,street:StreetInput,ground:Ground,light:Light,skip:(p:Part)=>boolean,opts:{radius?:number;step?:number;sky?:boolean;spot?:boolean;cut?:(x:number,z:number)=>boolean;air?:StationAir}={}){
   const group=new T.Group(),disposables:{dispose():void}[]=[],mats=new HouseMaterials({light,fog:false})
   // The stair's own footprint stays open in the terrain, from the exit to where it is 0.4 m deep.
   const run=Math.hypot(c.a.x-c.b.x,c.a.z-c.b.z),slope=Math.abs(c.a.y-c.b.y)/(run||1)
   const reach=Math.min(run,.4/(slope||1)+(street.houses[0]?.house.length?street.houses[0].house.length:3))
   const cut=(x:number,z:number)=>{const u=(x-c.b.x)*c.ux+(z-c.b.z)*c.uz,v=(x-c.b.x)*-c.uz+(z-c.b.z)*c.ux;return (u>-.2&&u<reach+.75&&Math.abs(v)<2.2)||!!opts.cut?.(x,z)}
-  addStreet(group,street,ground,mats,{where:'inside',radius:opts.radius??70,step:opts.step??2,cut,skip},disposables)
+  addStreet(group,street,ground,mats,{where:'inside',radius:opts.radius??70,step:opts.step??2,cut,skip,air:opts.air},disposables)
   if(opts.sky!==false)group.add(skyDome(light,{x:c.b.x,y:0,z:c.b.z},170,disposables))
   if(opts.spot!==false){
     // Daylight or the street light falling down the stair from the opening.

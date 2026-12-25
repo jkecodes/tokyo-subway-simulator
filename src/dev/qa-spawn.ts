@@ -256,6 +256,9 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'H',stop:'H09',dir:-1},steps:[{do:'alight',near:'stair'},{do:'stair-foot'}]},
   {id:'ginza-free-concourse',title:'銀座 改札外（自由歩行の駅構内）',shows:'Ginza G: up into the station area, through the gate (tap), at the 銀座線 unpaid concourse facing the exit corridors and their direction boards. Every exit can be walked to; walking up an exit stair goes out onto its street.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
+  // p60: p59 QA saw the street's pavement come down through the ceiling here (area/station-air.ts).
+  {id:'ueno-free-concourse',title:'上野 改札外（自由歩行の駅構内・銀座線）',shows:'Ueno G: up into the station area, through the 銀座線 gate (tap), at its unpaid concourse facing the exit corridors.',
+    entry:{kind:'ride',line:'G',stop:'G16',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
   {id:'otemachi-free-concourse',title:'大手町 改札外（自由歩行の駅構内・三田線）',shows:'Otemachi I: up into the station area, through the 三田線 gate (tap), at its unpaid concourse facing the exit corridors; the other lines\' gates are reached along the unpaid corridors.',
     entry:{kind:'ride',line:'I',stop:'I09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
   {id:'ginza-fare-g09-g08',title:'銀座 新橋方面 改札外（IC 運賃確認用）',shows:'Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822.',

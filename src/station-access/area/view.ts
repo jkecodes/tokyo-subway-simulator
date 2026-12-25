@@ -23,6 +23,7 @@ import type {RealExit} from '../exits.ts'
 import {AREA,hull,insidePoly,subtractPoly,shaftPoly,type AreaPlan,type XZ} from './plan.ts'
 import {AreaIndex,type AreaWalker} from './walker.ts'
 import {drawnWall,vestibuleFor,type VBlock,type Vestibule} from './vestibule.ts'
+import {stationAir,type StationAir} from './station-air.ts'
 import type {Sign} from '../guided-view.ts'
 import {tr} from '../../i18n.ts'
 
@@ -272,6 +273,7 @@ export class AreaView{
   private sky?:{group:T.Object3D;dispose:{dispose():void}[]}
   private spots:T.SpotLight[]=[]
   private clear:AreaClearance
+  private air?:StationAir
   private shopped=false
   private complex:Complex;private signs:AreaSigns
   /** Exit boards of the unpaid concourses with no place clear of the other boards (line: exits), p55. */
@@ -772,7 +774,9 @@ export class AreaView{
     const old=this.tops.get(key);if(old){old.group.removeFromParent();old.disposables.forEach(d=>d.dispose());old.mats.dispose()}
     // No terrain over the station's own floor where it is near street level (a concourse at the street).
     const cut=(x:number,z:number)=>this.index.at(x,z).some(o=>Math.abs(o.h)<1.2)
-    const {group,mats,disposables}=exitTopGroup(c,street,ground,this.light,this.skipFor(c),full?{sky:false,spot:false,cut}:{radius:10,step:2,sky:false,spot:false,cut})
+    // Nor any of the street inside the station, where the ground falls below its ceilings (p60, 上野).
+    this.air??=stationAir(this.plan,this.vestibules)
+    const {group,mats,disposables}=exitTopGroup(c,street,ground,this.light,this.skipFor(c),{...(full?{}:{radius:10,step:2}),sky:false,spot:false,cut,air:this.air})
     this.scene.add(group);this.tops.set(key,{group,mats,disposables,full})
   }
   /** Show the real street (map data, headhouse placed from it) at an exit top. `ground` is relative to the exit. */

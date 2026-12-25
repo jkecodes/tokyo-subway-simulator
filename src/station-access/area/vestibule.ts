@@ -164,7 +164,7 @@ export function vestibuleFor(plan:AreaPlan,index:AreaIndex,p:Portal,taken:XZ[][]
   return {portal:p.id,kind:D>=V.depths.at(-2)!?'passage':'recess',depth:D,turn,half:hw,boxes,sign:{x:sx,y:y+1.85,z:sz,yaw:yaw+Math.PI,arrow:turn>0?'→':turn<0?'←':''},foot,...limit?{limit}:{}}
 }
 /** Nearest face of a doorway's door wall beyond its door line (m), and how far a drawn wall overhangs its segment. */
-const DOOR_WALL=.13,OVERHANG=.07
+const DOOR_WALL=.13,OVERHANG=.07,STUB=.5
 /**
  * The drawn centre line of a plan wall (outside its floor's edge, overhanging both ends so corners close), stopped
  * inside the door wall of any doorway it comes up to from behind; undefined where nothing of it is left (p58).
@@ -185,7 +185,10 @@ export function drawnWall(portals:readonly Portal[],w:WallSeg):{a:XZ;b:XZ}|undef
     const near=Math.min(i0+di*from,i0+di*to),far=Math.max(i0+di*from,i0+di*to)
     // Inside the door wall with the whole of the wall's thickness.
     const stop=DOOR_WALL+AREA.wallThick/2*Math.abs(dc)
-    if(near<-.2||near>=stop||far<=DOOR_WALL)continue
+    if(near<-.2||near>=stop)continue
+    // A stub on the door line itself, where the corners of two corridors behind it meet (p60: 銀座, the post in the
+    // middle of 「赤坂線 のりば」): the door wall stands there.
+    if(far<=DOOR_WALL){if(l<STUB&&Math.abs(c0+dc*from)<=p.half+.25&&Math.abs(c0+dc*to)<=p.half+.25)return undefined;continue}
     const end=di>0?from:to,t=(stop-i0)/di
     // Only what the door wall itself covers is cut (a wall nearly along it that reaches past its end stays: no gap).
     const covered=(at:number)=>Math.abs(c0+dc*at)<=p.half+.25

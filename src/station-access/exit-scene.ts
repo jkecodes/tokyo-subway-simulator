@@ -9,6 +9,7 @@ import {headhouseGeometry,type HouseGeometry,type Part} from './headhouse-parts.
 import {patternKey,type HouseStyle,type Pattern,type Slot} from './headhouse-style.ts'
 import {plainBack} from '../scene/sign-back.ts'
 import {buildingSeed,skinBuilding} from '../scene/building-skin.ts'
+import {outsideBands,type StationAir} from './area/station-air.ts'
 
 /** Three.js side of the exit tops (docs/stations/exits-system.md, "Exit tops and headhouses").
  * One builder draws the street around an exit — DEM terrain, mapped ways and buildings, the
@@ -185,10 +186,26 @@ export function skyDome(light:Light,centre:{x:number;y:number;z:number},radius:n
 }
 export interface StreetInput{houses:HouseInput[];ways:Way[];buildings:Footprint[];path:XY[];shops?:Shop[]}
 /** Terrain, mapped ways, buildings, headhouses and street lamps around an exit walk. `radius`
- * limits the terrain apron; `cut` opens extra terrain cells (the stair's own footprint). */
-export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats:HouseMaterials,opts:{where:'outside'|'inside';radius?:number;step?:number;cut?:(x:number,z:number)=>boolean;skip?:(p:Part)=>boolean},disposables:Disposable[]){
+ * limits the terrain apron; `cut` opens extra terrain cells (the stair's own footprint); nothing is drawn inside
+ * `air`, the station's own floors (area/station-air.ts): ground, ways, lamps, shop fronts, and the buildings' walls. */
+export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats:HouseMaterials,opts:{where:'outside'|'inside';radius?:number;step?:number;cut?:(x:number,z:number)=>boolean;skip?:(p:Part)=>boolean;air?:StationAir},disposables:Disposable[]){
   const open=(x:number,z:number,m:number)=>input.houses.some(h=>wellContains(h.house,h.exit.x,h.exit.z,x,z,m))
-  const grid=terrainGrid(input.path,ground,(x,z)=>open(x,z,.75)||!!opts.cut?.(x,z),opts.radius??150,opts.step??1.5)
+  const air=opts.air,step=opts.step??1.5
+  /** Does the ground come through station air anywhere on the square of half side `half` round (x, z)? */
+  const sunk=(x:number,z:number,half:number)=>{
+    if(!air)return false
+    const n=Math.max(1,Math.ceil(half))
+    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const px=x+half*i/n,pz=z+half*j/n,y=ground(px,pz);if(air.hits(px,pz,y-.02,y+.08,.4))return true}
+    return false
+  }
+  // A box standing in the station: a shop front below a slope or beside an upper concourse, a headhouse part (a second exit's on lower ground, a roof beside an upper concourse's stair).
+  const inside=(p:Pick<Part,'x'|'y'|'z'|'w'|'h'|'d'|'yaw'>)=>{
+    if(!air)return false
+    const sn=Math.sin(p.yaw),co=Math.cos(p.yaw),nw=Math.max(1,Math.ceil(p.w/.5)),nd=Math.max(1,Math.ceil(p.d/.5))
+    for(let i=0;i<=nw;i++)for(let j=0;j<=nd;j++){const u=(i/nw-.5)*p.w,v=(j/nd-.5)*p.d;if(air.hits(p.x+co*u+sn*v,p.z-sn*u+co*v,p.y-p.h/2+.02,p.y+p.h/2-.02,0))return true}
+    return false
+  }
+  const grid=terrainGrid(input.path,ground,(x,z)=>open(x,z,.75)||!!opts.cut?.(x,z)||sunk(x,z,step/2),opts.radius??150,step)
   const lit=outdoorLight(mats.opts.light),fog=mats.opts.fog
   const lambert=(c:number)=>{const m=new T.MeshStandardMaterial({roughness:.8,color:c,fog,emissive:c,emissiveIntensity:lit.glow});m.userData.bounce=true;disposables.push(m);return m}
   // Paving, asphalt, sidewalk blocks and window bands in world metres (passage-finishes.ts); `tint` multiplies the texture.
@@ -209,11 +226,12 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
       const f=(k+.5)/n,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f,len=l/n+.05
       if(!inGrid(x,z))continue
       // Near an exit, the way is laid in 1 m pieces so none of it covers the stair well.
-      if(input.houses.some(h=>Math.hypot(h.exit.x-x,h.exit.z-z)<width/2+len/2+12)){
+      // (Likewise where it comes down through the station's floors: only the pieces in them are left out.)
+      if(input.houses.some(h=>Math.hypot(h.exit.x-x,h.exit.z-z)<width/2+len/2+12)||sunk(x,z,Math.hypot(width,len)/2)){
         const nu=Math.ceil(len),nv=Math.ceil(width)
         for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
           const du=-len/2+(i+.5)*len/nu,dv=-width/2+(j+.5)*width/nv,px=x+ux*du-uz*dv,pz=z+uz*du+ux*dv
-          if(open(px,pz,.75)||opts.cut?.(px,pz))continue
+          if(open(px,pz,.75)||opts.cut?.(px,pz)||sunk(px,pz,.5))continue
           list.push({x:px,y:ground(px,pz)+.03,z:pz,w:width/nv+.02,h:.05,d:len/nu+.02,yaw,slot:'floor'})
         }
         continue
@@ -225,7 +243,8 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
     if(w.width>3.5&&lit.lamps)for(let s=12;s<l;s+=24){
       const f=s/l,ox=-(b[1]-a[1])/l*(w.width/2+.6),oz=(b[0]-a[0])/l*(w.width/2+.6),x=a[0]+(b[0]-a[0])*f+ox,z=a[1]+(b[1]-a[1])*f+oz
       if(!inGrid(x,z)||open(x,z,1))continue
-      const y=ground(x,z);poles.push({x,y:y+3,z,w:.14,h:6,d:.14,yaw,slot:'frame'});lamps.push({x,y:y+6.05,z,w:.5,h:.18,d:.9,yaw,slot:'lamp'})
+      const y=ground(x,z);if(air?.hits(x,z,y,y+6.2,.5))continue
+      poles.push({x,y:y+3,z,w:.14,h:6,d:.14,yaw,slot:'frame'});lamps.push({x,y:y+6.05,z,w:.5,h:.18,d:.9,yaw,slot:'lamp'})
     }
   }
   for(const [list,kind,c] of [[road,'asphalt',0x51585b],[walk,'paver',0xc4bbac]] as const)if(list.length){const g=worldUV(boxesGeometry(list),finishMetres[kind]);disposables.push(g);target.add(new T.Mesh(g,finished(kind,c)))}
@@ -240,8 +259,11 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
     const bx=b.ring.reduce((s,p)=>s+p[0],0)/b.ring.length,bz=b.ring.reduce((s,p)=>s+p[1],0)/b.ring.length
     if(Math.abs(bx-cx)>grid.nx*grid.step/2+40||Math.abs(bz-cz)>grid.nz*grid.step/2+40)return
     const hs=b.ring.map(([x,z])=>ground(x,z)),low=Math.min(...hs)-.5,high=Math.max(...hs)+Math.max(3,b.height)
-    const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:high-low,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,low,0);skinBuilding(g,low+.5,high,buildingSeed(b.ring,osm))
-    disposables.push(g);target.add(new T.Mesh(g,facade[n%4]));drawn.add(b)
+    // Its walls are left out at the heights of the station's floors it stands over or beside.
+    for(const [y0,y1] of air?outsideBands(low,high,air.over(b.ring)):[[low,high]]){
+      const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:y1-y0,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y0,0);skinBuilding(g,low+.5,high,buildingSeed(b.ring,osm))
+      disposables.push(g);target.add(new T.Mesh(g,facade[n%4]));drawn.add(b)
+    }
   })
   // Real shops: ground-floor fronts on the walls of the mapped buildings they are in (shopfronts.ts).
   if(input.shops?.length&&input.buildings.length){
@@ -251,9 +273,9 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
     const near=input.shops.filter(q=>inGrid(q.x,q.z)&&Math.hypot(q.x-px,q.z-pz)<180).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))
     const fronts:NonNullable<ReturnType<typeof streetFront>>[]=[]
     for(const q of near){if(fronts.length>=48)break;const f=streetFront(q,input.buildings,ground,used,b=>drawn.has(b));if(f)fronts.push(f)}
-    disposables.push(...drawFronts(target,fronts,{fog,skip:b=>!!opts.skip?.({...b,slot:'frame'})}))
+    disposables.push(...drawFronts(target,fronts,{fog,skip:b=>!!opts.skip?.({...b,slot:'frame'})||inside(b)}))
   }
-  const houses=input.houses.map(h=>addHouse(target,h,ground,mats,{where:opts.where,skip:opts.skip},disposables))
+  const houses=input.houses.map(h=>addHouse(target,h,ground,mats,{where:opts.where,skip:air?p=>!!opts.skip?.(p)||inside(p):opts.skip},disposables))
   if(opts.where==='outside')for(const h of input.houses)addWell(target,h,ground,mats,disposables)
   return {grid,houses}
 }
