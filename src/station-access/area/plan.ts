@@ -170,6 +170,12 @@ export function heightOf(s:Shape,x:number,z:number){
 }
 /** Does slope `s` pass through the floor at height y somewhere (its height range meets the shaft band)? */
 const passes=(s:{y0:number;y1:number},y:number)=>Math.min(s.y0,s.y1)<y+AREA.shaftAbove&&Math.max(s.y0,s.y1)>y-AREA.shaftBelow
+type Door={x:number;z:number;ux:number;uz:number}
+/** The mouth of a doorway at (x, z) facing (ux, uz), grown by `grow`: where a walker going its way goes through it (walker.ts
+ * `event`: its reach and a body's radius before the door line, 0.2 m in from the corridor's sides). */
+const doorMouth=(p:Door,grow=0)=>rect({x:p.x-p.ux*(.95+grow),z:p.z-p.uz*(.95+grow)},{x:p.x+p.ux*(.5+grow),z:p.z+p.uz*(.5+grow)},AREA.corridorHalf-.2+grow)
+/** Does walking down the middle from a to b, either way, go through that doorway (within 60° of its way, as `event`)? */
+const throughDoor=(p:Door,a:XZ,b:XZ)=>{const [ux,uz]=unit(b[0]-a[0],b[1]-a[1]);return Math.abs(ux*p.ux+uz*p.uz)>.5&&!!clipInside(doorMouth(p),a,b)}
 type Obstacle={poly:XZ[];box:[number,number,number,number]}
 const boxOf=(poly:readonly XZ[]):[number,number,number,number]=>{let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;for(const [x,z] of poly){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return [x0,z0,x1,z1]}
 /** Shortest plan polyline from a to b that keeps out of every obstacle (visibility graph over their corners).
@@ -239,10 +245,15 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     for(const e of c.plan.exits){
       const E=nodes['E:'+e.key],F=nodes['F:'+e.key];if(!E||!F||Math.abs(E.y-F.y)<.05)continue
       const run=Math.hypot(F.x-E.x,F.z-E.z),[ix,iz]=unit(F.x-E.x,F.z-E.z)
+      // Another exit's flight through this one (p59, 新橋: exit A2's stands across the foot of exit 1B's, so 1B could not be
+      // walked to): as placed so far, the exits before this one already turned.
+      const flights=c.plan.exits.flatMap(q=>{const E2=nodes['E:'+q.key],F2=nodes['F:'+q.key]
+        return q===e||!E2||!F2||Math.abs(E2.y-F2.y)<.05||Math.min(E2.y,F2.y)>=Math.max(E.y,F.y)-.05||Math.max(E2.y,F2.y)<=Math.min(E.y,F.y)+.05?[]:[rect(F2,E2,AREA.stairHalf+AREA.stairWallOff)]})
       const conflicts=(ux:number,uz:number)=>{
         const f={x:E.x+ux*run,z:E.z+uz*run},poly=rect({x:f.x+ux*(AREA.landing+1),z:f.z+uz*(AREA.landing+1)},E,AREA.stairHalf+1.2),big=inflate(poly,1.5)
         const level=hubs.filter(h=>Math.abs(h.y-F.y)<.05)
         return level.filter(h=>insidePoly(poly,h.x,h.z)).length*10+level.filter(h=>insidePoly(big,h.x,h.z)).length*2+pstairs.filter(p=>overlaps(p,poly)).length*5
+          +flights.filter(p=>overlaps(p,rect(f,E,AREA.stairHalf+AREA.stairWallOff))).length*3
       }
       // A flight that clips a walkway without standing across it: one across it (on the samples `blocked` takes, below) has
       // that walkway laid round the stairs instead, as before; one that only clips it leaves it kept as surveyed, with
@@ -535,6 +546,12 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
   }
   /** Two doorways for a link that cannot be laid as floor: off `from` and off `to`, each on a short stub clear of the
    * shapes there (a landing's stub runs straight on from the landing, away from its stair). */
+  // (The surveyed walkways, which stay where they are, count before they are laid too: the way to exit B10 at 銀座.)
+  const surveyedWay=(key:string)=>c.realRoute.has(key)?Object.keys(nodes).filter(k=>k.startsWith(`A:${key}:`)).sort((p,q)=>Number(p.split(':').at(-1))-Number(q.split(':').at(-1))):undefined
+  const surveyedLegs=():{a:V3;b:V3}[]=>c.plan.exits.flatMap(e=>{
+    const s=exitStair.get(e.key),U=nodes['U:'+c.exitLine.get(e.key)],keep=surveyedWay(e.key);if(!s||!U||!keep)return []
+    const way=[U,...keep.map(k=>nodes[k]),nodes[s.landing]];return way.slice(1).map((b,i)=>({a:way[i],b}))
+  })
   const doorways=(from:string,to:string,line:string,zone:Zone,label:(other:string)=>string)=>{
     const ids:number[]=[]
     for(const [end,other] of [[from,to],[to,from]] as const){
@@ -555,6 +572,9 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       // the corridors toward exit B3.)
       const mz=own0!==undefined&&mezz.has(end.slice(2))
       let best=base,len:number=AREA.stub,bestScore=Infinity
+      // Corridors of its zone already laid: a door across the middle of one takes whoever walks down it (p59, 銀座: the ways
+      // to exits B8, C1 and C2).
+      const through=[...runs.filter(r=>r.kind==='corridor'&&r.zone===zone&&!(r.role&&'portal' in r.role)),...(zone==='unpaid'?surveyedLegs():[])].filter(r=>Math.abs(r.a.y-y)<.5&&Math.abs(r.b.y-y)<.5)
       // Every gate run's paid side on this level (K–G with room to walk up to its lanes) but this end's own: a doorway
       // there would take a walker heading for that gate somewhere else (p52, 銀座: three surveyed gates round one paid
       // concourse).
@@ -568,7 +588,7 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
         // station, either zone's door (新橋 2F: a 東海道線 doorway pair's door 0.7 m from the 東海道線 paid concourse's
         // doorway to 山手線, the two door walls and signs through each other).
         const dx=E.x+ux*L,dz=E.z+uz*L,crowd=portals.filter(q=>(c.realGate.size?q.zone===zone:true)&&Math.abs(q.y-y)<.5&&Math.hypot(q.x-dx,q.z-dz)<2*AREA.corridorHalf+.4).length
-        const hits=shapes.filter(p=>overlaps(p,tip)).length+doors.filter(p=>overlaps(p,tip)).length*10+foreign.filter(p=>overlaps(p,whole)).length*(mz?3000:100)+crowd*(mz?5000:50)+approaches.filter(p=>overlaps(p,tip)).length*(mz?4000:500)
+        const hits=shapes.filter(p=>overlaps(p,tip)).length+doors.filter(p=>overlaps(p,tip)).length*10+foreign.filter(p=>overlaps(p,whole)).length*(mz?3000:100)+crowd*(mz?5000:50)+approaches.filter(p=>overlaps(p,tip)).length*(mz?4000:500)+(through.some(r=>throughDoor({x:dx,z:dz,ux,uz},[r.a.x,r.a.z],[r.b.x,r.b.z]))?40:0)
           +(G&&own0===undefined&&gap(Math.atan2(G.z-E.z,G.x-E.x),t)<Math.PI*100/180?1000:0)+(own0!==undefined&&gap(own0,t)>Math.PI*35/180?2000:0),score=hits*100+k+L
         if(score<bestScore){bestScore=hits?score:0;best=t;len=L}
       }
@@ -589,10 +609,21 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     // toward the A exits runs along the 日比谷線 platforms, over both of its stairs).
     if(keep&&c.realGate.size&&blocked(pts!,a.y,'unpaid',true))keep=undefined
     if(!keep){
-      const obs=obstaclesAt(a.y),da=outward(from),db=outward(to)
-      const head=da?escape([a.x,a.z],da,obs,a.y):[[a.x,a.z] as XZ],tail=(db?escape([b.x,b.z],db,obs,b.y):[[b.x,b.z] as XZ]).reverse()
-      const mid=route(head.at(-1)!,tail[0],obs)
-      pts=mid&&[...head.slice(0,-1),...mid,...tail.slice(1)]
+      const base=obstaclesAt(a.y),da=outward(from),db=outward(to)
+      const way=(obs:readonly Obstacle[])=>{
+        const head=da?escape([a.x,a.z],da,obs,a.y):[[a.x,a.z] as XZ],tail=(db?escape([b.x,b.z],db,obs,b.y):[[b.x,b.z] as XZ]).reverse()
+        const mid=route(head.at(-1)!,tail[0],obs)
+        return mid&&[...head.slice(0,-1),...mid,...tail.slice(1)]
+      }
+      pts=way(base)
+      // Never down through the mouth of a doorway laid before (p59, 銀座: the way to exit B10 ran through exit B2's doorway,
+      // so walking down its middle went through that door): round the door, by as much room as there is.
+      const doors=portals.filter(p=>p.zone==='unpaid'&&Math.abs(p.y-a.y)<.5)
+      const into=(way:XZ[])=>doors.some(p=>way.some((q,i)=>i>0&&throughDoor(p,way[i-1],q)))
+      if(pts&&into(pts)&&!blocked(pts,a.y,'unpaid'))for(const grow of [AREA.corridorHalf+.2,1.6,1,.5]){
+        const round=way([...base,...doors.map(p=>{const poly=doorMouth(p,grow);return {poly,box:boxOf(poly)}})])
+        if(round&&!into(round)&&!blocked(round,a.y,'unpaid')){pts=round;break}
+      }
     }
     if(!pts){pts=[[a.x,a.z],[b.x,b.z]];unrouted.push(role&&'exit' in role?role.exit:from+'–'+to)}
     // A way that still runs through paid floor or a stair through this floor cannot be walked: a pair of doorways
@@ -605,7 +636,7 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     const s=exitStair.get(e.key);if(!s)continue
     const line=c.exitLine.get(e.key)!,U='U:'+line,E='E:'+e.key;if(!nodes[U])continue
     // Surveyed walkways stay; a schematic approach is laid clear of the paid areas and the stairs.
-    const surveyed=c.realRoute.has(e.key)?Object.keys(nodes).filter(k=>k.startsWith(`A:${e.key}:`)).sort((p,q)=>Number(p.split(':').at(-1))-Number(q.split(':').at(-1))):undefined
+    const surveyed=surveyedWay(e.key)
     if(Math.abs(nodes[U].y-nodes[s.landing].y)>.05){unrouted.push(e.key);continue}
     lay(U,s.landing,line,{exit:e.key},surveyed)
     if(s.landing===s.foot)add('corridor',s.foot,E,AREA.corridorHalf,'unpaid',line,{exit:e.key})
@@ -710,6 +741,8 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     // stub (p55, 銀座 from a 丸ノ内線 train: the door off the 丸ノ内線 U was laid across exit B4's stair foot, its flight
     // rising through the passage corridor and out through the doorway's wall, seen from the 丸ノ内線 gate).
     const stairsHere=runs.filter(r=>r.kind==='stair'&&passes(range(r),U.y)).map(r=>rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick+.3))
+    // Nor across the middle of a corridor (p59, as `doorways` above).
+    const across=(d:Door)=>runs.some(r=>r.kind==='corridor'&&r.zone==='unpaid'&&!(r.role&&'portal' in r.role)&&Math.abs(r.a.y-U.y)<.5&&throughDoor(d,[r.a.x,r.a.z],[r.b.x,r.b.z]))
     const [gx,gz]=unit(U.x-K.x,U.z-K.z),base=Math.atan2(gz,gx)
     let best=base+Math.PI/2,bestScore=Infinity
     for(let k=0;k<24;k++){
@@ -718,7 +751,7 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       // Never on the spot of another door outside the gates (p52, 銀座: on the 銀座線 U's doorway to the 丸ノ内線 one).
       const crowd=!c.realGate.size?0:portals.filter(q=>q.zone==='unpaid'&&Math.abs(q.y-U.y)<.5&&Math.hypot(q.x-end.x,q.z-end.z)<2*AREA.corridorHalf+.4).length
       const whole=rect({x:U.x+ux*AREA.corridorHalf*.8,z:U.z+uz*AREA.corridorHalf*.8},{x:end.x+ux*.3,z:end.z+uz*.3},AREA.corridorHalf)
-      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+crowd*1000+paidHere.filter(p=>overlaps(p,whole)).length*5000+stairsHere.filter(p=>overlaps(p,whole)).length*20000+Math.abs(Math.sin(t-base))*-1
+      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+crowd*1000+(across({x:end.x,z:end.z,ux,uz})?900:0)+paidHere.filter(p=>overlaps(p,whole)).length*5000+stairsHere.filter(p=>overlaps(p,whole)).length*20000+Math.abs(Math.sin(t-base))*-1
       if(score<bestScore){bestScore=score;best=t}
     }
     const id=portals.length,door=node(`D:${pl}:passage`,U.x+Math.cos(best)*AREA.stub,U.y,U.z+Math.sin(best)*AREA.stub)

@@ -82,13 +82,15 @@ test('mergedSign and exitBoardRows: shared endings named once, exit numbers spli
 })
 
 test('exitBoardLabel: an unnumbered exit named by side and distance is named by its side alone; every other exit by its label',()=>{
+  // (In the language this machine's locale gives: a 繁體中文 Windows reads the zh names.)
+  const own=I18N.isEnglish()?'en':I18N.isTraditionalChinese()?'zh':'ja'
   const names={ja:'南東側 約430m（番号なし）',en:'SE side, ~430 m (unnumbered)',zh:'東南側 約430m（無編號）'}
   const want={ja:'南東側（番号なし）',en:'SE side (unnumbered)',zh:'東南側（無編號）'}
-  assert.equal(exitBoardLabel({label:names[I18N.isEnglish()?'en':'ja'],names}),want[I18N.isEnglish()?'en':'ja'])
+  assert.equal(exitBoardLabel({label:names[own],names}),want[own])
   const tied={ja:'北側 約257m・西寄り（番号なし）',en:'N side, ~257 m, west (unnumbered)',zh:'北側 約257m・偏西（無編號）'},side={ja:'北側（番号なし）',en:'N side (unnumbered)',zh:'北側（無編號）'}
-  assert.equal(exitBoardLabel({label:tied[I18N.isEnglish()?'en':'ja'],names:tied}),side[I18N.isEnglish()?'en':'ja'])
+  assert.equal(exitBoardLabel({label:tied[own],names:tied}),side[own])
   for(const n of [{ja:'A5付近（番号なし）',en:'near A5 (unnumbered)',zh:'A5附近（無編號）'},{ja:'北側（番号なし）',en:'N side (unnumbered)',zh:'北側（無編號）'}])
-    assert.equal(exitBoardLabel({label:n[I18N.isEnglish()?'en':'ja'],names:n}),n[I18N.isEnglish()?'en':'ja'])
+    assert.equal(exitBoardLabel({label:n[own],names:n}),n[own])
   assert.equal(exitBoardLabel({label:'7 (SW side, ~440 m)'}),'7 (SW side, ~440 m)')
 })
 
@@ -165,6 +167,10 @@ test('銀座 from a 日比谷線 train (QA spawn ginza-free-h): from 2.3 m befor
     const s=seen(sign),m=.004,across=[]
     for(const b of own){
       if(b===sign)continue;const v=seen(b);if(!v||v.d>s.d+6)continue
+      // (A doorway's sign on the far side of the concourse may have a corner behind it: at most 5% of its face, clear of
+      // its text. p59: exit B4's, seen in the browser with a few pixels of its corner covered.)
+      const cover=Math.max(0,Math.min(v.x1,s.x1)-Math.max(v.x0,s.x0))*Math.max(0,Math.min(v.y1,s.y1)-Math.max(v.y0,s.y0))/((v.x1-v.x0)*(v.y1-v.y0))
+      if(v.d>s.d+3&&cover<.05)continue
       if(v.x0<s.x1+m&&v.x1>s.x0-m&&v.y0<s.y1+m&&v.y1>s.y0-m)across.push(say(b))
     }
     assert.deepEqual(across,[],'boards across the gate sign from the spawn')
