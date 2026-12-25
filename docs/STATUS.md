@@ -718,10 +718,11 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 - **Antigravity 平行分支 `agy/p53-post-qa-fixes@2f15a26eff4df6dbf8531c1ab1c0355451cccb9c` 對照（未合併、未 cherry-pick）：** 它的 npm test 1029/1029、build 乾淨，沒有動票價、碰撞、閘門。p56／p57 沒有的：品川電梯門扇貼圖較細（小窗、踢腳板、發光樓層燈「2F ▼」、藍色 EV 呼叫面板、深銅色外框）；一個池袋 14 硬體 GPU 實測時間（ready 約 6.0 s，但它寫「278 m walked」，與本線量測不同，可能量的不是同一件事）。做法不同的：夕方它只是把數值調暗、天空仍是原本藍色那張；出口區別用「A5（南側）」，但「側」在無編號出口裡已表示「站中心的哪一側」，同字兩義；settle 的 `calmSeconds` 早退能解 4–9 fps，但解不了每幀超過 2 秒的池袋情況。它沒有 p54–p56 的其他修正（B4／B5 浮空樓梯、#8、吊牌重疊、gate-props 穩定、Busta D、計時屬性、日比谷月台傳送點）。另外它的 0 鍵 to-gate 程式與本線 p54（52c6a93）逐字相同、只改了註解，測試刪掉了位置與朝向等檢查，STATUS 寫成它自己做的。
 - npm test **1092 通過／1093 項（略過 1、失敗 0）**、build 成功，正式版 `dist` 搜尋不到 qa-spawn、to-gate、settled-reason；**本環境沒有瀏覽器，以上全部未實測**。
 
-### p58：月台號碼牌、Busta 電梯 D 牆面、電梯門縫（branch `claude/p58-qa-fixes`，基於 `claude/p57-qa-fixes@9ce89e666c2cc4f7f929170f3a7eeb25ff205bad`；實作 SHA `1f16e92377f10449547bd3f60040da8f6fad7005`）
+### p58：月台號碼牌、Busta 電梯 D 牆面、電梯門縫（branch `claude/p58-qa-fixes`，基於 `claude/p57-qa-fixes@9ce89e666c2cc4f7f929170f3a7eeb25ff205bad`；實作 SHA `1f16e92377f10449547bd3f60040da8f6fad7005`、`5d9d9757ef90a50bb10f63aef5176add83ebb743`）
 - 依 Gemini 2026-12-23 對 p56 的瀏覽器實測截圖。
 - **月台方向吊牌號碼：** 吊牌原本用「1／2」推定，HUD 讀的是番線資料，所以新宿山手線 HUD 14／15、吊牌卻是 2／1。現在吊牌和 HUD 用同一份資料（`tracksFor`，依 `st.i`）。課程或共用月台表已指定、且在資料內的單一番線保留（例：北千住 日比谷線 7）；沒有資料的站維持原本推定。有資料的 283 個路線方向中，原本 201 個和資料不同。多個番線時分行排列。新測試 `tests/platform-board-numbers.test.mjs`。
 - **Busta 電梯 D 3F／4F：** 大廳牆原本沿整個門面（約 2.75 m）打開，門面只有 1.48 m 寬，兩側看得到電梯井和後方空洞。現在補上同材質的牆、踢腳和扶手。測試在 `tests/busta-deck.test.mjs`。
 - **電梯門縫漏光（品川高輪口、Busta D）：** 門扇後的深色背板加寬加高到門框後面。
-- **本輪沒修：** 銀座日比谷線改札外，柱子穿過「地下連絡通路」門洞和牌子（p56 截圖）；p57 改過該處門洞和吊牌，等 p57 瀏覽器實測再決定。
-- npm test **1097 通過／1098 項（略過 1、失敗 0）**、build 成功，正式版 `dist` 搜尋不到 qa-spawn、to-gate、settled-reason。**已用本機 Chrome（無頭）截圖確認**：新宿 14／15 番線月台、busta-3f、busta-4f、品川高輪口電梯 2F／1F，無 Console 錯誤；多番線吊牌是把 12 塊牌面直接畫出來看，沒有逐站走訪。尚無獨立 QA。
+- **銀座日比谷線改札外「柱子穿過門洞和牌子」（Gemini 2026-12-25 對 p57 實測確認仍在）：** 那不是柱子，是門後另一條通道的側牆末端，穿出門牆和牌子約 7 cm；東京、新宿、代々木的門也有同樣情形。現在從門後過來的牆一律收在門牆裡（`area/vestibule.ts` `drawnWall`），只改繪製，不改可走範圍。新測試 `tests/area-door-walls.test.mjs`（銀座、新宿、代々木、東京）。
+- **p57 的 Gemini 實測（2026-12-25，p57@9ce89e6）：** 其餘項目全部通過；#14 在 GPU 與 SwiftShader 各 4 次都到 ready、0 次 STOPPED，SwiftShader 4 次的 data-settled 都是 timeout（單幀超過 2 秒，環境太慢）。
+- npm test **1101 通過／1102 項（略過 1、失敗 0）**、build 成功，正式版 `dist` 搜尋不到 qa-spawn、to-gate、settled-reason。**已用本機 Chrome（無頭）截圖確認**：新宿 14／15 番線月台、busta-3f、busta-4f、品川高輪口電梯 2F／1F、銀座日比谷線改札前的出口 B2 門，無 Console 錯誤；多番線吊牌是把 12 塊牌面直接畫出來看，沒有逐站走訪。尚無獨立 QA。
