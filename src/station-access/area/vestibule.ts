@@ -17,8 +17,8 @@
  * The walker never enters it (it goes through the doorway at the door line, area/walker.ts), so nothing here
  * changes where anyone can walk. Pure geometry (no three.js), shared by the view and the headless tests.
  */
-import type {AreaPlan,Portal,XZ} from './plan.ts'
-import {insidePoly} from './plan.ts'
+import type {AreaPlan,Portal,WallSeg,XZ} from './plan.ts'
+import {AREA,insidePoly} from './plan.ts'
 import type {AreaIndex} from './walker.ts'
 
 /** The vestibule's inside half-width and height; the turn's length across; the opening in the door wall. */
@@ -137,4 +137,37 @@ export function vestibuleFor(plan:AreaPlan,index:AreaIndex,p:Portal,taken:XZ[][]
   const [sx,sz]=at(D-.02,turn<0?-.25:turn>0?.25:0)
   const foot=quad(at,.13,D+T,tl-T,tr+T);taken.push(foot)
   return {portal:p.id,kind:D>=V.depths.at(-2)!?'passage':'recess',depth:D,turn,boxes,sign:{x:sx,y:y+1.85,z:sz,yaw:yaw+Math.PI,arrow:turn>0?'→':turn<0?'←':''},foot}
+}
+/** Nearest face of a doorway's door wall beyond its door line (m), and how far a drawn wall overhangs its segment. */
+const DOOR_WALL=.13,OVERHANG=.07
+/**
+ * The drawn centre line of a plan wall (outside its floor's edge, overhanging both ends so corners close), stopped
+ * inside the door wall of any doorway it comes up to from behind; undefined where nothing of it is left (p58).
+ *
+ * A corridor that runs on behind a doorway has its walls cut where the doorway's floor begins, which is the door line:
+ * the last 0.2 m came out through the door wall, the leaves and the sign, and read as a pillar standing in the
+ * doorway (QA, 銀座 outside the 日比谷線 gate, 「出口 B2 方面・地下連絡通路」). Drawing only: no floor or edge moves.
+ */
+export function drawnWall(portals:readonly Portal[],w:WallSeg):{a:XZ;b:XZ}|undefined{
+  const l=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);if(l<.02)return undefined
+  const ux=(w.b[0]-w.a[0])/l,uz=(w.b[1]-w.a[1])/l,out=w.kind==='shaft'?0:AREA.wallOff,ox=w.a[0]+uz*out,oz=w.a[1]-ux*out
+  const from=-OVERHANG,to=l+OVERHANG
+  let lo=from,hi=to
+  if(w.kind==='wall')for(const p of portals){
+    if(Math.abs(p.y-w.y)>.5)continue
+    // Along the wall at t: `into` the doorway from its door line, `across` it.
+    const i0=(ox-p.x)*p.ux+(oz-p.z)*p.uz,di=ux*p.ux+uz*p.uz,c0=(ox-p.x)*-p.uz+(oz-p.z)*p.ux,dc=ux*-p.uz+uz*p.ux
+    const near=Math.min(i0+di*from,i0+di*to),far=Math.max(i0+di*from,i0+di*to)
+    // Inside the door wall with the whole of the wall's thickness.
+    const stop=DOOR_WALL+AREA.wallThick/2*Math.abs(dc)
+    if(near<-.2||near>=stop||far<=DOOR_WALL)continue
+    const end=di>0?from:to,t=(stop-i0)/di
+    // Only what the door wall itself covers is cut (a wall nearly along it that reaches past its end stays: no gap).
+    const covered=(at:number)=>Math.abs(c0+dc*at)<=p.half+.25
+    if(!covered(end)||!covered(far<=stop?(di>0?to:from):t))continue
+    if(far<=stop)return undefined
+    if(di>0)lo=Math.max(lo,t);else hi=Math.min(hi,t)
+  }
+  if(hi-lo<.02)return undefined
+  return {a:[ox+ux*lo,oz+uz*lo],b:[ox+ux*hi,oz+uz*hi]}
 }

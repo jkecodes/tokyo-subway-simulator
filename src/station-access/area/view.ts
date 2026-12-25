@@ -22,7 +22,7 @@ import {staysBelow} from '../complex.ts'
 import type {RealExit} from '../exits.ts'
 import {AREA,hull,subtractPoly,shaftPoly,type AreaPlan,type XZ} from './plan.ts'
 import {AreaIndex,type AreaWalker} from './walker.ts'
-import {vestibuleFor,type VBlock,type Vestibule} from './vestibule.ts'
+import {drawnWall,vestibuleFor,type VBlock,type Vestibule} from './vestibule.ts'
 import type {Sign} from '../guided-view.ts'
 
 export interface AreaSigns{
@@ -286,7 +286,9 @@ export class AreaView{
         continue
       }
       if(s.kind==='slope')continue // a stair's sides are its flight's own walls
-      solid(mx,w.y+1.5,mz,AREA.wallThick,3.6,l+.14,0xd5d1c5,yaw)
+      // Stopped inside the door wall of a doorway it runs up to from behind (area/vestibule.ts), not out through its sign.
+      const d=drawnWall(plan.portals,w);if(!d)continue
+      solid((d.a[0]+d.b[0])/2,w.y+1.5,(d.a[1]+d.b[1])/2,AREA.wallThick,3.6,Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1]),0xd5d1c5,yaw)
     }
     // ---- Stairs: treads, closed underside, walls and ceiling (or the walls up to the street), bulkheads at mouths.
     const slabs:Slab[]=[]
