@@ -258,87 +258,101 @@ export class Complex{
       const below=staysBelow(e),under=e.connects==='underground_mall'&&[...group.values()].some(g=>g.concourse<0)
       let best=lines[0],bd=Infinity
       for(const [line,g] of group){if(under&&g.concourse>=0)continue;const d=Math.hypot(e.x-g.x,e.z-g.z);if(d<bd){bd=d;best=line}}
-      const g=group.get(best)!,C=g.concourse,along=Math.max(-90,Math.min(90,(e.x-g.x)*g.ax+(e.z-g.z)*g.az))
-      const ax=g.x+g.ax*along,az=g.z+g.az*along
-      const floor=below?C:0,run=floor===C?4:runFor(floor-C)
-      let [ux,uz]=plan.inward?.[e.key]??unit(ax-e.x,az-e.z)
-      if(!plan.inward?.[e.key]&&Math.hypot(ax-e.x,az-e.z)<run+2){
-        // Exit almost over the concourse axis: go in sideways, toward the axis side it lies on.
-        const side=Math.sign((e.x-g.x)*g.px+(e.z-g.z)*g.pz)||1;ux=-g.px*side;uz=-g.pz*side
-      }
-      const u='U:'+best,U:XZ=[nodes[u][0],nodes[u][1]]
-      // The approach from the unpaid concourse to the stair foot F: along the surveyed walkways, else via
-      // the point on the concourse axis level with `level` (or straight when that point is within 1 m of either end).
-      const approach=(to:XZ,level=to):{pts:XZ[];real:boolean}=>{
-        const route=survey&&C<0?surveyRoute(survey,U,to):undefined
-        if(route)return {pts:untangle([U,...route,to]).slice(1,-1),real:true}
-        const s=Math.max(-90,Math.min(90,(level[0]-g.x)*g.ax+(level[1]-g.z)*g.az)),p:XZ=[g.x+g.ax*s,g.z+g.az*s]
-        return {pts:Math.hypot(p[0]-U[0],p[1]-U[1])>1&&Math.hypot(p[0]-to[0],p[1]-to[1])>1?[p]:[],real:false}
-      }
-      // The layout as before (straight to F via the axis point level with the exit) is kept wherever the stair stays
-      // clear of its own approach (exitApproachClear). Where the stair would double back over, beside or across it
-      // (an exit near the concourse axis, or one oriented by the street so that its stair rises toward the
-      // concourse: 銀座 C4, 大手町 D3), the corridor goes round and comes into the stair foot from behind: a landing
-      // beyond F in line with the stair, reached directly or after a turn to one side; the shortest clear one.
-      // E stays at the exit and the stair keeps its direction (the headhouse's). Only a stair whose direction is
-      // still free (not oriented by the street data) may be turned, in the street placement's own order of turns,
-      // when no approach to it is clear (its foot would stand in the line's gate or platform stair corridors).
-      // The game starts every exit walk at U (ComplexControl.begin) and returns to it; a walk from a platform also
-      // passes the line's platform stair tops S, its concourse K and gate G. A changed approach keeps clear of
-      // those too where it can (`strict`); the walk from U is what must be clear.
-      const at=(id:string):XZ=>[nodes[id][0],nodes[id][1]]
-      const branches=plan.faces.filter(f=>f.line===best).map(f=>at('S:'+f.id)),lead=[at('K:'+best),at('G:'+best)]
-      const length=(pts:XZ[])=>pts.reduce((s,p,i)=>s+Math.hypot(p[0]-(pts[i-1]??U)[0],p[1]-(pts[i-1]??U)[1]),0)
-      // At a surveyed station (the gates crowd the real exits there: 銀座 中央改札), a way from U to the stair foot that
-      // runs back through a gate line onto a paid concourse (within 6 m behind any gate, across its corridor) is taken
-      // only when nothing else is clear: the exit corridor would pass the gates on their paid side (p52, 銀座 B4).
-      const gated=(pts:XZ[],F:XZ)=>{
-        if(!survey)return false
-        const way:XZ[]=[U,...pts,F]
-        for(const l of lines){
-          const G=nodes['G:'+l],K=nodes['K:'+l];if(!G||!K||G[2]!==C)continue
-          const [gx,gz]=unit(G[0]-K[0],G[1]-K[1])
-          for(let i=1;i<way.length;i++){
-            const [a0,a1]=way[i-1],[b0,b1]=way[i],n=Math.max(1,Math.ceil(Math.hypot(b0-a0,b1-a1)/.25))
-            for(let k=0;k<=n;k++){const x=a0+(b0-a0)*k/n-G[0],z=a1+(b1-a1)*k/n-G[1],along=x*gx+z*gz;if(along<-.3&&along>-6&&Math.abs(x*gz-z*gx)<CORRIDOR_HALF)return true}
+      // p61: the layout for one line's concourse, without side effects (the nearest line is tried first, below).
+      const attempt=(best:string)=>{
+        const g=group.get(best)!,C=g.concourse,along=Math.max(-90,Math.min(90,(e.x-g.x)*g.ax+(e.z-g.z)*g.az))
+        const ax=g.x+g.ax*along,az=g.z+g.az*along
+        const floor=below?C:0,run=floor===C?4:runFor(floor-C)
+        let [ux,uz]=plan.inward?.[e.key]??unit(ax-e.x,az-e.z)
+        if(!plan.inward?.[e.key]&&Math.hypot(ax-e.x,az-e.z)<run+2){
+          // Exit almost over the concourse axis: go in sideways, toward the axis side it lies on.
+          const side=Math.sign((e.x-g.x)*g.px+(e.z-g.z)*g.pz)||1;ux=-g.px*side;uz=-g.pz*side
+        }
+        const u='U:'+best,U:XZ=[nodes[u][0],nodes[u][1]]
+        // The approach from the unpaid concourse to the stair foot F: along the surveyed walkways, else via
+        // the point on the concourse axis level with `level` (or straight when that point is within 1 m of either end).
+        const approach=(to:XZ,level=to):{pts:XZ[];real:boolean}=>{
+          const route=survey&&C<0?surveyRoute(survey,U,to):undefined
+          if(route)return {pts:untangle([U,...route,to]).slice(1,-1),real:true}
+          const s=Math.max(-90,Math.min(90,(level[0]-g.x)*g.ax+(level[1]-g.z)*g.az)),p:XZ=[g.x+g.ax*s,g.z+g.az*s]
+          return {pts:Math.hypot(p[0]-U[0],p[1]-U[1])>1&&Math.hypot(p[0]-to[0],p[1]-to[1])>1?[p]:[],real:false}
+        }
+        // The layout as before (straight to F via the axis point level with the exit) is kept wherever the stair stays
+        // clear of its own approach (exitApproachClear). Where the stair would double back over, beside or across it
+        // (an exit near the concourse axis, or one oriented by the street so that its stair rises toward the
+        // concourse: 銀座 C4, 大手町 D3), the corridor goes round and comes into the stair foot from behind: a landing
+        // beyond F in line with the stair, reached directly or after a turn to one side; the shortest clear one.
+        // E stays at the exit and the stair keeps its direction (the headhouse's). Only a stair whose direction is
+        // still free (not oriented by the street data) may be turned, in the street placement's own order of turns,
+        // when no approach to it is clear (its foot would stand in the line's gate or platform stair corridors).
+        // The game starts every exit walk at U (ComplexControl.begin) and returns to it; a walk from a platform also
+        // passes the line's platform stair tops S, its concourse K and gate G. A changed approach keeps clear of
+        // those too where it can (`strict`); the walk from U is what must be clear.
+        const at=(id:string):XZ=>[nodes[id][0],nodes[id][1]]
+        const branches=plan.faces.filter(f=>f.line===best).map(f=>at('S:'+f.id)),lead=[at('K:'+best),at('G:'+best)]
+        const length=(pts:XZ[])=>pts.reduce((s,p,i)=>s+Math.hypot(p[0]-(pts[i-1]??U)[0],p[1]-(pts[i-1]??U)[1]),0)
+        // At a surveyed station (the gates crowd the real exits there: 銀座 中央改札), a way from U to the stair foot that
+        // runs back through a gate line onto a paid concourse (within 6 m behind any gate, across its corridor) is taken
+        // only when nothing else is clear: the exit corridor would pass the gates on their paid side (p52, 銀座 B4).
+        const gated=(pts:XZ[],F:XZ)=>{
+          if(!survey)return false
+          const way:XZ[]=[U,...pts,F]
+          for(const l of lines){
+            const G=nodes['G:'+l],K=nodes['K:'+l];if(!G||!K||G[2]!==C)continue
+            const [gx,gz]=unit(G[0]-K[0],G[1]-K[1])
+            for(let i=1;i<way.length;i++){
+              const [a0,a1]=way[i-1],[b0,b1]=way[i],n=Math.max(1,Math.ceil(Math.hypot(b0-a0,b1-a1)/.25))
+              for(let k=0;k<=n;k++){const x=a0+(b0-a0)*k/n-G[0],z=a1+(b1-a1)*k/n-G[1],along=x*gx+z*gz;if(along<-.3&&along>-6&&Math.abs(x*gz-z*gx)<CORRIDOR_HALF)return true}
+            }
           }
+          return false
         }
-        return false
-      }
-      const layout=(ux:number,uz:number)=>{
-        const F:XZ=[e.x+ux*run,e.z+uz*run],stair={foot:F,top:[e.x,e.z] as XZ,y0:C*4,y1:floor*4,inward:[ux,uz] as XZ}
-        const clear=(pts:XZ[],strict:boolean)=>strict?exitApproachClear([...lead,U,...pts,F],stair,C*4,branches):exitApproachClear([U,...pts,F],stair,C*4)
-        const first=approach(F,[ax,az])
-        if(clear(first.pts,false)&&!gated(first.pts,F))return {F,...first,turned:false}
-        let bestOption:{pts:XZ[];real:boolean}|undefined,bestScore=Infinity
-        // Ways to the landing (or to the turn before it): along the concourse as before (or the surveyed walkways),
-        // straight from U, or first out of U sideways (across the concourse axis). The last leg comes into the stair
-        // foot within 45° of the stair's line (from the landing in line with it, or straight from U), never round a
-        // sharp turn at the foot.
-        const ways:((to:XZ)=>{pts:XZ[];real:boolean})[]=[to=>approach(to),()=>({pts:[],real:false}),
-          ...[6,-6,10,-10].map(k=>()=>({pts:[[U[0]+g.px*k,U[1]+g.pz*k] as XZ],real:false}))]
-        const consider=(via:XZ[])=>{for(const way of ways){
-          const a=way(via[0]??F),pts=[...a.pts,...via].filter((p,i,all)=>Math.hypot(p[0]-(all[i-1]??U)[0],p[1]-(all[i-1]??U)[1])>1)
-          // Into the foot within 45° of the stair's line: from the landing in line with it, or straight from U.
-          const [lx,lz]=pts.at(-1)??U,ll=Math.hypot(lx-F[0],lz-F[1]);if(ll<1e-6||((lx-F[0])*ux+(lz-F[1])*uz)/ll<Math.SQRT1_2)continue
-          // Strictly clear options first (1e6 m penalty otherwise), then the shortest.
-          const l=length([...pts,F]);if(l>=bestScore||!clear(pts,false))continue
-          const score=l+(clear(pts,true)?0:1e6)+(gated(pts,F)?1e5:0);if(score<bestScore){bestOption={pts,real:a.real};bestScore=score}
-        }}
-        consider([])
-        for(const back of [3,5,8,12,16]){
-          const L:XZ=[F[0]+ux*back,F[1]+uz*back]
-          for(const side of [0,5,-5,9,-9,14,-14]){const M:XZ=[L[0]-uz*side,L[1]+ux*side];consider(side?[M,L]:[L])}
+        const layout=(ux:number,uz:number)=>{
+          const F:XZ=[e.x+ux*run,e.z+uz*run],stair={foot:F,top:[e.x,e.z] as XZ,y0:C*4,y1:floor*4,inward:[ux,uz] as XZ}
+          const clear=(pts:XZ[],strict:boolean)=>strict?exitApproachClear([...lead,U,...pts,F],stair,C*4,branches):exitApproachClear([U,...pts,F],stair,C*4)
+          const first=approach(F,[ax,az])
+          if(clear(first.pts,false)&&!gated(first.pts,F))return {F,...first,turned:false}
+          let bestOption:{pts:XZ[];real:boolean}|undefined,bestScore=Infinity
+          // Ways to the landing (or to the turn before it): along the concourse as before (or the surveyed walkways),
+          // straight from U, or first out of U sideways (across the concourse axis). The last leg comes into the stair
+          // foot within 45° of the stair's line (from the landing in line with it, or straight from U), never round a
+          // sharp turn at the foot.
+          const ways:((to:XZ)=>{pts:XZ[];real:boolean})[]=[to=>approach(to),()=>({pts:[],real:false}),
+            ...[6,-6,10,-10].map(k=>()=>({pts:[[U[0]+g.px*k,U[1]+g.pz*k] as XZ],real:false}))]
+          const consider=(via:XZ[])=>{for(const way of ways){
+            const a=way(via[0]??F),pts=[...a.pts,...via].filter((p,i,all)=>Math.hypot(p[0]-(all[i-1]??U)[0],p[1]-(all[i-1]??U)[1])>1)
+            // Into the foot within 45° of the stair's line: from the landing in line with it, or straight from U.
+            const [lx,lz]=pts.at(-1)??U,ll=Math.hypot(lx-F[0],lz-F[1]);if(ll<1e-6||((lx-F[0])*ux+(lz-F[1])*uz)/ll<Math.SQRT1_2)continue
+            // Strictly clear options first (1e6 m penalty otherwise), then the shortest.
+            const l=length([...pts,F]);if(l>=bestScore||!clear(pts,false))continue
+            const score=l+(clear(pts,true)?0:1e6)+(gated(pts,F)?1e5:0);if(score<bestScore){bestOption={pts,real:a.real};bestScore=score}
+          }}
+          consider([])
+          for(const back of [3,5,8,12,16]){
+            const L:XZ=[F[0]+ux*back,F[1]+uz*back]
+            for(const side of [0,5,-5,9,-9,14,-14]){const M:XZ=[L[0]-uz*side,L[1]+ux*side];consider(side?[M,L]:[L])}
+          }
+          // Only ways back through a gate were found: the straight approach as before, if it is clear.
+          if(clear(first.pts,false)&&(!bestOption||bestScore>=1e5))return {F,...first,turned:false}
+          return bestOption&&{F,...bestOption,turned:true}
         }
-        // Only ways back through a gate were found: the straight approach as before, if it is clear.
-        if(clear(first.pts,false)&&(!bestOption||bestScore>=1e5))return {F,...first,turned:false}
-        return bestOption&&{F,...bestOption,turned:true}
+        let chosen=layout(ux,uz)
+        if(!chosen&&!plan.inward?.[e.key])for(const turn of [Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4,Math.PI]){
+          const c=Math.cos(turn),s=Math.sin(turn),tx=ux*c-uz*s,tz=ux*s+uz*c
+          chosen=layout(tx,tz);if(chosen){ux=tx;uz=tz;chosen.turned=true;break}
+        }
+        return {best,g,C,floor,run,ux,uz,ax,az,u,approach,chosen}
       }
-      let chosen=layout(ux,uz)
-      if(!chosen&&!plan.inward?.[e.key])for(const turn of [Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4,Math.PI]){
-        const c=Math.cos(turn),s=Math.sin(turn),tx=ux*c-uz*s,tz=ux*s+uz*c
-        chosen=layout(tx,tz);if(chosen){ux=tx;uz=tz;chosen.turned=true;break}
+      // 新宿 京王線 (p61): when the nearest line's unpaid concourse stands right under the exit (U 1.8 m from it), no stair
+      // from there can be laid clear of its own approach. The next nearest line within 30 m more whose layout is clear
+      // takes the exit instead; the nearest stays (and the exit is reported in selfCrossing) only when none is.
+      let r=attempt(best)
+      if(!r.chosen)for(const [l,g] of group){
+        if(l===best||under&&g.concourse>=0||Math.hypot(e.x-g.x,e.z-g.z)>bd+30)continue
+        const t=attempt(l);if(t.chosen&&(!r.chosen||Math.hypot(e.x-t.g.x,e.z-t.g.z)<Math.hypot(e.x-r.g.x,e.z-r.g.z)))r=t
       }
+      best=r.best
+      let {C,floor,run,ux,uz,ax,az,u,approach,chosen}=r
       if(!chosen){this.selfCrossing.add(e.key);chosen={F:[e.x+ux*run,e.z+uz*run],...approach([e.x+ux*run,e.z+uz*run],[ax,az]),turned:false}}
       this.inward.set(e.key,[ux,uz]);this.exitLine.set(e.key,best)
       N('E:'+e.key,e.x,e.z,floor);N('F:'+e.key,chosen.F[0],chosen.F[1],C)

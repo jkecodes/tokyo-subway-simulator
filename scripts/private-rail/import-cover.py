@@ -7,7 +7,8 @@ import osmium as osm
 HERE=pathlib.Path(__file__).parent; ROOT=HERE.parents[1]
 sys.path.insert(0,str(HERE.parent/'lines'))
 from n02 import project
-NAMES={'IN':('井の頭線',),'SW':('西武多摩川線','多摩川線'),'KA':('亀戸線',),'OT':('小田急多摩線','多摩線'),'KM':('金町線',),'AP':('京急空港線','空港線')}
+NAMES={'IN':('井の頭線',),'SW':('西武多摩川線','多摩川線'),'KA':('亀戸線',),'OT':('小田急多摩線','多摩線'),'KM':('金町線',),'AP':('京急空港線','空港線'),
+  'OH':('小田急小田原線','小田原線'),'KO':('京王線',),'KS':('京成本線',)}
 def classify(tags):
     if tags.get('tunnel','no')!='no':return 'tunnel'
     if tags.get('location')=='underground':return 'tunnel'

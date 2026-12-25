@@ -18,7 +18,7 @@ test('GSI terrain is in metres, offline, continuous on neighbouring tiles but no
  const numeric=[...ground.tile.values()].find(r=>r.some(v=>v===-32768));assert.ok(numeric)
 })
 test('DEM-derived ride profiles keep sourced railhead profiles intact and all simulation grades finite',()=>{
- const unprofiledPrivate=new Set(['IN','SW','KA','OT','KM','AP']);let missing=0
+ const unprofiledPrivate=new Set(['IN','SW','KA','OT','KM','AP','OH','KO','KS']);let missing=0
  let changed=0,knots=0
  for(const [k,pair] of Object.entries(courses))for(const [i,c] of pair.entries()){
    if(!routes[k]){
@@ -38,7 +38,7 @@ test('DEM-derived ride profiles keep sourced railhead profiles intact and all si
      assert.ok(Number.isFinite(y+z))
    }
  }
- assert.equal(missing,12);assert.equal(changed,74);assert.equal(knots,15899) // p20: 三河島・南千住 level the JJ profile and the redrawn stretch drops knots; was 15905 (+7: JS 横浜–戸塚 takes the JO profile there (docs/next-stop-signs.md)
+ assert.equal(missing,18);assert.equal(changed,74);assert.equal(knots,15899) // p20: 三河島・南千住 level the JJ profile and the redrawn stretch drops knots; was 15905 (+7: JS 横浜–戸塚 takes the JO profile there (docs/next-stop-signs.md)
 })
 test('four-track data are source ways, not symmetric offsets; both directions and true switch endpoints survive',()=>{
  for(const [k,partner] of [['DT','OM'],['OM','DT'],['JB','JC'],['JC','JB']])for(const r of routes[k]){

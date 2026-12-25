@@ -8,7 +8,7 @@ import { badge } from '../src/ui.ts'
 import { lineList, stationRows, trainRows } from '../src/dialogs.ts'
 
 const labels = {
-  IN:['IH','井の杜線'],SW:['KR','是政線'],KA:['AZ','吾嬬線'],OT:['YR','百合丘線'],KM:['SY','柴又線'],AP:['HB','羽田湾岸線'],
+  IN:['IH','井の杜線'],SW:['KR','是政線'],KA:['AZ','吾嬬線'],OT:['YR','百合丘線'],KM:['SY','柴又線'],AP:['HB','羽田湾岸線'],OH:['SE','西湘本線'],KO:['FU','府中本線'],KS:['IA','印旛本線'],
   G:['AY','青山線'], M:['AK','赤坂線'], Mb:['HN','方南町支線'], H:['EB','恵比寿線'],
   T:['FK','深川線'], C:['YY','代々木線'], Y:['TY','豊洲線'], Z:['ST','水天宮線'],
   N:['SK','白金線'], F:['MJ','明治通り線'], A:['NH','日本橋線'], I:['HK','白山線'],
@@ -37,14 +37,14 @@ test('the hosted build has no real-name switch or URL override', async () => {
 })
 
 test('fictional presentation preserves station names, track order and feed keys', () => {
-  assert.equal(new Set(branches.map(displayCode)).size,62)
+  assert.equal(new Set(branches.map(displayCode)).size,65)
   for (const code of branches) {
     const line = net[code], [symbol, name] = labels[code]
     assert.equal(displayCode(code), symbol)
     assert.equal(displayLine(code).name, name)
     assert.equal(routeName(line), name)
     const base = baseCode(code)
-    assert.equal(displayLine(code).operator, ({IN:'桜丘電鉄',SW:'武蔵野丘陵鉄道',KA:'隅東鉄道',OT:'丘の手急行',KM:'葛東電鉄',AP:'湾南急行'})[code] ?? (jrCodes.includes(base) ? '関東旅客鉄道' : tokyuCodes.includes(base) ? '城西急行電鉄' : 'AISE'.includes(base) ? '武蔵都市交通' : '都心高速鉄道'))
+    assert.equal(displayLine(code).operator, ({IN:'桜丘電鉄',SW:'武蔵野丘陵鉄道',KA:'隅東鉄道',OT:'丘の手急行',KM:'葛東電鉄',AP:'湾南急行',OH:'丘の手急行',KO:'桜丘電鉄',KS:'葛東電鉄'})[code] ?? (jrCodes.includes(base) ? '関東旅客鉄道' : tokyuCodes.includes(base) ? '城西急行電鉄' : 'AISE'.includes(base) ? '武蔵都市交通' : '都心高速鉄道'))
     assert.equal(home(line).line.code, code)
     assert.ok(badge(line).includes('>'+symbol+'<'))
     for (const stop of line.stops) {

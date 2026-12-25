@@ -109,7 +109,9 @@
       "operator": "京成電鉄",
       "number": "0",
       "face": "KS-A",
-      "lines": [],
+      "lines": [
+        "KS"
+      ],
       "direction": "京成上野方面",
       "use": "一般",
       "order": "查無",
@@ -135,7 +137,9 @@
       "operator": "京成電鉄",
       "number": "2",
       "face": "查無",
-      "lines": [],
+      "lines": [
+        "KS"
+      ],
       "direction": "青砥・京成高砂方面",
       "use": "一般",
       "order": "查無",

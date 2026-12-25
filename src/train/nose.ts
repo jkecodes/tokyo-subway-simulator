@@ -265,11 +265,15 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
       strip(paint,band,-w,w,base+.06,low,.009,42)
       strip(paint,accent,-w,w,base+.06,base+.115,.013,42)
     }else if(c==='SW')strip(paint,band,-w,w,b+.23,b+.56,.011,40)
-    else if(c==='OT')strip(paint,band,-w,w,b+.42,b+.57,.011,40)
+    else if(c==='OT'||c==='OH')strip(paint,band,-w,w,b+.42,b+.57,.011,40)
+    else if(c==='KO'){
+      strip(paint,band,-w,w,b+.43,b+.53,.011,40)
+      strip(paint,accent,-w,w,b+.53,b+.575,.011,40)
+    }
     else if(c==='KA'){
       strip(paint,accent,-w,w,b+.32,b+.59,.011,40)
       strip(paint,band,-w,w,b+.39,b+.54,.015,40)
-    }else if(c==='KM'){
+    }else if(c==='KM'||c==='KS'){
       strip(paint,accent,-w,w,b+.38,b+.51,.011,40)
       strip(paint,band,-w,w,b+.545,b+.62,.011,40)
     }else if(c==='APV')strip(paint,band,-w,w,b+.69,b+.76,.014,40)
@@ -441,7 +445,7 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
       m.round(rubber,0x19232a,S(.038),x*.748,y,.352,.17,.078)
       roundLamp(x*.687,y,c==='T'?.076:.055)
     }else if(privateStock[c]){
-      const x0=x*(c==='OT'?.79:.74), y=b+(c==='IN'?.32:c==='SW'?.48:c==='KA'?.21:c==='KM'?.36:.43)
+      const x0=x*(c==='OT'||c==='OH'?.79:.74), y=b+(c==='IN'?.32:c==='SW'?.48:c==='KA'?.21:c==='KM'||c==='KS'?.36:.43)
       if(c==='APV'){
         m.round(chrome,0xa8afb4,S(.03),x*.78,b+.37,.37,.19,.045)
         roundLamp(x*.77,b+.37,.061);roundLamp(x*.77+d*.11,b+.37,.047,rear)
@@ -450,7 +454,7 @@ export function nose(m:CoachMesh,f:TrainSpec,g:CarSpace,rear:boolean) {
       }else{
         m.round(rubber,0x16232c,S(.03),x0,y,c==='AP'?.36:.30,.176,.038)
         roundLamp(x0+d*.068,y,.058,true,.073)
-        roundLamp(x0-d*.07,y,c==='KM'?.048:.036,rear,.073)
+        roundLamp(x0-d*.07,y,c==='KM'||c==='KS'?.048:.036,rear,.073)
       }
     }else if('YF'.includes(c)){
       const y=b+.485
