@@ -822,6 +822,12 @@ area view (`view.buildMs`, headless node, one run each, p57 → p58): 赤坂見�
 
 ## 銀座 「出口 B10 →」 board (p58)
 
+**p59 changes this section.** Doorways no longer stand across the middle of a corridor: the exit B2 / 地下連絡通路 doorway
+moved to (1251.2, 884.5), and the B10 corridor can be walked straight down its middle from `U:H` (tests/area-door-corridors).
+The board now hangs at (1253.50, −1.45, 880.95), 7.8 m out from `U:H`, in the build from a 日比谷線 or 銀座線 train, and still
+at (1251.70, −1.45, 877.83) from a 丸ノ内線 train. It is seen from `ginza-free-h` (headless Chrome screenshot, 2026-12-25), and
+straight on for 7 s from `ginza-b10-board` the walker stays outside the gates of 銀座 B1. What follows is the p58 finding.
+
 p57 moved the exit board 「出口 B10 →」 (in the area built from a 日比谷線 train) out along its way so that it no longer
 stands across the 日比谷線 gate sign 「恵比寿線　改札」 (恵比寿線 is the game's name for the 日比谷線). p57 QA did not see the
 board in any of five views from `ginza-free-h`, so whether it is still there could not be confirmed. Headless findings
