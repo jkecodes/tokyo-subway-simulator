@@ -195,7 +195,7 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
   const sunk=(x:number,z:number,half:number)=>{
     if(!air)return false
     const n=Math.max(1,Math.ceil(half))
-    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const px=x+half*i/n,pz=z+half*j/n,y=ground(px,pz);if(air.hits(px,pz,y-.02,y+.08,.4))return true}
+    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const px=x+half*i/n,pz=z+half*j/n,y=ground(px,pz);if((air.ground??air.hits)(px,pz,y-.02,y+.08,.4))return true}
     return false
   }
   // A box standing in the station: a shop front below a slope or beside an upper concourse, a headhouse part (a second exit's on lower ground, a roof beside an upper concourse's stair).

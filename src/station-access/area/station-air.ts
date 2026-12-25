@@ -11,6 +11,8 @@ import type {Vestibule} from './vestibule.ts'
 export interface StationAir{
   /** Is there station air at (x, z), within `m` m in plan, somewhere between heights y0 and y1? */
   hits(x:number,z:number,y0:number,y1:number,m:number):boolean
+  /** The same for the street's ground and ways, which also stay off other exits' openings (`streetAir`). */
+  ground?(x:number,z:number,y0:number,y1:number,m:number):boolean
   /** Height bands of station air that a building outline holds or crosses, lowest first, overlapping ones joined. */
   over(ring:readonly (readonly [number,number])[]):[number,number][]
 }
@@ -57,6 +59,14 @@ export function stationAir(plan:AreaPlan,vestibules:readonly Vestibule[]=[]):Sta
       return out
     },
   }
+}
+/** Station air for the street over the exit at `own`. Every exit's street has its own ground as 0, so a neighbour's pavement
+ * lies higher or lower there (上野: exit 4's 1 m over the stair mouth of 5b): within MOUTH m of another exit's opening that
+ * is nearer than `own`, only that exit draws the ground (at least its provisional apron, 10 m). */
+const MOUTH=10
+export function streetAir(air:StationAir,own:{x:number;z:number},others:readonly {x:number;z:number}[]):StationAir{
+  const near=others.filter(o=>o!==own&&Math.hypot(o.x-own.x,o.z-own.z)<160)
+  return {...air,ground:(x,z,y0,y1,m)=>air.hits(x,z,y0,y1,m)||near.some(o=>{const d=Math.hypot(x-o.x,z-o.z);return d<MOUTH&&d<Math.hypot(x-own.x,z-own.z)})}
 }
 /** What is left of the height range y0–y1 outside `bands` (lowest first), pieces under 0.5 m left out. */
 export function outsideBands(y0:number,y1:number,bands:readonly (readonly [number,number])[]):[number,number][]{

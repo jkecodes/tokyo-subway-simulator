@@ -42,6 +42,8 @@ for(const [code,name,falls] of [['G16','上野',true],['H09','銀座',false]])te
   for(const r of plan.runs)if(r.kind==='corridor'||r.kind==='landing'){
     const l=Math.hypot(r.b.x-r.a.x,r.b.z-r.a.z),ux=(r.b.x-r.a.x)/l,uz=(r.b.z-r.a.z)/l
     for(let d=.5;d<l;d+=2)for(const v of [.4-r.half,r.half-.4])pts.push([r.a.x+ux*d-uz*v,r.a.y,r.a.z+uz*d+ux*v])}
+  // Up each exit stair to 3 m past its top: no other exit's ground across it (上野 5b: exit 4's pavement 1 m over its mouth).
+  const mouths=[...area.view.climbs].flatMap(([key,q])=>{const l=Math.hypot(q.a.x-q.b.x,q.a.z-q.b.z);return l<1?[]:[-3,-1.5,0,1.5,3].map(d=>({key,x:q.b.x+(q.a.x-q.b.x)*d/l,z:q.b.z+(q.a.z-q.b.z)*d/l,y:q.b.y+(d>0?(q.a.y-q.b.y)*d/l:0)}))})
   const ray=new T.Raycaster(),up=new T.Vector3(0,1,0),hits=[];let streets=0,sunk=0
   for(const key of area.view.climbs.keys()){
     const e=c.exit(key);if(e.connects!=='street'||!await area.model(e))continue
@@ -49,6 +51,12 @@ for(const [code,name,falls] of [['G16','上野',true],['H09','銀座',false]])te
     streets++;top.group.updateMatrixWorld(true)
     const meshes=[],drawn=new Set();top.group.traverse(o=>{if(o.isMesh){for(const m of [o.material].flat())m.side=T.DoubleSide;meshes.push({o,box:new T.Box3().setFromObject(o)});drawn.add(o.material.name)}})
     assert.ok(drawn.has('street-paving'),`exit ${e.label}: the street round it is still drawn`)
+    const paved=meshes.filter(m=>/^street-(paving|paver|asphalt)$/.test(m.o.material.name)).map(m=>m.o)
+    for(const m of mouths){
+      if(m.key===key||Math.hypot(m.x-e.x,m.z-e.z)>70||[...area.view.climbs].some(([k,q])=>k!==m.key&&Math.hypot(q.b.x-m.x,q.b.z-m.z)<Math.hypot(area.view.climbs.get(m.key).b.x-m.x,area.view.climbs.get(m.key).b.z-m.z)))continue
+      ray.set(new T.Vector3(m.x,m.y+.15,m.z),up);ray.far=6
+      const h=ray.intersectObjects(paved,false)[0];if(h)hits.push(`exit ${e.label}'s ${h.object.material.name} ${h.distance.toFixed(1)} m over exit ${c.exit(m.key).label}'s stair mouth`)
+    }
     for(const [x,y,z] of pts){
       if(Math.hypot(x-e.x,z-e.z)>110)continue
       const g=ground(x,z)-ground(e.x,e.z);if(g>y&&g<y+3.1)sunk++

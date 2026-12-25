@@ -23,7 +23,7 @@ import type {RealExit} from '../exits.ts'
 import {AREA,hull,insidePoly,subtractPoly,shaftPoly,type AreaPlan,type XZ} from './plan.ts'
 import {AreaIndex,type AreaWalker} from './walker.ts'
 import {drawnWall,vestibuleFor,type VBlock,type Vestibule} from './vestibule.ts'
-import {stationAir,type StationAir} from './station-air.ts'
+import {stationAir,streetAir,type StationAir} from './station-air.ts'
 import type {Sign} from '../guided-view.ts'
 import {tr} from '../../i18n.ts'
 
@@ -776,7 +776,7 @@ export class AreaView{
     const cut=(x:number,z:number)=>this.index.at(x,z).some(o=>Math.abs(o.h)<1.2)
     // Nor any of the street inside the station, where the ground falls below its ceilings (p60, 上野).
     this.air??=stationAir(this.plan,this.vestibules)
-    const {group,mats,disposables}=exitTopGroup(c,street,ground,this.light,this.skipFor(c),{...(full?{}:{radius:10,step:2}),sky:false,spot:false,cut,air:this.air})
+    const {group,mats,disposables}=exitTopGroup(c,street,ground,this.light,this.skipFor(c),{...(full?{}:{radius:10,step:2}),sky:false,spot:false,cut,air:streetAir(this.air,c.b,[...this.climbs.values()].map(q=>q.b))})
     this.scene.add(group);this.tops.set(key,{group,mats,disposables,full})
   }
   /** Show the real street (map data, headhouse placed from it) at an exit top. `ground` is relative to the exit. */
