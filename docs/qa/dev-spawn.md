@@ -829,6 +829,27 @@ The board now hangs at (1253.50, −1.45, 880.95), 7.8 m out from `U:H`, in the 
 at (1251.70, −1.45, 877.83) from a 丸ノ内線 train. It is seen from `ginza-free-h` (headless Chrome screenshot, 2026-12-25), and
 straight on for 7 s from `ginza-b10-board` the walker stays outside the gates of 銀座 B1. What follows is the p58 finding.
 
+**p62 changes this section (QA p60: `ginza-b10-board-01-front.png`, face whole, 「→」 not hidden, right end against the
+wall corner).** Measured headless in the scene as drawn (level rays from the board at its height; rays from 3 m straight
+in front to points 0.03 m in from its ends), before → after:
+
+| build (train) | centre (x, y, z) | out from `U:H` | nearest solid to the board | right end from 3 m straight on |
+|---|---|---|---|---|
+| G09 / H09 (銀座線, 日比谷線) | (1253.50, −1.45, 880.95) → (1253.13, −1.45, 880.81) | 7.8 → 8.1 m | 0.15 → 0.37 m (right end, corridor's right wall by the corner) | last 0.035 m hidden → clear |
+| M16 (丸ノ内線) | (1251.70, −1.45, 877.83) → (1251.38, −1.45, 877.67) | 11.3 → 11.7 m | 0.20 → 0.50 m | last 0.245 m hidden (wall box at the corner, 0.26 m in front) → clear |
+
+Still 2.6 × 0.52 m, yaw 30°, 2.55 m over the floor, text unchanged; no board crowded or left out. How: area/view.ts now
+gives every exit board, once all boards are hung, a clear gap of `EXIT_BOARD_WALL_GAP` (0.3 m) to anything drawn as a solid
+box at its height (walls, door walls and posts, vestibules, bulkheads) and both ends seen from straight in front
+(`boardNearSolid`); a board short of that is slid along its face (up to 0.7 m) or moved along its way (up to 1.2 m), only
+to a place clear of every other board, never narrowed. Here: G09/H09 0.3 m back along the way and 0.25 m left; M16 0.3 m
+back and 0.2 m left (a slide alone met 「赤坂線 改札方面」). Exit boards that no such move clears stay where they were and
+are named in `view.boardsAtWall` (at 銀座 G09/H09: 「出口 A1・A2・A3・A5・A7 →」, 「出口 C1・C2・C6・C8・C9 →」). The same pass
+moves exit boards at other stations too (headless survey of the 17 area-sign-boards builds: 65 exit-board placements moved, each ≤ 0.93 m; no other sign, width or text changed). The
+spawn `ginza-b10-board` (H09 build) now stands at (1254.64, −4.00, 883.41), camera yaw 30.0°, pitch 16.8°, 3.0 m in front
+of the board, and the rays to all four corners of the board are clear (tests/qa-spawn-run asserts it now). The stand
+positions and walking directions further down are p58's. Not looked at in a browser (未實測).
+
 p57 moved the exit board 「出口 B10 →」 (in the area built from a 日比谷線 train) out along its way so that it no longer
 stands across the 日比谷線 gate sign 「恵比寿線　改札」 (恵比寿線 is the game's name for the 日比谷線). p57 QA did not see the
 board in any of five views from `ginza-free-h`, so whether it is still there could not be confirmed. Headless findings

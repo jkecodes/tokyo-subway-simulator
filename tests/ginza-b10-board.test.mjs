@@ -7,12 +7,13 @@ import {readFileSync} from 'node:fs'
 // builds the area: in the area built from each line's train (G09, M16, H09) the exit board naming B10 exists once, on the 日比谷線 unpaid concourse's way to exit B10, facing back toward that concourse, hung over its floor;
 // and the board over the foot of the exit B10 stair is there too. Geometry only: how it looks in a browser is 未實測.
 // What QA sees from where: docs/qa/dev-spawn.md, "銀座 「出口 B10 →」 board (p58)"; the spawn standing in front of it,
-// ginza-b10-board, runs in tests/qa-spawn-run.test.mjs.
+// ginza-b10-board, runs in tests/qa-spawn-run.test.mjs. p62: and it keeps clear of the corridor's walls (EXIT_BOARD_WALL_GAP).
 const L=await import('../scripts/stations/clearance-lib.mjs')
 globalThis.fetch=async p=>{try{return new Response(readFileSync(new URL('../public'+p,import.meta.url)))}catch{return new Response('',{status:404})}}
 const {ComplexControl}=await import('../src/station-access/complex-control.ts')
 const {buildArea}=await import('../src/station-access/area/plan.ts')
-const {AreaView,isPlaque,hungOf}=await import('../src/station-access/area/view.ts')
+const {AreaView,isPlaque,hungOf,EXIT_BOARD_WALL_GAP}=await import('../src/station-access/area/view.ts')
+const T=await import('three')
 const net=L.network
 async function area(code){
   const line=Object.values(net).find(l=>l.stops.some(s=>s.code===code))
@@ -40,8 +41,38 @@ for(const code of ['G09','M16','H09'])test(`銀座 (${code} build): the 「出�
     const floor=view.sight.floor(b.x,b.z,b.y-2.6);assert.ok(floor!==undefined&&Math.abs(floor-U.y)<.05,'over the concourse floor')
     assert.ok(b.y-floor>2.4&&b.y-floor<2.7,'hung '+(b.y-floor).toFixed(2)+' m over the floor')
     assert.ok(own.some(q=>q.userData.sign?.ja==='出口 B10'),'the board over the exit B10 stair foot')
+    // p62 (QA p60, ginza-b10-board-01-front.png: face whole, arrow not hidden, but its right end against the wall corner;
+    // p60 headless: its right end 0.14 m in plan from the exit B10 corridor's right side wall, by its corner with the
+    // 丸ノ内線 corridors, in the G09 / H09 builds; in the M16 build the box of the wall ending at that corner stood
+    // 0.26 m in front of its right end, hiding it from in front). Worked out here on its own, in the scene as drawn
+    // (every opaque mesh but the sign plaques: walls, door walls, props): level rays from 14 points along the board
+    // (0.2 m apart), in 24 directions, 0.01 m in from its top and bottom edges, meet nothing within EXIT_BOARD_WALL_GAP
+    // (0.3 m); it is still 2.6 m wide (not narrowed to get there), its text still 「出口 B10 →」; and read from in front
+    // of it (3 and 5 m out on its face's normal, eyes 1.64 m over the floor) nothing stands before either end (0.03 m in).
+    assert.ok(Math.abs(b.w-2.6)<1e-6,'drawn 2.6 m wide, '+b.w.toFixed(2))
+    assert.ok(!view.boardsAtWall.some(l=>l.includes('B10')),'not named in boardsAtWall')
+    view.scene.updateMatrixWorld(true)
+    const solids=[];view.scene.traverse(o=>{if(o.isMesh&&!isPlaque(o)){const mt=o.material;if(!(mt?.transparent&&mt.opacity<.5))solids.push(o)}})
+    const rc=new T.Raycaster(),ux=Math.cos(b.yaw),uz=-Math.sin(b.yaw),nx=Math.sin(b.yaw),nz=Math.cos(b.yaw)
+    let gap=Infinity,what='',endGap=[Infinity,Infinity]
+    for(let i=0;i<=13;i++)for(const dy of [-.25,.25])for(let k=0;k<24;k++){
+      const u=(i/13-.5)*b.w,a=k*Math.PI/12
+      rc.set(new T.Vector3(b.x+ux*u,b.y+dy,b.z+uz*u),new T.Vector3(Math.cos(a),0,Math.sin(a)));rc.far=1
+      const hit=rc.intersectObjects(solids,false)[0];if(!hit)continue
+      if(hit.distance<gap){gap=hit.distance;what=hit.object.name}
+      if(i===0||i===13)endGap[i?1:0]=Math.min(endGap[i?1:0],hit.distance)
+    }
+    const say=`${gap<Infinity?gap.toFixed(2):'> 1'} m from the nearest thing drawn (${what||'none'}; left / right end ${endGap.map(v=>v<Infinity?v.toFixed(2):'> 1').join(' / ')} m)`
+    assert.ok(gap>=EXIT_BOARD_WALL_GAP-.01,say)
+    const hidden=[]
+    for(const d of [3,5])for(const sgn of [1,-1])for(const dy of [-.23,0,.23]){
+      const eye=new T.Vector3(b.x+nx*d,floor+1.64,b.z+nz*d),p=new T.Vector3(b.x+ux*sgn*(b.w/2-.03),b.y+dy,b.z+uz*sgn*(b.w/2-.03)),dir=p.clone().sub(eye),l=dir.length()
+      rc.set(eye,dir.normalize());rc.far=l-.01
+      const hit=rc.intersectObjects(solids,false)[0];if(hit)hidden.push(`${d} m, ${sgn>0?'right':'left'} end, ${dy}: ${hit.object.name} at ${hit.distance.toFixed(2)} m`)
+    }
+    assert.deepEqual(hidden,[],'both ends seen from in front')
     seen.push(b)
-    t.diagnostic(`(${b.x.toFixed(2)}, ${b.y.toFixed(2)}, ${b.z.toFixed(2)}) yaw ${(b.yaw*180/Math.PI).toFixed(0)}° ${b.w.toFixed(2)} × ${b.h} m, ${s.toFixed(1)} m out from U:H, ${off.toFixed(2)} m off the corridor axis, ${(b.y-floor).toFixed(2)} m over the floor`)
+    t.diagnostic(`(${b.x.toFixed(2)}, ${b.y.toFixed(2)}, ${b.z.toFixed(2)}) yaw ${(b.yaw*180/Math.PI).toFixed(0)}° ${b.w.toFixed(2)} × ${b.h} m, ${s.toFixed(1)} m out from U:H, ${off.toFixed(2)} m off the corridor axis, ${(b.y-floor).toFixed(2)} m over the floor; ${say}`)
   }finally{view.dispose()}
 })
 // (p59: how far along it depends on the doorways and boards of the line arrived by, 7.8 or 11.3 m out.)

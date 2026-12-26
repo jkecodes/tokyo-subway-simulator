@@ -303,10 +303,10 @@ for(const spawn of qaSpawns){
         // through the gate once (the map ride's admission), never through a doorway on the way, and nothing else in the
         // way: the whole board within the view, no opaque part of the scene between the eye and its middle (centre, and
         // 0.6 of its half width to either side at 0.9 of its half height), and no other hanging board across it on the
-        // view (nearer it, or up to 6 m beyond it). Its four corners (0.95 / 0.9 in) are reported, not asserted: at 銀座
-        // the right (arrow) end of 「出口 B10 →」 reaches 2.41 m from its corridor's axis (half width 2.2 m), into the side
-        // wall at the corner with the 丸ノ内線 corridors, so the rays to its right corners meet that wall (p58 finding,
-        // docs/qa/dev-spawn.md).
+        // view (nearer it, or up to 6 m beyond it). p62: and the rays to its four corners (0.95 / 0.9 in) are clear too
+        // (p58 to p61 they were only reported: at 銀座 the right end of 「出口 B10 →」 stood into, then against, the side
+        // wall at the corner with the 丸ノ内線 corridors; area/view.ts now keeps exit boards EXIT_BOARD_WALL_GAP clear of
+        // solids, docs/qa/dev-spawn.md).
         assert.ok(world.inArea&&!world.area.onStreet,'in the station area');const a=world.area,aw=a.walker
         assert.ok(!aw.paid,'outside the gates');assert.deepEqual(world.crossings,[false],'tapped out once at the platform gate')
         const {isPlaque,hungOf}=await import('../src/station-access/area/view.ts')
@@ -330,6 +330,7 @@ for(const spawn of qaSpawns){
           return h?`${h.object.name||h.object.type} at ${h.distance.toFixed(2)} m (board ${eye.distanceTo(p).toFixed(2)} m)`:''}
         for(const p of middle){const c=cut(p);assert.ok(!c,'the line to the board\'s middle is cut by '+c)}
         t.diagnostic('corner rays: '+corners.map(p=>cut(p)||'clear').join(' | '))
+        for(const p of corners){const c=cut(p);assert.ok(!c,'the line to a corner of the board is cut by '+c)}
         const fwd=[-Math.sin(a.view.yaw),-Math.cos(a.view.yaw)],seen=q=>{const qx=Math.cos(q.yaw),qz=-Math.sin(q.yaw),r={x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity,d:Infinity}
           for(const [s,k] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const vx=q.x+qx*s*q.w/2-eye.x,vz=q.z+qz*s*q.w/2-eye.z,vy=q.y+k*q.h/2-eye.y,dd=vx*fwd[0]+vz*fwd[1]
             if(dd<.3)return undefined;const sx=(vx*fwd[1]-vz*fwd[0])/dd,sy=vy/dd;r.x0=Math.min(r.x0,sx);r.x1=Math.max(r.x1,sx);r.y0=Math.min(r.y0,sy);r.y1=Math.max(r.y1,sy);r.d=Math.min(r.d,dd)}
