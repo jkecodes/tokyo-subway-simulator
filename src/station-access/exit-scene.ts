@@ -259,10 +259,19 @@ export function addStreet(target:T.Object3D,input:StreetInput,ground:Ground,mats
     const bx=b.ring.reduce((s,p)=>s+p[0],0)/b.ring.length,bz=b.ring.reduce((s,p)=>s+p[1],0)/b.ring.length
     if(Math.abs(bx-cx)>grid.nx*grid.step/2+40||Math.abs(bz-cz)>grid.nz*grid.step/2+40)return
     const hs=b.ring.map(([x,z])=>ground(x,z)),low=Math.min(...hs)-.5,high=Math.max(...hs)+Math.max(3,b.height)
-    // Its walls are left out at the heights of the station's floors it stands over or beside.
-    for(const [y0,y1] of air?outsideBands(low,high,air.over(b.ring)):[[low,high]]){
-      const g=new T.ExtrudeGeometry(new T.Shape(b.ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:y1-y0,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y0,0);skinBuilding(g,low+.5,high,buildingSeed(b.ring,osm))
+    const draw=(ring:readonly (readonly [number,number])[],y0:number,y1:number)=>{
+      const g=new T.ExtrudeGeometry(new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:y1-y0,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y0,0);skinBuilding(g,low+.5,high,buildingSeed(b.ring,osm))
       disposables.push(g);target.add(new T.Mesh(g,facade[n%4]));drawn.add(b)
+    }
+    // Its walls are left out at the heights of the station's floors it stands over or beside; over an exit stair's open
+    // mouth (a stair climbing inside it) it is drawn with the mouth cut out up to the stair's head room (p62).
+    const mouth=air?.mouths?.(b.ring)
+    for(const [y0,y1] of air?outsideBands(low,high,air.over(b.ring)):[[low,high]]){
+      if(!mouth||mouth.y1<=y0||mouth.y0>=y1){draw(b.ring,y0,y1);continue}
+      const m0=Math.max(y0,mouth.y0),m1=Math.min(y1,mouth.y1)
+      if(m0-y0>.05)draw(b.ring,y0,m0)
+      for(const p of mouth.pieces)if(p.length>=3)draw(p,m0,m1)
+      if(y1-m1>.05)draw(b.ring,m1,y1)
     }
   })
   // Real shops: ground-floor fronts on the walls of the mapped buildings they are in (shopfronts.ts).

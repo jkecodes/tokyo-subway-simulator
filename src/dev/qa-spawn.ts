@@ -259,6 +259,13 @@ export const qaSpawns:readonly QaSpawn[]=[
   // p60: p59 QA saw the street's pavement come down through the ceiling here (area/station-air.ts).
   {id:'ueno-free-concourse',title:'上野 改札外（自由歩行の駅構内・銀座線）',shows:'Ueno G: up into the station area, through the 銀座線 gate (tap), at its unpaid concourse facing the exit corridors.',
     entry:{kind:'ride',line:'G',stop:'G16',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
+  // p62: p60 QA did not reach 上野 exits 6 and 7 from ueno-free-concourse. Out through the 銀座線 gate (the map ride's
+  // admission: no fare is charged) and along the free-walk area's corridors to 1.2 m short of the exit stair's foot, facing
+  // up it (as ginza-c4 / otemachi-d3). W from here climbs to the street.
+  {id:'ueno-exit-6',title:'上野 出口6 階段下（自由歩行の駅構内）',shows:'Ueno G: up into the station area, out through the 銀座線 gate (tap), along the unpaid corridors to 1.2 m short of the foot of the exit 6 stair, facing up it. W climbs it and goes out onto the street. Nothing may hang across the stair\'s open mouth.',
+    entry:{kind:'ride',line:'G',stop:'G16',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'6',until:'stair-foot'}]},
+  {id:'ueno-exit-7',title:'上野 出口7 階段下（自由歩行の駅構内）',shows:'Ueno G: up into the station area, out through the 銀座線 gate (tap), along the unpaid corridors to 1.2 m short of the foot of the exit 7 stair, facing up it. W climbs it and goes out onto the street. Nothing may hang across the stair\'s open mouth.',
+    entry:{kind:'ride',line:'G',stop:'G16',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'7',until:'stair-foot'}]},
   {id:'otemachi-free-concourse',title:'大手町 改札外（自由歩行の駅構内・三田線）',shows:'Otemachi I: up into the station area, through the 三田線 gate (tap), at its unpaid concourse facing the exit corridors; the other lines\' gates are reached along the unpaid corridors.',
     entry:{kind:'ride',line:'I',stop:'I09',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'exits'}]},
   {id:'ginza-fare-g09-g08',title:'銀座 新橋方面 改札外（IC 運賃確認用）',shows:'Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822.',

@@ -126,8 +126,10 @@ export class StationArea{
           this.ready.set(e.key,r.model)
           // The exit top shows the street the street walk will show (relative to the exit's ground).
           const g0=this.host.ground(e.x,e.z),rel:Ground=(x,z)=>this.host.ground(x,z)-g0
+          // Only its own headhouse (p62): the street walk's far exit has a top of its own in the area, drawn at its own
+          // ground; drawn again in this exit's street (this exit's ground as 0) it stood as much higher or lower (上野: exit
+          // 7's doorway canopy 2.0 m over its stair top, from the street of the exit 50 m west of it, 1.5 m under its own).
           const m=r.model,houses=[{exit:m.exit,house:m.house,style:m.style,label:this.host.signs.exitLabel(m.exit)}]
-          if(m.target&&Math.hypot(m.target.exit.x-e.x,m.target.exit.z-e.z)<70)houses.push({exit:m.target.exit,house:m.target.house,style:m.target.style,label:this.host.signs.exitLabel(m.target.exit)})
           this.view.upgrade(e.key,{houses,ways:m.ways,buildings:m.buildings,path:[[e.x,e.z]],shops:m.shops},rel)
         }
         return r
