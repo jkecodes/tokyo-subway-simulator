@@ -814,3 +814,13 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 - 金額是錢包原本算的（`gameFare`／`icCost`），票價金額沒有改；新測試 `tests/fare-receipt.test.mjs`。
 - **未實測：** 這個環境沒有瀏覽器。
 - npm test **1171 通過／1172 項（略過 1：渋谷 G01、失敗 0）**，build 成功，`dist` 搜尋不到 qa-spawn、to-gate、settled-reason、settle-cause。
+
+### p65：Muse p61 QA 後修正、issue #17 售票機（branch `claude/p65-qa-fixes`，由 `claude/p64-fare-toast@f01e550080ad6bc9613eced8fc499b92c383cde3` 開出）
+- **Muse p61 QA（`690d569`）：** 沒有 P0／P1；三線全程乘車、番線、轉乘（下北沢、明大前、新百合ヶ丘、京成高砂）通過。
+- **P2-1／issue #17（京成上野刷卡進站被拒、沒有售票機）：** 用同一套閘門判定無頭重跑，京成上野出閘後再進站是可以的（IC 有 ¥1,000）。QA 讀到的 IC ¥0 是銀座↔新橋練習錢包的數字，不是閘門扣款用的那個 IC。被拒的原因在這裡重現不出來，要請 QA 照新的 spawn 再試一次。
+  - 改札前提示列現在會顯示閘門實際扣款的 IC 餘額（「IC 残額 ¥1000」），練習區間除外。
+  - 自由走動區每條線的改札外都放了券売機（買票＋IC 加值，按 Y），靠牆、不擋通道與閘門；只有浦和 JK／JS、赤羽 JS、東京 JC 四個閘門旁沒有空位。`facilitiesAt` 改成每一站都有 'local'，月台步行模式的舊機台位置不變。新 spawn `keisei-ueno-machine`；新測試 `tests/area-ticket-machines.test.mjs`。issue #17 留給 JKE 關。
+- **P2-2（新宿同一出口一處寫「約390m」、一處寫「約90m」）：** 沒有號碼的出口用「離車站中心的方位和距離」命名。遊戲原本以進站那條線的站點當中心，站內地圖和無頭稽核則用網路裡第一個同名站點，兩邊差了 300 m。現在遊戲也用同一個中心，出口名字和出口清單不再隨進站的線改變。
+- **P2-5（駕駛鍵位）：** 預設是 S 力行、W 制動，文件本來就寫對。瀏覽器若存著 v1.1 的舊設定，會沿用舊版的 W 力行。`docs/controls.md` 補了這段說明，並重產按鍵表（原本少了 Shift 跑步那一列）。
+- **未實測：** 這個環境沒有瀏覽器。售票機的外觀與位置、Y／點擊開啟、坐車用紙本車票都只做了無頭測試。
+- npm test **1175 通過／1176 項（略過 1：渋谷 G01、失敗 0）**，build 成功，`dist` 搜尋不到 qa-spawn、to-gate、settled-reason、settle-cause、keisei-ueno-machine。
