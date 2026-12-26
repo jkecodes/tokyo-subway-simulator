@@ -215,6 +215,7 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `shinagawa-konan-stair-top` | 品川 港南口 大階段上（2F デッキ → 1F 駅前広場） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → stand (offers `shinagawa-konan-stair-top:out`) | p52: 2F Konan deck, 0.8 m before the head of the 8 m main stair, facing down it; 「階段 ↓ 1F 港南口　駅前広場・バスのりば (F)」, offered across the whole stair width. F → onto the stair; W ≈ 17 m down; F at the foot → plaza / bus island. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-stair-top> |
 | `shinagawa-konan-escalator` | 品川 港南口 エスカレーター乗り口（1F → 2F、上り専用） | commerce landing JK JK20 (shinagawa-east-west-2f) → enter-commerce → link shinagawa-konan-stair-top:out → link shinagawa-konan-stair-foot:out → stand (offers `shinagawa-konan-escalator-foot:out`) | p52: Konan plaza, 0.8 m before the escalator foot, facing up it; 「エスカレーター ↑ 2F 自由通路・JR線（上り専用） (F)」. F → onto the escalator; W ≈ 19 m up; F at the top → 2F passage beside the JR gates. Up only: there is no F down. | <http://127.0.0.1:5287/?qa-spawn=shinagawa-konan-escalator> |
 | `busta-2f-lift-d` | バスタ新宿 2F エレベーターD 正面（近く） | commerce landing J J17 (takashimaya-deck) → enter-commerce → stand (offers `busta-lift-d-2-3:out`) | p57: Busta 2F deck, 2 m straight in front of the lift D door, facing it square on (level): the two hairline stainless leaves with the dark seam, the dark green-grey frame, the transom sign 「D エレベーター」, the floor indicator and the call plate. Walking route from `busta-2f`: *Busta lift D 2F door front (p57)*. | <http://127.0.0.1:5287/?qa-spawn=busta-2f-lift-d> |
+| `keisei-ueno-machine` | 京成上野 印旛本線 改札外 券売機の前 | ride KS KS01 dir +1 → alight → tap-out → face-machine 1.0 m | p65 (issue #17): out through the 印旛本線 gate (tap; the map ride's admission, no fare is charged), then 1.0 m straight in front of the first ticket machine on the unpaid side of that gate, facing its screen. The HUD offers 「券売機・ICチャージ (Y)」 and the hint shows the fare ledger's IC balance; Y opens the machine. See *Ticket machines outside the gates (p65)*. | <http://127.0.0.1:5287/?qa-spawn=keisei-ueno-machine> |
 
 
 ## 品川 2F 自由通路の上下移動（p52）
@@ -991,3 +992,32 @@ canopy 2.0 m over its stair top, from the street of the unnumbered exit 50 m wes
 Not changed: 銀座 B1's mapped headhouse (an OSM shelter) has parts 0.4 m over the step across the sides of its stair top and
 a face 0.3 m under the street over its stair's side; left out of the check (`tests/area-walk-reach-p62.test.mjs`).
 
+## Ticket machines outside the gates (p65, issue #17)
+
+p61 QA (Muse) at 京成上野 (KS01): outside the gates Y, Q and `\` showed no ticket machine and no IC top-up, so a fare journey
+on the new private main lines could not be started there (the 「IC ¥0」 it read was the p8 practice wallet's text; since
+p65 the HUD at a reader shows the fare ledger's IC balance, the card the gate checks). The free-walk station area now has
+ticket machines (券売機・ICチャージ, the existing ticket machine model and screen, kind `local`: ordinary tickets to the
+line's stops at the game's fares and IC top-up ¥500 / ¥1,000 / ¥2,000 / ¥5,000 from cash, all on the fare ledger) outside
+every line's gate (`src/station-access/area/machines.ts`): one bank of two machines (one where the wall has room for
+only one) against a side wall of the line's unpaid gate run, or of the first corridor walked from its unpaid concourse,
+within 12 m of walk from the gate line, never in a lane, at a junction, a doorway, a stair or exit top or on a wall prop.
+They are solid to the walker. Standing in front of one (within 1.25 m of the middle of its front, on its floor, outside
+the gates) the HUD offers 「券売機・ICチャージ (Y)」 and the hint 「券売機：Y で乗車券・IC チャージ · IC 残額 ¥n」.
+Not changed: fares (gameFare / icCost), the gates, the p8 practice route (銀座線 G09 ↔ G08: its own machine on Q, the
+practice wallet), and the platform walker's concourse (machines still only at 銀座 G/M/H and 東京 JR there).
+
+**Spawn `keisei-ueno-machine`** (`?qa-spawn=keisei-ueno-machine`): ride KS KS01 dir +1 → alight → tap-out → face-machine
+1.0 m. Headless run (tests/qa-world.mjs, no browser): the KS gate line at (2119.95, −4.00, −3501.50); the two machines'
+origins at (2121.50, −3503.50) and (2121.36, −3504.29), 1.70 m and 2.50 m past the gate line, 1.88 m left of its axis
+(their backs against the corridor's east wall), facing yaw −79.9°; the spawn ends at (2120.10, −4.00, −3503.25) on B1
+outside the gates, camera yaw −79.9°, pitch −28.0° (toward the screen). The ready note: 「facing the ticket machine
+(券売機・ICチャージ, Y), 1.0 m ahead, 2 by the KS gate: 41 destinations, IC ¥1000, cash ¥5000」 (the ledger as the game starts
+it: cash ¥5,000, IC ¥1,000).
+
+What to check in a browser (not checked here: no browser was used, nothing about the look is claimed): the two machines
+stand against the wall beside the gate, not through it; Y (or the button) opens the machine; a top-up moves cash to IC;
+a ticket to 日暮里 lets the gate in at KS01 and is taken at 日暮里's gate; the gate's lanes and the corridor stay walkable.
+Headless (`tests/area-ticket-machines.test.mjs`): the machines' places and the lanes' clearance at KS01, the offers and
+prices (gameFare from KS01), the top-up, the ticket taken in at the KS gate by the area walker and used up at 日暮里
+(RailWorld.crossGate there), and a machine by every gate of every OH, KO and KS station area.

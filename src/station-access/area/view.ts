@@ -10,7 +10,8 @@
 import type {Painter} from '../../scene/venue.ts'
 import * as T from 'three'
 import {OBB} from 'three/addons/math/OBB.js'
-import {drawProps,placeProps,propInfo,solidTest,type PropPlace} from '../concourse-props.ts'
+import {drawProps,placeProps,propInfo,propSize,propSpan,solidTest,type PropPlace} from '../concourse-props.ts'
+import {placeAreaMachines,shopOnMachine,type MachinePlace} from './machines.ts'
 import {concourseFront,drawFronts,type Shop} from '../shopfronts.ts'
 import {finishMetres,finishTexture,worldUV} from '../../scene/passage-finishes.ts'
 import {drawSlabs,exitTopGroup,flightBoxes,mergeBuckets,signPlaque,signRows,SIGN_ROW,type Box,type Climb,type Keep,type Slab} from '../corridor-build.ts'
@@ -348,8 +349,11 @@ export class AreaView{
   readonly propPlaces:readonly PropPlace[]
   /** Their models are in (or left out where one did not load): drawProps has finished. */
   propsDrawn=false
+  /** p65: the ticket machines outside the gates (area/machines.ts), placed with the scene after the wall props, against
+   * the walls of the gate lines in `opts.machines`; drawn by the area's owner (StationArea), which also makes them solid. */
+  readonly machinePlaces:readonly MachinePlace[]
   readonly buildMs:number
-  constructor(plan:AreaPlan,complex:Complex,signs:AreaSigns,light:Light='day',index=new AreaIndex(plan)){
+  constructor(plan:AreaPlan,complex:Complex,signs:AreaSigns,light:Light='day',index=new AreaIndex(plan),opts:{machines?:Iterable<string>}={}){
     const t0=performance.now()
     this.plan=plan;this.index=index;this.light=light;this.complex=complex;this.signs=signs;this.sight=areaSight(plan,index)
     const scene=this.scene,keep:Keep=d=>this.extra.push(d)
@@ -820,6 +824,10 @@ export class AreaView{
     const readers=plan.gates.map(g=>({x:g.x,y:g.y,z:g.z,ux:g.ux,uz:g.uz}))
     const places=placeProps(runs,readers,(x,y,z,w,h,d,yaw)=>clear.blocks(x,y,z,w,h,d,yaw)||this.offWall(x,y,z,w,d,yaw),solidTest([...buckets.values()].flat()))
     this.props=places.length;this.propPlaces=places
+    // ---- Ticket machines by the gates (p65), clear of the props just placed and of every box drawn so far.
+    const propBoxes=places.map(p=>{const [w,,d]=propSize[p.name],[lo,hi]=propSpan(p.name);return {x:p.x,y:p.y+(hi-lo)/2,z:p.z,w,h:lo+hi,d,yaw:p.yaw}})
+    const machineLines=[...opts.machines??[]]
+    this.machinePlaces=machineLines.length?placeAreaMachines(plan,index,machineLines,propBoxes,solidTest([...buckets.values()].flat())):[]
     void drawProps(scene,places,false,propInfo({path:plan.gates.map(g=>g.node),complex})).then(d=>{if(this.disposed)d.forEach(x=>x.dispose());else{this.extra.push(...d.map(m=>({m:m as T.Material})));this.propsDrawn=true}})
     const merged=mergeBuckets(scene,buckets,keep,'area-');this.geom=merged.geom;this.mats=[...merged.mats.values()];this.inst=merged.inst
     this.buildMs=performance.now()-t0
@@ -875,7 +883,7 @@ export class AreaView{
     const segments=this.plan.runs.filter(r=>r.kind==='corridor').map(r=>({a:r.a,b:r.b,width:4.4}))
     const fronts=shops.map(q=>concourseFront(q,segments)).filter(f=>!!f)
     const group=new T.Group();group.name='concourse-shops'
-    for(const d of drawFronts(group,fronts,{fog:true,skip:b=>this.clear.blocks(b.x,b.y,b.z,b.w,b.h,b.d,b.yaw)||this.offWall(b.x,b.y,b.z,b.w,Math.min(b.d,.3),b.yaw)}))this.extra.push({g:d instanceof T.BufferGeometry?d:undefined,m:d instanceof T.Material?d:undefined,t:d instanceof T.Texture?d:undefined})
+    for(const d of drawFronts(group,fronts,{fog:true,skip:b=>this.clear.blocks(b.x,b.y,b.z,b.w,b.h,b.d,b.yaw)||shopOnMachine(this.machinePlaces,b)||this.offWall(b.x,b.y,b.z,b.w,Math.min(b.d,.3),b.yaw)}))this.extra.push({g:d instanceof T.BufferGeometry?d:undefined,m:d instanceof T.Material?d:undefined,t:d instanceof T.Texture?d:undefined})
     this.scene.add(group)
     return fronts.length
   }

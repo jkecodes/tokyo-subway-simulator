@@ -4,7 +4,13 @@ import {FareLedger,gameFare,topUps,type Decision,type FareProduct,type FareStop}
 export const virtualWallet=new FareLedger()
 export const fareStop=(line:Line,s:Stop):FareStop=>({line:line.code,operator:line.operator,station:s.name,metres:s.d})
 const stationLabel=(s:Stop)=>t(s.name,s.en||s.name,s.name)
-export const facilitiesAt=(line:Line,stop:Stop):MachineKind[]=>stop.name==='銀座'&&['G','M','H'].includes(line.code)?['local']:stop.name==='東京'&&line.operator==='東日本旅客鉄道'?['local','reserved','counter']:[]
+/** Ticket facilities of a line at a stop. p65 (issue #17): every stop of every line has ordinary ticket machines with IC
+ * top-up ('local', as real stations all have 券売機), drawn outside each line's gate in the free-walk station area
+ * (area/machines.ts); 東京 JR keeps its reserved-seat machine and staffed counter. Fares are the ledger's (gameFare). */
+export const facilitiesAt=(line:Line,stop:Stop):MachineKind[]=>stop.name==='東京'&&line.operator==='東日本旅客鉄道'?['local','reserved','counter']:line.stops.some(s=>s.code===stop.code&&s.name===stop.name)?['local']:[]
+/** The machines the platform walker's concourse (fares/station.ts TicketBank) draws by its stair top: only where it drew
+ * them before p65 (銀座 G/M/H, 東京 JR). Its one-line concourse has no wall checked for more; the station area has them. */
+export const concourseFacilities=(line:Line,stop:Stop):MachineKind[]=>stop.name==='銀座'&&['G','M','H'].includes(line.code)?['local']:stop.name==='東京'&&line.operator==='東日本旅客鉄道'?['local','reserved','counter']:[]
 const label=t('普通片道乗車券','Ordinary one-way ticket','普通單程車票'),estimate=t('ゲーム内運賃（実際の運賃ではありません）','Simulated fare, not an operator tariff','模擬票價，非鐵路公司實際票價')
 export const errors:Record<Extract<Decision,{ok:false}>['reason'],LText>={choose:t('乗車券またはICを選択してください','Select a ticket or IC card','請選擇要使用的車票或 IC 卡'),funds:t('残高不足','Insufficient virtual balance','虛擬餘額不足'),'wrong-gate':t('この改札・区間では利用できません','Not valid at this gate or for this journey','此票券無法在此閘門或區間使用'),invalid:t('取扱対象外です','Unavailable here','此處未提供'),occupied:t('この席は使用中です','Seat unavailable','此座位已有人使用'),used:t('使用済み・取扱不可','Used or ineligible ticket','已使用或不適用的車票'),topup:t('チャージ額・上限を確認してください','Invalid top-up or IC limit exceeded','無效的加值金額或超過儲值上限'),'wrong-seat':t('指定の座席をご確認ください','Check the assigned seat','請核對指定座位')}
 export function makeFareAdapter(wallet:FareLedger,kind:MachineKind,line:Line,from:Stop,dir?:1|-1):TicketAdapter{

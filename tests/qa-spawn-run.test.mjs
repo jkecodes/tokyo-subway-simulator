@@ -342,11 +342,26 @@ for(const spawn of qaSpawns){
         t.diagnostic(`${m.userData.sign.ja} at (${b.x.toFixed(2)}, ${b.y.toFixed(2)}, ${b.z.toFixed(2)}) yaw ${(b.yaw*180/Math.PI).toFixed(0)}°, walker (${aw.x.toFixed(2)}, ${aw.y.toFixed(2)}, ${aw.z.toFixed(2)}) view yaw ${(a.view.yaw*180/Math.PI).toFixed(1)}° pitch ${(a.view.pitch*180/Math.PI).toFixed(1)}°`)
         break
       }
+      case 'face-machine':{
+        // p65 (issue #17): in front of the ticket machine by the line's gate, outside the gates, within its reach (the HUD's
+        // 券売機 button and Y open it), out through the gate once (the map ride's admission); no fare is touched.
+        assert.ok(world.inArea&&!world.area.onStreet,'in the station area');const a=world.area,aw=a.walker,line=world.complexes.originFace.line
+        assert.ok(!aw.paid,'outside the gates');assert.deepEqual(world.crossings,[false],'tapped out once at the platform gate')
+        const {machineFront}=await import('../src/station-access/area/machines.ts'),m=a.machine
+        assert.ok(m&&m.place.line===line,'at a '+line+' ticket machine (its button is offered)')
+        const f=machineFront(m.place),d=Math.hypot(f.x-aw.x,f.z-aw.z),fx=Math.sin(m.place.yaw),fz=Math.cos(m.place.yaw)
+        assert.ok(Math.abs(d-last.at)<=.25,`${d.toFixed(2)} m from its front (asked ${last.at})`)
+        assert.ok((fx*(aw.x-f.x)+fz*(aw.z-f.z))/d>.97,'straight in front of it')
+        assert.ok(angle(a.view.yaw,Math.atan2(-(f.x-aw.x),-(f.z-aw.z)))<.02,'facing it')
+        assert.deepEqual([world.ledger.cash,world.ledger.ic],[5000,1000],'the ledger as the game starts it')
+        assert.ok(state.includes('券売機・ICチャージ'),'the ready note names it')
+        break
+      }
       default:assert.fail(last.do)
     }
     // p53: a spawn left in the station area faces at least 1.5 m of floor (not a wall at arm's length), except one that
-    // faces a wall prop on purpose (it stands 2.5 m from it).
-    if(world.inArea&&!world.area.onStreet&&!(last.do==='exit-walk'&&last.until==='prop')&&last.do!=='face-prop'){
+    // faces a wall prop on purpose (it stands 2.5 m from it), or a ticket machine (p65: 1 m from it).
+    if(world.inArea&&!world.area.onStreet&&!(last.do==='exit-walk'&&last.until==='prop')&&last.do!=='face-prop'&&last.do!=='face-machine'){
       const ahead=floorAhead(world.area,world.area.view.yaw,OPEN_AHEAD);t.diagnostic('floor ahead '+ahead.toFixed(1)+' m')
       assert.ok(ahead>=OPEN_AHEAD-1e-9,`${spawn.id}: a wall ${ahead.toFixed(1)} m ahead`)
     }

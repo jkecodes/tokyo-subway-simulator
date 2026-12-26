@@ -387,7 +387,7 @@ export class Game {
     }
     if(this.stage!=='on')return
     if(k==='access-options'){this.openAccessOptions();return}
-    if(k==='ticket-machine'){if(this.world.commerce)return;this.clearInput();this.world.ticketBank?.open(this.game,()=>this.world.suspendPov());return}
+    if(k==='ticket-machine'){if(this.world.commerce)return;this.clearInput();this.world.openTicketMachine(this.game);return}
     if(k==='fare-adjust'){this.world.payExtraFare();return}
     if(k==='facility-lift'||k==='facility-escalator'){this.world.facilityAction(k==='facility-lift'?'lift':'escalator');return}
     if(this.world.facilities.active&&['access-door','access-tap','access-link'].includes(k))return
@@ -593,7 +593,7 @@ export class Game {
       ?target?.id==='mascon'?'mascon':'drive':this.world.sitting?'seated':'ride'
   }
   key(ev:KeyboardEvent){
-    if(this.stage==='off'||this.stage==='loading'||this.world.ticketBank?.openNow)return
+    if(this.stage==='off'||this.stage==='loading'||this.world.ticketMachineOpen)return
     const code=ev.code,target=ev.target as HTMLElement|null
     if(this.stage==='on'&&code==='Escape'&&this.world.fares.open){
       ev.preventDefault();if(!ev.repeat)this.closePracticeFare();return

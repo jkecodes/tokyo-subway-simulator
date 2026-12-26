@@ -19,6 +19,7 @@ import {areaPath,areaTapOut,doorSafePath,follow,openYaw,pathFromHere,pathToPoint
 import {propInfo,type PropPlace} from '../station-access/concourse-props.ts'
 import {posterArt,posterDesigns} from '../station-access/prop-art.ts'
 import {AREA} from '../station-access/area/plan.ts'
+import {AREA_MACHINE,machineFront} from '../station-access/area/machines.ts'
 import {hungOf,isPlaque} from '../station-access/area/view.ts'
 import {QA_SETTLE,SettleMeter,longFrames} from './qa-settle.ts'
 
@@ -587,6 +588,32 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
         const h=pick.h,dist=Math.hypot(h.x-aw.x,h.z-aw.z),sign=pick.m.userData.sign
         a.view.yaw=yawToward(aw,h);a.view.pitch=Math.atan2(h.y-(aw.y+EYE),dist)
         note='facing 「'+sign.ja+'」 / 「'+sign.en+'」, '+dist.toFixed(1)+' m ahead, hung '+(h.y-aw.y).toFixed(2)+' m over the floor ('+aw.floor+', '+zone+')'
+        return true
+      }
+      case 'face-machine':{
+        // p65: straight in front of the ticket machine nearest the line's gate, outside the gates, facing its screen.
+        if(!world.inArea||world.area!.onStreet)return 'not in a free-walk station area'
+        const a=world.area!,line=world.complexes.originFace!.line,g=a.plan.gates.find(q=>q.line===line),w=a.walker
+        if(!g)return 'no '+line+' gate in this area'
+        if(w.paid)return 'not outside the gates'
+        const ms=a.machines.list.filter(m=>m.place.line===line&&Math.abs(m.place.y-w.y)<.3).sort((p,q)=>Math.hypot(p.place.x-g.x,p.place.z-g.z)-Math.hypot(q.place.x-g.x,q.place.z-g.z))
+        if(!ms.length)return 'no ticket machine by the '+line+' gate'
+        const m=ms[0],f=machineFront(m.place),fx=Math.sin(m.place.yaw),fz=Math.cos(m.place.yaw)
+        let reached=false
+        for(const d of [0,-.1,.1,-.2].map(k=>s.at+k)){
+          const x=f.x+fx*d,zz=f.z+fz*d
+          if(!a.index.surface(x,zz,w.y,false))continue
+          const way=pathToPoint(a,x,zz,'unpaid');if(!way)continue
+          if(await drive(walkTo(areaMover,way[0].x,way[0].z,.3))&&await drive(follow(areaMover,way))&&await drive(walkTo(areaMover,x,zz,.05))){reached=true;break}
+        }
+        if(!reached)return 'could not walk up to the ticket machine'+(stuck.at?' (stopped at '+stuck.at+')':'')
+        const aw=world.area!.walker;if(aw.paid)return 'crossed the gate line on the way'
+        // The screen's middle: 1.32 m up the model, drawn at AREA_MACHINE.scale.
+        const dist=Math.hypot(f.x-aw.x,f.z-aw.z)
+        a.view.yaw=yawToward(aw,f);a.view.pitch=Math.atan2(1.32*AREA_MACHINE.scale-EYE,dist+.05)
+        if(a.machine!==m)return 'at the ticket machine, but out of its reach'
+        const snap=m.adapter.snapshot()
+        note='facing the ticket machine (券売機・ICチャージ, Y), '+dist.toFixed(1)+' m ahead, '+(ms.length)+' by the '+line+' gate: '+snap.offers.length+' destinations, IC ¥'+snap.balance+', cash ¥'+snap.cash
         return true
       }
       case 'shibuya-exit':{

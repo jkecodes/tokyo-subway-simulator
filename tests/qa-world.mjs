@@ -47,7 +47,7 @@ const {ShibuyaTrip}=await import('../src/shibuya/trip.ts')
 const {unzip}=await import('../src/city.ts')
 const {FareWallet,destination,icFare}=await import('../src/station-access/fares.ts')
 const {FareLedger}=await import('../src/fares/ledger.ts')
-const {fareStop}=await import('../src/fares/adapter.ts')
+const {fareStop,facilitiesAt,makeFareAdapter}=await import('../src/fares/adapter.ts')
 const {tracksidePlan}=await import('../src/scene/trackside.ts')
 const {StationArea}=await import('../src/station-access/area/control.ts')
 const {AREA}=await import('../src/station-access/area/plan.ts')
@@ -89,7 +89,10 @@ class World{
     else this.area=new StationArea(c,{signs:{...ComplexControl.areaSigns(net,c),code:()=>'G'},light:'day',ground:groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0),
       cross:(enter,line)=>this.crossGate(enter,c.plan.faces.find(f=>f.line===line)?.code??this.course.line.code),
       street:e=>this.complexes.streetModel(e,c,q=>{const t=this.area?.plan.exitTops[q.key];return t?[t.ux,t.uz]:c.inward.get(q.key)??[1,0]}),
-      station:{ja:st.stop.name,en:st.stop.name,zh:st.stop.name},line:l=>({ja:l,en:l,zh:l})},start,{passage:this.walker?.publicTrail[0]?this.complexes.originFace?.line:undefined})
+      station:{ja:st.stop.name,en:st.stop.name,zh:st.stop.name},line:l=>({ja:l,en:l,zh:l}),
+      // p65: RailWorld.areaFor's ticket machines outside every line's gate (their fare adapter on this world's ledger; no view).
+      machine:l=>{const code=c.plan.faces.find(f=>f.line===l)?.code,line=code?net[code]:undefined,stop=line?.stops.find(s=>s.name===st.stop.name)
+        return line&&stop&&facilitiesAt(line,stop).includes('local')?makeFareAdapter(this.ledger,'local',line,stop):undefined}},start,{passage:this.walker?.publicTrail[0]?this.complexes.originFace?.line:undefined})
     this.areaOpen=true;return true
   }
   areaWalk(forward,across){

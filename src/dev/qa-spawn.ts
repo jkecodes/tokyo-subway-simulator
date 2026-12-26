@@ -98,6 +98,11 @@ export type QaStep=
    * centre (looking up at it: it hangs about 2.55 m over the floor). Walked over the area plan's runs with the area
    * walker's own steps (real collision); nothing taps here. The ready note gives the board's text, both languages. */
   |{do:'face-exit-board';exit:string;at:number}
+  /** p65 (issue #17): in the free-walk station area, outside the gates, `at` m straight out in front of the ticket machine
+   * (券売機・IC チャージ, area/machines.ts) nearest the line's own gate, facing its screen, within its reach: the HUD offers
+   * its button (Y). Walked over the area plan's runs with the area walker's own steps (real collision); nothing taps or
+   * buys here. The ready note names the machine and the line's tickets it sells. */
+  |{do:'face-machine';at:number}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
 
 const site=(id:string)=>{const s=sites.find(q=>q.id===id);if(!s)throw Error('qa-spawn: no site '+id);return s}
@@ -284,6 +289,10 @@ export const qaSpawns:readonly QaSpawn[]=[
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-prop',prop:'concourse-aed',at:1.3}]},
   {id:'ginza-gate-display',title:'銀座 改札外 発車案内表示（改札横）',shows:'Ginza G: up into the station area, out through the 銀座線 中央改札 gate (tap), then 1.4 m straight in front of the departure display nearest that gate on the unpaid side, facing it (looking up at it: it hangs at 2 m): a header in the line\'s colour 「<line name as the game shows it>　発車案内」, the next three departures and 「銀座駅　HH:MM 現在」. The ready note gives the header and directions.',
     entry:{kind:'ride',line:'G',stop:'G09',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-prop',prop:'concourse-display',at:1.4}]},
+  // p65 (issue #17): the ticket machines outside the 印旛本線 (京成本線) gate at 京成上野, where Y showed nothing in the p61 QA.
+  // Out through the gate as ginza-fare-g09-g08 (the map ride's admission: no fare is charged), then face-machine.
+  {id:'keisei-ueno-machine',title:'京成上野 印旛本線 改札外 券売機の前',shows:'Keisei Ueno KS: off the train at KS01, up into the station area, out through the 印旛本線 gate (tap), then 1.0 m straight in front of the first ticket machine on the unpaid side of that gate, facing its screen. The HUD offers 「券売機・ICチャージ (Y)」 and shows the fare ledger\'s IC balance (the game starts it with cash ¥5,000, IC ¥1,000). Y opens the machine: tickets to the 印旛本線 stops at the game\'s fares, IC top-up ¥500 / ¥1,000 / ¥2,000 / ¥5,000 from cash. Walking route: docs/qa/dev-spawn.md.',
+    entry:{kind:'ride',line:'KS',stop:'KS01',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'face-machine',at:1}]},
   // p57: lift D's 2F door front up close (p56 QA walked past it from busta-2f; the 3F / 4F fronts were seen from busta-3f / -4f).
   {id:'busta-2f-lift-d',title:'バスタ新宿 2F エレベーターD 正面（近く）',shows:'Busta 2F deck, 2 m straight in front of the lift D door, facing it: two hairline stainless leaves with a dark seam, set back in a dark green-grey frame, the transom sign 「D エレベーター」, the floor indicator and the call plate. The HUD offers the lift up to 3F (F). Walking route from busta-2f: docs/qa/dev-spawn.md.',
     entry:{kind:'commerce',line:'J',stop:'J17',site:'takashimaya-deck'},

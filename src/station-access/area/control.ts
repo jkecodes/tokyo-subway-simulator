@@ -17,6 +17,8 @@ import type {Shop} from '../shopfronts.ts'
 import {buildArea,type AreaPlan} from './plan.ts'
 import {AreaIndex,AreaWalker,arrival,exitArrival,stairArrival,type AreaEvent} from './walker.ts'
 import {AreaView,type AreaSigns} from './view.ts'
+import {AreaMachines,type AreaMachineView} from './machine-bank.ts'
+import type {MachineKind,TicketAdapter} from '../../ticket-machine/types.ts'
 
 export type Name3={ja:string;en:string;zh:string}
 export interface AreaHost{
@@ -31,12 +33,19 @@ export interface AreaHost{
   /** Station name and line names for the place labels. */
   station:Name3
   line:(line:string)=>Name3
+  /** p65: the fare adapter of the ticket machines outside this line's gate (fares/adapter.ts makeFareAdapter, kind
+   * 'local'), or undefined where it has none. Left out: the area has no machines. */
+  machine?:(line:string)=>TicketAdapter|undefined
+  /** p65: a machine's model and screen (createTicketMachineView). Left out (headless): the machines are solid, not drawn. */
+  machineView?:(kind:MachineKind,adapter:TicketAdapter)=>AreaMachineView
 }
 export type AreaStart={face:string}|{exit:string}|{portal:number}|{at:{x:number;y:number;z:number;ux:number;uz:number};paid:boolean}
 /** What the world has to do after a move: leave down a platform stair, or through the passage doorway. */
 export type AreaExit={kind:'platform';face:string}|{kind:'passage'}
 export class StationArea{
   readonly complex:Complex;readonly plan:AreaPlan;readonly index:AreaIndex;readonly view:AreaView
+  /** p65: the ticket machines outside the gates (area/machine-bank.ts). */
+  readonly machines:AreaMachines
   walker:AreaWalker
   /** On the street of an exit (its street walk); undefined inside the station. */
   street?:{view:ExitStreetView;exit:string;model:ExitStreet}
@@ -54,7 +63,11 @@ export class StationArea{
     this.complex=complex;this.host=host
     this.plan=opts.plan??buildArea(complex,{passage:opts.passage})
     this.index=new AreaIndex(this.plan)
-    this.view=new AreaView(this.plan,complex,host.signs,host.light,this.index)
+    // p65: ticket machines outside the gates of every line the host gives a fare adapter for (area/machines.ts).
+    const adapters=new Map<string,TicketAdapter>()
+    if(host.machine)for(const g of this.plan.gates){const a=host.machine(g.line);if(a)adapters.set(g.line,a)}
+    this.view=new AreaView(this.plan,complex,host.signs,host.light,this.index,{machines:adapters.keys()})
+    this.machines=new AreaMachines(this.view.machinePlaces,adapters,this.index,this.view.scene,host.machineView)
     this.walker=this.spawn(start)
     this.place=this.placeName()
     void Promise.resolve().then(()=>this.loadShops())
@@ -183,5 +196,9 @@ export class StationArea{
     if(v){v.look+=dx*.00435;v.pitch=Math.max(-1.18,Math.min(1.18,v.pitch+dy*.0038));return}
     this.view.yaw+=dx*.00435;this.view.pitch=Math.max(-1.18,Math.min(1.18,this.view.pitch+dy*.0038))
   }
-  dispose(){this.disposed=true;this.street?.view.dispose();this.street=undefined;this.view.dispose()}
+  /** p65: the ticket machine the walker stands at (outside the gates, in front of it); none on the street. */
+  get machine(){return this.street?undefined:this.machines.nearest(this.walker)}
+  /** p65: open that machine's screen (Y, or the HUD's 券売機 button). */
+  openMachine(root:HTMLElement,suspend?:()=>()=>void){return !this.street&&this.machines.open(this.walker,root,suspend)}
+  dispose(){this.disposed=true;this.street?.view.dispose();this.street=undefined;this.machines.dispose();this.view.dispose()}
 }

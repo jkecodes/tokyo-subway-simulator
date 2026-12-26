@@ -7,6 +7,7 @@ import {lineName,tr} from '../../i18n.ts'
 import type {RailWorld} from '../../scene/world.ts'
 import {fareReader,practiceDestination,practiceStop,recentReceipt,showFareStrip} from '../fare-strip.ts'
 import {virtualWallet} from '../../fares/adapter.ts'
+import {stationMachineLabel} from '../../fares/machine-dialog.ts'
 
 export const areaControls='<label id="area-select" hidden><span></span><select name="area-target"></select></label><button data-act="area-start" hidden></button>'
 /** Returns true while the area has the screen (the caller then leaves the strip to it). */
@@ -31,10 +32,14 @@ export function showArea(el:HTMLElement,world:RailWorld){
     return true
   }
   const w=a.walker,reader=w.atReader
+  // p65 (issue #17): at a ticket machine outside the gates, its button (Y), as the platform concourse's kiosk button.
+  const kiosk=btn('ticket-machine'),near=a.machine
+  kiosk.hidden=!near;if(near){const t=stationMachineLabel(near.kind)+' (Y)';if(kiosk.textContent!==t)kiosk.textContent=t}
   // p65 (Muse p61 QA read the practice wallet's IC ¥0 here): at a reader, the fare ledger's own IC balance, the card the
   // gate actually checks on every line but the practice route (whose strip replaces this line there).
   const balance=fareReader(world)&&practiceStop(world)||world.fares.riding?'':' · '+tr('IC 残額','IC balance','IC 餘額')+' ¥'+virtualWallet.ic
   const hint=reader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · walk through','已刷卡・請通過'):tr('入出場とも IC タッチ（X）が必要','Tap X before crossing in either direction','進出站都需按 X 刷卡'))+balance
+    :near?tr('券売機：Y で乗車券・IC チャージ','Ticket machine: Y for tickets and IC top-up','售票機：按 Y 購票或 IC 加值')+' · '+tr('IC 残額','IC balance','IC 餘額')+' ¥'+virtualWallet.ic
     :a.notice==='tap'?tr('改札：レーンに入って IC タッチ（X）','Fare gate: step into a lane and tap (X)','閘門：走進通道按 X 刷卡')
     :a.notice==='loading'?tr('地上の地図を読み込み中…','Loading the street…','載入地面地圖中…')
     :a.notice==='inside'?tr('この出口は建物・地下街などに通じています（内部は未実装）','This exit leads into a building or mall (not modelled)','此出口通往建築或地下街（內部未實作）')

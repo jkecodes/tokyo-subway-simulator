@@ -3,7 +3,8 @@ import {configureLighting,prepareLighting} from './station-lighting.ts'
 import {PassageView} from '../toranomon/view.ts'
 import {endAt,endpoints as toraEndpoints,type End} from '../toranomon/walk.ts'
 import {TicketBank,ticketLanguage} from '../fares/station.ts'
-import {errors,virtualWallet,fareStop} from '../fares/adapter.ts'
+import {errors,virtualWallet,fareStop,facilitiesAt,makeFareAdapter} from '../fares/adapter.ts'
+import {createTicketMachineView} from '../ticket-machine/controls.ts'
 import {publicApproach,publicChoices,type PublicChoice} from '../commerce/public-links.ts'
 import {publicLinks} from '../commerce/links.ts'
 import {canStand} from '../commerce/walk.ts'
@@ -361,6 +362,10 @@ export class RailWorld extends ServiceStage {
       street:e=>this.complexes.streetModel(e,c,q=>{const t=this.area?.plan.exitTops[q.key];return t?[t.ux,t.uz]:c.inward.get(q.key)??[1,0]}),
       station:{ja:st.stop.name,en:st.stop.en||st.stop.name,zh:st.stop.name},
       line:l=>name(c.plan.faces.find(f=>f.line===l)?.code??l),
+      // p65 (issue #17): ticket machines (tickets, IC top-up: the fare ledger) outside every line's gate here.
+      machine:l=>{const code=c.plan.faces.find(f=>f.line===l)?.code,line=code?this.net[code]:undefined,stop=line?.stops.find(s=>s.name===st.stop.name)
+        return line&&stop&&facilitiesAt(line,stop).includes('local')?makeFareAdapter(virtualWallet,'local',line,stop):undefined},
+      machineView:(kind,adapter)=>createTicketMachineView(kind,adapter,ticketLanguage()),
     },start,{passage:hub?this.complexes.originFace?.line:undefined})
     if(hub)this.areaPassage=passageName(hub)
     return this.area
@@ -496,8 +501,17 @@ export class RailWorld extends ServiceStage {
     const rect=this.canvas.getBoundingClientRect()
     if(!rect.width||!rect.height)return false
     const hit=this.pov?.owns()?new T.Vector2():new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height)
+    // p65: in the station area, its own machines and its own camera.
+    if(this.inArea){const a=this.area!;return !a.onStreet&&a.machines.hit(a.walker,a.view.camera,hit)}
     return this.ticketBank?.hit(this.camera,hit)??false
   }
+  /** The ticket machine at hand (Y): the station area's outside its gates (p65), else the platform concourse's. */
+  openTicketMachine(root:HTMLElement){
+    if(this.commerce)return false
+    if(this.inArea)return this.area!.openMachine(root,()=>this.suspendPov())
+    return this.ticketBank?.open(root,()=>this.suspendPov())??false
+  }
+  get ticketMachineOpen(){return !!this.ticketBank?.openNow||!!this.area?.machines.openNow}
   onDrag:()=>void=()=>{}
   constructor(canvas:HTMLCanvasElement,sim:Simulation,net:Network,mode:CameraType,feed?:{vehicles:Vehicle[],now:number}){
     super()

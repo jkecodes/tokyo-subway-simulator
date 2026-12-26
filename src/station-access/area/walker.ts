@@ -29,10 +29,15 @@ export type AreaEvent=
   |{kind:'platform';face:string;depth:number}
   |{kind:'exit';exit:string}
   |{kind:'portal';portal:Portal}
+/** A solid standing on the floor at height y (p65: a ticket machine, area/machines.ts): a plan rectangle round (x, z), its
+ * half depth `hd` along (ux, uz) and half width `hw` across it. The walker's body keeps out of it. */
+export interface AreaSolid{x:number;z:number;y:number;ux:number;uz:number;hd:number;hw:number}
 export class AreaIndex{
   private grid=new Map<number,number[]>()
   readonly shafts=new Map<number,XZ[][]>()
   readonly plan:AreaPlan
+  /** Solids on the floors (p65: the ticket machines outside the gates). Empty unless the area places some. */
+  readonly solids:AreaSolid[]=[]
   constructor(plan:AreaPlan){
     this.plan=plan
     for(const s of plan.shapes){
@@ -112,6 +117,12 @@ export class AreaWalker{
       const dx=x-g.x,dz=z-g.z,along=dx*g.ux+dz*g.uz,lat=dx*-g.uz+dz*g.ux
       if(Math.abs(along)>=AREA.pedestalDepth/2+r)continue
       for(const p of AREA.pedestals)if(Math.abs(lat-p)<AREA.pedestalWidth/2+r)return
+    }
+    // Solids standing on this floor (ticket machines): the body keeps its radius from their footprint.
+    for(const o of this.index.solids){
+      if(Math.abs(o.y-c.h)>1)continue
+      const dx=x-o.x,dz=z-o.z,a=Math.abs(dx*o.ux+dz*o.uz)-o.hd,l=Math.abs(-dx*o.uz+dz*o.ux)-o.hw
+      if(Math.hypot(Math.max(0,a),Math.max(0,l))<r)return
     }
     return c
   }
