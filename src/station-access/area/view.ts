@@ -9,6 +9,7 @@
  */
 import type {Painter} from '../../scene/venue.ts'
 import * as T from 'three'
+import {OBB} from 'three/addons/math/OBB.js'
 import {drawProps,placeProps,propInfo,solidTest,type PropPlace} from '../concourse-props.ts'
 import {concourseFront,drawFronts,type Shop} from '../shopfronts.ts'
 import {finishMetres,finishTexture,worldUV} from '../../scene/passage-finishes.ts'
@@ -139,6 +140,54 @@ const REPAIR_MOVES=(()=>{
 export const SIGN_FIT=.6
 /** Exit boards are never drawn narrower than this where their numbers can be split (p57). */
 export const EXIT_BOARD_FIT=.75
+/** The least gap (m) kept round an exit board, at its height, to anything drawn as a solid box (walls, door walls and
+ * posts, a doorway's vestibule, bulkheads) (p62, QA p60, 銀座: the right end of 「出口 B10 →」 hung 0.14 m from the
+ * exit B10 corridor's side wall, by a corner, and read as touching it). */
+export const EXIT_BOARD_WALL_GAP=.3
+/** Solid boxes (instance matrices of unit boxes) for boardNearSolid, each with its OBB and inverse, by 4 m cell. */
+export class SolidBoxes{
+  private cells=new Map<number,{o:OBB;r:number;inv:T.Matrix4;x:number;z:number}[]>()
+  constructor(boxes:readonly T.Matrix4[]){
+    const unit=new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5))
+    for(const m of boxes){
+      const o=new OBB().fromBox3(unit).applyMatrix4(m),r=o.halfSize.length(),e={o,r,inv:m.clone().invert(),x:o.center.x,z:o.center.z}
+      for(let i=Math.floor((e.x-r)/4);i<=Math.floor((e.x+r)/4);i++)for(let j=Math.floor((e.z-r)/4);j<=Math.floor((e.z+r)/4);j++){
+        const k=(i+K/2)*K+j+K/2;let l=this.cells.get(k);if(!l)this.cells.set(k,l=[]);l.push(e)}
+    }
+  }
+  /** The boxes reaching within `r` m (in plan) of (x, z). */
+  near(x:number,z:number,r:number){
+    const out=new Set<{o:OBB;r:number;inv:T.Matrix4;x:number;z:number}>()
+    for(let i=Math.floor((x-r)/4);i<=Math.floor((x+r)/4);i++)for(let j=Math.floor((z-r)/4);j<=Math.floor((z+r)/4);j++)
+      for(const e of this.cells.get((i+K/2)*K+j+K/2)??[])if(Math.hypot(e.x-x,e.z-z)<e.r+r)out.add(e)
+    return [...out]
+  }
+}
+/** Whether a board is too near the solid boxes: one of them within `gap` of it in plan, at its height (an OBB of the
+ * board grown by `gap` each way across and through it), or, read from straight in front of it (2.5, 3, 4 and 5 m out
+ * along its face's normal where `floor` gives a floor there, eyes 1.64 m over it), one stands before either end (0.03 m
+ * in from it, at its top, middle and bottom). */
+export function boardNearSolid(b:Hung,boxes:SolidBoxes,floor:(x:number,z:number)=>number|undefined,gap=EXIT_BOARD_WALL_GAP){
+  const q=new OBB();q.center.set(b.x,b.y,b.z);q.halfSize.set(b.w/2+gap,b.h/2,gap);q.rotation.setFromMatrix4(new T.Matrix4().makeRotationY(b.yaw))
+  const qr=q.halfSize.length()
+  for(const e of boxes.near(b.x,b.z,qr))if(e.o.center.distanceTo(q.center)<=e.r+qr&&e.o.intersectsOBB(q))return true
+  const ux=Math.cos(b.yaw),uz=-Math.sin(b.yaw),nx=Math.sin(b.yaw),nz=Math.cos(b.yaw)
+  const unit=new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5)),ray=new T.Ray(),hit=new T.Vector3()
+  for(const d of [2.5,3,4,5]){
+    const f=floor(b.x+nx*d,b.z+nz*d);if(f===undefined)continue
+    const eye=new T.Vector3(b.x+nx*d,f+1.64,b.z+nz*d),near=boxes.near(b.x+nx*d/2,b.z+nz*d/2,d/2+b.w/2+.1)
+    for(const sgn of [1,-1])for(const dy of [-b.h/2+.03,0,b.h/2-.03]){
+      const p=new T.Vector3(b.x+ux*sgn*(b.w/2-.03),b.y+dy,b.z+uz*sgn*(b.w/2-.03)),l=p.distanceTo(eye)
+      for(const {inv} of near){
+        ray.origin.copy(eye).applyMatrix4(inv);ray.direction.copy(p).applyMatrix4(inv).sub(ray.origin)
+        // (In the box's own space the direction is not of unit length: the hit's fraction of the way is compared.)
+        const dl=ray.direction.length();ray.direction.divideScalar(dl)
+        if(ray.intersectBox(unit,hit)&&hit.distanceTo(ray.origin)<dl*(1-.01/l))return true
+      }
+    }
+  }
+  return false
+}
 /** The exit numbers of one way on the boards of its rows (in order): all on one 2.6 m board where they read at
  * EXIT_BOARD_FIT there, else split onto 2.1 m boards that each do (a lone long number on its own), two to a row
  * (p57: past six exits the rest were cut to 「…」, and boards of one way one behind the other showed under each other). */
@@ -283,6 +332,9 @@ export class AreaView{
   /** The boards that, as hung, still meet another (boardsClash or boardsHide; each marked userData.crowded): no place
    * or move tried was clear of it (p57: the JR concourses drawn as a schematic, all lines' doorways at one gate point). */
   readonly boardsCrowded:string[]=[]
+  /** Exit boards left too near a wall or another solid (boardNearSolid): no slide along their face or move along their
+   * way kept them clear of it and of the other boards (p62). */
+  readonly boardsAtWall:string[]=[]
   /** What a reader of the area's hanging boards sees (boardsHide): its floors and its edge walls (p57). */
   readonly sight:Sight
   /** Concourse props placed (drawn once their models load). */
@@ -721,6 +773,25 @@ export class AreaView{
         if(!n)break
       }
       if(best&&fewest>0)restore(best)
+      // p62 (QA p60, 銀座 「出口 B10 →」: its right end hung 0.14 m from the corridor's side wall, by a corner; from a 丸ノ内線
+      // train that end hung behind the corner): an exit board too near the solid boxes drawn so far (boardNearSolid:
+      // within EXIT_BOARD_WALL_GAP of one, or an end hidden behind one from straight in front) is slid along its face
+      // (0.05 m steps, up to 0.7 m), else also moved along its way (0.3 m steps, up to 1.2 m, toward its readers
+      // first), the least move first, to the first place that is not, fits (over its floor, not through a wall) and
+      // meets no other board. Its width and lettering stay. Where there is none it stays, named in boardsAtWall.
+      {
+        const boxes=new SolidBoxes([...buckets.values()].flat())
+        const tight=(m:T.Mesh,h:Hung)=>boardNearSolid(h,boxes,(x,z)=>this.sight.floor(x,z,floorOf.get(m)!))
+        const tries=[0,.3,-.3,.6,-.6,.9,-.9,1.2,-1.2].flatMap(n=>Array.from({length:29},(_,i)=>(i-14)*.05).map(s=>({n,s:Math.round(s*100)/100})))
+          .filter(t=>t.n||t.s).sort((p,q)=>Math.abs(p.n)+1.5*Math.abs(p.s)-Math.abs(q.n)-1.5*Math.abs(q.s))
+        for(const m of all){
+          if(m.name!=='area-exit-board')continue
+          const h=H.get(m)!;if(!tight(m,h))continue
+          const ux=Math.cos(h.yaw),uz=-Math.sin(h.yaw),nx=Math.sin(h.yaw),nz=Math.cos(h.yaw)
+          const to=tries.map(t=>({...h,x:h.x+ux*t.s+nx*t.n,z:h.z+uz*t.s+nz*t.n})).find(c=>fits(m,c,h)&&!tight(m,c)&&!any(m,c))
+          if(to)put(m,to);else this.boardsAtWall.push(m.userData.sign?.ja.replace('\n',' / ')??m.name)
+        }
+      }
     }
     // The signs that, as hung, still meet another on the view (boardsCrowded; userData.crowded).
     {
