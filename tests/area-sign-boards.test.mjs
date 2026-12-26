@@ -79,6 +79,14 @@ test('mergedSign and exitBoardRows: shared endings named once, exit numbers spli
   assert.ok(rows.every(r=>r.length>=1&&r.length<=2))
   for(const b of boards)assert.ok(signFit('出口 '+b+' →','Exit '+b+' →',2.1,.52)>=EXIT_BOARD_FIT,b)
   assert.deepEqual(exitBoardRows(['5','7']),[['5・7']],'a short way: one board')
+  // p62 (新宿 from a 大江戸線 train, English): a name too long to read at EXIT_BOARD_FIT on a 2.1 m board is not paired
+  // with another; it keeps a row of its own (a 2.6 m board). Before, 「出口 N side, ~257 m, east (unnumbered) →」 went
+  // beside 「出口 6 …」 at 2.1 m, its letters drawn at 0.50 of their width.
+  const long='N side, ~257 m, east (unnumbered)'
+  assert.ok(signFit('出口 '+long+' →','Exit '+long+' →',2.1,.52)<EXIT_BOARD_FIT)
+  assert.deepEqual(exitBoardRows([long,'6 (N side, ~290 m)']),[[long],['6 (N side, ~290 m)']])
+  for(const r of exitBoardRows([long,'6 (N side, ~290 m)','A1','A2','N side, ~170 m (unnumbered)','3 (south)']))
+    for(const b of r)assert.ok(signFit('出口 '+b+' →','Exit '+b+' →',r.length>1?2.1:2.6,.52)>=(r.length>1?EXIT_BOARD_FIT:.55),b)
 })
 
 test('exitBoardLabel: an unnumbered exit named by side and distance is named by its side alone; every other exit by its label',()=>{
