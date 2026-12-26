@@ -6,7 +6,7 @@ What it covers: every generic complex (every station but the hand-built 渋谷 a
 
 Of the arrivals, 2535 open the free-walk area in play; 53 (at 13 stations) lead from the platform to a commerce site, a street portal or another mapped walk instead (`freeWalkInPlay` false in the JSON): their areas are audited, but no player meets them from that arrival, and the spot-check picks below avoid them.
 
-Run: 2588 arrivals at 805 stations, 2587 distinct area plans built; 0 arrivals failed to build. 4 process(es), 24 min wall (90 min summed), peak RSS 1247 MB per process.
+Run: 2588 arrivals at 805 stations, 2587 distinct area plans built; 0 arrivals failed to build. 4 process(es), 26 min wall (104 min summed), peak RSS 1435 MB per process.
 
 ## Near-black and void
 
