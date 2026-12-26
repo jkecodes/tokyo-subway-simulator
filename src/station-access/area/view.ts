@@ -148,7 +148,12 @@ export function exitBoardRows(labels:readonly string[]):string[][]{
   const out:string[]=[];let cur:string[]=[]
   for(const l of labels){if(cur.length&&!fits([...cur,l],2.1)){out.push(cur.join('・'));cur=[l]}else cur.push(l)}
   if(cur.length)out.push(cur.join('・'))
-  const rows:string[][]=[];for(let i=0;i<out.length;i+=2)rows.push(out.slice(i,i+2))
+  // (p62: a lone name too long to read at EXIT_BOARD_FIT on a 2.1 m board keeps a row of its own, on a 2.6 m board.
+  // 新宿 from a 大江戸線 train, English: 「出口 N side, ~257 m, east (unnumbered) →」 beside 「出口 6 …」 on 2.1 m was drawn
+  // at 0.50 of its letters' width.)
+  const rows:string[][]=[];let pair:string[]=[]
+  for(const b of out){if(!fits([b],2.1)){if(pair.length)rows.push(pair);rows.push([b]);pair=[]}else if(pair.push(b)===2){rows.push(pair);pair=[]}}
+  if(pair.length)rows.push(pair)
   return rows
 }
 /** An exit as named on a direction board that would otherwise need more than one row of boards for its way (p58,
@@ -504,9 +509,10 @@ export class AreaView{
       }
       const jobs=[...ways].sort((a,b)=>a[0]-b[0]).flatMap(([ang,list])=>{
         const t=ang*Math.PI/6,ux=Math.cos(t),uz=Math.sin(t),yaw=Math.atan2(ux,uz)+Math.PI
-        // (A way whose exits need more than one row of boards: its unnumbered exits named by side only, p58.)
+        // (A way whose exits need more than one row of boards: its unnumbered exits named by side only, p58, where that
+        // takes fewer boards or, p62, fewer rows.)
         let rows=exitBoardRows(list.map(e=>e.label))
-        if(rows.length>1){const short=exitBoardRows([...new Set(list.map(exitBoardLabel))]);if(short.flat().length<rows.flat().length)rows=short}
+        if(rows.length>1){const short=exitBoardRows([...new Set(list.map(exitBoardLabel))]);if(short.flat().length<rows.flat().length||short.length<rows.length)rows=short}
         return rows.map(labels=>{
           const text=(l:string,w:number)=>signFit('出口 '+l+' →','Exit '+l+' →',w,.52),widest=labels.length>1?2.1:2.6
           const spots=(labels.length>1?EXIT_PAIR_SPOTS:EXIT_BOARD_SPOTS).map(o=>o.boards.map(q=>({x:U.x+ux*o.d-uz*q.s,y:U.y+o.y,z:U.z+uz*o.d+ux*q.s,yaw,w:q.w,h:.52})))
