@@ -58,6 +58,8 @@ headless 測試 `tests/qa-spawn-run.test.mjs`（`the G09 → G08 fare journey in
 
 ## 固定鍵完整對照
 
+**駕駛的力行／制動鍵（p65，Muse p61 QA 的 P2-5）：** 預設是 ↓ / S 力行、↑ / W 制動（設定裡的「力行キー」）。瀏覽器裡若存有舊版（v1.1）的設定（`localStorage` 的 `ts:prefs:v1` 只有舊欄位、沒有 `mascon`／`powerKey`），遊戲沿用舊版的固定鍵位：↑ / W 力行、↓ / S 制動（`src/ui.ts` readPreferences）。QA 看到 W 力行時，先清掉這個設定或在設定畫面確認力行鍵方向。
+
 <!-- generated-controls:start -->
 | 按鍵 | 日本語 | English | 繁體中文 | 情境（繁中） |
 | --- | --- | --- | --- | --- |
@@ -88,6 +90,7 @@ headless 測試 `tests/qa-spawn-run.test.mjs`（`the G09 → G08 fare journey in
 | S | 後ろへ歩く | Walk backward | 向後走 | 乘客、已就座、站內步行 |
 | A | 左へ歩く | Step left | 往左走 | 乘客、站內步行 |
 | D | 右へ歩く | Step right | 往右走 | 乘客、站內步行 |
+| ShiftLeft / ShiftRight | 走る（押しながら歩く） | Run (hold while walking) | 跑步（按住再走） | 乘客、站內步行 |
 | A / ← | 左の席へ | Seat to left | 移至左座 | 已就座 |
 | D / → | 右の席へ | Seat to right | 移至右座 | 已就座 |
 | PageUp | 前の車両 | Previous car | 前一車廂 | 乘客、已就座 |

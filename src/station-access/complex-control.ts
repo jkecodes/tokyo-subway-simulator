@@ -34,7 +34,13 @@ export class ComplexControl{
     let tracks
     try{tracks=await loadTracks()}catch{return}
     if(this.dead||this.key!==key)return
-    const centre={x:st.stop.x,y:st.stop.y},ground=(x:number,z:number)=>terrain?.at(x,z)??null
+    // p65 (Muse p61 QA: one 新宿 exit read 「南西側 約390m」 on the station map and 「約90m」 in the game): the complex's centre is
+    // the station's first stop in network order (within COMPLEX_RADIUS), as the station map and the headless audits
+    // build it, not the stop the player arrived at. Unnumbered exit names (their side and distance from the centre) and
+    // the set of exits then no longer depend on which line the player came in on.
+    const own={x:st.stop.x,y:st.stop.y}
+    const first=Object.values(net).flatMap(l=>l.stops).find(s=>s.name===st.stop.name&&Math.hypot(s.x-own.x,s.y-own.y)<=COMPLEX_RADIUS)
+    const centre=first?{x:first.x,y:first.y}:own,ground=(x:number,z:number)=>terrain?.at(x,z)??null
     const survey=stationSurvey({name:st.stop.name,x:centre.x,y:centre.y})
     let current:{course:Course;st:Platform}[]=[]
     const build=(courses:{course:Course;st:Platform}[])=>{
