@@ -16,7 +16,7 @@ import {markSvg} from '../identity.ts'
 import {hudSign,passageName,type HudSign} from '../wayfinding/hud.ts'
 import {streetPortals} from '../surface-transfer/corridor.ts'
 import {facilityButtons,facilityPanel,facilityDirections} from '../station-facilities/panel.ts'
-import {practiceDestination,recentReceipt,showFareStrip} from './fare-strip.ts'
+import {practiceDestination,practiceStop,recentReceipt,showFareStrip} from './fare-strip.ts'
 import {virtualWallet} from '../fares/adapter.ts'
 import {trackLabel,tracksFor} from './tracks.ts'
 import {boardingHint} from './boarding-text.ts'
@@ -136,7 +136,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
     if(!w.upper)hint=tr('階段入口：','Stair foot: ')+(diff>=0?'↑':'↓')+Math.abs(diff).toFixed(1)+' m · '+(dx>=0?'→':'←')+Math.abs(dx).toFixed(1)+' m '+tr('（進行方向基準）','(relative to track)')
     else if(w.nearJunction||w.inPassage)hint=(w.hub?passageName(w.hub):'')+(w.destination?' → '+passageName(w.destination):'')+tr('（模式通路・来た道を戻れます）',' · schematic; retrace to return')
     else if(w.positionName==='exit-top')hint=tr('ここから先の地上は未実装です。振り返って戻れます。','Street ends here. Turn around to return.')
-    else hint=w.atReader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · cross now'):tr('入出場とも IC タッチ（X）が必要','Tap X before crossing in either direction')):tr('階段と改札に沿って進んでください','Follow the stairs and fare gate')
+    else hint=w.atReader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · cross now'):tr('入出場とも IC タッチ（X）が必要','Tap X before crossing in either direction'))+(practiceStop(world)||world.fares.riding?'':' · '+tr('IC 残額','IC balance','IC 餘額')+' ¥'+virtualWallet.ic):tr('階段と改札に沿って進んでください','Follow the stairs and fare gate')
     // On the platform floor: where the nearest door is and what boarding still needs (the G key's own test).
     const b=!w.upper?world.boarding:undefined
     if(b)hint=boardingHint(b)+' · '+hint

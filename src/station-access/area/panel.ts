@@ -5,7 +5,7 @@
  */
 import {lineName,tr} from '../../i18n.ts'
 import type {RailWorld} from '../../scene/world.ts'
-import {fareReader,practiceDestination,recentReceipt,showFareStrip} from '../fare-strip.ts'
+import {fareReader,practiceDestination,practiceStop,recentReceipt,showFareStrip} from '../fare-strip.ts'
 import {virtualWallet} from '../../fares/adapter.ts'
 
 export const areaControls='<label id="area-select" hidden><span></span><select name="area-target"></select></label><button data-act="area-start" hidden></button>'
@@ -31,7 +31,10 @@ export function showArea(el:HTMLElement,world:RailWorld){
     return true
   }
   const w=a.walker,reader=w.atReader
-  const hint=reader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · walk through','已刷卡・請通過'):tr('入出場とも IC タッチ（X）が必要','Tap X before crossing in either direction','進出站都需按 X 刷卡'))
+  // p65 (Muse p61 QA read the practice wallet's IC ¥0 here): at a reader, the fare ledger's own IC balance, the card the
+  // gate actually checks on every line but the practice route (whose strip replaces this line there).
+  const balance=fareReader(world)&&practiceStop(world)||world.fares.riding?'':' · '+tr('IC 残額','IC balance','IC 餘額')+' ¥'+virtualWallet.ic
+  const hint=reader?(w.permit?tr('タッチ済み・ゲートを通過','Tap accepted · walk through','已刷卡・請通過'):tr('入出場とも IC タッチ（X）が必要','Tap X before crossing in either direction','進出站都需按 X 刷卡'))+balance
     :a.notice==='tap'?tr('改札：レーンに入って IC タッチ（X）','Fare gate: step into a lane and tap (X)','閘門：走進通道按 X 刷卡')
     :a.notice==='loading'?tr('地上の地図を読み込み中…','Loading the street…','載入地面地圖中…')
     :a.notice==='inside'?tr('この出口は建物・地下街などに通じています（内部は未実装）','This exit leads into a building or mall (not modelled)','此出口通往建築或地下街（內部未實作）')

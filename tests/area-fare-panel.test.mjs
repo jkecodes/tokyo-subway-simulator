@@ -135,7 +135,7 @@ test('another line\'s gate in the area is not the practice machine\'s, and the s
   world.area.walker.reader={line:'M'};world.fares.open=true;showAccess(root,world)
   assert.equal(world.fares.open,false,'closed at the 丸ノ内線 reader');assert.equal(btn(el,'fare-machine').hidden,true)
   assert.equal(btn(el,'access-tap').hidden,false,'the tap is still offered there (the fare ledger decides)')
-  assert.equal(text(el,'#foot-directions'),'入出場とも IC タッチ（X）が必要 · 通路は模式・出口位置は実測')
+  assert.equal(text(el,'#foot-directions'),'入出場とも IC タッチ（X）が必要 · IC 残額 ¥1000 · 通路は模式・出口位置は実測','p65: the fare ledger\'s IC balance, the card this gate checks')
   world.area.walker.reader={line:'G'};showAccess(root,world);assert.equal(btn(el,'fare-machine').hidden,false)
   world.area.walker.reader=undefined;showAccess(root,world);assert.equal(btn(el,'fare-machine').hidden,true,'away from the reader')
 })

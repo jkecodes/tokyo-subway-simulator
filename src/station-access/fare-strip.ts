@@ -23,6 +23,9 @@ export function fareReader(world:RailWorld):FareReader|undefined{
   }
   const w=world.walker;return w?.atReader?w:undefined
 }
+/** p65: at 銀座 G09 / 新橋 G08 on the 銀座線 the practice wallet's strip speaks for the gate; elsewhere the HUD shows the fare
+ * ledger's own IC balance at a reader. */
+export function practiceStop(world:Pick<RailWorld,'course'|'footStation'>){return world.course.line.code==='G'&&['G08','G09'].includes(world.footStation?.stop.code??'')}
 /** Where the practice ticket machine at this reader sells to (outside the gates, before a tap), or undefined. */
 export function practiceDestination(world:RailWorld){
   const st=world.footStation
