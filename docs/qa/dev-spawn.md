@@ -748,6 +748,19 @@ part of the p57 stalls (both spawns stand near exits); that is not verified in a
 The p57 values `timeout: every frame over 2 s …` and `timeout: last hitch … ago, …` are replaced by `slow` and
 `hitches` above.
 
+**Reading `slow` against `frozen` under software rendering (p62).** Both mean the renderer, not the scene, starved the
+window; they differ only in how the missing frames are spread. Decide by two numbers in `data-settled-reason`, in
+this order: the **median frame gap** first (≥ 2 s → `slow`, every frame is itself a hitch), and only if it is under 2 s,
+the **stall share** (gaps over 2 s ≥ 80 % of the window → `frozen`: a few normal frames between long freezes). The
+same spawn can land in either class on two runs of the same SwiftShader browser, because the class follows the run's
+frame distribution, not the spot: p58 QA had ginza-gate-props and ikebukuro-exit-14 as `slow` (medians over 2 s); p60
+QA had them as `frozen` (ginza-gate-props: t = 64 279 ms, median 325 ms, stalls 99 %; ikebukuro-exit-14: t = 60 349 ms,
+median 824 ms, stalls 97 %). Both p60 values meet the `frozen` row exactly (median < 2 s, stalls ≥ 80 %); neither is a
+regression, and the rule was not loosened. For QA: report the cause as read, with median and stall %, and treat
+`slow` and `frozen` alike as "not representative in this environment". Only `pending` (a named load still in flight)
+and `hitches` repeated on a hardware GPU are product findings. Per the p60 QA report, #14 was closed by JKE after a
+hardware GPU run settled 4 of 4; this thread has not seen that run.
+
 **Main-thread timing, appended to `slow`, `frozen` and `hitches`** (Chromium's long-animation-frame timing, else
 `longtask` without script names; read with `takeRecords()` each frame, so the frame that just ended is in):
 
