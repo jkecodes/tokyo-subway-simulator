@@ -17,6 +17,7 @@ import {hudSign,passageName,type HudSign} from '../wayfinding/hud.ts'
 import {streetPortals} from '../surface-transfer/corridor.ts'
 import {facilityButtons,facilityPanel,facilityDirections} from '../station-facilities/panel.ts'
 import {practiceDestination,recentReceipt,showFareStrip} from './fare-strip.ts'
+import {virtualWallet} from '../fares/adapter.ts'
 import {trackLabel,tracksFor} from './tracks.ts'
 import {boardingHint} from './boarding-text.ts'
 import './panel.css'
@@ -155,7 +156,7 @@ export function showAccess(root:HTMLElement,world:RailWorld){
   const held=fares.ticket??fares.riding
   const tag=held?(held.paper?tr('きっぷ','Ticket','車票'):'IC')+' '+held.from+' → '+held.to:''
   // p57: the last tap-out's receipt for a while after it (fare-strip.ts recentReceipt); at the reader showFareStrip sets its own.
-  label('#foot-directions',[w&&!w.paid?recentReceipt(world):undefined,hint,facilities,tag].filter(Boolean).join(' · '))
+  label('#foot-directions',[w&&!w.paid?recentReceipt(world,Date.now(),virtualWallet.receipt):undefined,hint,facilities,tag].filter(Boolean).join(' · '))
   door.hidden=!!w&&w.upper;door.textContent=w?tr('乗車（G）','Board (G)'):tr('降車（G）','Alight (G)')
   tap.hidden=!w?.atReader;tap.textContent=tr('乗車券／IC（X）','Use ticket / IC (X)','使用車票／IC（X）')
   if(w?.atReader&&st)showFareStrip(el,world,w,label)

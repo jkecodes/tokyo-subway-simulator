@@ -15,9 +15,13 @@ export function gameFare(a:FareStop,b:FareStop){if(equal(a,b))return 0;if(a.line
 // The verified p8 short sector has its own IC tariff; paper tickets retain gameFare.
 export function icCost(a:FareStop,b:FareStop){return a.line==='G'&&b.line==='G'&&a.operator===b.operator&&
   ([a.station,b.station].sort().join('/')==='新橋/銀座')?icFare:gameFare(a,b)}
+/** p64: what the last tap-out took (all lines; the p8 practice wallet keeps its own receipt in fares.ts). */
+export type LedgerReceipt={kind:'ic';cost:number;balance:number;station:string;at:number}|{kind:'paper';station:string;at:number}
 export interface SeatContext {run:string;line:string;position:number;carClass:'commuter'|'free'|'reserved';seat:string;occupied:boolean}
 export class FareLedger{
   cash:number;ic:number;private sequence=0;readonly tickets=new Map<string,Coupon>()
+  /** The last tap-out's receipt (cleared by the next entry), for the HUD only: it never changes an amount. */
+  receipt?:LedgerReceipt
   private admitted?:{type:'scenario'}|{type:'ic';origin:FareStop}|{type:'paper';ticket:string}
   constructor(cash=5000,ic=1000){if(!yen(cash)||!yen(ic)||ic>20000)throw Error('Invalid virtual balance');this.cash=cash;this.ic=ic}
   /** Only the map's already-on-board scenario starts beyond the gates. Transfer restarts keep their admission. */
@@ -40,12 +44,13 @@ export class FareLedger{
   /** Gate mutations run at *physical crossing*, never at reader preview. Idempotent on denial. */
   usableFrom(at:FareStop){return [...this.tickets.values()].filter(t=>t.state==='unused'&&equal(t.product.origin,at))}
   cross(enter:boolean,at:FareStop,medium='auto'):Decision{
-    if(enter){if(this.admitted)return no('wrong-gate');const candidates=this.usableFrom(at);if(medium==='auto'&&candidates.length>1)return no('choose');const t=medium==='auto'?candidates[0]:medium==='ic'?undefined:candidates.find(q=>q.id===medium);if(!t&&medium!=='auto'&&medium!=='ic')return no('wrong-gate');if(t){t.state='entered';this.admitted={type:'paper',ticket:t.id};return yes}
+    if(enter){if(this.admitted)return no('wrong-gate');this.receipt=undefined;const candidates=this.usableFrom(at);if(medium==='auto'&&candidates.length>1)return no('choose');const t=medium==='auto'?candidates[0]:medium==='ic'?undefined:candidates.find(q=>q.id===medium);if(!t&&medium!=='auto'&&medium!=='ic')return no('wrong-gate');if(t){t.state='entered';this.admitted={type:'paper',ticket:t.id};return yes}
       if(this.ic<180)return no('funds');this.admitted={type:'ic',origin:{...at}};return yes}
     const j=this.admitted;if(!j)return no('wrong-gate')
-    if(j.type==='paper'){const t=this.tickets.get(j.ticket);if(!t||t.state!=='entered')return no('used');if(equal(t.product.origin,at)){t.state='unused'}else if(equal(t.product.destination,at)){t.state='used'}else return no('wrong-gate')}
-    if(j.type==='ic'){const cost=icCost(j.origin,at);if(this.ic<cost)return no('funds');this.ic-=cost}
-    this.admitted=undefined;return yes
+    let receipt:LedgerReceipt|undefined
+    if(j.type==='paper'){const t=this.tickets.get(j.ticket);if(!t||t.state!=='entered')return no('used');if(equal(t.product.origin,at)){t.state='unused'}else if(equal(t.product.destination,at)){t.state='used';receipt={kind:'paper',station:at.station,at:Date.now()}}else return no('wrong-gate')}
+    if(j.type==='ic'){const cost=icCost(j.origin,at);if(this.ic<cost)return no('funds');this.ic-=cost;receipt={kind:'ic',cost,balance:this.ic,station:at.station,at:Date.now()}}
+    this.admitted=undefined;this.receipt=receipt;return yes
   }
   adjustmentDue(at:FareStop){const j=this.admitted;return j?.type==='ic'?Math.max(0,icCost(j.origin,at)-this.ic):0}
   adjust(at:FareStop):Decision{const due=this.adjustmentDue(at);if(!due)return no('invalid');if(this.cash<due)return no('funds');this.cash-=due;this.ic+=due;return yes}

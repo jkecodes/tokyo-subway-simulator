@@ -7,6 +7,7 @@
 import {stationName,tr} from '../i18n.ts'
 import type {RailWorld} from '../scene/world.ts'
 import {charge,destination,icFare,paperFare,type FareWallet} from './fares.ts'
+import type {LedgerReceipt} from '../fares/ledger.ts'
 
 /** A walker at a fare gate's reader, as far as the strip reads it (the platform Walker or the area's AreaWalker). */
 export interface FareReader{readonly atReader:unknown;readonly paid:boolean;readonly permit:unknown}
@@ -81,11 +82,18 @@ export function receiptText(fares:Pick<FareWallet,'receipt'|'ic'>):string|undefi
   const r=fares.receipt;if(!r)return
   return r.paper?tr('きっぷ回収済み','Ticket collected','已回收車票'):'IC −¥'+icFare+' · '+tr('残額','Balance','餘額')+' ¥'+fares.ic
 }
-/** 「直近：…」 while the player is still at the station of a tap-out made less than RECEIPT_RECENT_MS ago. */
-export function recentReceipt(world:Pick<RailWorld,'fares'|'footStation'>,now=Date.now()):string|undefined{
+/** p64: the receipt of any other tap-out (the fare ledger, every line): the fare it took and the IC balance left, or the
+ * paper ticket collected. Amounts are the ledger's own (ledger.ts icCost / gameFare), shown, never changed. */
+export function ledgerReceiptText(r:LedgerReceipt|undefined):string|undefined{
+  if(!r)return
+  return r.kind==='paper'?tr('きっぷ回収済み','Ticket collected','已回收車票'):'IC −¥'+r.cost+' · '+tr('残額','Balance','餘額')+' ¥'+r.balance
+}
+/** 「直近：…」 while the player is still at the station of a tap-out made less than RECEIPT_RECENT_MS ago (the practice
+ * wallet's at G08/G09, else the fare ledger's, p64). */
+export function recentReceipt(world:Pick<RailWorld,'fares'|'footStation'>,now=Date.now(),ledger?:LedgerReceipt):string|undefined{
   const f=world.fares,r=f.receipt
-  if(!r||f.receiptAt===undefined||now-f.receiptAt>RECEIPT_RECENT_MS||world.footStation?.stop.code!==r.to)return
-  return tr('直近：','Last: ','最近一筆：')+receiptText(f)
+  if(r&&f.receiptAt!==undefined&&now-f.receiptAt<=RECEIPT_RECENT_MS&&world.footStation?.stop.code===r.to)return tr('直近：','Last: ','最近一筆：')+receiptText(f)
+  if(ledger&&now-ledger.at<=RECEIPT_RECENT_MS&&world.footStation?.stop.name===ledger.station)return tr('直近：','Last: ','最近一筆：')+ledgerReceiptText(ledger)
 }
 /** Toasts each new receipt once, when the wallet makes it (not one already there when the watch starts). */
 export class ReceiptToast{

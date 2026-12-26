@@ -40,6 +40,7 @@ import {makeTrain,preloadTrainAds,type Train} from '../train/index.ts'
 import {lookAngles} from '../pov-angle.ts'
 import {bindPovPointer} from '../pov-pointer.ts'
 import {prefs,toast} from '../ui.ts'
+import {ledgerReceiptText,RECEIPT_TOAST_MS} from '../station-access/fare-strip.ts'
 import {tr} from '../i18n.ts'
 import {Surfaces,lightingMode,type LightMode} from './materials.ts'
 import {PI,type Batch} from './geometry.ts'
@@ -169,7 +170,10 @@ export class RailWorld extends ServiceStage {
     if(this.fares.riding){if(enter||!publicCode||![this.fares.riding.from,this.fares.riding.to].includes(publicCode))return false;this.fares.cross(publicCode,this.course.dir,false);return true}
     if(enter&&publicCode&&this.fareMedium==='auto'&&!virtualWallet.usableFrom(st).length&&
       destination(publicCode,this.course.dir)&&(this.fares.ticket?.from===publicCode||this.fares.ic>=icFare)){this.fares.cross(publicCode,this.course.dir,true);return !!this.fares.riding}
-    const r=virtualWallet.cross(enter,st,this.fareMedium);if(r.ok)this.fareMedium='auto';if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400);return r.ok}
+    const r=virtualWallet.cross(enter,st,this.fareMedium);if(r.ok)this.fareMedium='auto';if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400)
+    // p64: every tap-out shows what it took and the balance left (the practice wallet's G08/G09 receipt has its own toast).
+    else if(!enter){const t=ledgerReceiptText(virtualWallet.receipt);if(t)toast(t,RECEIPT_TOAST_MS,'hold')}
+    return r.ok}
   get extraFare(){const at=this.readerLocation();return at&&this.insideFareGate?virtualWallet.adjustmentDue(at):0}
   payExtraFare(){const at=this.readerLocation();if(!at||!this.extraFare)return;const r=virtualWallet.adjust(at);if(!r.ok)toast(errors[r.reason][ticketLanguage()],2400)}
   commerce?:CommerceView
