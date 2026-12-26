@@ -30,8 +30,9 @@ export const westSite:CommerceSite&{zh:string}={id:'shinjuku-west',title:'新宿
   // being; the temporary passage just west of it is the way through (see scripts/shinjuku-commerce/west-plaza.py).
   mark(W.temporary[2],'仮設通路（12月19日から）丸ノ内線・大江戸線方面','Temporary passage (from Dec 19) · Marunouchi / Oedo lines','臨時通道（12 月 19 日起）・往丸之內線、大江戶線'),
   mark([-30,-14],'工事中・JR側の通路は閉鎖（12月19日から）','Works · JR-side passage closed from Dec 19','施工中・JR 側通道自 12 月 19 日起封閉'),
-  mark(a.odakyu,'小田急線 西口地下改札','Odakyu west underground gate · platform not walkable from here yet','小田急線西口地下閘口（目前無法由此走到月台）','hall'),
-  mark(a.keio,'京王線 広場口改札（出場専用）','Keio plaza gate · exit only · platform not walkable from here yet','京王線廣場口閘口（僅出站，目前無法由此走到月台）','hall'),
+  // p63: the game's names for the 小田急 and 京王 main lines (catalog.ts OH, KO), as every other gate sign.
+  mark(a.odakyu,'西湘本線 西口地下改札','Seisho Main Line west underground gate · platform not walkable from here yet','西湘本線西口地下閘口（目前無法由此走到月台）','hall'),
+  mark(a.keio,'府中本線 広場口改札（出場専用）','Fuchu Main Line plaza gate · exit only · platform not walkable from here yet','府中本線廣場口閘口（僅出站，目前無法由此走到月台）','hall'),
   mark([-31,190],'京王モール','Keio Mall · public passage','京王 Mall 公共通道','shop'),
   // Foot of the exit 3 stair up to Koshu-kaido (OSM way 687121728, TMG frame mapped by frame.ts); the stair, the
   // sidewalk and the Busta 2F deck continue as public links (src/shinjuku-west/index.ts).

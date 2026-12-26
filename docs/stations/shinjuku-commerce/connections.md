@@ -25,8 +25,8 @@ A *place* (no F) is a signed point you can walk to and back from; it never board
 | JR 新南改札 (J17) | 髙島屋 2F JR口 via 2F deck (≈106 m) | place | unpaid (open air) | operator directions; deck is illustrative | **yes** |
 | 大江戸線 新宿西口 改札 (E01) | 西口地下広場 | station ↔ plaza | unpaid | anchor *atlas* rail.json E01 (+12 m south); exits B16/B17 *atlas* | **yes** |
 | 西口地下広場 | 丸ノ内線 西改札 (M08) | arrival only (see note 1) | unpaid | anchor *atlas* west end of Marunouchi B2 platform ring 499250663; Wikipedia: "西側の改札口は…西口地下広場…に連絡" | **yes** |
-| 西口地下広場 | 小田急線 西口地下改札 | place (no Odakyu train in game) | unpaid | anchor *atlas* north (buffer) end of Odakyu B1 platforms 497641328-30; Wikipedia: "各階の頭端部に西口地上改札口と西口地下改札口" | **yes** |
-| 西口地下広場 | 京王線 広場口改札 | place, exit-only gate (no Keio train in game) | unpaid | anchor *atlas* north end of Keio platforms 673390871-3; Wikipedia: "頭端部から階段を上ると西口地下広場への出口専用の広場口改札" | **yes** |
+| 西口地下広場 | 小田急線 西口地下改札 | place (sign: 西湘本線 西口地下改札 since p63; its p61 platforms are not reached from here) | unpaid | anchor *atlas* north (buffer) end of Odakyu B1 platforms 497641328-30; Wikipedia: "各階の頭端部に西口地上改札口と西口地下改札口" | **yes** |
+| 西口地下広場 | 京王線 広場口改札 | place, exit-only gate (sign: 府中本線 広場口改札 since p63; its p61 platforms are not reached from here) | unpaid | anchor *atlas* north end of Keio platforms 673390871-3; Wikipedia: "頭端部から階段を上ると西口地下広場への出口専用の広場口改札" | **yes** |
 | 西口地下広場 | 京王モール → 京王新線口改札 (S01, 都営新宿線) | station ↔ station | unpaid | Keio Mall line between OSM street openings 2449165898/902; S01 anchor above the centre of platform ring 670952109; Wikipedia: "改札外フロアは「京王モール」を介して…西口・中央地下西口とつながっている", gate on B1 | **yes** |
 | 京王新線口 (S01) | 大江戸線 改札B (E27) | station ↔ station | unpaid | anchor above Oedo platform ring 670950120; Wikipedia: 大江戸線 "地下1階に改札Bがあり" | **yes** |
 | 西口地下広場 | JR 西改札 (JC05, 西口) | arrival only (see note 2) | unpaid | TMG 西口 gate row (entity 1759788, B1, local x 53.4, z −15.8…−1.3), [entrances.json](entrances.json) | **yes** (spur from the plaza's east side, 7 m wide) |

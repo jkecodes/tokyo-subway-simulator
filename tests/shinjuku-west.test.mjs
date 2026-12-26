@@ -29,7 +29,7 @@ test('west plaza ends are real simulator gates; E01/S01/E27 start here, M08 west
  assert(isSiteOpen(westSite,3*3600),'no passage hours asserted (unknown), never a closed default')
 })
 test('Odakyu and Keio gates are signed places, never boarding points (their p61 platforms are not reached from here)',()=>{
- const odakyu=westSite.points.find(p=>p.ja.startsWith('小田急線')),keio=westSite.points.find(p=>p.ja.startsWith('京王線'))
+ const odakyu=westSite.points.find(p=>p.ja.startsWith('西湘本線')),keio=westSite.points.find(p=>p.ja.startsWith('府中本線'))
  assert.match(odakyu.en,/not walkable from here/);assert.match(keio.en,/exit only.*not walkable from here/)
  for(const p of [odakyu,keio]){assert(within(westSite,...p.at));assert(!westSite.ends.some(e=>Math.hypot(e.point[0]-p.at[0],e.point[1]-p.at[1])<1.9))}
  // p61 adds the Odakyu (OH) and Keio (KO) main lines; this site still links neither platform.
@@ -110,7 +110,7 @@ test('issue #8 (p55): arriving at a JR west gate from E01, the HUD title names t
  assert.match(panel,/const arrived=cw\?\.gate\s*const nearby=arrived\?local\(gateName\(arrived\)\):place\?/)
  // Away from the gates the plaza's marks still name the spot (the plaza centre, the Keio mark by its own gate).
  const w=new CommerceWalk(westSite,byCode('E01'));[w.x,w.z]=[-44,0];assert.equal(w.gate,undefined)
- ;[w.x,w.z]=[6.1,63];assert.equal(w.gate,undefined);assert.match(w.place.ja,/^京王線/)
+ ;[w.x,w.z]=[6.1,63];assert.equal(w.gate,undefined);assert.match(w.place.ja,/^府中本線/)
 })
 test('walking back up from a platform reached through a west-plaza JR gate returns to the west plaza, not Subnade',()=>{
  for(const code of ['JC05','J17','M08']){
