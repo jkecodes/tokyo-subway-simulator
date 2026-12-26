@@ -2,7 +2,7 @@ import {mapCommand} from './map-keys.ts'
 import {KAMATA_STREET as kamataStreet} from './surface/kamata-street.ts'
 import {project as projectKamata} from './rail-atlas/geometry.ts'
 import {stationBadges,markOf} from './station-picker/badges.ts'
-import {containsLine,graphFor,type StationGraph,type StationMarker} from './station-picker/stations.ts'
+import {containsLine,graphFor,isKamataWalk,type StationGraph,type StationMarker} from './station-picker/stations.ts'
 import {City,type Viewport} from './city.ts'
 import {displayCode,drawMark} from './identity.ts'
 import {tr,place,lineName,stationName,serviceType} from './i18n.ts'
@@ -377,8 +377,8 @@ export class RailMap {
       const a=this.xy(e.a),b=this.xy(e.b)
       if(!this.inView(a.x,a.y,60)&&!this.inView(b.x,b.y,60))continue
       c.save();c.beginPath()
-      if(e.kind==='public-street'){
-        // Draw only the measured entrance-to-entrance street; no straight centroid shortcut.
+      if(isKamataWalk(e)){
+        // The one measured entrance-to-entrance street; other street walks have no surveyed path, so a plain dotted link.
         kamataStreet.points.forEach(([lon,lat],i)=>{const [x,y]=projectKamata(lon,lat),q=this.xy({x,y});if(i)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y)})
       }else{c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)}
       c.lineWidth=3.4;c.strokeStyle='#111926';c.stroke()

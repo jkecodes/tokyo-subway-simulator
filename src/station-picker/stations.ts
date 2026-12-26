@@ -8,6 +8,8 @@ export interface StationMarker{
   id:string;x:number;y:number;primary:StopRef;platforms:StopRef[];boardings:Boarding[]
 }
 export interface StationLink{a:StationMarker;b:StationMarker;kind:LinkKind;source:string}
+/** 蒲田 ↔ 京急蒲田: the only street walk with a measured path (surface/kamata-street.ts) and time. */
+export const isKamataWalk=(e:StationLink)=>e.kind==='public-street'&&[e.a,e.b].some(m=>markerStop(m).name==='京急蒲田')
 const key=(code:string,name:string):LineStop=>`${code}/${name}`
 // through.py keeps the previous operator's code at a seam; for a departure AT the
 // seam the NEXT edge, not that stop code or the service's first operator, determines the line.

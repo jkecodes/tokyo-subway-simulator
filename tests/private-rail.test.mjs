@@ -31,7 +31,7 @@ test('six separate operators, real MLIT stop order, and distinct source-model ca
    const img=read('../public'+privateCard(code));assert.equal(img.toString('ascii',8,12),'WEBP')
    assert.ok(img.length>7500);art.add(createHash('sha256').update(img).digest('hex'));models.add(p.brand[0])
  }
- assert.equal(models.size,6);assert.equal(art.size,privateCodes.length-cardPending.size);assert.deepEqual([...cardPending],['OH','KO','KS']);assert.equal(privateCard('G'),'')
+ assert.equal(models.size,6);assert.equal(art.size,privateCodes.length-cardPending.size);assert.deepEqual([...cardPending],[]);assert.equal(privateCard('G'),'')
 })
 test('Airport 1500-series alternative is independent of route and default 1000-series',()=>{
  const f=getTrainSpec('APV'),d=getTrainSpec('AP');assert.equal(f.series,'1500');assert.equal(f.count,6)

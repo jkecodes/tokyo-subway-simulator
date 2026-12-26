@@ -47,5 +47,5 @@ export const privateStock:Record<string,Entry>={...privateRail,APV:{...privateRa
 export const privateCodes=Object.keys(privateRail)
 /** Codes whose card image has not been rendered yet (needs a browser: scripts/private-rail/render-cards.mjs).
  * They show no card rather than another line's picture. Remove a code once its webp is committed. */
-export const cardPending=new Set(['OH','KO','KS'])
+export const cardPending=new Set<string>()
 export function privateCard(code:string){return privateStock[code]&&!cardPending.has(code)?'/art/train-cards/'+code+'.webp':''}
