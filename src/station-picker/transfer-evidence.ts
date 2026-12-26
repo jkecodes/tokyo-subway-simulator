@@ -5,6 +5,7 @@ export type LineStop = `${string}/${string}`
 const at=(line:string,name:string):LineStop=>`${line}/${name}`
 const metro='https://www.tokyometro.jp/station/'
 const time='https://www.tokyometro.jp/ticket/guide/transfertime/index.html'
+const odakyu='https://www.odakyu.jp/station/',keio='https://www.keio.co.jp/train/station/',keisei='https://www.keisei.co.jp/keisei/tetudou/'
 const group=(name:string,codes:string,source:string)=>({stops:codes.split(' ').map(c=>at(c,name)),source})
 export const sharedAreas=[
   group('多摩川','TQ MG TM','https://www.tokyu.co.jp/railway/station_map/pdf/ty09-tamagawa_1.pdf'),
@@ -52,6 +53,13 @@ export const sharedAreas=[
   group('神田','J JK JC','https://www.jreast.co.jp/estation/stations/538.html'),
   group('東京','J JK JC JE JO JT JU JJ JP JF','https://www.jreast.co.jp/estation/stations/1039.html'),
   group('新宿','J JC JB JA JS','https://www.jreast.co.jp/estation/stations/866.html'),
+  // Private main lines (p61b): each operator diagram opened and read on 2026-12-26.
+  // One paid concourse under both the Odawara-line and Chiyoda-line platforms.
+  group('代々木上原','C OH',odakyu+'yoyogi_uehara/homeview/'),
+  group('新百合ヶ丘','OH OT',odakyu+'shin_yurigaoka/homeview/'),
+  group('明大前','KO IN',keio+'station_map/pdf/ko06in08_meidaimae.pdf'),
+  // The map's note: the stair at the Hachioji end of platform 3 leads to 京王新線・都営新宿線 platforms 4 and 5.
+  group('新宿','KO S',keio+'station_map/pdf/ko01_shinjuku.pdf'),
 ]
 // Operator's table distinguishes pairs at the same named station. A dotted public passage
 // indicates walking outside the paid area, not a recognised discounted fare transfer.
@@ -87,4 +95,25 @@ export const transferEdges:TransferEdge[]=[
   ...links('G','銀座','H','東銀座','public-passage','https://ginza6.tokyo/access/'),
   // JR・日比谷線・つくばエクスプレスの駅はそれぞれ別棟で、乗り換えは改札を出て道路を渡る (ja.wikipedia 南千住駅 駅構造). つくばエクスプレスはこのゲームの路線にない。
   ...links('H','南千住','JJ','南千住','public-street','https://ja.wikipedia.org/wiki/南千住駅'),
+  // Private main lines (p61b): each operator page or diagram opened and read on 2026-12-26. A transfer gate between two
+  // companies' paid areas (新宿 JR連絡口, 厚木, 分倍河原, 日暮里) is still a gate, so it is an edge and not a shared area.
+  // Not linked: 京成津田沼–津田沼 (Keisei: about 20 minutes on foot, "ご注意ください").
+  ...links('OH','下北沢','IN','下北沢','exit-gates','https://www.odakyu.jp/news/o5oaa1000001etca-att/o5oaa1000001etch.pdf'),
+  ...links('KM','京成高砂','KS','京成高砂','exit-gates',keisei+'accessj/assets/pdf/sta_keisei-takasago.pdf'),
+  ...links('OH','新宿','J JA JB JC JS KO S M E','新宿','exit-gates',odakyu+'shinjuku/homeview/'),
+  ...links('KO','新宿','J JA JB JC JS M E','新宿','exit-gates',keio+'station_map/pdf/ko01_shinjuku.pdf'),
+  ...links('OH','登戸','JN','登戸','exit-gates',odakyu+'noborito/homeview/'),
+  ...links('OH','町田','JH','町田','exit-gates',odakyu+'machida/homeview/'),
+  ...links('OH','海老名','JG','海老名','exit-gates',odakyu+'ebina/homeview/'),
+  ...links('OH','厚木','JG','厚木','exit-gates',odakyu+'atsugi/homeview/'),
+  ...links('KO','分倍河原','JN','分倍河原','exit-gates',keio+'station_map/pdf/ko25_bubaigawara.pdf'),
+  ...links('KO','下高井戸','SG','下高井戸','exit-gates',keio+'station_map/pdf/ko07_shimo-takaido.pdf'),
+  ...links('KS','日暮里','J JK JJ','日暮里','exit-gates',keisei+'stationmap/pdf/jp/103.pdf'),
+  ...links('KS','町屋','C','町屋','exit-gates',keisei+'stationmap/pdf/jp/105.pdf'),
+  // Airport operator's page: one B1F for the station, then "ご利用の鉄道会社の改札へ" (JR and Keisei each have their own gates).
+  ...links('KS','成田空港','JF','成田空港','exit-gates','https://www.narita-airport.jp/ja/access/train/railway-route-1/'),
+  ...links('KS','京成上野','G H J JK JJ JU JP','上野','public-street',keisei+'accessj/keisei-ueno.php'),
+  ...links('KS','京成八幡','JB S','本八幡','public-street',keisei+'accessj/keisei-yawata.php'),
+  ...links('KS','京成船橋','JB JF','船橋','public-street',keisei+'accessj/keisei-funabashi.php'),
+  ...links('KO','京王八王子','JC JH JY','八王子','public-street',keio+'station_map/pdf/ko34_keio-hachioji.pdf'),
 ]

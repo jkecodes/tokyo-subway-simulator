@@ -9,9 +9,9 @@ const network=networkFrom(json('rail'))
 const tracks=json('courses')
 const course=(code='G',dir=1)=>new Course(network[code],dir,tracks)
 test('network coverage, Honancho branch, double Oedo visit and Y/F overlap',()=>{
-  assert.equal(lines.length,55);assert.equal(Object.keys(network).length,62)
-  assert.equal(Object.values(network).flatMap(l=>l.stops).length,1190)
-  assert.ok(Math.abs(Object.values(network).reduce((x,l)=>x+l.length,0)-2100026.66)<.01) // p23: JU/JP 上野–尾久 from OSM (+56.1 m), C centre line 西日暮里 onto OSM (-41.7 m); p22: J and JK 上野–田端 from OSM (+343.7 m); p21 was 2099668.64: JJ 上野–日暮里 from OSM too, 日暮里 moved onto the real track (+1604.2 m in all); p20 was 2099366.56: JJ 日暮里–北千住 drawn from OSM, +1302.2 m (docs/next-stop-signs.md); before: 2098064.41 with +1308.60 m: JS 横浜–戸塚 on the 横須賀線 tracks (docs/next-stop-signs.md)
+  assert.equal(lines.length,58);assert.equal(Object.keys(network).length,65)
+  assert.equal(Object.values(network).flatMap(l=>l.stops).length,1311)
+  assert.ok(Math.abs(Object.values(network).reduce((x,l)=>x+l.length,0)-2289617.26)<.01) // p61: OH 小田原線 82459.36 + KO 京王線 37851.55 + KS 京成本線 69279.69 m (MLIT centreline) on 2100026.66; p23: JU/JP 上野–尾久 from OSM (+56.1 m), C centre line 西日暮里 onto OSM (-41.7 m); p22: J and JK 上野–田端 from OSM (+343.7 m); p21 was 2099668.64: JJ 上野–日暮里 from OSM too, 日暮里 moved onto the real track (+1604.2 m in all); p20 was 2099366.56: JJ 日暮里–北千住 drawn from OSM, +1302.2 m (docs/next-stop-signs.md); before: 2098064.41 with +1308.60 m: JS 横浜–戸塚 on the 横須賀線 tracks (docs/next-stop-signs.md)
   assert.equal(network.E.stops[0].name,network.E.stops[28].name)
   assert.deepEqual(network.F.stops.slice(0,6).map(x=>x.name),network.Y.stops.slice(0,6).map(x=>x.name))
   assert.equal(network.Mb.stops.at(-1).code,'M06')
@@ -217,7 +217,9 @@ test('clearance at every station and door on both tracks',t=>{
       }
     }
   }
-  assert.equal(pairs,2380)
-  assert.ok(largest<.45)
+  assert.equal(pairs,2622) // p61: +242 for the OH, KO and KS stops (was 2380)
+  // Largest platform–body gap (no collision limit; that is the >.038 floor above). p61 raised .45 → .65: on the MLIT
+  // centrelines 小田急 代々木八幡 (.63, R≈150 m through the platform), 京成船橋 (.53) and 鶴巻温泉 (.51) are curved; IN 井の頭公園 .44.
+  assert.ok(largest<.65)
   t.diagnostic(JSON.stringify({pairs,total,fillers,min,largest,poseGap}))
 })

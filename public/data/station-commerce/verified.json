@@ -1749,7 +1749,7 @@
           "exitLabel": null,
           "level": null,
           "fareSide": "outside",
-          "rideStatus": "atlas-only-at-baseline"
+          "rideStatus": "same-name-service-unresolved"
         }
       ],
       "sources": [
@@ -1773,7 +1773,7 @@
           "exitLabel": null,
           "level": null,
           "fareSide": "outside",
-          "rideStatus": "atlas-only-at-baseline"
+          "rideStatus": "same-name-service-unresolved"
         }
       ],
       "sources": [
@@ -1797,7 +1797,7 @@
           "exitLabel": null,
           "level": null,
           "fareSide": "outside",
-          "rideStatus": "atlas-only-at-baseline"
+          "rideStatus": "same-name-service-unresolved"
         }
       ],
       "sources": [
@@ -2226,7 +2226,7 @@
           "exitLabel": null,
           "level": null,
           "fareSide": "outside",
-          "rideStatus": "atlas-only-at-baseline"
+          "rideStatus": "same-name-service-unresolved"
         }
       ],
       "sources": [

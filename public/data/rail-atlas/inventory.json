@@ -48,7 +48,9 @@
       "fullParts": 12
     },
     {
-      "simulatorRelatedServiceCodes": [],
+      "simulatorRelatedServiceCodes": [
+        "KS"
+      ],
       "operator": "京成電鉄",
       "name": "本線",
       "railClass": "12",
@@ -109,7 +111,9 @@
       "fullParts": 33
     },
     {
-      "simulatorRelatedServiceCodes": [],
+      "simulatorRelatedServiceCodes": [
+        "KO"
+      ],
       "operator": "京王電鉄",
       "name": "京王線",
       "railClass": "12",
@@ -210,7 +214,9 @@
       "fullParts": 16
     },
     {
-      "simulatorRelatedServiceCodes": [],
+      "simulatorRelatedServiceCodes": [
+        "OH"
+      ],
       "operator": "小田急電鉄",
       "name": "小田原線",
       "railClass": "12",

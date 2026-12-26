@@ -2,7 +2,7 @@
 First argument: the pinned codex/tokyo-real-rail-network geographic atlas (see docs).
 Station order is independently keyed by operator maps; no guessed coordinates or joins.
 """
-import argparse, bisect, gzip, hashlib, heapq, json, math, pathlib
+import argparse, bisect, gzip, hashlib, heapq, json, math, pathlib, unicodedata
 from collections import defaultdict
 HERE=pathlib.Path(__file__).parent
 PUBLIC=HERE.parents[1]/'public'/'data'
@@ -21,8 +21,20 @@ def legs(parts):
             prev=dest
 def route(code,definition,src):
     stops=definition['stops']
-    stations={row[2]:row for row in src['stations']}
-    assert len(stations)==len(stops) and set(stations)=={s[0] for s in stops},(code,stations.keys())
+    # A record may hold two stations of one name (京王線: 新宿 and 新線新宿). `pick` names the one used by its
+    # fixed-point lon/lat; `skip` lists source stations this service does not call at (京王新線 初台・幡ヶ谷).
+    # Every other source station must be a stop, so nothing is silently dropped.
+    pick={k:tuple(v) for k,v in definition.get('pick',{}).items()}; skip=set(definition.get('skip',[]))
+    stations={}
+    for row in src['stations']:
+        name=unicodedata.normalize('NFKC',row[2])  # MLIT writes 笹塚 with U+FA10
+        if name in pick and tuple(row[3:5])!=pick[name]:continue
+        assert name not in stations,(code,'duplicate station needs pick',name)
+        stations[name]=row
+    assert all(k in stations for k in pick),(code,'pick not found',pick)
+    assert skip<=set(stations),(code,skip-set(stations))
+    for k in skip:del stations[k]
+    assert len(stations)==len(stops) and set(stations)=={s[0] for s in stops},(code,set(stations)^{s[0] for s in stops})
     # Nodes use original fixed-point coordinates: only exact published vertices touch.
     edges=set(legs(src['paths'])); coords={p:xy(p) for edge in edges for p in edge}
     splits=defaultdict(list); stopnodes=[]; coords=dict(coords)

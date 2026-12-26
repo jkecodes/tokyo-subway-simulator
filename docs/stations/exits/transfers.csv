@@ -279,9 +279,10 @@ station,from_codes,to_codes,paid,route_summary,walk_m,source,confidence
 天空橋,AP15,東京モノレール 天空橋,yes,Keikyu→Monorail via dedicated transfer gate; Monorail→Keikyu must exit at HICity口 and re-enter,,https://ja.wikipedia.org/wiki/天空橋駅,medium
 曳舟,KA04,東武スカイツリーライン (伊勢崎線) 曳舟,yes,same station; 亀戸線 terminates on track 5,,https://ja.wikipedia.org/wiki/曳舟駅,medium
 羽田空港第3ターミナル,AP16,東京モノレール 羽田空港第3ターミナル,no,separate gates via terminal building; no 連絡運輸,,https://ja.wikipedia.org/wiki/羽田空港第3ターミナル駅,medium
-京成高砂,KM10,"京成本線 / 北総線 / スカイアクセス線 (tracks 1-4, not in game)",no,"金町線 (track 5, the game stop) ↔ 本線 via separate 金町線改札; out-of-gate transfer allowed within 60 min on same ticket",,https://ja.wikipedia.org/wiki/京成高砂駅,medium
+京成高砂,KM10,KS10,no,"金町線 (track 5) ↔ 本線 (tracks 1-4; KS since p61; 北総線・スカイアクセス線 not in game) via separate 金町線改札; out-of-gate transfer allowed within 60 min on same ticket",,https://ja.wikipedia.org/wiki/京成高砂駅,medium
 京成金町,KM51,金町 (JR JL21),no,across station plaza to JR金町 南口,,https://ja.wikipedia.org/wiki/京成金町駅,low
-白糸台,SW04,京王線 武蔵野台 / 多磨霊園,no,street walk ~600 m; no official transfer,,https://ja.wikipedia.org/wiki/白糸台駅,low
+白糸台,SW04,京王線 武蔵野台,no,street walk ~600 m; no official transfer,,https://ja.wikipedia.org/wiki/白糸台駅,low
+白糸台,SW04,京王線 多磨霊園,no,street walk ~600 m; no official transfer,,https://ja.wikipedia.org/wiki/白糸台駅,low
 小田急永山,OT05,京王相模原線 京王永山,no,station buildings nearly integrated; adjacent separate gates on shared concourse,,https://ja.wikipedia.org/wiki/永山駅_(東京都),low
 小田急多摩センター,OT06,京王相模原線 京王多摩センター,no,小田急西口改札 ↔ 京王中央口改札 on the same passage,,https://ja.wikipedia.org/wiki/多摩センター駅,medium
 小田急多摩センター,OT06,多摩都市モノレール 多摩センター,no,"pedestrian deck, uncovered",200,https://ja.wikipedia.org/wiki/多摩センター駅,medium

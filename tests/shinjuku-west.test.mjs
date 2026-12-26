@@ -28,11 +28,12 @@ test('west plaza ends are real simulator gates; E01/S01/E27 start here, M08 west
  assert(!atEntrance({paid:true,positionName:'unpaid-concourse',u:8.2,lateral:0}))
  assert(isSiteOpen(westSite,3*3600),'no passage hours asserted (unknown), never a closed default')
 })
-test('Odakyu and Keio gates are signed places, never boarding points (no such trains in the game)',()=>{
+test('Odakyu and Keio gates are signed places, never boarding points (their p61 platforms are not reached from here)',()=>{
  const odakyu=westSite.points.find(p=>p.ja.startsWith('小田急線')),keio=westSite.points.find(p=>p.ja.startsWith('京王線'))
- assert.match(odakyu.en,/no playable/);assert.match(keio.en,/exit only.*no playable/)
+ assert.match(odakyu.en,/not walkable from here/);assert.match(keio.en,/exit only.*not walkable from here/)
  for(const p of [odakyu,keio]){assert(within(westSite,...p.at));assert(!westSite.ends.some(e=>Math.hypot(e.point[0]-p.at[0],e.point[1]-p.at[1])<1.9))}
- assert(!Object.keys(rail).some(c=>/^(OH|KO)/.test(c)))
+ // p61 adds the Odakyu (OH) and Keio (KO) main lines; this site still links neither platform.
+ assert(rail.OH&&rail.KO)
 })
 test('anchors are the repo atlas data: platform-end gates and exits, not free placements',()=>{
  const O=[-4600,-1250],loc=xy=>[xy[0]-O[0],xy[1]-O[1]],close=(a,b,t)=>Math.hypot(a[0]-b[0],a[1]-b[1])<=t

@@ -329,7 +329,9 @@
       "operator": "京王電鉄",
       "number": "1",
       "face": "查無",
-      "lines": [],
+      "lines": [
+        "KO"
+      ],
       "direction": "明大前・調布方面",
       "use": "一般",
       "order": "查無",
@@ -344,7 +346,9 @@
       "operator": "京王電鉄",
       "number": "2",
       "face": "查無",
-      "lines": [],
+      "lines": [
+        "KO"
+      ],
       "direction": "明大前・調布方面",
       "use": "一般",
       "order": "查無",
@@ -359,7 +363,9 @@
       "operator": "京王電鉄",
       "number": "3",
       "face": "查無",
-      "lines": [],
+      "lines": [
+        "KO"
+      ],
       "direction": "明大前・調布方面",
       "use": "一般",
       "order": "查無",
@@ -505,7 +511,9 @@
       "operator": "小田急電鉄",
       "number": "8",
       "face": "OH-89",
-      "lines": [],
+      "lines": [
+        "OH"
+      ],
       "direction": "小田原・片瀬江ノ島方面",
       "use": "一般",
       "order": "查無",
@@ -518,7 +526,9 @@
       "operator": "小田急電鉄",
       "number": "9",
       "face": "OH-89",
-      "lines": [],
+      "lines": [
+        "OH"
+      ],
       "direction": "小田原・片瀬江ノ島方面",
       "use": "一般",
       "order": "查無",

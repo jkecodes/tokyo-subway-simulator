@@ -2071,7 +2071,7 @@ export const exitRows:ExitRow[]=[
   {"station":"麻布十番","codes":["N04","E22"],"id":"6","lat":35.6563768,"lon":139.7373869,"connects":"street","osm":2197748582,"confidence":"medium"},
   {"station":"麻布十番","codes":["N04","E22"],"id":"7","lat":35.6568877,"lon":139.7351478,"connects":"street","osm":2628346258,"confidence":"medium"},
 ]
-/** Surveyed transfers between lines of one complex (268 rows). */
+/** Surveyed transfers between lines of one complex (269 rows). */
 export const transferRows:TransferRow[]=[
   {"station":"渋谷","from":["J20","JA10","JS19"],"to":["J20","JA10","JS19"],"paid":true,"summary":"JR East lines (山手線/埼京線/湘南新宿ライン) share one paid area; change inside the gates","source":"rule: one JR East station","confidence":"medium"},
   {"station":"渋谷","from":["G01"],"to":["Z01"],"paid":false,"summary":"out-of-gate: 銀座線 スクランブルスクエア方面改札 (3F) → down to 田園都市線/半蔵門線 B3F gates (ハチ公/宮益坂方面); Wikipedia suggests changing at 表参道 instead","source":"https://ja.wikipedia.org/wiki/渋谷駅","confidence":"medium"},
@@ -2341,8 +2341,9 @@ export const transferRows:TransferRow[]=[
   {"station":"佐倉","from":["JW06","JF33"],"to":["JW06","JF33"],"paid":true,"summary":"same JR station: 総武本線 tracks 1/4, 成田線 tracks 2/3","source":"https://ja.wikipedia.org/wiki/佐倉駅","confidence":"medium"},
   {"station":"拝島","from":["JV55","JY04","JR55"],"to":["JV55","JY04","JR55"],"paid":true,"summary":"same JR gates: 五日市線 track 1, 青梅線 2/3, 八高線 4/5 (西武拝島線 tracks 6/7 has separate gates, no transfer gate)","source":"https://ja.wikipedia.org/wiki/拝島駅","confidence":"high"},
   {"station":"高麗川","from":["JY09","JD11"],"to":["JY09","JD11"],"paid":true,"summary":"same JR station (junction of 川越線 and 八高線)","source":"https://ja.wikipedia.org/wiki/高麗川駅","confidence":"medium"},
+  {"station":"京成高砂","from":["KM10"],"to":["KS10"],"paid":false,"summary":"金町線 (track 5) ↔ 本線 (tracks 1-4; KS since p61; 北総線・スカイアクセス線 not in game) via separate 金町線改札; out-of-gate transfer allowed within 60 min on same ticket","source":"https://ja.wikipedia.org/wiki/京成高砂駅","confidence":"medium"},
 ]
-/** Out-of-station transfers to a differently named game station, via the street (9 rows).
+/** Out-of-station transfers to a differently named game station, via the street (11 rows).
  * Reference only: the complex walk does not cross to the other station. */
 export const streetTransferRows:StreetTransferRow[]=[
   {"station":"東京","from":["J01","JK26","JC01","JT01","JE01","JO19","JU01","JP01","JF19"],"to":["T09"],"paid":false,"summary":"JR 日本橋口 → 永代通り地下通路 → 東西線大手町駅 (JR↔東西線 through-ticketing)","source":"https://ja.wikipedia.org/wiki/東京駅 https://ja.wikipedia.org/wiki/大手町駅_(東京都)","confidence":"medium","toStation":"大手町"},
@@ -2354,19 +2355,19 @@ export const streetTransferRows:StreetTransferRow[]=[
   {"station":"春日","from":["E07"],"to":["M22","N11"],"paid":false,"summary":"大江戸線 platform centre → stairs down → Toei-run 連絡改札 → 後楽園駅 (Metro lists 後楽園–春日 as a 60-min IC out-of-gate pair)","source":"https://ja.wikipedia.org/wiki/春日駅_(東京都) https://www.tokyometro.jp/ticket/guide/transfertime/index.html","confidence":"medium","toStation":"後楽園"},
   {"station":"京急蒲田","from":["AP11"],"to":["IK15","JK17","TM07"],"paid":false,"summary":"street walk between separate stations (or bus 蒲3x from 東口)","walk":800,"source":"https://ja.wikipedia.org/wiki/京急蒲田駅","confidence":"low","toStation":"蒲田"},
   {"station":"京成金町","from":["KM51"],"to":["JL21"],"paid":false,"summary":"across station plaza to JR金町 南口","source":"https://ja.wikipedia.org/wiki/京成金町駅","confidence":"low","toStation":"金町"},
+  {"station":"白糸台","from":["SW04"],"to":["KO21"],"paid":false,"summary":"street walk ~600 m; no official transfer","source":"https://ja.wikipedia.org/wiki/白糸台駅","confidence":"low","toStation":"武蔵野台"},
+  {"station":"白糸台","from":["SW04"],"to":["KO22"],"paid":false,"summary":"street walk ~600 m; no official transfer","source":"https://ja.wikipedia.org/wiki/白糸台駅","confidence":"low","toStation":"多磨霊園"},
 ]
-// Dropped: 14 transfer rows to lines that are not in the game:
+// Dropped: 12 transfer rows to lines that are not in the game:
 //   transfers.csv:277 都賀 → 千葉都市モノレール 都賀
 //   transfers.csv:279 天空橋 → 東京モノレール 天空橋
 //   transfers.csv:280 曳舟 → 東武スカイツリーライン (伊勢崎線) 曳舟
 //   transfers.csv:281 羽田空港第3ターミナル → 東京モノレール 羽田空港第3ターミナル
-//   transfers.csv:282 京成高砂 → 京成本線 / 北総線 / スカイアクセス線 (tracks 1-4, not in game)
-//   transfers.csv:284 白糸台 → 京王線 武蔵野台 / 多磨霊園
-//   transfers.csv:285 小田急永山 → 京王相模原線 京王永山
-//   transfers.csv:286 小田急多摩センター → 京王相模原線 京王多摩センター
-//   transfers.csv:287 小田急多摩センター → 多摩都市モノレール 多摩センター
-//   transfers.csv:288 浜川崎 → 南武支線 浜川崎
-//   transfers.csv:289 越生 → 東武越生線 越生
-//   transfers.csv:290 寄居 → 秩父鉄道 / 東武東上線 寄居
-//   transfers.csv:291 五井 → 小湊鐵道線 五井
-//   transfers.csv:292 小川町 → 東武東上線 小川町
+//   transfers.csv:286 小田急永山 → 京王相模原線 京王永山
+//   transfers.csv:287 小田急多摩センター → 京王相模原線 京王多摩センター
+//   transfers.csv:288 小田急多摩センター → 多摩都市モノレール 多摩センター
+//   transfers.csv:289 浜川崎 → 南武支線 浜川崎
+//   transfers.csv:290 越生 → 東武越生線 越生
+//   transfers.csv:291 寄居 → 秩父鉄道 / 東武東上線 寄居
+//   transfers.csv:292 五井 → 小湊鐵道線 五井
+//   transfers.csv:293 小川町 → 東武東上線 小川町

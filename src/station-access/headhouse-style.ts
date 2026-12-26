@@ -38,7 +38,7 @@ export interface HouseStyle{
 const P=(kind:PatternKind,base:number,line:number,cell=1):Pattern=>({kind,base,line,cell})
 /** Operator colours (approximate). Private lines in this game are fictional: a colour per id. */
 const accents:Record<OperatorGroup,number>={metro:0x139fd6,toei:0x5aa83c,jr:0x2f8f45,tokyu:0xd1243a,private:0x4d6fb8}
-const privateAccent:Record<string,number>={IN:0x2a63b4,SW:0x2c8c8a,KA:0xb8306a,OT:0x1f78c8,KM:0xc77a1c,AP:0x6d4fa8}
+const privateAccent:Record<string,number>={IN:0x2a63b4,SW:0x2c8c8a,KA:0xb8306a,OT:0x1f78c8,KM:0xc77a1c,AP:0x6d4fa8,OH:0x1f78c8,KO:0x2a63b4,KS:0xc77a1c}
 const hash=(s:string)=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 const hex=(c:number)=>'#'+c.toString(16).padStart(6,'0')
 /** Carriageway half widths near a point: mapped ways wider than 4 m (avenues), else 0. */

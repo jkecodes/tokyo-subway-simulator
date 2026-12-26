@@ -134,11 +134,14 @@ const privateShapes:Record<string,SignShape>={
   river:{corner:.12,chamfer:false,stripe:'top'},
   wing:{corner:.04,chamfer:true,stripe:'bottom'},
 }
+/** One sign style per fictional company: a main line (p61 OH, KO, KS) signs like the branch line listed first for
+ * its company (OT, IN, KM), as one operator's stations do. */
+const brandRoute=(route:string)=>Object.keys(privateRail).find(k=>privateRail[k].brand[0]===privateRail[route].brand[0])??route
 const cache=new Map<string,OperatorSignStyle>()
 /** Style for the operator of a raw route or station code ('G', 'G09', 'JK27', 'IN05'), or 'public'. */
 export function operatorSignStyle(code:string):OperatorSignStyle{
   const family=familyOf(code)
-  const route=routeOf(code)
+  const raw=routeOf(code),route=family==='private'?brandRoute(raw):raw
   const id=family==='private'?'private:'+route:family
   let s=cache.get(id)
   if(s)return s
@@ -156,7 +159,7 @@ export function operatorSignStyle(code:string):OperatorSignStyle{
 }
 /** Every style the game can show: the four identity families, each private brand and 'public'. */
 export function allSignStyles():OperatorSignStyle[]{
-  return [...['G','A','J','SG'],...Object.keys(privateRail),'public'].map(operatorSignStyle)
+  return [...['G','A','J','SG'],...new Set(Object.keys(privateRail).map(brandRoute)),'public'].map(operatorSignStyle)
 }
 
 /** Ground / text / secondary text / key colours for one sign kind. */

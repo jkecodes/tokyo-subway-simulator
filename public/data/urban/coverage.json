@@ -310,6 +310,21 @@
       "outdoorM": 2400,
       "priorFootprintWithin200mM": 0,
       "footprintWithin200mM": 600
+    },
+    "OH": {
+      "outdoorM": 82459,
+      "priorFootprintWithin200mM": 1300,
+      "footprintWithin200mM": 6400
+    },
+    "KO": {
+      "outdoorM": 37852,
+      "priorFootprintWithin200mM": 1300,
+      "footprintWithin200mM": 3800
+    },
+    "KS": {
+      "outdoorM": 69280,
+      "priorFootprintWithin200mM": 0,
+      "footprintWithin200mM": 3800
     }
   }
 }

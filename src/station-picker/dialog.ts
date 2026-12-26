@@ -5,7 +5,7 @@ import {lineName,operatorName,stationName,tr} from '../i18n.ts'
 import {departures} from '../services.ts'
 import {isThrough} from '../through.ts'
 import type {Line,Journey} from '../lines.ts'
-import {groupsAt,markerStop,type StationGraph,type StationMarker} from './stations.ts'
+import {groupsAt,isKamataWalk,markerStop,type StationGraph,type StationMarker} from './stations.ts'
 
 export type ShowDialog=(title:string,body:string,kind:string)=>void
 export const legend=()=>`<div class="walk-key"><span>◉ ${tr('改札内乗換','Shared paid area')}</span><span>┄ ${tr('改札外乗換','Exit & re-enter')}</span><span>··· ${tr('地下の公共通路','Public underground walk')}</span><span>··· ${tr('地上の徒歩連絡','Public street walk','地面步行連通')}</span></div>`
@@ -24,7 +24,7 @@ export function openStationPicker(graph:StationGraph,marker:StationMarker,show:S
     const walks=neighbours.map(e=>{
       const m=e.a===marker?e.b:e.a
       const lines=[...groupsAt(m).keys()].map(l=>lineName(l.code)).join(' · ')
-      return `<button class="list-row" data-walk="${e.kind}"><span aria-hidden="true">${e.kind==='exit-gates'?'┄':'···'}</span><span class="value"><strong>${escape(stationName(markerStop(m)))} · ${escape(lines)}</strong><small>${e.kind==='exit-gates'?tr('改札外乗換：出場して再入場','Transfer: exit and re-enter the gates'):e.kind==='public-street'?tr('地上徒歩：約12分・両駅の改札を出入り／京急本線は未収録','Street walk · about 12 min · separate gates; Airport Line only in sim','地面步行約 12 分鐘，出閘再進閘；模擬器僅收錄京急機場線'):tr('公共地下通路：改札外を徒歩（乗継運賃を示しません）','Public underground walk; not a fare transfer')}</small></span>${icon('ChevronRight',17)}</button>`
+      return `<button class="list-row" data-walk="${e.kind}"><span aria-hidden="true">${e.kind==='exit-gates'?'┄':'···'}</span><span class="value"><strong>${escape(stationName(markerStop(m)))} · ${escape(lines)}</strong><small>${e.kind==='exit-gates'?tr('改札外乗換：出場して再入場','Transfer: exit and re-enter the gates'):e.kind==='public-street'&&!isKamataWalk(e)?tr('地上徒歩：両駅の改札を出入り','Street walk · separate gates','地面步行，出閘再進閘'):e.kind==='public-street'?tr('地上徒歩：約12分・両駅の改札を出入り／京急本線は未収録','Street walk · about 12 min · separate gates; Airport Line only in sim','地面步行約 12 分鐘，出閘再進閘；模擬器僅收錄京急機場線'):tr('公共地下通路：改札外を徒歩（乗継運賃を示しません）','Public underground walk; not a fare transfer')}</small></span>${icon('ChevronRight',17)}</button>`
     }).join('')
     const toranomon=['虎ノ門','虎ノ門ヒルズ'].includes(markerStop(marker).name)
     const routeSheet=toranomon?`<details data-tora-map><summary>${tr('地下乗換案内図','Underground transfer diagram','地下轉乘示意圖')}</summary><p style="line-height:1.8">● ${tr('虎ノ門 B1 西新橋方面改札','Toranomon B1 Nishi-shimbashi gate','虎之門 B1 西新橋方向閘門')}<br>┆ ${tr('改札外 約450m · B3 出口からビジネスタワー','Outside gates · about 450 m · Exit B3 for Business Tower','閘外步行約 450 公尺 · B3 出口可通往商業大樓')}<br>● ${tr('虎ノ門ヒルズ B2 改札 · ステーションアトリウム','Toranomon Hills B2 gate · Station Atrium','虎之門之丘 B2 閘門 · 車站中庭')}</p></details>`:''
