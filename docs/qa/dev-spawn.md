@@ -201,6 +201,8 @@ same `toStreet refused` that p43 QA saw in the browser.
 | `ginza-h-platform-nakameguro` | 銀座 日比谷線 中目黒方面ホーム 階段下（B2 中二階へ） | ride H H09 dir −1 → alight → stair-foot | p56: the same from the 中目黒-bound platform. | <http://127.0.0.1:5287/?qa-spawn=ginza-h-platform-nakameguro> |
 | `ginza-free-concourse` | 銀座 改札外（自由歩行の駅構内） | ride G G09 dir +1 → alight → area-enter exits | Up into the area, through the 銀座線 gate (tap), on its unpaid concourse facing the exit corridors and their boards. Every exit can be walked to; up an exit stair goes out onto its street. | <http://127.0.0.1:5287/?qa-spawn=ginza-free-concourse> |
 | `ueno-free-concourse` | 上野 改札外（自由歩行の駅構内・銀座線） | ride G G16 dir +1 → alight → area-enter exits | p60: up into the area, through the 銀座線 gate (tap), on its unpaid concourse facing the exit corridors. No pavement, road or building of the street may show below the ceiling. | <http://127.0.0.1:5287/?qa-spawn=ueno-free-concourse> |
+| `ueno-exit-6` | 上野 出口6 階段下（自由歩行の駅構内） | ride G G16 dir +1 → alight → tap-out → exit-walk 6 stair-foot | p62: up into the area, out through the 銀座線 gate (tap), along the unpaid corridors to 1.2 m short of the exit 6 stair's foot, facing up it (camera yaw 23°). W climbs 7.2 m to the street. Nothing may hang across the stair's open mouth. Walk: *上野 exits 6 / 7 and 銀座 B8 / C1 / C2 / C6 / B10 (p62)*. | <http://127.0.0.1:5287/?qa-spawn=ueno-exit-6> |
+| `ueno-exit-7` | 上野 出口7 階段下（自由歩行の駅構内） | ride G G16 dir +1 → alight → tap-out → exit-walk 7 stair-foot | p62: the same for exit 7 (facing up its stair, camera yaw 153°). | <http://127.0.0.1:5287/?qa-spawn=ueno-exit-7> |
 | `otemachi-free-concourse` | 大手町 改札外（自由歩行の駅構内・三田線） | ride I I09 dir +1 → alight → area-enter exits | Up into the area, through the 三田線 gate (tap), on its unpaid concourse; the other lines' gates are along the unpaid corridors. | <http://127.0.0.1:5287/?qa-spawn=otemachi-free-concourse> |
 | `ginza-fare-g09-g08` | 銀座 新橋方面 改札外（IC 運賃確認用） | ride G G09 dir -1 → alight → tap-out → reader | Ginza G (direction 新橋): off the train, out through the gate (tap), back at the reader on the unpaid side. Practice wallet as the game starts it: cash ¥2,000, IC ¥0. Top up ¥1,000 at the ticket machine, tap in, take the next train to 新橋 (G08), tap out there: IC −¥178, balance ¥822. | <http://127.0.0.1:5287/?qa-spawn=ginza-fare-g09-g08> |
 | `ginza-board-door` | 銀座 新橋方面ホーム 乗車口の前（乗車確認用） | ride G G09 dir -1 → alight → board-door 0.4 m | On the G09 platform inside the gates (the map ride's admission, no fare), at the door nearest the stair 0.4 m from the edge, facing the track. The platform hint says what boarding needs; 「ここで乗車できます（G）」 means G boards now. Otherwise J brings the next train, G once its doors open. | <http://127.0.0.1:5287/?qa-spawn=ginza-board-door> |
@@ -903,3 +905,75 @@ Ready note: `ready (facing 「出口 B10 →」 / 「Exit B10 →」, 3.0 m ahea
   B4 doorway); the board hangs ahead over the corridor, about 11 m from the concourse; stop about 3 m short of it and look
   up. (Computed from the plan and the walker's rules; not walked in a
   browser.)
+
+## 上野 exits 6 / 7 and 銀座 B8 / C1 / C2 / C6 / B10 (p62)
+
+p60 QA did not get to 上野 exits 6 and 7, walked 銀座 B8 / C1 / C2 / C6 only to near their landings, and walked B10 only
+from the 日比谷線 gate outward. `tests/area-walk-reach-p62.test.mjs` walks all of these headless with the game's own
+StationArea (the walker, collision, gate lines, doorway hand-offs and exit tops of play; the camera turned toward each
+waypoint of the plan's own runs, W in 0.12 m moves; each exit's street model loaded as the game loads it):
+
+| walk | build | moves | largest move | y (m) | result |
+|---|---|---|---|---|---|
+| 上野 U:G → exit 6 → street | G16 | 403 | 0.137 m | −4.00 → −0.46 (hand-off; the top is 0) | on the street 「… 6 出口 · 地上」, no doorway taken |
+| 上野 exit 6 street → U:G → 銀座線 gate, tap in | G16 | 434 | 0.137 m | −0.82 → −4.00 | inside the gates after 1 tap |
+| 上野 U:G → exit 7 → street | G16 | 591 | 0.137 m | −4.00 → −0.44 | on the street, no doorway taken |
+| 上野 exit 7 street → U:G → 銀座線 gate, tap in | G16 | 621 | 0.137 m | −0.82 → −4.00 | inside the gates after 1 tap |
+| 銀座 U:H → B8 → street | H09 / G09 / M16 | 2153 / 2153 / 2162 | 0.137 m | −4.00 → −0.44 | on the street |
+| 銀座 U:M → C1 → street | H09 / G09 / M16 | 1869 / 1869 / 1903 | 0.137 m | −4.00 → −0.47 (M16 −0.42) | on the street |
+| 銀座 → C2 → street (U:M; in the M16 build C2's way leaves U:H) | H09 / G09 / M16 | 1989 / 1989 / 847 | 0.137 m | −4.00 → −0.42 (M16 −0.46) | on the street |
+| 銀座 U:M → C6 → street | H09 / G09 / M16 | 682 | 0.137 m | −4.00 → −0.45 | on the street |
+| 銀座 U:H → B10 → street | H09 / G09 / M16 | 892 | 0.137 m | −4.00 → −0.41 | on the street |
+| 銀座 B10 street → B10 corridor → U:H → 日比谷線 gate, tap in | H09 / G09 / M16 | 913 | 0.137 m | −0.82 → −4.00 | inside the gates after 1 tap; past the mouth of the B2 / 地下連絡通路 doorway beside U:H without being taken through it |
+
+(W moves 0.12 m; 0.137 m is that move on a stair, with its rise. The walker hands over to the street walk within 0.6 m
++ body radius of the exit top and 0.5 m of its height, so the last height inside is about −0.45, the street's level is 0.)
+The same file checks the head room over every street exit's open stair mouth (where no street slab covers it, and
+1.5 m on past its top) at 上野 (20 exits, 5340 rays) and 銀座 (28 exits): nothing of any exit's drawn street within 2.3 m
+over the step. Before p62 there were 752 and 336 hits there: see *Stair mouths inside a building (p62)* below.
+All of this is headless; in a browser it is 未實測.
+
+**Yaw** is the game's camera yaw (forward is (−sin yaw, −cos yaw)): 0° looks north, 90° west, 180° south, 270° east.
+
+**上野 exit 6 / 7.** Spawn `ueno-exit-6` / `ueno-exit-7` stands 1.2 m short of the stair foot facing up it; W climbs
+(7.2 m of stair, 4 m up) and goes out onto the street. Walking from `ueno-free-concourse` (it stands at U:G, (2383.4,
+−4.00, −3539.2), outside the 銀座線 gate): to exit 6, 49.3 m: yaw 44° 36.3 m → yaw 113° 4.5 m (onto the landing before
+the stair) → yaw 23° 8.5 m (up the stair: foot (2353.7, −4, −3564.8), top (2350.8, 0, −3571.4)). To exit 7, 71.8 m:
+yaw 48° 4.8 m → yaw 72° 22.6 m → yaw 60° 34.7 m → yaw 153° 9.8 m (up the stair: foot (2327.3, −4, −3564.4), top (2324.1,
+0, −3558.0)). The station menu's fast travel to exit 6 or 7 puts the walker on the landing before the stair instead. Back
+down: S on the street walk returns just below the top, facing down the stair; the same legs reversed lead back to U:G and
+the gate (X at its reader, W through).
+
+**銀座 B8 / B10 (日比谷線 side).** From `ginza-free-h`: X taps, W through the 日比谷線 gate to U:H (1.6 m past the gate
+line). To B8, 259.5 m: yaw 137° 5.0 m → 46° 119.4 m → 30° 5.9 m → 12° 8.6 m → 282° 14.1 m → 270° 18.7 m → 220° 68.4 m →
+186° 5.4 m → 226° 4.3 m → 319° 9.8 m (the stair). To B10, 108.3 m: yaw 36° 19.9 m → 49° 48.0 m → 310° 10.9 m → 328° 2.6 m →
+221° 10.2 m → 232° 4.6 m → 63° 2.3 m → 229° 9.8 m (the stair). (The first leg to B10 keeps to the corridor's middle; since
+p59 the middle no longer goes through the B2 / 地下連絡通路 doorway.)
+**B10 the other way round:** on the B10 street walk press S until it hands back to the station: the walker stands just
+below the B10 top, facing down the stair (yaw 49°). Then: yaw 49° 9.8 m (down the stair to its landing) → 243° 2.3 m →
+52° 4.6 m → 41° 10.2 m → 148° 2.6 m → 130° 10.9 m → 229° 48.0 m → 216° 19.9 m to U:H; the 日比谷線 gate is 1.6 m on at yaw
+227°: X at the reader, W through.
+**銀座 C1 / C2 / C6 (丸ノ内線 side).** From `ginza-free-m`: X taps, W through the 丸ノ内線 gate to U:M. To C6, 82.7 m: yaw
+312° 0.5 m → 338° 10.7 m → 9° 61.7 m → 36° 9.8 m (the stair). To C1, 229.3 m: yaw 312° 0.5 m → 41° 42.0 m → 6° 5.5 m →
+37° 74.4 m → 86° 97.1 m → 49° 9.8 m (the stair). C2 in this build (M16) is reached from the 日比谷線 side: from U:H,
+102.6 m: yaw 137° 5.0 m → 68° 27.5 m → 87° 60.3 m → 139° 9.8 m (the stair); from U:M first yaw 237° 7.0 m through the
+doorway to the 日比谷線 unpaid side, then 227° 13.0 m to U:H. (Legs computed from the area plan; each was walked by the
+headless test above, not in a browser.)
+
+### Stair mouths inside a building (p62)
+
+An exit that is a doorway in a mapped building (its headhouse is 'none': 「the entrance is a doorway in a mapped
+building; its stair is inside that building」) has its stair turned into that building. The station air over a stair to
+the street ends 0.3 m under the street (so the pavement stays over its deep part), so the building was drawn from there
+up: its underside, a facade-finished face looking down, lay across the stair's open mouth from about 0.5 m below the top
+to where the street slab begins (0.26 m over the step 1 m down, 2.3 m over it 4.7 m down). 上野 2, 6, 7, 8 and the
+unnumbered NE exit; 銀座 A7, A11, A12, B3, B8, C6, C8, C9. Now (area/station-air.ts `mouths`, exit-scene.ts) such a
+building is drawn with the open mouth cut out of it, from 0.3 m under the street to 3.3 m over it (a ceiling stays above
+that), and the street's ground and ways are not drawn over the open mouth (`mouth`: a terrain cell is opened by its centre
+only, so a diagonal stair kept corners of cells over it, 1 m over the step at 上野 7).
+Also: an exit's street in the area no longer draws the headhouse of its street walk's far exit. That exit has a top of
+its own drawn at its own ground; drawn again at this exit's ground it stood higher or lower (上野: exit 7's doorway
+canopy 2.0 m over its stair top, from the street of the unnumbered exit 50 m west of it, 1.5 m under its own).
+Not changed: 銀座 B1's mapped headhouse (an OSM shelter) has parts 0.4 m over the step across the sides of its stair top and
+a face 0.3 m under the street over its stair's side; left out of the check (`tests/area-walk-reach-p62.test.mjs`).
+
