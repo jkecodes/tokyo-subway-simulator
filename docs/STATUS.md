@@ -773,7 +773,7 @@ QA 指令要求以 p38 為基底；p40 包含 p38、p39 燈光與 #9 修正，�
 - **月台縫隙上限：** 國土交通省中心線在小田急代々木八幡（半徑約 150 m 的彎道穿過月台）、京成船橋、鶴巻温泉是彎的，10／8 輛車停在上面車門和月台邊最大縫隙 0.63／0.53／0.51 m，超過原本的回歸上限 0.45 m（原最大是井の頭公園 0.44）。上限改為 0.65；不會撞到月台的下限 0.038 m 沒有改。實際代々木八幡 2019 年已改成直線月台，這份資料可能較舊。
 - npm test **1151 通過／1152 項（略過 1、失敗 0；最後一輪失敗的月台縫隙一項改後單獨重跑通過）**、build 成功，正式版 `dist` 搜尋不到 qa-spawn、to-gate、settled-reason、settle-cause。
 
-### p61b：三條新線的隧道資料、卡片圖、轉乘（branch `claude/p61b-private-mains-data`，由 `claude/p61-private-mains@690d569a02766edefa26157937a858c56349415a` 開出）
+### p61b：三條新線的隧道資料、卡片圖、轉乘（branch `claude/p61b-private-mains-data`，由 `claude/p61-private-mains@690d569a02766edefa26157937a858c56349415a` 開出；實作 SHA `54167aa5dac16c80cef9d278dd27d614e9787be4`）
 - **隧道／高架：** 原本的 2026-12-16 Kanto pbf 在 Geofabrik 已下架，改用 2026-12-25 版（SHA-256 `7b4137083d27dcff8c8db2a730ec703b5b8e83766449a4cdd612eebff928848f`）。`import-cover.py` 新增 `--only`／`--date`，只換 OH KO KS，原本六條線的結果不變（測試用雜湊鎖住）。`unsampled` 已空。大部分路段仍是 `unknown`（OH 61.2、KO 23.2、KS 45.4 km），照舊畫成露天。
 - **兩段依官方站內圖修正：** 小田急新宿 0–60 m（資料端點超出 OSM 軌道，實際 8・9 番線在 B1F）改為隧道；小田原最後 43 m（OSM 的 tunnel 是軌道上方通道，月台在 1F）改為 unknown。寫在 `import-cover.py` 的 `REVIEWED`。
 - **卡片圖：** `OH`／`KO`／`KS.webp`，`cardPending` 清空。
