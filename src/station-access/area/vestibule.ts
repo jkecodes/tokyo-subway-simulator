@@ -124,6 +124,10 @@ export function vestibuleFor(plan:AreaPlan,index:AreaIndex,p:Portal,taken:XZ[][]
     // concourses): the door wall stays whole, as before p57, and the doorway is a closed pair of brushed stainless
     // door leaves with a centre seam (not the dark panel): a door, walked through as before.
     const [x,z]=at(.2,0);boxes.push({x,y:y+1.35,z,w:(p.half+.25)*2,h:3.86,d:.14,col:C.wall,yaw})
+    // p66: a cheek each side from the door line back to that wall's back face, past the corridor's side walls (which end
+    // at the door line), so the 0.13 m between them is closed: a glancing look along the door wall (大手町's 千代田線 →
+    // 半蔵門線 doorway, with the complex laid out in network order) met nothing beyond it.
+    for(const s of [-1,1]){const [cx,cz]=at(.135,s*(p.half+.15));boxes.push({x:cx,y:y+1.35,z:cz,w:.3,h:3.86,d:.27,col:C.wall,yaw})}
     for(const s of [-1,1]){const [lx,lz]=at(.1,s*.65);boxes.push({x:lx,y:y+1.2,z:lz,w:1.27,h:2.4,d:.05,col:C.leaf,yaw})}
     const [cx,cz]=at(.09,0);boxes.push({x:cx,y:y+1.2,z:cz,w:.03,h:2.4,d:.06,col:C.seam,yaw})
     const W=V.halves.at(-1)!+T+m
