@@ -71,7 +71,12 @@ export interface PlanInput{
  * skipped (no train departs that way). */
 export function complexPlan(input:PlanInput):ComplexPlan{
   const faces:Face[]=[],stop=new Map<string,string>()
-  for(const {course,st} of input.origin?[input.origin,...input.courses]:input.courses){
+  // p66 (Muse p65 QA: 新宿's gates, and so its ticket machines, stood elsewhere depending on the line the player came in
+  // on): faces are laid out in the courses' own (network) order, not with the player's course first, so the same station
+  // has the same plan whichever line arrives. The origin still leads while its course is not among `courses` yet (the
+  // first build, before the other lines are in), and it is always a face, even at the end of its line.
+  const has=input.origin&&input.courses.some(c=>c.course===input.origin!.course&&c.st===input.origin!.st)
+  for(const {course,st} of input.origin&&!has?[input.origin,...input.courses]:input.courses){
     if(st.index===course.stations.length-1&&st!==input.origin?.st)continue
     const f=faceAt(course,st,input.ground)
     if(stop.has(f.id))continue
