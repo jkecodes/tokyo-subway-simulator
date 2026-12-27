@@ -77,5 +77,7 @@ test('the committed full audit covers every arrival and records no near-black or
     assert.equal(p.panels,0,k+': dark panel');assert.equal(p.vestibules,p.doors.length,k)
     for(const d of p.doors){doors++;if(d[col.dark]||d[col.void]||d[col.min]<a.dark)bad.push(`${p.station} ${k} ${d[col.id]}: ${d[col.worst]}`)}
   }
-  assert.deepEqual(bad,[]);assert.ok(doors>5000,doors+' doorways')
+  // p66: the complex is laid out the same whatever line arrives, so fewer distinct plans (1,343 for 2,588 arrivals, from
+  // 2,587) and so fewer doorways counted per plan (4,315, from over 5,000).
+  assert.deepEqual(bad,[]);assert.ok(doors>4000,doors+' doorways')
 })

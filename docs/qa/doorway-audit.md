@@ -6,7 +6,7 @@ What it covers: every generic complex (every station but the hand-built 渋谷 a
 
 Of the arrivals, 2535 open the free-walk area in play; 53 (at 13 stations) lead from the platform to a commerce site, a street portal or another mapped walk instead (`freeWalkInPlay` false in the JSON): their areas are audited, but no player meets them from that arrival, and the spot-check picks below avoid them.
 
-Run: 2588 arrivals at 805 stations, 2587 distinct area plans built; 0 arrivals failed to build. 4 process(es), 26 min wall (104 min summed), peak RSS 1435 MB per process.
+Run: 2588 arrivals at 805 stations, 1343 distinct area plans built; 0 arrivals failed to build. 4 process(es), 15 min wall (54 min summed), peak RSS 1199 MB per process.
 
 ## Near-black and void
 
@@ -18,286 +18,255 @@ Run: 2588 arrivals at 805 stations, 2587 distinct area plans built; 0 arrivals f
 
 | treatment | one arrival per station | every arrival (summed) | per distinct plan |
 |---|---:|---:|---:|
-| lit vestibule (`passage`, 2.2–6 m deep) | 556 (49 %) | 4233 (43 %) | 4229 |
-| recess (1.2 m, with its sign) | 38 (3 %) | 341 (3 %) | 341 |
-| closed stainless leaves (`door`) | 535 (47 %) | 5226 (53 %) | 5224 |
-| all doorways | 1129 | 9800 | 9794 |
+| lit vestibule (`passage`, 2.2–6 m deep) | 577 (50 %) | 4269 (43 %) | 1751 |
+| recess (1.2 m, with its sign) | 38 (3 %) | 328 (3 %) | 149 |
+| closed stainless leaves (`door`) | 546 (47 %) | 5415 (54 %) | 2415 |
+| all doorways | 1161 | 10012 | 4315 |
 
-*One arrival per station* is the first arrival of each station's list (by line code, direction +1 first), one area per station as p57 counted (p57: 1,134 doorways over every generic area as `complexAt` builds it, without the street-turned exits or the passage doorway; this run builds the areas as `ComplexControl` does in play). Almost every arrival builds its own plan (2587 plans for 2588 arrivals: the arriving course is the complex's origin, so the lines' faces, the order the doorways are laid in and the exits' turns differ slightly), and a doorway's treatment can differ between two arrivals at the same station.
+*One arrival per station* is the first arrival of each station's list (by line code, direction +1 first), one area per station as p57 counted (p57: 1,134 doorways over every generic area as `complexAt` builds it, without the street-turned exits or the passage doorway; this run builds the areas as `ComplexControl` does in play). Since p66 the complex is laid out in network order whatever line arrives, so arrivals at one station mostly share a plan (1343 plans for 2588 arrivals); plans still differ where the arriving course ends at the station (its face is kept) or the world adds a public-passage doorway off the arriving line.
 
-Vestibule depths (per distinct plan, recess included): 6 m: 3535, 4.5 m: 206, 3.2 m: 273, 2.2 m: 215, 1.2 m: 341. Turns: 1626 left, 1943 right, 1001 straight; 617 at the narrower inside width (1.3 m half-width, walls at the jamb posts).
+Vestibule depths (per distinct plan, recess included): 6 m: 1480, 4.5 m: 69, 3.2 m: 116, 2.2 m: 86, 1.2 m: 149. Turns: 690 left, 812 right, 398 straight; 229 at the narrower inside width (1.3 m half-width, walls at the jamb posts).
 
 Why the fuller treatment did not fit (per distinct plan; `area/vestibule.ts` `limit`): *floor* = another floor of the area in the vestibule's height band right behind the door wall, *stair* = a stair or slope there, *slab* = a platform slab with its track beds, *vestibule* = a vestibule laid before this one.
 
 | fallback ← what stood there | doorways |
 |---|---:|
-| closed leaves ← floor | 3981 |
-| closed leaves ← vestibule | 456 |
-| shallower vestibule ← floor | 427 |
-| closed leaves ← slab | 263 |
-| recess ← floor | 242 |
-| closed leaves ← floor + slab | 146 |
-| shallower vestibule ← stair | 128 |
-| closed leaves ← floor + stair | 125 |
-| closed leaves ← stair | 102 |
-| closed leaves ← floor + vestibule | 75 |
-| shallower vestibule ← vestibule | 56 |
-| recess ← stair | 52 |
-| straight vestibule (no turn) ← floor | 47 |
-| closed leaves ← slab + stair | 41 |
-| straight vestibule (no turn) ← floor + stair | 29 |
-| straight vestibule (no turn) ← stair | 29 |
-| shallower vestibule ← floor + stair | 26 |
-| shallower vestibule ← slab | 26 |
-| shallower vestibule ← floor + vestibule | 24 |
-| recess ← vestibule | 23 |
-| recess ← floor + stair | 16 |
-| closed leaves ← floor + slab + stair | 12 |
-| closed leaves ← floor + slab + vestibule | 11 |
-| closed leaves ← slab + vestibule | 11 |
-| straight vestibule (no turn) ← floor + vestibule | 11 |
-| straight vestibule (no turn) ← floor + slab | 10 |
-| recess ← floor + slab | 4 |
-| shallower vestibule ← slab + stair | 3 |
-| shallower vestibule ← floor + slab + vestibule | 2 |
-| recess ← slab | 2 |
-| shallower vestibule ← floor + slab | 1 |
-| straight vestibule (no turn) ← floor + slab + stair | 1 |
-| recess ← slab + stair | 1 |
-| straight vestibule (no turn) ← floor + stair + vestibule | 1 |
-| closed leaves ← stair + vestibule | 1 |
-| recess ← floor + vestibule | 1 |
+| closed leaves ← floor | 1771 |
+| closed leaves ← vestibule | 298 |
+| shallower vestibule ← floor | 161 |
+| closed leaves ← slab | 120 |
+| recess ← floor | 100 |
+| closed leaves ← floor + slab | 84 |
+| shallower vestibule ← stair | 50 |
+| closed leaves ← floor + stair | 45 |
+| closed leaves ← stair | 40 |
+| closed leaves ← floor + vestibule | 40 |
+| shallower vestibule ← vestibule | 25 |
+| recess ← stair | 25 |
+| shallower vestibule ← floor + slab + vestibule | 13 |
+| closed leaves ← slab + stair | 12 |
+| recess ← vestibule | 12 |
+| straight vestibule (no turn) ← stair | 11 |
+| straight vestibule (no turn) ← floor | 9 |
+| shallower vestibule ← floor + vestibule | 8 |
+| straight vestibule (no turn) ← floor + stair | 7 |
+| shallower vestibule ← slab | 7 |
+| shallower vestibule ← floor + stair | 6 |
+| recess ← floor + stair | 5 |
+| recess ← floor + slab | 5 |
+| closed leaves ← slab + vestibule | 2 |
+| straight vestibule (no turn) ← floor + slab | 2 |
+| closed leaves ← floor + slab + stair | 2 |
+| straight vestibule (no turn) ← floor + vestibule | 2 |
 | straight vestibule (no turn) ← stair + vestibule | 1 |
-| shallower vestibule ← stair + vestibule | 1 |
-| straight vestibule (no turn) ← vestibule | 1 |
+| closed leaves ← floor + slab + vestibule | 1 |
+| recess ← slab | 1 |
+| straight vestibule (no turn) ← floor + slab + stair | 1 |
+| recess ← floor + vestibule | 1 |
+| shallower vestibule ← floor + slab | 1 |
 
-## Stations with fallbacks (194 of 805)
+## Stations with fallbacks (169 of 805)
 
 Counted over the station's distinct plans (an arrival that builds another plan can move a doorway or change its treatment). `doors/arrival` is the range of doorways one arrival meets.
 
 | station | arrivals | plans | doors/arrival | vestibule | recess | closed | main reason |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 東京 | 22 | 22 | 83–97 | 419 | 36 | 1463 | floor 1104, vestibule 316, slab 203, stair 56 |
-| 新宿 | 20 | 20 | 30–36 | 334 | 12 | 294 | floor 298, vestibule 8 |
-| 上野 | 14 | 14 | 24–36 | 172 | 20 | 250 | floor 227, stair 38, vestibule 31 |
-| 横浜 | 14 | 14 | 24–30 | 112 | 25 | 233 | floor 226, vestibule 24, slab 16, stair 10 |
-| 大宮 | 12 | 12 | 32 | 208 | 16 | 160 | floor 138, vestibule 42 |
-| 大手町 | 18 | 18 | 12–16 | 48 | 13 | 161 | floor 174, stair 3, vestibule 1 |
-| 赤羽 | 10 | 10 | 22–28 | 94 | 11 | 155 | floor 147, stair 22, vestibule 13 |
-| 新橋 | 14 | 14 | 14–18 | 68 | 15 | 135 | floor 105, slab 42, vestibule 21, stair 17 |
-| 千葉 | 10 | 10 | 20–32 | 92 | 12 | 132 | floor 129, vestibule 17, stair 8 |
-| 武蔵小杉 | 16 | 16 | 10–16 | 114 | 0 | 134 | floor 75, slab 70, stair 13, vestibule 2 |
-| 浦和 | 8 | 8 | 14–28 | 68 | 3 | 107 | floor 72, slab 54, vestibule 13, stair 10 |
-| 池袋 | 14 | 14 | 10–12 | 53 | 3 | 88 | floor 91 |
-| 目黒 | 12 | 12 | 12–18 | 92 | 7 | 73 | floor 72, stair 4, vestibule 4 |
-| 市ケ谷 | 10 | 10 | 12 | 45 | 11 | 64 | floor 72, stair 2, vestibule 1 |
-| 品川 | 10 | 10 | 12–14 | 59 | 2 | 63 | floor 60, stair 7, vestibule 3 |
-| 西日暮里 | 8 | 8 | 10–18 | 61 | 2 | 61 | floor 43, slab 29, stair 9, vestibule 1 |
-| 表参道 | 10 | 10 | 6–12 | 19 | 0 | 63 | floor 57, stair 7 |
-| 恵比寿 | 8 | 8 | 8–16 | 39 | 5 | 56 | floor 55, stair 4, vestibule 2 |
-| 銀座 | 6 | 6 | 15 | 35 | 1 | 54 | floor 51, vestibule 9 |
-| 大船 | 8 | 8 | 12–16 | 51 | 4 | 47 | floor 45, stair 5, vestibule 4 |
-| 九段下 | 10 | 10 | 6–14 | 27 | 4 | 45 | floor 47, stair 5 |
-| 永田町 | 10 | 10 | 6–8 | 17 | 10 | 35 | floor 45 |
-| 霞ケ関 | 8 | 8 | 6 | 11 | 1 | 36 | floor 37, stair 2 |
-| 蘇我 | 6 | 6 | 8–14 | 25 | 0 | 35 | floor 32, stair 3, vestibule 2 |
-| 日吉 | 12 | 11 | 6 | 31 | 3 | 32 | floor 32, stair 3 |
-| 飯田橋 | 14 | 14 | 4–8 | 47 | 1 | 34 | floor 34, stair 1 |
-| 中野 | 8 | 8 | 6–10 | 34 | 2 | 30 | floor 29, slab 4, stair 1 |
-| 戸塚 | 6 | 6 | 6–10 | 22 | 0 | 30 | floor 23, stair 5, vestibule 3 |
-| 北千住 | 8 | 8 | 10 | 51 | 3 | 26 | floor 27, stair 1, vestibule 1 |
-| さいたま新都心 | 6 | 6 | 6–10 | 20 | 2 | 26 | floor 24, stair 3, vestibule 1 |
-| 川崎 | 6 | 6 | 8–10 | 24 | 0 | 26 | floor 21, slab 7, stair 1, vestibule 1 |
-| 荻窪 | 8 | 8 | 4–8 | 17 | 3 | 22 | floor 15, stair 5, vestibule 5 |
-| 日暮里 | 8 | 8 | 8 | 39 | 3 | 22 | floor 25, stair 4 |
-| 白金台 | 8 | 8 | 2–6 | 11 | 2 | 23 | floor 25, stair 1 |
-| 大崎 | 6 | 6 | 6–10 | 22 | 3 | 21 | floor 22, stair 4, vestibule 1 |
-| 津田沼 | 6 | 6 | 2–6 | 11 | 3 | 18 | floor 15, vestibule 3, stair 3 |
-| 三田 | 6 | 6 | 4–6 | 8 | 0 | 20 | floor 20 |
-| 新丸子 | 10 | 10 | 2–6 | 18 | 5 | 15 | floor 19, vestibule 1 |
-| 錦糸町 | 8 | 8 | 4–8 | 37 | 4 | 15 | floor 15, vestibule 4 |
-| 青山一丁目 | 8 | 8 | 2–8 | 27 | 2 | 17 | floor 19 |
-| 代々木 | 6 | 6 | 4–8 | 15 | 0 | 19 | floor 19, stair 3 |
-| 要町 | 6 | 6 | 4–12 | 27 | 0 | 19 | floor 16, vestibule 2, stair 1 |
-| 吉祥寺 | 8 | 8 | 4–10 | 36 | 3 | 15 | floor 15, stair 3 |
-| 神保町 | 10 | 10 | 2 | 2 | 0 | 18 | floor 18 |
-| 中目黒 | 6 | 6 | 2–6 | 10 | 0 | 18 | floor 18 |
-| 日比谷 | 10 | 10 | 3 | 12 | 0 | 18 | floor 18 |
-| 有楽町 | 6 | 6 | 4–7 | 18 | 4 | 14 | floor 16, stair 1, vestibule 1 |
-| 元住吉 | 10 | 10 | 2 | 3 | 3 | 14 | floor 17 |
-| 高円寺 | 6 | 6 | 2–6 | 7 | 6 | 11 | floor 15, stair 2 |
-| 四ツ谷 | 10 | 10 | 6 | 43 | 0 | 17 | floor 17 |
-| 秋葉原 | 8 | 8 | 2–12 | 25 | 0 | 17 | floor 17 |
-| 小竹向原 | 6 | 6 | 4–6 | 17 | 3 | 14 | floor 15, stair 1, vestibule 1 |
-| 西船橋 | 8 | 8 | 8 | 47 | 4 | 13 | floor 17, slab 1, stair 1 |
-| 地下鉄赤塚 | 6 | 6 | 2–6 | 5 | 0 | 17 | floor 17, stair 1 |
-| 赤坂見附 | 4 | 4 | 4–6 | 6 | 1 | 15 | floor 13, vestibule 3, stair 2 |
-| 五反田 | 6 | 6 | 6 | 21 | 0 | 15 | floor 15 |
-| 千川 | 6 | 6 | 2–6 | 5 | 2 | 13 | floor 15, stair 1 |
-| 地下鉄成増 | 6 | 6 | 2–4 | 3 | 3 | 12 | floor 15, stair 3 |
-| 明治神宮前 | 8 | 8 | 2 | 1 | 2 | 13 | floor 15 |
-| 我孫子 | 6 | 6 | 2–8 | 12 | 2 | 12 | floor 10, slab 2, vestibule 2, stair 1 |
-| 葛西 | 4 | 4 | 0–10 | 6 | 2 | 12 | floor 12, vestibule 2, stair 2 |
-| 日本橋 | 8 | 8 | 2 | 2 | 0 | 14 | floor 14 |
-| 柏 | 6 | 6 | 2–6 | 10 | 2 | 12 | floor 10, vestibule 2, stair 2 |
-| 八王子 | 6 | 6 | 6 | 22 | 1 | 13 | floor 14 |
-| 氷川台 | 6 | 6 | 2–6 | 2 | 0 | 14 | floor 14 |
-| 御徒町 | 4 | 4 | 4–6 | 7 | 1 | 12 | floor 11, stair 2 |
-| 立川 | 6 | 6 | 6 | 23 | 6 | 7 | floor 13 |
-| 鶯谷 | 4 | 4 | 4 | 3 | 1 | 12 | slab 13, floor 5 |
-| 市川 | 4 | 4 | 2–6 | 6 | 5 | 7 | floor 8, stair 5 |
-| 新松戸 | 6 | 6 | 2–6 | 8 | 0 | 12 | slab 7, floor 7 |
-| 船橋 | 6 | 6 | 2–6 | 14 | 0 | 12 | floor 11, stair 1 |
-| 平和台 | 6 | 6 | 2–8 | 16 | 0 | 12 | floor 12 |
-| 春日 | 6 | 6 | 2–4 | 9 | 0 | 11 | floor 11 |
-| 松戸 | 6 | 6 | 2–6 | 13 | 1 | 10 | floor 7, slab 4, vestibule 1, stair 1 |
-| 二子玉川 | 6 | 6 | 2–10 | 11 | 0 | 11 | floor 11 |
-| 白金高輪 | 8 | 8 | 2–4 | 7 | 0 | 11 | floor 11, stair 1 |
-| 尾久 | 4 | 4 | 2–6 | 7 | 2 | 9 | floor 10, stair 1 |
-| 和光市 | 6 | 6 | 2–4 | 7 | 0 | 11 | floor 8, vestibule 3 |
-| 綾瀬 | 6 | 6 | 2–4 | 4 | 0 | 10 | slab 7, floor 5 |
-| 橋本 | 4 | 4 | 2–8 | 6 | 0 | 10 | floor 10 |
-| 佐倉 | 4 | 4 | 2–6 | 6 | 1 | 9 | floor 8, stair 2, vestibule 1 |
-| 三鷹 | 6 | 6 | 2 | 2 | 2 | 8 | floor 10 |
-| 自由が丘 | 6 | 6 | 2–8 | 20 | 1 | 9 | slab 6, floor 5 |
-| 新小岩 | 4 | 4 | 4–8 | 14 | 3 | 7 | floor 6, slab 4 |
-| 西台 | 4 | 4 | 0–10 | 10 | 0 | 10 | floor 6, vestibule 4, stair 1 |
-| 阿佐ケ谷 | 6 | 6 | 2–4 | 7 | 0 | 9 | floor 9 |
-| 茅場町 | 6 | 6 | 2 | 3 | 0 | 9 | floor 9 |
-| 国会議事堂前 | 6 | 6 | 2 | 3 | 0 | 9 | floor 9 |
-| 田園調布 | 10 | 10 | 2–4 | 21 | 0 | 9 | floor 9, stair 2 |
-| 東神奈川 | 4 | 4 | 2–6 | 5 | 0 | 9 | floor 8, vestibule 1 |
-| 八丁堀 | 4 | 4 | 2–4 | 3 | 1 | 8 | floor 7, vestibule 2 |
-| 溜池山王 | 6 | 6 | 2 | 3 | 0 | 9 | floor 9 |
-| あざみ野 | 4 | 4 | 2–6 | 8 | 2 | 6 | floor 6, vestibule 2 |
-| 森下 | 4 | 4 | 2 | 0 | 0 | 8 | floor 8 |
-| 田町 | 4 | 4 | 2–6 | 4 | 0 | 8 | floor 7, vestibule 1 |
-| 拝島 | 6 | 6 | 6 | 28 | 1 | 7 | floor 8, stair 1 |
-| 高島平 | 4 | 4 | 0–6 | 5 | 3 | 4 | floor 5, stair 2 |
-| 新木場 | 4 | 4 | 0–6 | 7 | 0 | 7 | floor 7, stair 1 |
-| 後楽園 | 6 | 6 | 4 | 18 | 2 | 4 | floor 6 |
-| 溝の口 | 6 | 6 | 2–8 | 14 | 1 | 5 | floor 5, slab 1 |
-| 高津 | 4 | 4 | 0–4 | 2 | 0 | 6 | floor 6, stair 1 |
-| 高麗川 | 4 | 4 | 2–4 | 8 | 0 | 6 | floor 5, vestibule 1 |
-| 根津 | 4 | 4 | 2 | 2 | 4 | 2 | stair 4, floor 3 |
-| 汐留 | 2 | 2 | 4–6 | 4 | 0 | 6 | floor 6 |
-| 取手 | 6 | 6 | 2–4 | 8 | 3 | 3 | floor 6 |
-| 西荻窪 | 6 | 6 | 2–6 | 18 | 0 | 6 | floor 6 |
-| 府中本町 | 4 | 4 | 2–4 | 6 | 0 | 6 | floor 5, stair 1 |
-| 旗の台 | 4 | 4 | 4 | 11 | 0 | 5 | slab 4, floor 1 |
-| 新横浜 | 4 | 4 | 2–6 | 7 | 0 | 5 | floor 4, slab 2, stair 1 |
-| 水道橋 | 6 | 6 | 2 | 7 | 0 | 5 | floor 5 |
-| 東千葉 | 4 | 4 | 0–4 | 3 | 0 | 5 | slab 5, floor 2 |
-| 武蔵浦和 | 4 | 4 | 2–4 | 9 | 2 | 3 | floor 5 |
-| 本千葉 | 4 | 4 | 2–6 | 9 | 0 | 5 | slab 4, floor 2, vestibule 1 |
-| 門前仲町 | 6 | 6 | 0–4 | 1 | 0 | 5 | floor 4, stair 1 |
-| 王子 | 6 | 6 | 2 | 8 | 0 | 4 | floor 4 |
-| 蒲田 | 6 | 6 | 2 | 8 | 1 | 3 | floor 4 |
-| 京橋 | 2 | 2 | 2 | 0 | 0 | 4 | floor 3, stair 2 |
-| 雑司が谷 | 4 | 4 | 0–4 | 8 | 0 | 4 | floor 3, vestibule 1 |
-| 三軒茶屋 | 6 | 6 | 2 | 8 | 0 | 4 | floor 4 |
-| 西大井 | 4 | 4 | 0–4 | 4 | 0 | 4 | slab 2, floor 2 |
-| 千駄木 | 4 | 4 | 2 | 4 | 2 | 2 | stair 2, floor 2 |
-| 代々木上原 | 6 | 6 | 2–8 | 20 | 0 | 4 | stair 2, vestibule 2, floor 1 |
-| 辰巳 | 2 | 2 | 4 | 4 | 0 | 4 | floor 3, stair 1 |
-| 中延 | 4 | 4 | 2 | 4 | 0 | 4 | floor 4 |
-| 東銀座 | 4 | 4 | 1–3 | 4 | 0 | 4 | stair 3, floor 1 |
-| 半蔵門 | 4 | 4 | 2–4 | 10 | 0 | 4 | stair 3, floor 1 |
-| 浜松町 | 4 | 4 | 2 | 4 | 0 | 4 | floor 4 |
-| 落合 | 4 | 4 | 0–2 | 2 | 0 | 4 | stair 2, floor 2 |
-| 茅ケ崎 | 4 | 4 | 2 | 5 | 1 | 2 | floor 3 |
-| 御茶ノ水 | 6 | 6 | 4 | 21 | 0 | 3 | floor 3 |
-| 四街道 | 4 | 4 | 0–4 | 5 | 0 | 3 | floor 2, vestibule 1 |
-| 新川崎 | 4 | 4 | 0–4 | 5 | 0 | 3 | floor 2, vestibule 1 |
-| 西国分寺 | 4 | 4 | 4–6 | 15 | 0 | 3 | slab 3, floor 1, vestibule 1 |
-| 西早稲田 | 4 | 4 | 0–2 | 3 | 0 | 3 | floor 3 |
-| 巣鴨 | 6 | 6 | 2 | 9 | 0 | 3 | floor 3 |
-| 大門 | 4 | 4 | 2 | 5 | 0 | 3 | floor 3 |
-| 鶴見 | 4 | 4 | 4 | 13 | 1 | 2 | floor 3 |
-| 天王台 | 6 | 6 | 0–4 | 9 | 0 | 3 | floor 3 |
-| 都賀 | 4 | 4 | 0–4 | 5 | 0 | 3 | floor 2, vestibule 1 |
-| 物井 | 4 | 4 | 0–4 | 5 | 0 | 3 | floor 2, vestibule 1 |
-| 一之江 | 2 | 2 | 0–2 | 0 | 0 | 2 | stair 2 |
-| 学芸大学 | 4 | 4 | 0–6 | 10 | 0 | 2 | floor 2, stair 2 |
-| 牛込神楽坂 | 2 | 2 | 2 | 2 | 1 | 1 | floor 2 |
-| 銀座一丁目 | 2 | 2 | 2 | 2 | 0 | 2 | floor 1, stair 1 |
-| 綱島 | 4 | 4 | 0–2 | 2 | 0 | 2 | floor 2 |
-| 高輪ゲートウェイ | 4 | 4 | 2 | 6 | 0 | 2 | floor 2 |
-| 三越前 | 6 | 6 | 0–2 | 2 | 0 | 2 | stair 2 |
-| 新宿三丁目 | 8 | 8 | 0–2 | 2 | 0 | 2 | stair 2 |
-| 新中野 | 2 | 2 | 2 | 2 | 0 | 2 | floor 2 |
-| 西新宿五丁目 | 2 | 2 | 0–2 | 0 | 0 | 2 | floor 2 |
-| 赤坂 | 4 | 4 | 0–2 | 2 | 0 | 2 | stair 2 |
-| 多摩川 | 12 | 12 | 10 | 118 | 0 | 2 | floor 2, stair 1 |
-| 代々木公園 | 4 | 4 | 0–2 | 2 | 0 | 2 | floor 2 |
-| 仲御徒町 | 2 | 2 | 2 | 2 | 0 | 2 | floor 1, stair 1 |
-| 町屋 | 6 | 6 | 2–4 | 18 | 0 | 2 | floor 2 |
-| 東戸塚 | 4 | 4 | 0–4 | 6 | 0 | 2 | floor 2 |
-| 東小金井 | 2 | 2 | 2 | 2 | 1 | 1 | stair 1, floor 1 |
-| 東大前 | 4 | 4 | 0–2 | 4 | 0 | 2 | floor 2 |
+| 東京 | 22 | 14 | 85–91 | 230 | 17 | 971 | floor 700, vestibule 256, slab 131, stair 4 |
+| 横浜 | 14 | 6 | 26–30 | 46 | 9 | 111 | floor 107, vestibule 9, stair 8, slab 5 |
+| 大手町 | 18 | 10 | 12–16 | 28 | 9 | 88 | floor 97, stair 2, vestibule 1 |
+| 千葉 | 10 | 5 | 20–24 | 27 | 9 | 68 | floor 66, vestibule 14, stair 6 |
+| 大宮 | 12 | 5 | 32–34 | 91 | 10 | 65 | floor 60, vestibule 11, slab 5 |
+| 武蔵小杉 | 16 | 7 | 16 | 51 | 0 | 61 | slab 33, floor 32, stair 7, vestibule 1 |
+| 目黒 | 12 | 8 | 14–18 | 61 | 6 | 53 | floor 52, stair 5, vestibule 4 |
+| 新宿 | 20 | 4 | 30 | 63 | 1 | 56 | floor 53, vestibule 4 |
+| 表参道 | 10 | 5 | 6–12 | 9 | 0 | 31 | floor 29, stair 2 |
+| 大船 | 8 | 3 | 12–26 | 26 | 1 | 27 | floor 26, stair 2, vestibule 2 |
+| 池袋 | 14 | 4 | 10 | 12 | 0 | 28 | floor 28 |
+| 日吉 | 12 | 8 | 6–10 | 24 | 3 | 25 | floor 26, stair 4 |
+| 銀座 | 6 | 3 | 15 | 19 | 0 | 26 | floor 26, vestibule 3 |
+| 西日暮里 | 8 | 3 | 16 | 23 | 1 | 24 | floor 13, slab 13, stair 5 |
+| 永田町 | 10 | 5 | 6–8 | 8 | 5 | 19 | floor 24 |
+| 九段下 | 10 | 5 | 6–14 | 14 | 1 | 23 | floor 23, stair 2 |
+| 市ケ谷 | 10 | 3 | 12 | 12 | 4 | 20 | floor 23, vestibule 1 |
+| 上野 | 14 | 1 | 32 | 12 | 2 | 18 | floor 17, stair 5, vestibule 2 |
+| 白金台 | 8 | 5 | 4–6 | 6 | 1 | 19 | floor 20, stair 1 |
+| 赤羽 | 10 | 1 | 28 | 9 | 2 | 17 | floor 17, stair 3 |
+| 飯田橋 | 14 | 5 | 6–8 | 14 | 1 | 17 | floor 17, stair 1 |
+| 中目黒 | 6 | 4 | 2–16 | 13 | 0 | 17 | floor 14, stair 2, vestibule 1 |
+| 北千住 | 8 | 4 | 10 | 23 | 2 | 15 | floor 15, stair 1, vestibule 1 |
+| 新丸子 | 10 | 7 | 2–6 | 15 | 4 | 11 | floor 14, vestibule 1 |
+| 中野 | 8 | 4 | 6–10 | 17 | 0 | 15 | floor 14, slab 1 |
+| 霞ケ関 | 8 | 3 | 6 | 4 | 0 | 14 | floor 14, stair 1 |
+| 葛西 | 4 | 3 | 0–10 | 6 | 2 | 12 | floor 12, vestibule 2, stair 2 |
+| 蘇我 | 6 | 2 | 8–14 | 8 | 0 | 14 | floor 13, vestibule 1, stair 1 |
+| 品川 | 10 | 2 | 12 | 10 | 1 | 13 | floor 12, vestibule 2 |
+| 浦和 | 8 | 1 | 22 | 9 | 0 | 13 | slab 7, floor 6, stair 2, vestibule 2 |
+| 荻窪 | 8 | 4 | 4–8 | 7 | 1 | 12 | floor 8, vestibule 3, stair 2 |
+| 元住吉 | 10 | 7 | 2 | 2 | 2 | 10 | floor 12 |
+| 和光市 | 6 | 5 | 2–4 | 6 | 2 | 10 | floor 8, vestibule 3, stair 2 |
+| 吉祥寺 | 8 | 4 | 6–10 | 17 | 1 | 10 | floor 9, stair 2 |
+| 日比谷 | 10 | 7 | 3 | 10 | 0 | 11 | floor 11 |
+| 三田 | 6 | 3 | 4–6 | 4 | 0 | 10 | floor 10 |
+| 新橋 | 14 | 1 | 16 | 6 | 1 | 9 | floor 7, vestibule 3, slab 3 |
+| 神保町 | 10 | 5 | 2 | 0 | 0 | 10 | floor 10 |
+| 西船橋 | 8 | 5 | 8 | 30 | 2 | 8 | floor 10 |
+| 大崎 | 6 | 2 | 8–10 | 8 | 1 | 9 | floor 10, stair 2 |
+| 地下鉄赤塚 | 6 | 3 | 2–6 | 4 | 0 | 10 | floor 10, stair 1 |
+| 津田沼 | 6 | 3 | 6 | 8 | 1 | 9 | floor 7, vestibule 2, stair 1 |
+| 明治神宮前 | 8 | 5 | 2 | 0 | 2 | 8 | floor 10 |
+| 錦糸町 | 8 | 3 | 8 | 15 | 3 | 6 | floor 6, vestibule 3 |
+| 地下鉄成増 | 6 | 3 | 2–4 | 1 | 1 | 8 | floor 9, stair 2 |
+| 柏 | 6 | 3 | 2–6 | 5 | 1 | 8 | floor 7, vestibule 1, stair 1 |
+| 白金高輪 | 8 | 5 | 2–4 | 3 | 0 | 9 | floor 9, stair 1 |
+| 氷川台 | 6 | 3 | 2–6 | 1 | 0 | 9 | floor 9 |
+| 我孫子 | 6 | 3 | 2–8 | 8 | 1 | 7 | floor 6, vestibule 1, stair 1 |
+| 小竹向原 | 6 | 3 | 4–6 | 8 | 1 | 7 | floor 7, vestibule 1 |
+| 松戸 | 6 | 3 | 2–6 | 6 | 1 | 7 | floor 4, slab 4, vestibule 1, stair 1 |
+| 青山一丁目 | 8 | 3 | 6–8 | 12 | 1 | 7 | floor 8 |
+| 千川 | 6 | 3 | 2–6 | 4 | 2 | 6 | floor 8, stair 1 |
+| 二子玉川 | 6 | 3 | 2–10 | 8 | 0 | 8 | floor 8 |
+| あざみ野 | 4 | 3 | 2–6 | 7 | 1 | 6 | floor 5, vestibule 2 |
+| 綾瀬 | 6 | 4 | 2–4 | 5 | 0 | 7 | slab 5, floor 2 |
+| 恵比寿 | 8 | 1 | 12 | 5 | 0 | 7 | floor 7 |
+| 溝の口 | 6 | 4 | 2–10 | 15 | 0 | 7 | floor 6, slab 1 |
+| 高円寺 | 6 | 3 | 2–6 | 3 | 3 | 4 | floor 6, stair 1 |
+| 高島平 | 4 | 3 | 0–6 | 5 | 3 | 4 | floor 5, stair 2 |
+| 取手 | 6 | 5 | 2–4 | 5 | 3 | 4 | floor 7 |
+| 春日 | 6 | 3 | 4 | 5 | 0 | 7 | floor 7 |
+| 川崎 | 6 | 2 | 8 | 9 | 1 | 6 | floor 7 |
+| 田園調布 | 10 | 7 | 2–4 | 15 | 0 | 7 | floor 7, stair 2 |
+| 要町 | 6 | 3 | 4–8 | 11 | 0 | 7 | floor 6, vestibule 1 |
+| 戸塚 | 6 | 1 | 10 | 4 | 0 | 6 | floor 4, vestibule 1, stair 1 |
+| 高津 | 4 | 3 | 0–4 | 2 | 0 | 6 | floor 6, stair 1 |
+| 新松戸 | 6 | 3 | 2–4 | 4 | 0 | 6 | slab 4, floor 2 |
+| 新木場 | 4 | 2 | 6 | 6 | 0 | 6 | floor 6, stair 1 |
+| 船橋 | 6 | 3 | 2–6 | 8 | 0 | 6 | floor 6 |
+| 八王子 | 6 | 3 | 6 | 12 | 0 | 6 | floor 6 |
+| 平和台 | 6 | 3 | 2–8 | 10 | 0 | 6 | floor 6 |
+| 有楽町 | 6 | 2 | 6–7 | 7 | 2 | 4 | floor 6 |
+| 立川 | 6 | 3 | 6 | 12 | 4 | 2 | floor 6 |
+| さいたま新都心 | 6 | 1 | 8 | 3 | 0 | 5 | floor 4, stair 1 |
+| 阿佐ケ谷 | 6 | 3 | 2–4 | 3 | 0 | 5 | floor 5 |
+| 茅場町 | 6 | 3 | 2 | 1 | 0 | 5 | floor 5 |
+| 国会議事堂前 | 6 | 3 | 2 | 1 | 0 | 5 | floor 5 |
+| 四ツ谷 | 10 | 3 | 6 | 13 | 0 | 5 | floor 5 |
+| 汐留 | 2 | 1 | 6 | 1 | 0 | 5 | floor 5 |
+| 西台 | 4 | 3 | 0–10 | 5 | 0 | 5 | floor 2, vestibule 2, stair 1 |
+| 日本橋 | 8 | 3 | 2 | 1 | 0 | 5 | floor 5 |
+| 溜池山王 | 6 | 3 | 2 | 1 | 0 | 5 | floor 5 |
+| 高麗川 | 4 | 2 | 4 | 4 | 0 | 4 | floor 4 |
+| 根津 | 4 | 3 | 2 | 2 | 3 | 1 | stair 3, floor 1 |
+| 三軒茶屋 | 6 | 4 | 2 | 4 | 0 | 4 | floor 4 |
+| 三鷹 | 6 | 4 | 2 | 4 | 1 | 3 | floor 4 |
+| 市川 | 4 | 1 | 6 | 2 | 2 | 2 | floor 3, stair 2 |
+| 自由が丘 | 6 | 3 | 2–6 | 6 | 1 | 3 | floor 3, slab 2 |
+| 赤坂見附 | 4 | 1 | 6 | 2 | 0 | 4 | floor 4, stair 1 |
+| 千駄木 | 4 | 3 | 2 | 2 | 2 | 2 | stair 2, floor 2 |
+| 尾久 | 4 | 1 | 6 | 2 | 1 | 3 | floor 3, stair 1 |
+| 鶯谷 | 4 | 1 | 4 | 0 | 0 | 4 | slab 4, floor 2 |
+| 茅ケ崎 | 4 | 2 | 2 | 1 | 1 | 2 | floor 3 |
+| 橋本 | 4 | 2 | 2–6 | 5 | 0 | 3 | floor 3 |
+| 後楽園 | 6 | 3 | 4 | 9 | 1 | 2 | floor 3 |
+| 御徒町 | 4 | 1 | 4 | 1 | 0 | 3 | floor 3 |
+| 佐倉 | 4 | 1 | 6 | 3 | 0 | 3 | floor 3, stair 1 |
+| 水道橋 | 6 | 3 | 2 | 3 | 0 | 3 | floor 3 |
+| 西大井 | 4 | 1 | 4 | 1 | 0 | 3 | slab 2, floor 1 |
+| 代々木 | 6 | 1 | 8 | 5 | 0 | 3 | floor 3 |
+| 東千葉 | 4 | 1 | 4 | 1 | 0 | 3 | slab 3, floor 1 |
+| 八丁堀 | 4 | 1 | 4 | 1 | 0 | 3 | floor 2, vestibule 1 |
+| 半蔵門 | 4 | 3 | 2–4 | 7 | 0 | 3 | stair 2, floor 1 |
+| 落合 | 4 | 3 | 0–2 | 1 | 0 | 3 | stair 2, floor 1 |
+| 一之江 | 2 | 1 | 2 | 0 | 0 | 2 | stair 2 |
+| 王子 | 6 | 3 | 2 | 4 | 0 | 2 | floor 2 |
+| 牛込神楽坂 | 2 | 1 | 2 | 0 | 1 | 1 | floor 2 |
+| 京橋 | 2 | 1 | 2 | 0 | 0 | 2 | floor 2, stair 1 |
+| 京成高砂 | 4 | 2 | 2–4 | 4 | 0 | 2 | floor 1, vestibule 1 |
+| 五反田 | 6 | 2 | 6 | 10 | 0 | 2 | floor 2 |
+| 綱島 | 4 | 3 | 0–2 | 2 | 0 | 2 | floor 2 |
+| 雑司が谷 | 4 | 3 | 0–4 | 6 | 0 | 2 | floor 2 |
+| 四街道 | 4 | 1 | 4 | 2 | 0 | 2 | floor 1, vestibule 1 |
+| 新横浜 | 4 | 2 | 2 | 2 | 0 | 2 | floor 2 |
+| 新小岩 | 4 | 1 | 8 | 6 | 1 | 1 | floor 1, slab 1 |
+| 新川崎 | 4 | 1 | 4 | 2 | 0 | 2 | floor 1, vestibule 1 |
+| 森下 | 4 | 1 | 2 | 0 | 0 | 2 | floor 2 |
+| 西荻窪 | 6 | 3 | 2–6 | 8 | 0 | 2 | floor 2 |
+| 西早稲田 | 4 | 3 | 0–2 | 2 | 0 | 2 | floor 2 |
+| 赤坂 | 4 | 3 | 0–2 | 2 | 0 | 2 | stair 2 |
+| 巣鴨 | 6 | 3 | 2 | 4 | 0 | 2 | floor 2 |
+| 代々木上原 | 6 | 4 | 2–8 | 12 | 0 | 2 | stair 1, vestibule 1 |
+| 辰巳 | 2 | 1 | 4 | 2 | 0 | 2 | floor 2 |
+| 鶴見 | 4 | 2 | 4 | 6 | 0 | 2 | floor 2 |
+| 天王台 | 6 | 3 | 0–4 | 6 | 0 | 2 | floor 2 |
+| 田町 | 4 | 1 | 2 | 0 | 0 | 2 | floor 2 |
+| 都賀 | 4 | 1 | 4 | 2 | 0 | 2 | floor 1, vestibule 1 |
+| 東小金井 | 2 | 1 | 2 | 0 | 1 | 1 | stair 1, floor 1 |
+| 東大前 | 4 | 3 | 0–2 | 2 | 0 | 2 | floor 2 |
+| 日暮里 | 8 | 1 | 8 | 6 | 0 | 2 | floor 2 |
+| 拝島 | 6 | 2 | 6 | 10 | 0 | 2 | floor 2 |
+| 府中本町 | 4 | 2 | 2 | 2 | 0 | 2 | floor 2 |
 | 武蔵五日市 | 2 | 2 | 0–6 | 4 | 0 | 2 | floor 2, stair 1 |
-| 保土ケ谷 | 4 | 4 | 0–4 | 6 | 0 | 2 | floor 2 |
-| 北参道 | 4 | 4 | 0–2 | 4 | 0 | 2 | stair 2 |
-| すずかけ台 | 4 | 4 | 0–4 | 5 | 0 | 1 | slab 1, stair 1 |
-| 稲毛 | 4 | 4 | 0–4 | 9 | 0 | 1 | floor 1 |
-| 下北沢 | 4 | 4 | 0–2 | 1 | 0 | 1 | stair 1 |
-| 宮崎台 | 4 | 4 | 0–2 | 1 | 1 | 0 | floor 1, vestibule 1 |
-| 牛込柳町 | 2 | 2 | 2 | 3 | 0 | 1 | floor 1 |
-| 駒込 | 6 | 6 | 2 | 11 | 0 | 1 | floor 1 |
-| 高田馬場 | 6 | 6 | 2 | 11 | 0 | 1 | floor 1 |
-| 国立競技場 | 2 | 2 | 0–2 | 1 | 0 | 1 | floor 1, stair 1 |
-| 若松河田 | 2 | 2 | 2 | 3 | 0 | 1 | floor 1 |
-| 小川町 | 4 | 4 | 0–4 | 3 | 0 | 1 | floor 1 |
-| 新百合ヶ丘 | 4 | 4 | 0–2 | 3 | 0 | 1 | vestibule 1 |
-| 人形町 | 4 | 4 | 0–4 | 7 | 0 | 1 | floor 1 |
-| 西千葉 | 2 | 2 | 0–2 | 1 | 0 | 1 | stair 1 |
-| 西太子堂 | 2 | 2 | 0–4 | 3 | 0 | 1 | vestibule 1 |
-| 川口 | 2 | 2 | 0–4 | 3 | 0 | 1 | floor 1 |
-| 蔵前 | 4 | 4 | 0–2 | 1 | 0 | 1 | floor 1 |
-| 代官山 | 4 | 4 | 0–2 | 3 | 1 | 0 | stair 1 |
-| 大岡山 | 8 | 8 | 2 | 15 | 0 | 1 | floor 1 |
-| 潮見 | 2 | 2 | 0–2 | 1 | 0 | 1 | stair 1 |
-| 都立大学 | 4 | 4 | 0–2 | 3 | 0 | 1 | stair 1 |
-| 東中野 | 4 | 4 | 2 | 7 | 0 | 1 | floor 1 |
-| 南阿佐ケ谷 | 2 | 2 | 0–2 | 1 | 0 | 1 | floor 1 |
-| 南砂町 | 4 | 4 | 0–2 | 5 | 1 | 0 | vestibule 1 |
-| 南千住 | 4 | 4 | 0–2 | 1 | 0 | 1 | floor 1 |
-| 南多摩 | 2 | 2 | 0–2 | 1 | 0 | 1 | stair 1 |
-| 二子新地 | 4 | 4 | 0–4 | 7 | 1 | 0 | floor 1 |
-| 馬込 | 2 | 2 | 2 | 3 | 0 | 1 | vestibule 1 |
-| 分倍河原 | 4 | 4 | 2–4 | 9 | 1 | 0 | floor 1 |
-| 方南町 | 2 | 2 | 0–2 | 1 | 0 | 1 | vestibule 1 |
-| 豊島園 | 2 | 2 | 2 | 3 | 0 | 1 | floor 1 |
-| 本八幡 | 4 | 4 | 2–4 | 9 | 0 | 1 | stair 1 |
-| 両国 | 4 | 4 | 0–4 | 9 | 0 | 1 | floor 1 |
-| 六本木 | 4 | 4 | 2 | 7 | 0 | 1 | floor 1 |
+| 物井 | 4 | 1 | 4 | 2 | 0 | 2 | floor 1, vestibule 1 |
+| 方南町 | 2 | 2 | 0–2 | 0 | 0 | 2 | floor 2, stair 1 |
+| 北参道 | 4 | 3 | 0–2 | 2 | 0 | 2 | stair 2 |
+| 本千葉 | 4 | 1 | 6 | 4 | 0 | 2 | floor 1, slab 1, vestibule 1 |
+| 門前仲町 | 6 | 3 | 0–2 | 0 | 0 | 2 | stair 1, floor 1 |
+| すずかけ台 | 4 | 3 | 0–4 | 5 | 0 | 1 | slab 1, stair 1 |
+| 稲毛 | 4 | 1 | 4 | 3 | 0 | 1 | floor 1 |
+| 学芸大学 | 4 | 3 | 0–6 | 5 | 0 | 1 | floor 1, stair 1 |
+| 蒲田 | 6 | 3 | 2 | 5 | 0 | 1 | floor 1, stair 1 |
+| 旗の台 | 4 | 1 | 4 | 3 | 0 | 1 | slab 1 |
+| 宮崎台 | 4 | 3 | 0–2 | 1 | 1 | 0 | floor 1, vestibule 1 |
+| 牛込柳町 | 2 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 銀座一丁目 | 2 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 国立競技場 | 2 | 1 | 2 | 1 | 0 | 1 | floor 1, stair 1 |
+| 三越前 | 6 | 3 | 0–2 | 1 | 0 | 1 | stair 1 |
+| 若松河田 | 2 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 秋葉原 | 8 | 1 | 4 | 3 | 0 | 1 | floor 1 |
+| 新宿三丁目 | 8 | 3 | 0–2 | 1 | 0 | 1 | stair 1 |
+| 新中野 | 2 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 西千葉 | 2 | 1 | 2 | 1 | 0 | 1 | stair 1 |
+| 西太子堂 | 2 | 1 | 4 | 3 | 0 | 1 | vestibule 1 |
+| 大門 | 4 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 中延 | 4 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 仲御徒町 | 2 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 都立大学 | 4 | 3 | 0–2 | 3 | 0 | 1 | stair 1 |
+| 東戸塚 | 4 | 1 | 4 | 3 | 0 | 1 | floor 1 |
+| 南砂町 | 4 | 3 | 0–2 | 3 | 1 | 0 | vestibule 1 |
+| 南多摩 | 2 | 1 | 2 | 1 | 0 | 1 | stair 1 |
+| 馬込 | 2 | 1 | 2 | 1 | 0 | 1 | vestibule 1 |
+| 浜松町 | 4 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 武蔵浦和 | 4 | 1 | 4 | 3 | 0 | 1 | floor 1 |
+| 保土ケ谷 | 4 | 1 | 4 | 3 | 0 | 1 | floor 1 |
+| 豊島園 | 2 | 1 | 2 | 1 | 0 | 1 | floor 1 |
+| 本八幡 | 4 | 2 | 2–4 | 5 | 0 | 1 | stair 1 |
+| 両国 | 4 | 1 | 2 | 1 | 0 | 1 | floor 1 |
 
-Stations whose every doorway is a lit vestibule: 46; stations with no doorway at all: 565.
+Stations whose every doorway is a lit vestibule: 53; stations with no doorway at all: 583.
 
 ## Where QA can spot-check (picked from this audit)
 
 | station | doorway | treatment | why picked | spawn / walking hint |
 |---|---|---|---|---|
-| 東京 | 2 (paid JC→JK) | closed leaves (floor) | most fallbacks (1499 over its 22 arrivals) | ride JC JC01 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, JC→JK) ≈ 10 m from the stair top (straight line) |
-| 新宿 | 2 (paid JA→JC) | closed leaves (floor) | most fallbacks (306 over its 20 arrivals) | ride JA JA11 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, JA→JC) ≈ 8 m from the stair top (straight line) |
-| 上野 | 1 (paid JK→J) | closed leaves (floor) | most fallbacks (270 over its 14 arrivals) | ride G G16 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, JK→J) ≈ 277 m from the stair top (straight line) |
-| 横浜 | 2 (paid JK→JS) | closed leaves (floor) | most fallbacks (258 over its 14 arrivals) | ride FT TQ21 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, JK→JS) ≈ 86 m from the stair top (straight line) |
-| 大宮 | 3 (paid JS→JA) | closed leaves (floor) | most fallbacks (176 over its 12 arrivals) | ride JA JA26 dir +1 → alight → W up the stair into the area; doorway 3 (inside the gates, JS→JA) ≈ 79 m from the stair top (straight line) |
-| 銀座 | 0 (unpaid H→exit) | closed leaves (floor) | closed at a station with spawns | area spawns `ginza-free-paid` (paid side), `ginza-free-concourse` (unpaid side); or ride G G09 dir +1 → alight → W up the stair into the area; doorway 0 (outside the gates, H→exit) ≈ 148 m from the stair top (straight line) |
+| 東京 | 0 (paid J→JK) | closed leaves (floor+slab) | most fallbacks (988 over its 22 arrivals) | ride JC JC01 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, J→JK) ≈ 32 m from the stair top (straight line) |
+| 横浜 | 2 (paid JK→JS) | closed leaves (floor) | most fallbacks (120 over its 14 arrivals) | ride FT TQ21 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, JK→JS) ≈ 86 m from the stair top (straight line) |
+| 大手町 | 2 (paid C→M) | closed leaves (floor) | most fallbacks (97 over its 18 arrivals) | area spawn `otemachi-free-concourse` (I09 +1, unpaid side); or ride C C11 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, C→M) ≈ 135 m from the stair top (straight line) |
+| 千葉 | 0 (paid JB→JW) | closed leaves (floor) | most fallbacks (77 over its 10 arrivals) | ride JB JB39 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, JB→JW) ≈ 6 m from the stair top (straight line) |
+| 大宮 | 1 (paid JK→JA) | closed leaves (floor) | most fallbacks (75 over its 12 arrivals) | ride JA JA26 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, JK→JA) ≈ 82 m from the stair top (straight line) |
+| 銀座 | 0 (unpaid H→exit) | closed leaves (floor) | closed at a station with spawns | area spawns `ginza-free-paid` (paid side), `ginza-free-concourse` (unpaid side); or ride G G09 dir +1 → alight → W up the stair into the area; doorway 0 (outside the gates, H→exit) ≈ 151 m from the stair top (straight line) |
 | 武蔵小杉 | 6 (paid JO→JS) | closed leaves (slab) | closed: platform slab behind | ride FT TQ11 dir +1 → alight → W up the stair into the area; doorway 6 (inside the gates, JO→JS) ≈ 335 m from the stair top (straight line) |
-| 新橋 | 5 (paid JO→J) | closed leaves (floor+slab+vestibule) | closed: platform slab behind | ride A A10 dir +1 → alight → W up the stair into the area; doorway 5 (inside the gates, JO→J) ≈ 130 m from the stair top (straight line) |
-| 赤羽 | 9 (paid JS→JK) | closed leaves (floor+stair) | closed: stair behind | ride JA JA15 dir +1 → alight → W up the stair into the area; doorway 9 (inside the gates, JS→JK) ≈ 31 m from the stair top (straight line) |
-| 千葉 | 8 (paid JW→JX) | closed leaves (floor+stair) | closed: stair behind | ride JB JB39 dir +1 → alight → W up the stair into the area; doorway 8 (inside the gates, JW→JX) ≈ 1 m from the stair top (straight line) |
-| 浦和 | 5 (paid JP→JK) | closed leaves (slab+vestibule) | closed: another vestibule behind | ride JK JK43 dir +1 → alight → W up the stair into the area; doorway 5 (inside the gates, JP→JK) ≈ 22 m from the stair top (straight line) |
-| 目黒 | 15 (paid J→J) | closed leaves (vestibule) | closed: another vestibule behind | ride IM MG01 dir +1 → alight → W up the stair into the area; doorway 15 (inside the gates, J→J) ≈ 10 m from the stair top (straight line) |
-| 大手町 | 7 (paid T→M) | recess 1.2 m (floor) | recess | area spawn `otemachi-free-concourse` (I09 +1, unpaid side); or ride C C11 dir −1 → alight → W up the stair into the area; doorway 7 (inside the gates, T→M) ≈ 351 m from the stair top (straight line) |
-| 池袋 | 7 (paid JS→J) | recess 1.2 m (floor) | recess | ride JA JA12 dir +1 → alight → W up the stair into the area; doorway 7 (inside the gates, JS→J) ≈ 44 m from the stair top (straight line) |
-| 西日暮里 | 10 (paid C→C) | recess 1.2 m (stair) | recess | ride CJ C16 dir −1 → alight → W up the stair into the area; doorway 10 (inside the gates, C→C) ≈ 8 m from the stair top (straight line) |
-| 市ケ谷 | 5 (paid Y→N) | vestibule 2.2 m, straight (floor) | shallow vestibule (2.2–3.2 m) | ride JB JB15 dir +1 → alight → W up the stair into the area; doorway 5 (inside the gates, Y→N) ≈ 152 m from the stair top (straight line) |
+| 西日暮里 | 1 (paid J→C) | closed leaves (slab) | closed: platform slab behind | ride C C16 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, J→C) ≈ 46 m from the stair top (straight line) |
+| 目黒 | 7 (paid J→I) | closed leaves (stair) | closed: stair behind | ride I I01 dir +1 → alight → W up the stair into the area; doorway 7 (inside the gates, J→I) ≈ 10 m from the stair top (straight line) |
+| 大船 | 10 (paid JI→JT) | closed leaves (floor+stair) | closed: stair behind | ride JI JI01 dir +1 → alight → W up the stair into the area; doorway 10 (inside the gates, JI→JT) ≈ 15 m from the stair top (straight line) |
+| 新宿 | 26 (unpaid M→exit) | closed leaves (vestibule) | closed: another vestibule behind | ride JA JA11 dir +1 → alight → W up the stair into the area; doorway 26 (outside the gates, M→exit) ≈ 424 m from the stair top (straight line) |
+| 市ケ谷 | 7 (paid Y→JB) | closed leaves (vestibule) | closed: another vestibule behind | ride NM N09 dir −1 → alight → W up the stair into the area; doorway 7 (inside the gates, Y→JB) ≈ 92 m from the stair top (straight line) |
+| 日吉 | 1 (paid TQ→MG) | recess 1.2 m (stair) | recess | ride IM MG13 dir −1 → alight → W up the stair into the area; doorway 1 (inside the gates, TQ→MG) ≈ 5 m from the stair top (straight line) |
+| 西船橋 | 1 (paid T→JB) | recess 1.2 m (floor) | recess | ride JB JB30 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, T→JB) ≈ 45 m from the stair top (straight line) |
+| 北千住 | 5 (paid JJ→H) | recess 1.2 m (stair) | recess | ride CJ C18 dir −1 → alight → W up the stair into the area; doorway 5 (inside the gates, JJ→H) ≈ 54 m from the stair top (straight line) |
 | 多摩川 | 8 (unpaid TQ→MG) | vestibule 2.2 m, straight (vestibule) | shallow vestibule (2.2–3.2 m) | ride FT TQ09 dir −1 → alight → W up the stair into the area; doorway 8 (outside the gates, TQ→MG) ≈ 14 m from the stair top (straight line) |
-| 品川 | 3 (paid JT→JK) | vestibule 6 m, straight (floor) | straight vestibule (no room to turn) | ride JJ JT03 dir −1 → alight → W up the stair into the area; doorway 3 (inside the gates, JT→JK) ≈ 8 m from the stair top (straight line) |
-| 大船 | 2 (paid JS→JT) | vestibule 6 m, straight (stair) | straight vestibule (no room to turn) | ride JT JT07 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, JS→JT) ≈ 16 m from the stair top (straight line) |
-| 恵比寿 | 7 (unpaid JS→H) | vestibule 6 m, turns right | full vestibule with its turn (reference) | ride H H02 dir −1 → alight → W up the stair into the area; doorway 7 (outside the gates, JS→H) ≈ 134 m from the stair top (straight line) |
-| 飯田橋 | 0 (paid N→Y) | vestibule 6 m, turns right | full vestibule with its turn (reference) | ride E E06 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, N→Y) ≈ 274 m from the stair top (straight line) |
+| 表参道 | 0 (paid C→G) | vestibule 3.2 m, straight (floor) | shallow vestibule (2.2–3.2 m) | ride C C04 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, C→G) ≈ 19 m from the stair top (straight line) |
+| 池袋 | 0 (paid F→M) | vestibule 6 m, straight (stair) | straight vestibule (no room to turn) | ride FT F09 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, F→M) ≈ 6 m from the stair top (straight line) |
+| 九段下 | 11 (unpaid S→Z) | vestibule 6 m, straight (floor) | straight vestibule (no room to turn) | ride ZD Z06 dir +1 → alight → W up the stair into the area; doorway 11 (outside the gates, S→Z) ≈ 18 m from the stair top (straight line) |
+| 永田町 | 3 (paid Z→N) | vestibule 6 m, turns left | full vestibule with its turn (reference) | ride NM N07 dir +1 → alight → W up the stair into the area; doorway 3 (inside the gates, Z→N) ≈ 51 m from the stair top (straight line) |
+| 上野 | 2 (paid J→JJ) | vestibule 6 m, turns left | full vestibule with its turn (reference) | ride G G16 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, J→JJ) ≈ 170 m from the stair top (straight line) |
 
 The walking hint is a route, not a dev spawn: only 銀座 and 大手町 have area spawns (`docs/qa/dev-spawn.md`). The distance is straight-line in plan from the arriving line's platform stair top; the walk itself follows the corridors (and may pass a gate: a doorway outside the gates needs a tap out). Doorways pair up: walking into one arrives at the other, 1.5 m inside it.
