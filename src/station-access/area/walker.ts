@@ -24,7 +24,11 @@ export const AREA_WALK={substep:.1,
   /** Doorway reach: this close to a portal's doorway line, the walker goes through. */
   portalReach:.7,
   /** This close to an exit top (m), the exit's street (or its end) is reached. */
-  exitReach:.6} as const
+  exitReach:.6,
+  /** Lane guide (p67, JKE's choice after the p66 QA): walking toward a gate line within `guideReach` m of its pedestals'
+   * ends, the step leans toward the nearest lane's centre, by at most `guideRate` m across per metre walked. Only the
+   * direction of the step changes: every step is still the collision's and the gate line's (tap and fare) to allow. */
+  guideReach:1,guideRate:.6} as const
 export type AreaEvent=
   |{kind:'platform';face:string;depth:number}
   |{kind:'exit';exit:string}
@@ -150,12 +154,26 @@ export class AreaWalker{
     const len=Math.hypot(dx,dz);if(len>1e-9)this.heading=[dx/len,dz/len]
     const n=Math.max(1,Math.ceil(len/AREA_WALK.substep))
     for(let i=0;i<n;i++){
-      const sx=dx/n,sz=dz/n
+      const [sx,sz]=this.guide(dx/n,dz/n)
       if(this.step(sx,sz))continue
       // Slide along whichever axis stays clear (never across a gate line without its tap).
       if(Math.abs(sx)>1e-9&&this.step(sx,0))continue
       if(Math.abs(sz)>1e-9)this.step(0,sz)
     }
+  }
+  /** The step (dx, dz) leaned toward the nearest lane's centre while walking toward a gate line, from `guideReach` m
+   * before its pedestals' ends to the line (p66 QA: 0.3 m or more off a lane's centre, walking straight on met a pedestal's
+   * end square on and stopped there; the 1.07 m lane and the 0.5 m body are unchanged). Elsewhere the step as given. */
+  guide(dx:number,dz:number):[number,number]{
+    const len=Math.hypot(dx,dz),g=len>1e-9?this.index.gateAt(this.x,this.z,this.y):undefined
+    if(!g||Math.abs(g.lat)>=g.g.half)return [dx,dz]
+    const {ux,uz}=g.g,toward=-(dx*ux+dz*uz)*Math.sign(g.along||1),across=dx*-uz+dz*ux
+    // Toward the line, mostly straight at it, and not past it yet nor farther than the reach before the pedestals' ends.
+    if(toward<=len*.5||Math.abs(g.along)>AREA.pedestalDepth/2+BODY_RADIUS+AREA_WALK.guideReach)return [dx,dz]
+    const p=AREA.pedestals,lanes=p.slice(1).map((v,i)=>(v+p[i])/2)
+    const lane=lanes.reduce((a,b)=>Math.abs(b-g.lat)<Math.abs(a-g.lat)?b:a)
+    const max=toward*AREA_WALK.guideRate,lean=Math.max(-max,Math.min(max,lane-g.lat-across))
+    return [dx+-uz*lean,dz+ux*lean]
   }
   get gate(){const g=this.index.gateAt(this.x,this.z,this.y);return g&&Math.abs(g.lat)<g.g.half?g:undefined}
   /** At a reader: within reach of a gate line, in one of its lanes. */

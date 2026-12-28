@@ -7,6 +7,7 @@ import {lineName,tr} from '../../i18n.ts'
 import type {RailWorld} from '../../scene/world.ts'
 import {fareReader,practiceDestination,practiceStop,recentReceipt,showFareStrip} from '../fare-strip.ts'
 import {virtualWallet} from '../../fares/adapter.ts'
+import {exitMenuLabel} from '../exits.ts'
 import {stationMachineLabel} from '../../fares/machine-dialog.ts'
 
 export const areaControls='<label id="area-select" hidden><span></span><select name="area-target"></select></label><button data-act="area-start" hidden></button>'
@@ -70,7 +71,7 @@ export function showArea(el:HTMLElement,world:RailWorld){
     sel.querySelector('span')!.textContent=tr('移動先（U）','Go to (U)','前往 (U)')
     const here=w.run?.line,lines=new Set([here,...a.plan.portals.filter(p=>p.line===here&&p.zone==='paid').map(p=>p.toLine)])
     const opts=w.paid?Object.keys(a.plan.stairTops).filter(f=>lines.has(a.plan.stairTops[f].line)).map(f=>{const x=c.face(f)!;return new Option(lineName(x.code)+' · '+tr(x.towards+'方面','for '+x.towards,'往'+x.towards),'face:'+f)})
-      :c.plan.exits.filter(e=>a.plan.exitTops[e.key]).map(e=>new Option(tr('出口 ','Exit ','出口 ')+e.label+(e.detail?' · '+e.detail:''),'exit:'+e.key))
+      :c.plan.exits.filter(e=>a.plan.exitTops[e.key]).map(e=>new Option(exitMenuLabel(e),'exit:'+e.key))
     list.replaceChildren(...opts);list.dataset.source=key
   }
   sel.hidden=!list.options.length;start.hidden=!list.options.length;start.textContent=tr('ここへ移動','Go there','前往')

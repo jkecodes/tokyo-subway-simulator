@@ -15,6 +15,10 @@ export interface RealExit{
 }
 export interface ExitNames{ja:string;en:string;zh:string}
 /** The player-visible name of an exit in one language (signs carry ja and en side by side). */
+/** An exit as an exit menu lists it, in the free-walk area and on the platform walk's unpaid concourse alike (p67: at
+ * 新宿 the platform walk, the arrivals that reach the station's commerce sites, wrote 「（要確認）」 after nine unnumbered
+ * names the area showed without it). */
+export const exitMenuLabel=(e:Pick<RealExit,'label'|'detail'>)=>tr('出口 ','Exit ','出口 ')+e.label+(e.detail?' · '+e.detail:'')
 export const exitName=(e:Pick<RealExit,'label'|'names'>,lang:keyof ExitNames)=>e.names?.[lang]??e.label
 const DIRS:[string,string,string][]=[['北','N','北'],['北東','NE','東北'],['東','E','東'],['南東','SE','東南'],['南','S','南'],['南西','SW','西南'],['西','W','西'],['北西','NW','西北']]
 /** Compass point of (x, z) seen from (cx, cz) (+X east, +Z south). */
