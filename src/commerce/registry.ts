@@ -46,6 +46,10 @@ export function entrance(code:string|undefined,prefer?:string){
  if(own&&end)return {site:own,end}
  for(const site of sites){const end=site.ends.find(e=>e.code===code);if(end)return {site,end}}
 }
+/** Stations whose free-walk area opens for the lines that reach a commerce site too, through a doorway off the arriving
+ * line's unpaid concourse into that site (p68, JKE 2026-12-29: 新宿's JR, 中央・総武, 丸ノ内, 新宿線 and 大江戸線 arrivals;
+ * RailWorld.areaReady). Elsewhere those arrivals keep the platform walk's commerce entrance. */
+export const areaCommerceStations:ReadonlySet<string>=new Set(['新宿'])
 export const entranceOffset=8.2
 export const atEntrance=(w?:{paid:boolean;positionName:string;u:number;lateral:number})=>!!w&&!w.paid&&w.positionName==='unpaid-concourse'&&Math.abs(w.u-entranceOffset)<1.4&&Math.abs(w.lateral)<1.06
 

@@ -9,7 +9,7 @@ import {publicApproach,publicChoices,type PublicChoice} from '../commerce/public
 import {publicLinks} from '../commerce/links.ts'
 import {canStand} from '../commerce/walk.ts'
 import {CommerceView} from '../commerce/view.ts'
-import {atEntrance as atCommerceEntrance,entrance,entranceOffset as commerceOffset,isSiteOpen,sites} from '../commerce/registry.ts'
+import {areaCommerceStations as AREA_COMMERCE,atEntrance as atCommerceEntrance,entrance,entranceOffset as commerceOffset,isSiteOpen,sites} from '../commerce/registry.ts'
 import {streetViewpoint} from '../station-realism/visual-profile.ts'
 import {stationSurvey as entranceSurvey} from '../station-access/atlas.ts'
 import {faceAt,faces,landingD,type Access,type Face} from '../kanda/walk.ts'
@@ -209,7 +209,16 @@ export class RailWorld extends ServiceStage {
     ;[n.x,n.z]=c.target.at;n.look=w.look;n.pitch=w.pitch;n.travel=w.travel;n.clock=this.clockNow
     this.commerce=next;old.dispose();return true
   }
-  leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined;return true}
+  leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined;if(this.areaCommerce)this.areaDoor();return true}
+  /** Into the free-walk area at its doorway to the commerce site or public passage (built first if it is not yet). */
+  private areaDoor(){
+    if(!this.areaReady||!this.complexes.face)return false
+    try{
+      const a=this.area&&this.area.complex===this.complexes.complex?this.area:this.areaFor({face:this.complexes.face})
+      const d=a.plan.portals.find(p=>p.to<0);if(!d){this.closeArea();return false}
+      return this.enterArea({portal:d.id})
+    }catch{return false}
+  }
   enterCommerce(code:string,site?:string){
     const st=this.sim.current
     if(code!==st.stop.code||!entrance(code,site))return false
@@ -344,8 +353,14 @@ export class RailWorld extends ServiceStage {
   get areaReady(){
     const st=this.footStation,c=this.complexes.complex
     if(!st||!c||!this.complexes.face||handBuilt.has(st.stop.name)||c.plan.station!==st.stop.name)return false
-    if(this.streetPortal||this.toraEnd||this.azabudaiEnd||entrance(st.stop.code)||(st.stop.code==='E11'&&st.stop.name==='蔵前'))return false
+    if(this.streetPortal||this.toraEnd||this.azabudaiEnd||entrance(st.stop.code)&&!AREA_COMMERCE.has(st.stop.name)||(st.stop.code==='E11'&&st.stop.name==='蔵前'))return false
     return this.onPlatform&&!this.shibuya&&!this.kanda&&!this.kamata&&!this.toranomon&&!this.azabudai&&!this.commerce&&!this.complexTrip&&!this.surface&&!this.facilities.active
+  }
+  /** At a station whose free-walk area leads to a commerce site (AREA_COMMERCE, p68: 新宿), the site and end the
+   * arriving line's doorway leads to; the area's passage doorway is then that site's way in. */
+  get areaCommerce(){
+    const st=this.footStation,home=this.commerceHome
+    return st&&AREA_COMMERCE.has(st.stop.name)?entrance(st.stop.code,home&&home.code===st.stop.code?home.site:undefined):undefined
   }
   /** The area for this station, built once per stop (the same scene for every visit while the train stays). */
   private areaFor(start:AreaStart){
@@ -353,10 +368,14 @@ export class RailWorld extends ServiceStage {
     if(this.area&&this.area.complex===c){this.area.enter(start);return this.area}
     this.area?.dispose()
     const name=(code:string):Name3=>{const l=displayLine(code);return {ja:l.name,en:l.en??l.name,zh:l.name}}
-    const hub=this.walker?.publicTrail[0]
+    const hub=this.walker?.publicTrail[0],shop=hub?undefined:this.areaCommerce
     const g=groundOf((x,z)=>terrain?.at(x,z)??null,st.ground??0)
     this.area=new StationArea(c,{
-      signs:{...ComplexControl.areaSigns(this.net,c),code:e=>c.plan.faces.find(f=>f.line===c.exitLine.get(e.key))?.code??'G'},
+      signs:(()=>{const s=ComplexControl.areaSigns(this.net,c)
+        // p68: at 新宿 the doorway off the arriving line's unpaid concourse leads to its commerce site (サブナード, 西口地下広場,
+        // 高島屋 2階 JR 口), named as the site is.
+        const portal:typeof s.portal=(l,paid,way)=>l==='passage'&&shop?{ja:shop.site.title+'　方面',en:'To '+shop.site.en,accent:'#6d7b84'}:s.portal(l,paid,way)
+        return {...s,portal,code:(e:{key:string})=>c.plan.faces.find(f=>f.line===c.exitLine.get(e.key))?.code??'G'}})(),
       light:this.day,ground:g,
       cross:(enter,line)=>this.crossGate(enter,c.plan.faces.find(f=>f.line===line)?.code??this.course.line.code),
       street:e=>this.complexes.streetModel(e,c,q=>{const t=this.area?.plan.exitTops[q.key];return t?[t.ux,t.uz]:c.inward.get(q.key)??[1,0]}),
@@ -366,8 +385,8 @@ export class RailWorld extends ServiceStage {
       machine:l=>{const code=c.plan.faces.find(f=>f.line===l)?.code,line=code?this.net[code]:undefined,stop=line?.stops.find(s=>s.name===st.stop.name)
         return line&&stop&&facilitiesAt(line,stop).includes('local')?makeFareAdapter(virtualWallet,'local',line,stop):undefined},
       machineView:(kind,adapter)=>createTicketMachineView(kind,adapter,ticketLanguage()),
-    },start,{passage:hub?this.complexes.originFace?.line:undefined})
-    if(hub)this.areaPassage=passageName(hub)
+    },start,{passage:hub||shop?this.complexes.originFace?.line:undefined})
+    if(hub)this.areaPassage=passageName(hub);else if(shop)this.areaPassage=shop.site.title
     return this.area
   }
   /** Name of the public passage the area's doorway leads to (platform scene's schematic passage). */
@@ -384,6 +403,14 @@ export class RailWorld extends ServiceStage {
   /** Down a platform stair in the area, or through the passage doorway: back to the platform scene. */
   private leaveArea(exit:AreaExit){
     const a=this.area,w=this.walker,st=this.footStation;if(!a||!w||!st)return
+    if(exit.kind==='passage'&&this.areaCommerce){
+      // p68: through the doorway into the commerce site, from where its way in stands on the platform scene's unpaid
+      // concourse (as a commerce landing arrives there: enterCommerce). Closed (opening hours): back at the doorway.
+      w.upper=true;w.paid=false;w.d=w.top+commerceOffset;w.x=w.stair.x;this.rot={x:Math.PI,y:0}
+      this.closeArea();this.accessScene?.update(w)
+      if(!this.beginCommerce()){toast(tr('営業時間外です','Closed at this hour','目前非營業時間'),2400);this.areaDoor()}
+      return
+    }
     if(exit.kind==='passage'){
       // Into the platform scene's public passage branch, outside the gates (passages.ts).
       w.upper=true;w.paid=false;w.d=w.top+8.2;w.x=w.stair.x+1.4;this.rot={x:-Math.PI/2*Math.sign(st.side||1),y:0}
@@ -761,6 +788,8 @@ export class RailWorld extends ServiceStage {
     if(w.upper&&w.paid&&!w.inPassage&&w.u>=0&&wasU<0&&this.areaReady&&this.complexes.face&&this.enterArea({face:this.complexes.face},this.rot.x))return false
     // Back from the public passage into the unpaid concourse: the area again, at its passage doorway.
     if(w.upper&&!w.paid&&!w.inPassage&&this.area&&this.areaReady){const d=this.area.plan.portals.find(p=>p.to<0);if(d&&w.u>flight.gate+1&&this.enterArea({portal:d.id}))return false}
+    // p68: on the unpaid concourse of a station whose area leads to a commerce site (arrived from the site): the area.
+    if(w.upper&&!w.paid&&!w.inPassage&&!this.area&&this.areaCommerce&&w.u>flight.gate+1&&this.areaDoor())return false
     if(!w.upper&&lat*st.side<0&&nextX*st.side<=st.edge+.21)return this.getOn()
     return false
   }

@@ -743,6 +743,10 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
     const stairsHere=runs.filter(r=>r.kind==='stair'&&passes(range(r),U.y)).map(r=>rect(r.a,r.b,AREA.stairHalf+AREA.stairWallOff+AREA.wallThick+.3))
     // Nor across the middle of a corridor (p59, as `doorways` above).
     const across=(d:Door)=>runs.some(r=>r.kind==='corridor'&&r.zone==='unpaid'&&!(r.role&&'portal' in r.role)&&Math.abs(r.a.y-U.y)<.5&&throughDoor(d,[r.a.x,r.a.z],[r.b.x,r.b.z]))
+    // Nor back over a gate line (p68, 新宿 from a 丸ノ内線 train: with some thirty corridors leaving the 丸ノ内線 U, every
+    // way out met some shape, and the clearest ran back 3 m across the 丸ノ内線's own gate into its paid concourse).
+    const gatesHere=Object.entries(nodes).filter(([k,n])=>k.startsWith('G:')&&Math.abs(n.y-U.y)<.5).map(([,n])=>n)
+    const overGate=(ux:number,uz:number)=>gatesHere.some(g=>{const t=Math.max(0,Math.min(AREA.stub,(g.x-U.x)*ux+(g.z-U.z)*uz));return Math.hypot(U.x+ux*t-g.x,U.z+uz*t-g.z)<AREA.corridorHalf+1.5})
     const [gx,gz]=unit(U.x-K.x,U.z-K.z),base=Math.atan2(gz,gx)
     let best=base+Math.PI/2,bestScore=Infinity
     for(let k=0;k<24;k++){
@@ -751,7 +755,7 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       // Never on the spot of another door outside the gates (p52, 銀座: on the 銀座線 U's doorway to the 丸ノ内線 one).
       const crowd=!c.realGate.size?0:portals.filter(q=>q.zone==='unpaid'&&Math.abs(q.y-U.y)<.5&&Math.hypot(q.x-end.x,q.z-end.z)<2*AREA.corridorHalf+.4).length
       const whole=rect({x:U.x+ux*AREA.corridorHalf*.8,z:U.z+uz*AREA.corridorHalf*.8},{x:end.x+ux*.3,z:end.z+uz*.3},AREA.corridorHalf)
-      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+crowd*1000+(across({x:end.x,z:end.z,ux,uz})?900:0)+paidHere.filter(p=>overlaps(p,whole)).length*5000+stairsHere.filter(p=>overlaps(p,whole)).length*20000+Math.abs(Math.sin(t-base))*-1
+      const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+crowd*1000+(across({x:end.x,z:end.z,ux,uz})?900:0)+paidHere.filter(p=>overlaps(p,whole)).length*5000+stairsHere.filter(p=>overlaps(p,whole)).length*20000+(overGate(ux,uz)?50000:0)+Math.abs(Math.sin(t-base))*-1
       if(score<bestScore){bestScore=score;best=t}
     }
     const id=portals.length,door=node(`D:${pl}:passage`,U.x+Math.cos(best)*AREA.stub,U.y,U.z+Math.sin(best)*AREA.stub)

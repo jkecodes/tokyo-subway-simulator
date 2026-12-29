@@ -35,7 +35,7 @@ const {clamp}=await import('../src/lines.ts')
 const {baseCode}=await import('../src/through.ts')
 const {endAt}=await import('../src/toranomon/walk.ts')
 const {publicEnd}=await import('../src/azabudai/walk.ts')
-const {atEntrance,entrance,entranceOffset,isSiteOpen,sites}=await import('../src/commerce/registry.ts')
+const {areaCommerceStations,atEntrance,entrance,entranceOffset,isSiteOpen,sites}=await import('../src/commerce/registry.ts')
 const {CommerceWalk,canStand}=await import('../src/commerce/walk.ts')
 const {publicChoices}=await import('../src/commerce/public-links.ts')
 const {publicLinks}=await import('../src/commerce/links.ts')
@@ -80,9 +80,13 @@ class World{
   get areaReady(){
     const st=this.footStation,c=this.complexes.complex
     if(!st||!c||!this.complexes.face||handBuilt.has(st.stop.name)||c.plan.station!==st.stop.name)return false
-    if(endAt(st.stop.code,this.course.line.code)||publicEnd(st.stop.code)||entrance(st.stop.code)||(st.stop.code==='E11'&&st.stop.name==='蔵前'))return false
+    if(endAt(st.stop.code,this.course.line.code)||publicEnd(st.stop.code)||entrance(st.stop.code)&&!areaCommerceStations.has(st.stop.name)||(st.stop.code==='E11'&&st.stop.name==='蔵前'))return false
     return this.onPlatform&&!this.shibuya&&!this.kanda&&!this.commerce&&!this.complexTrip&&!this.surface
   }
+  // RailWorld.areaCommerce (p68): at 新宿 the arriving line's doorway leads to its commerce site.
+  get areaCommerce(){const st=this.footStation,home=this.commerceHome;return st&&areaCommerceStations.has(st.stop.name)?entrance(st.stop.code,home&&home.code===st.stop.code?home.site:undefined):undefined}
+  // RailWorld.areaDoor: into the area at its passage / commerce doorway, building it first if need be.
+  areaDoor(){if(!this.areaReady)return false;if(!this.area||this.area.complex!==this.complexes.complex)this.enterArea({face:this.complexes.face});const d=this.area.plan.portals.find(p=>p.to<0);if(!d){this.areaOpen=false;return false}return this.enterArea({portal:d.id})}
   enterArea(start){
     const c=this.complexes.complex,st=this.footStation
     if(this.area&&this.area.complex===c)this.area.enter(start)
@@ -92,12 +96,17 @@ class World{
       station:{ja:st.stop.name,en:st.stop.name,zh:st.stop.name},line:l=>({ja:l,en:l,zh:l}),
       // p65: RailWorld.areaFor's ticket machines outside every line's gate (their fare adapter on this world's ledger; no view).
       machine:l=>{const code=c.plan.faces.find(f=>f.line===l)?.code,line=code?net[code]:undefined,stop=line?.stops.find(s=>s.name===st.stop.name)
-        return line&&stop&&facilitiesAt(line,stop).includes('local')?makeFareAdapter(this.ledger,'local',line,stop):undefined}},start,{passage:this.walker?.publicTrail[0]?this.complexes.originFace?.line:undefined})
+        return line&&stop&&facilitiesAt(line,stop).includes('local')?makeFareAdapter(this.ledger,'local',line,stop):undefined}},start,{passage:this.walker?.publicTrail[0]||this.areaCommerce?this.complexes.originFace?.line:undefined})
     this.areaOpen=true;return true
   }
   areaWalk(forward,across){
     const out=this.area.move(forward,across);this.area.tick()
     if(out?.kind==='platform'){if(out.face!==this.complexes.face){this.pendingTransfer=out;return}const w=this.walker;w.upper=true;w.paid=true;w.permit=0;w.d=w.top-.6;w.x=w.stair.x;this.areaOpen=false}
+    if(out?.kind==='passage'&&this.areaCommerce){
+      // RailWorld.leaveArea (p68): through the doorway into the commerce site, from its way in on the unpaid concourse.
+      const w=this.walker;w.upper=true;w.paid=false;w.d=w.top+entranceOffset;w.x=w.stair.x;this.rot=Math.PI;this.areaOpen=false
+      if(!this.beginCommerce())this.areaDoor();return
+    }
     if(out?.kind==='passage')this.areaOpen=false
   }
   get complexTrip(){return this.complexes.trip}
@@ -146,6 +155,8 @@ class World{
     return this.onPlatform&&atEntrance(this.walker)?entrance(code,home&&home.code===code?home.site:undefined):undefined
   }
   beginCommerce(){const p=this.commerceEntrance;if(!p||this.commerce||!isSiteOpen(p.site,this.clockNow))return false;this.commerce={walk:new CommerceWalk(p.site,p.end),dispose(){}};return true}
+  // RailWorld.leaveCommerce: back at the site's way in, then (p68, 新宿) the area at its doorway.
+  leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce=undefined;if(this.areaCommerce)this.areaDoor();return true}
   get commerceLift(){return this.ridingPublicLift?.choice}
   get commercialChoices(){const w=this.commerce?.walk;return w?publicChoices(publicLinks,w.site.id,w.x,w.z):[]}
   usePublicLink(key){

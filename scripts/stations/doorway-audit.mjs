@@ -35,6 +35,7 @@ const {handBuilt}=await import('../../src/station-access/complex-plan.ts')
 const {buildArea}=await import('../../src/station-access/area/plan.ts')
 const {AreaView}=await import('../../src/station-access/area/view.ts')
 const {passageStart}=await import('../../src/station-access/walker.ts')
+const {entrance,areaCommerceStations}=await import('../../src/commerce/registry.ts')
 const {baseCode}=await import('../../src/through.ts')
 // three.js warns once per material built without a map (the headless canvas has none): not a finding.
 const warn=console.warn;console.warn=(...a)=>{if(!String(a[0]).startsWith('THREE.Material'))warn(...a)}
@@ -66,7 +67,8 @@ for(const [i,b] of mine.entries()){
     const c=ctl.complex,face=ctl.originFace
     // The world's call (RailWorld.areaFor): the public-passage doorway off the arriving line's unpaid concourse where
     // its platform walk starts from a public passage hub (walker.ts passageStart).
-    const passage=passageStart(b.station,baseCode(b.line))?face?.line:undefined
+    // p68: and at 新宿 (areaCommerceStations) the doorway into the commerce site off the arriving line's unpaid concourse.
+    const passage=passageStart(b.station,baseCode(b.line))||areaCommerceStations.has(b.station)&&entrance(b.stop)?face?.line:undefined
     const plan=buildArea(c,{passage})
     const slabs=plan.runs.filter(r=>r.kind==='platform').map(r=>{const f=c.face(r.role.platform[0]);return f&&[f.ax,f.az,f.side]})
     const key=createHash('sha1').update(JSON.stringify([plan,slabs])).digest('hex').slice(0,12)
@@ -101,9 +103,9 @@ else write(merge([part],await inPlay()))
 /** Does the world open the free-walk area on this arrival (RailWorld.areaReady's per-stop tests)? Not where the platform
  * leads to a commerce site, a street portal, the 虎ノ門ヒルズ or 麻布台 walk, or 蔵前 E11's mapped street walk. */
 async function inPlay(){
-  const {entrance}=await import('../../src/commerce/registry.ts'),{endAt}=await import('../../src/toranomon/walk.ts')
+  const {entrance,areaCommerceStations}=await import('../../src/commerce/registry.ts'),{endAt}=await import('../../src/toranomon/walk.ts')
   const {publicEnd}=await import('../../src/azabudai/walk.ts'),{portalAt}=await import('../../src/surface-transfer/corridor.ts')
-  return b=>!(portalAt(b.stop,b.dir)||endAt(b.stop,b.line)||publicEnd(b.stop)||entrance(b.stop)||b.stop==='E11'&&b.station==='蔵前')
+  return b=>!(portalAt(b.stop,b.dir)||endAt(b.stop,b.line)||publicEnd(b.stop)||entrance(b.stop)&&!areaCommerceStations.has(b.station)||b.stop==='E11'&&b.station==='蔵前')
 }
 
 /** Shards into one audit: builds, distinct plans, totals. */

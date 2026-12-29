@@ -103,6 +103,7 @@ export type QaStep=
    * its button (Y). Walked over the area plan's runs with the area walker's own steps (real collision); nothing taps or
    * buys here. The ready note names the machine and the line's tickets it sells. */
   |{do:'face-machine';at:number}
+  |{do:'area-door';at:number;through?:boolean}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
 
 const site=(id:string)=>{const s=sites.find(q=>q.id===id);if(!s)throw Error('qa-spawn: no site '+id);return s}
@@ -173,10 +174,17 @@ export const qaSpawns:readonly QaSpawn[]=[
     steps:[{do:'enter-commerce'},{do:'stand',site:'shinagawa-east-west-2f',at:pt(shinagawa.at(-1)!),toward:pt(shinagawa.at(-2)!)}]},
   // J numbers rise 東京→上野→池袋→新宿→渋谷 (complex-panel.ts calls that 内回り): at 新宿 dir 1 is the
   // 代々木 / 渋谷・品川 platform (14番線), dir -1 the 新大久保 / 池袋・上野 one (15番線), per tracks.generated.ts.
-  {id:'shinjuku-yamanote-noriba-14',title:'新宿 山手線 14番線（渋谷・品川方面）階段上',shows:'Paid side at the top of the J platform stair (next stop 代々木), facing down the stair: back face of the transfer board, "14番線　のりば". Walk forward (W) to go down to the platform.',
-    entry:{kind:'ride',line:'J',stop:'J17',dir:1},steps:[{do:'alight',near:'stair'},{do:'stair-landing',u:3.6}]},
-  {id:'shinjuku-yamanote-noriba-15',title:'新宿 山手線 15番線（池袋・上野方面）階段上',shows:'Paid side at the top of the J platform stair (next stop 新大久保), facing down the stair: "15番線　のりば".',
-    entry:{kind:'ride',line:'J',stop:'J17',dir:-1},steps:[{do:'alight',near:'stair'},{do:'stair-landing',u:3.6}]},
+  // p68: 新宿's JR arrivals open the free-walk area at the platform stair top (they were the platform walk's landing).
+  {id:'shinjuku-yamanote-noriba-14',title:'新宿 山手線 14番線（渋谷・品川方面）階段上',shows:'新宿 station area, paid side, just up the J 14番線 stair (next stop 代々木), facing along the way into the JR paid concourse. Turn round (mouse / arrow keys) for the stair down to the platform.',
+    entry:{kind:'ride',line:'J',stop:'J17',dir:1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'concourse'}]},
+  {id:'shinjuku-yamanote-noriba-15',title:'新宿 山手線 15番線（池袋・上野方面）階段上',shows:'新宿 station area, paid side, just up the J 15番線 stair (next stop 新大久保), facing along the way into the JR paid concourse. Turn round for the stair down to the platform.',
+    entry:{kind:'ride',line:'J',stop:'J17',dir:-1},steps:[{do:'alight',near:'stair'},{do:'area-enter',toward:'concourse'}]},
+  // p68 (JKE 2026-12-29: 新宿's five commerce lines free-walk): off JR, out through the gate, up to the doorway into
+  // 新宿高島屋 2階 JR 口 (the JR line's commerce end), then through it into the site.
+  {id:'shinjuku-jr-commerce-door',title:'新宿 JR 改札外 → 高島屋方面の扉',shows:'新宿 station area, JR unpaid concourse: 2 m in front of the doorway signed 「新宿高島屋 2階JR口　方面」, facing it. Walk on (W) through it into the site.',
+    entry:{kind:'ride',line:'J',stop:'J17',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'area-door',at:2}]},
+  {id:'shinjuku-marunouchi-subnade',title:'新宿 丸ノ内線 改札外 → サブナード',shows:'Off the 丸ノ内線 at 新宿, out through the gate in the station area, through its doorway into 新宿サブナード.',
+    entry:{kind:'ride',line:'M',stop:'M08',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'area-door',at:2,through:true}]},
   {id:'ikebukuro-exit-14',title:'池袋 出口14（西側）',shows:'Ikebukuro J: off the train, out through the gate (tap), the exit 14 corridor, then the street.',
     entry:{kind:'ride',line:'J',stop:'J13',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'},{do:'exit-walk',label:'14',until:'street'}]},
   {id:'ikebukuro-exit-37',title:'池袋 出口37（東側）',shows:'Ikebukuro J: off the train, out through the gate (tap), the exit 37 corridor, then the street.',
