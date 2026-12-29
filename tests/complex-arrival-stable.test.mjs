@@ -37,22 +37,20 @@ test('新宿: gates, ticket machines and exit names are the same whichever line 
   for(const l of ['OH','KO','JC'])assert.ok(oh.machines.some(m=>m.startsWith(l+'@')),l+' gate has a machine')
 })
 
-// p67 (Muse p66 QA, P2-1): off the JR train at 新宿 (J17) the player does not enter the free-walk area (新宿's JR, JC, M,
-// S and E arrivals reach the station's commerce sites from the platform walk's unpaid concourse), and that concourse's
-// exit menu offered only JR's nearest 43 exits, nine unnumbered ones with 「（要確認）」 after the name. Walked here as the
-// player does (the real runner: off at J17, up the stair, out through the gate), the menu must offer the 82 exits, named
-// as the free-walk area names them from a 西湘本線 arrival.
-test('新宿 off JR (J17), out through the gate on the platform walk: the exit menu lists the same exits, named the same, as the free-walk area from 西湘本線',{timeout:900000},async()=>{
+// p67 (Muse p66 QA, P2-1): off the JR train at 新宿 (J17) the exit menu offered only JR's nearest 43 exits, nine with
+// 「（要確認）」 after the name, on the platform walk those arrivals had then. Since p68 (JKE: 新宿's five commerce lines
+// free-walk too) the JR arrival opens the free-walk area; walked here as the player does (the real runner: off at J17, up
+// the stair, out through the gate), its exit menu must offer the 82 exits, named as from a 西湘本線 arrival.
+test('新宿 off JR (J17), out through the gate: the exit menu lists the same exits, named the same, as from 西湘本線',{timeout:900000},async()=>{
   const {run}=H
   const {exitMenuLabel}=await import('../src/station-access/exits.ts')
-  const {ok,world,state}=await run({id:'p67-shinjuku-jr',title:'新宿 JR 改札外',shows:'',entry:{kind:'ride',line:'J',stop:'J17',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'}]})
-  assert.ok(ok,'ran: '+state)
-  assert.ok(!world.inArea,'the JR arrival stays on the platform walk (commerce sites)')
-  const jr=world.complexes.exits().map(exitMenuLabel)
-  assert.equal(jr.length,82,'every exit of 新宿')
-  assert.ok(jr.every(l=>!l.includes('要確認')),'no 「（要確認）」 suffix')
-  const course=L.courses.find(q=>q.line.code==='OH'&&q.dir===1),st=course.stations.find(q=>q.stop.name==='新宿')
-  const ctl=new ComplexControl();await ctl.prepare(net,course,st)
-  for(let k=0;k<1600&&!ctl.settled;k++)await new Promise(r=>setTimeout(r,25))
-  assert.deepEqual(jr,ctl.complex.plan.exits.map(exitMenuLabel),'the same list, in the same order, as the area menu from OH')
+  const menu=w=>w.complexes.complex.plan.exits.filter(e=>w.area.plan.exitTops[e.key]).map(exitMenuLabel)
+  const jr=await run({id:'p67-shinjuku-jr',title:'新宿 JR 改札外',shows:'',entry:{kind:'ride',line:'J',stop:'J17',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'}]})
+  assert.ok(jr.ok,'JR ran: '+jr.state);assert.ok(jr.world.inArea,'the JR arrival is in the free-walk area (p68)')
+  const a=menu(jr.world)
+  const oh=await run({id:'p67-shinjuku-oh',title:'新宿 OH 改札外',shows:'',entry:{kind:'ride',line:'OH',stop:'OH01',dir:1},steps:[{do:'alight',near:'stair'},{do:'tap-out'}]})
+  assert.ok(oh.ok,'OH ran: '+oh.state);assert.ok(oh.world.inArea)
+  assert.equal(a.length,82,'every exit of 新宿')
+  assert.ok(a.every(l=>!l.includes('要確認')),'no 「（要確認）」 suffix')
+  assert.deepEqual(a,menu(oh.world),'the same list, in the same order, as from OH')
 })
