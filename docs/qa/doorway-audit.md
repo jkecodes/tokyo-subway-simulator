@@ -6,7 +6,7 @@ What it covers: every generic complex (every station but the hand-built 渋谷 a
 
 Of the arrivals, 2545 open the free-walk area in play; 43 (at 12 stations) lead from the platform to a commerce site, a street portal or another mapped walk instead (`freeWalkInPlay` false in the JSON): their areas are audited, but no player meets them from that arrival, and the spot-check picks below avoid them.
 
-Run: 2588 arrivals at 805 stations, 1348 distinct area plans built; 0 arrivals failed to build. 4 process(es), 23 min wall (86 min summed), peak RSS 1208 MB per process.
+Run: 2588 arrivals at 805 stations, 1343 distinct area plans built; 0 arrivals failed to build. 4 process(es), 22 min wall (81 min summed), peak RSS 1215 MB per process.
 
 ## Near-black and void
 
@@ -18,28 +18,28 @@ Run: 2588 arrivals at 805 stations, 1348 distinct area plans built; 0 arrivals f
 
 | treatment | one arrival per station | every arrival (summed) | per distinct plan |
 |---|---:|---:|---:|
-| lit vestibule (`passage`, 2.2–6 m deep) | 577 (50 %) | 4275 (43 %) | 1835 |
+| lit vestibule (`passage`, 2.2–6 m deep) | 580 (50 %) | 4330 (43 %) | 1764 |
 | recess (1.2 m, with its sign) | 38 (3 %) | 328 (3 %) | 149 |
-| closed stainless leaves (`door`) | 547 (47 %) | 5419 (54 %) | 2487 |
-| all doorways | 1162 | 10022 | 4471 |
+| closed stainless leaves (`door`) | 548 (47 %) | 5454 (54 %) | 2422 |
+| all doorways | 1166 | 10112 | 4335 |
 
-*One arrival per station* is the first arrival of each station's list (by line code, direction +1 first), one area per station as p57 counted (p57: 1,134 doorways over every generic area as `complexAt` builds it, without the street-turned exits or the passage doorway; this run builds the areas as `ComplexControl` does in play). Since p66 the complex is laid out in network order whatever line arrives, so arrivals at one station mostly share a plan (1348 plans for 2588 arrivals); plans still differ where the arriving course ends at the station (its face is kept) or the world adds a public-passage doorway off the arriving line.
+*One arrival per station* is the first arrival of each station's list (by line code, direction +1 first), one area per station as p57 counted (p57: 1,134 doorways over every generic area as `complexAt` builds it, without the street-turned exits or the passage doorway; this run builds the areas as `ComplexControl` does in play). Since p66 the complex is laid out in network order whatever line arrives, so arrivals at one station mostly share a plan (1343 plans for 2588 arrivals); plans still differ where the arriving course ends at the station (its face is kept) or the world adds a public-passage doorway off the arriving line.
 
-Vestibule depths (per distinct plan, recess included): 6 m: 1544, 4.5 m: 69, 3.2 m: 131, 2.2 m: 91, 1.2 m: 149. Turns: 715 left, 851 right, 418 straight; 249 at the narrower inside width (1.3 m half-width, walls at the jamb posts).
+Vestibule depths (per distinct plan, recess included): 6 m: 1493, 4.5 m: 69, 3.2 m: 116, 2.2 m: 86, 1.2 m: 149. Turns: 690 left, 825 right, 398 straight; 230 at the narrower inside width (1.3 m half-width, walls at the jamb posts).
 
 Why the fuller treatment did not fit (per distinct plan; `area/vestibule.ts` `limit`): *floor* = another floor of the area in the vestibule's height band right behind the door wall, *stair* = a stair or slope there, *slab* = a platform slab with its track beds, *vestibule* = a vestibule laid before this one.
 
 | fallback ← what stood there | doorways |
 |---|---:|
-| closed leaves ← floor | 1837 |
-| closed leaves ← vestibule | 303 |
-| shallower vestibule ← floor | 176 |
+| closed leaves ← floor | 1775 |
+| closed leaves ← vestibule | 298 |
+| shallower vestibule ← floor | 161 |
 | closed leaves ← slab | 120 |
 | recess ← floor | 100 |
 | closed leaves ← floor + slab | 84 |
-| shallower vestibule ← stair | 55 |
+| shallower vestibule ← stair | 50 |
 | closed leaves ← floor + stair | 45 |
-| closed leaves ← floor + vestibule | 41 |
+| closed leaves ← floor + vestibule | 43 |
 | closed leaves ← stair | 40 |
 | shallower vestibule ← vestibule | 25 |
 | recess ← stair | 25 |
@@ -72,11 +72,11 @@ Counted over the station's distinct plans (an arrival that builds another plan c
 | station | arrivals | plans | doors/arrival | vestibule | recess | closed | main reason |
 |---|---:|---:|---:|---:|---:|---:|---|
 | 東京 | 22 | 14 | 85–91 | 230 | 17 | 971 | floor 700, vestibule 256, slab 131, stair 4 |
-| 新宿 | 20 | 9 | 30–31 | 147 | 1 | 128 | floor 120, vestibule 10 |
 | 横浜 | 14 | 6 | 26–30 | 46 | 9 | 111 | floor 107, vestibule 9, stair 8, slab 5 |
 | 大手町 | 18 | 10 | 12–16 | 28 | 9 | 88 | floor 97, stair 2, vestibule 1 |
 | 千葉 | 10 | 5 | 20–24 | 27 | 9 | 68 | floor 66, vestibule 14, stair 6 |
 | 大宮 | 12 | 5 | 32–34 | 91 | 10 | 65 | floor 60, vestibule 11, slab 5 |
+| 新宿 | 20 | 4 | 35 | 76 | 1 | 63 | floor 60, vestibule 7 |
 | 武蔵小杉 | 16 | 7 | 16 | 51 | 0 | 61 | slab 33, floor 32, stair 7, vestibule 1 |
 | 目黒 | 12 | 8 | 14–18 | 61 | 6 | 53 | floor 52, stair 5, vestibule 4 |
 | 表参道 | 10 | 5 | 6–12 | 9 | 0 | 31 | floor 29, stair 2 |
@@ -248,25 +248,25 @@ Stations whose every doorway is a lit vestibule: 53; stations with no doorway at
 | station | doorway | treatment | why picked | spawn / walking hint |
 |---|---|---|---|---|
 | 東京 | 0 (paid J→JK) | closed leaves (floor+slab) | most fallbacks (988 over its 22 arrivals) | ride JC JC01 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, J→JK) ≈ 32 m from the stair top (straight line) |
-| 新宿 | 1 (paid S→E) | closed leaves (floor) | most fallbacks (129 over its 20 arrivals) | ride E E27 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, S→E) ≈ 64 m from the stair top (straight line) |
 | 横浜 | 2 (paid JK→JS) | closed leaves (floor) | most fallbacks (120 over its 14 arrivals) | ride FT TQ21 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, JK→JS) ≈ 86 m from the stair top (straight line) |
 | 大手町 | 2 (paid C→M) | closed leaves (floor) | most fallbacks (97 over its 18 arrivals) | area spawn `otemachi-free-concourse` (I09 +1, unpaid side); or ride C C11 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, C→M) ≈ 135 m from the stair top (straight line) |
 | 千葉 | 0 (paid JB→JW) | closed leaves (floor) | most fallbacks (77 over its 10 arrivals) | ride JB JB39 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, JB→JW) ≈ 6 m from the stair top (straight line) |
+| 大宮 | 1 (paid JK→JA) | closed leaves (floor) | most fallbacks (75 over its 12 arrivals) | ride JA JA26 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, JK→JA) ≈ 82 m from the stair top (straight line) |
 | 銀座 | 0 (unpaid H→exit) | closed leaves (floor) | closed at a station with spawns | area spawns `ginza-free-paid` (paid side), `ginza-free-concourse` (unpaid side); or ride G G09 dir +1 → alight → W up the stair into the area; doorway 0 (outside the gates, H→exit) ≈ 151 m from the stair top (straight line) |
-| 大宮 | 9 (paid JP→JK) | closed leaves (slab) | closed: platform slab behind | ride JK JK47 dir −1 → alight → W up the stair into the area; doorway 9 (inside the gates, JP→JK) ≈ 25 m from the stair top (straight line) |
 | 武蔵小杉 | 6 (paid JO→JS) | closed leaves (slab) | closed: platform slab behind | ride FT TQ11 dir +1 → alight → W up the stair into the area; doorway 6 (inside the gates, JO→JS) ≈ 335 m from the stair top (straight line) |
+| 西日暮里 | 1 (paid J→C) | closed leaves (slab) | closed: platform slab behind | ride C C16 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, J→C) ≈ 46 m from the stair top (straight line) |
 | 目黒 | 7 (paid J→I) | closed leaves (stair) | closed: stair behind | ride I I01 dir +1 → alight → W up the stair into the area; doorway 7 (inside the gates, J→I) ≈ 10 m from the stair top (straight line) |
 | 大船 | 10 (paid JI→JT) | closed leaves (floor+stair) | closed: stair behind | ride JI JI01 dir +1 → alight → W up the stair into the area; doorway 10 (inside the gates, JI→JT) ≈ 15 m from the stair top (straight line) |
+| 新宿 | 26 (unpaid M→exit) | closed leaves (vestibule) | closed: another vestibule behind | ride E E27 dir +1 → alight → W up the stair into the area; doorway 26 (outside the gates, M→exit) ≈ 424 m from the stair top (straight line) |
 | 市ケ谷 | 7 (paid Y→JB) | closed leaves (vestibule) | closed: another vestibule behind | ride NM N09 dir −1 → alight → W up the stair into the area; doorway 7 (inside the gates, Y→JB) ≈ 92 m from the stair top (straight line) |
-| 上野 | 12 (paid JK→JP) | closed leaves (vestibule) | closed: another vestibule behind | ride G G16 dir +1 → alight → W up the stair into the area; doorway 12 (inside the gates, JK→JP) ≈ 288 m from the stair top (straight line) |
 | 日吉 | 1 (paid TQ→MG) | recess 1.2 m (stair) | recess | ride IM MG13 dir −1 → alight → W up the stair into the area; doorway 1 (inside the gates, TQ→MG) ≈ 5 m from the stair top (straight line) |
-| 西日暮里 | 10 (paid C→C) | recess 1.2 m (stair) | recess | ride CJ C16 dir −1 → alight → W up the stair into the area; doorway 10 (inside the gates, C→C) ≈ 8 m from the stair top (straight line) |
 | 西船橋 | 1 (paid T→JB) | recess 1.2 m (floor) | recess | ride JB JB30 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, T→JB) ≈ 45 m from the stair top (straight line) |
+| 北千住 | 5 (paid JJ→H) | recess 1.2 m (stair) | recess | ride CJ C18 dir −1 → alight → W up the stair into the area; doorway 5 (inside the gates, JJ→H) ≈ 54 m from the stair top (straight line) |
 | 多摩川 | 8 (unpaid TQ→MG) | vestibule 2.2 m, straight (vestibule) | shallow vestibule (2.2–3.2 m) | ride FT TQ09 dir −1 → alight → W up the stair into the area; doorway 8 (outside the gates, TQ→MG) ≈ 14 m from the stair top (straight line) |
 | 表参道 | 0 (paid C→G) | vestibule 3.2 m, straight (floor) | shallow vestibule (2.2–3.2 m) | ride C C04 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, C→G) ≈ 19 m from the stair top (straight line) |
 | 池袋 | 0 (paid F→M) | vestibule 6 m, straight (stair) | straight vestibule (no room to turn) | ride FT F09 dir +1 → alight → W up the stair into the area; doorway 0 (inside the gates, F→M) ≈ 6 m from the stair top (straight line) |
 | 九段下 | 11 (unpaid S→Z) | vestibule 6 m, straight (floor) | straight vestibule (no room to turn) | ride ZD Z06 dir +1 → alight → W up the stair into the area; doorway 11 (outside the gates, S→Z) ≈ 18 m from the stair top (straight line) |
-| 北千住 | 1 (paid H→C) | vestibule 6 m, turns left | full vestibule with its turn (reference) | ride C C18 dir +1 → alight → W up the stair into the area; doorway 1 (inside the gates, H→C) ≈ 120 m from the stair top (straight line) |
 | 永田町 | 3 (paid Z→N) | vestibule 6 m, turns left | full vestibule with its turn (reference) | ride NM N07 dir +1 → alight → W up the stair into the area; doorway 3 (inside the gates, Z→N) ≈ 51 m from the stair top (straight line) |
+| 上野 | 2 (paid J→JJ) | vestibule 6 m, turns left | full vestibule with its turn (reference) | ride G G16 dir +1 → alight → W up the stair into the area; doorway 2 (inside the gates, J→JJ) ≈ 170 m from the stair top (straight line) |
 
 The walking hint is a route, not a dev spawn: only 銀座 and 大手町 have area spawns (`docs/qa/dev-spawn.md`). The distance is straight-line in plan from the arriving line's platform stair top; the walk itself follows the corridors (and may pass a gate: a doorway outside the gates needs a tap out). Doorways pair up: walking into one arrives at the other, 1.5 m inside it.
