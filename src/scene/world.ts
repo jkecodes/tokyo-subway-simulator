@@ -209,9 +209,8 @@ export class RailWorld extends ServiceStage {
     ;[n.x,n.z]=c.target.at;n.look=w.look;n.pitch=w.pitch;n.travel=w.travel;n.clock=this.clockNow
     this.commerce=next;old.dispose();return true
   }
-  leaveCommerce(){
-    const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined
-    // p69: back into the free-walk area at the doorway the site was entered by (新宿), or the one of the site's own line.
+  // p69: back into the free-walk area at the doorway the site was entered by (新宿), or the one of the site's own line.
+  leaveCommerce(){const w=this.commerce?.walk;if(!w||w.near!==w.origin)return false;this.commerce!.dispose();this.commerce=undefined
     const door=this.areaShopDoor;this.areaShopDoor=undefined
     if(this.areaShops.length)this.areaDoor(door)
     return true
