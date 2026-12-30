@@ -358,12 +358,13 @@ for(const spawn of qaSpawns){
         break
       }
       case 'area-door':{
-        // p68: 新宿's five commerce lines open the free-walk area; its doorway off the arriving line's unpaid concourse leads
-        // into the commerce site that line reaches (through: the site's walk is open).
-        const {entrance}=await import('../src/commerce/registry.ts'),site=entrance(spawn.entry.stop).site
+        // p68/p69: 新宿's free-walk area has a doorway off each commerce line's unpaid concourse into the site that line's
+        // gate opens on (whichever line arrives); the spawn stands before the arriving line's (or `line`'s), or goes through.
+        const own=last.line??world.complexes.originFace.line,{shopEntrance}=await import('../src/station-access/complex-control.ts')
+        const site=shopEntrance(net,world.complexes.complex,own).site
         if(last.through){assert.ok(!world.inArea&&world.commerce,'through the doorway into the site');assert.equal(world.commerce.walk.site.id,site.id);break}
-        assert.ok(world.inArea&&!world.area.onStreet,'in the station area');const a=world.area,aw=a.walker,d=a.plan.portals.find(p=>p.to<0)
-        assert.ok(!aw.paid,'outside the gates');assert.ok(d,'a doorway out of the area');assert.equal(world.areaCommerce?.site.id,site.id,'it leads to '+site.title)
+        assert.ok(world.inArea&&!world.area.onStreet,'in the station area');const a=world.area,aw=a.walker,d=a.plan.portals.find(p=>p.to<0&&p.toLine==='shop:'+own)
+        assert.ok(!aw.paid,'outside the gates');assert.ok(d,'the '+own+' doorway into '+site.title)
         const along=(d.x-aw.x)*d.ux+(d.z-aw.z)*d.uz;assert.ok(Math.abs(along-last.at)<=.3,`${along.toFixed(2)} m before its door line (asked ${last.at})`)
         assert.ok(angle(a.view.yaw,Math.atan2(-(d.x-aw.x),-(d.z-aw.z)))<.05,'facing it')
         break

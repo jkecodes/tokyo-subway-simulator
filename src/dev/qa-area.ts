@@ -254,6 +254,9 @@ export function* areaTapIn(m:AreaMover,line:string,face:string):Generator<void,b
   // Along the paid concourse (through its doorways, as `follow` walks them) to the stair top, then down the stair: the
   // area closes once the walker is far enough down it.
   const top=path.findIndex(p=>p.node==='S:'+face)
+  // p69: first to the paid concourse node K itself (the lane leaves the walker 2.3 m past the gate line, off the line
+  // from K to the next node: 新宿's JR gate, the corner of its paid concourse in the way).
+  if(!(yield* walkTo(m,path[0].x,path[0].z,.3))&&m.area)return false
   const ok=yield* follow(m,path.slice(0,top<0?path.length:top+1))
   if(!m.area)return true
   if(!ok)return false

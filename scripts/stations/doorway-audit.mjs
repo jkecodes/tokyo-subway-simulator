@@ -35,7 +35,8 @@ const {handBuilt}=await import('../../src/station-access/complex-plan.ts')
 const {buildArea}=await import('../../src/station-access/area/plan.ts')
 const {AreaView}=await import('../../src/station-access/area/view.ts')
 const {passageStart}=await import('../../src/station-access/walker.ts')
-const {entrance,areaCommerceStations}=await import('../../src/commerce/registry.ts')
+const {areaCommerceStations}=await import('../../src/commerce/registry.ts')
+const {shopEntrance}=await import('../../src/station-access/complex-control.ts')
 const {baseCode}=await import('../../src/through.ts')
 // three.js warns once per material built without a map (the headless canvas has none): not a finding.
 const warn=console.warn;console.warn=(...a)=>{if(!String(a[0]).startsWith('THREE.Material'))warn(...a)}
@@ -67,9 +68,11 @@ for(const [i,b] of mine.entries()){
     const c=ctl.complex,face=ctl.originFace
     // The world's call (RailWorld.areaFor): the public-passage doorway off the arriving line's unpaid concourse where
     // its platform walk starts from a public passage hub (walker.ts passageStart).
-    // p68: and at 新宿 (areaCommerceStations) the doorway into the commerce site off the arriving line's unpaid concourse.
-    const passage=passageStart(b.station,baseCode(b.line))||areaCommerceStations.has(b.station)&&entrance(b.stop)?face?.line:undefined
-    const plan=buildArea(c,{passage})
+    // p69: and at 新宿 (areaCommerceStations) a doorway into its commerce site off each commerce line's unpaid concourse,
+    // whichever line arrives (RailWorld.areaShops).
+    const passage=passageStart(b.station,baseCode(b.line))?face?.line:undefined
+    const shops=!passage&&areaCommerceStations.has(b.station)?[...new Set(c.plan.faces.map(f=>f.line))].filter(l=>shopEntrance(net,c,l)):[]
+    const plan=buildArea(c,{passage,shops})
     const slabs=plan.runs.filter(r=>r.kind==='platform').map(r=>{const f=c.face(r.role.platform[0]);return f&&[f.ax,f.az,f.side]})
     const key=createHash('sha1').update(JSON.stringify([plan,slabs])).digest('hex').slice(0,12)
     row={station:b.station,stop:b.stop,line:b.line,dir:b.dir,face:face?.id,plan:key}

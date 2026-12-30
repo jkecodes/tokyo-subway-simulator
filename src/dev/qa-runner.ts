@@ -594,13 +594,15 @@ export async function runQaSpawn(spawn:Pick<QaSpawn,'id'|'steps'>,host:QaHost){
         // p68: at 新宿 the doorway off the arriving line's unpaid concourse into its commerce site (or, elsewhere, the
         // public passage). `at` m before its door line, facing it; `through` walks on into it (the site, or the passage).
         if(!world.inArea||world.area!.onStreet)return 'not in a free-walk station area'
-        const a=world.area!,w=a.walker,d=a.plan.portals.find(p=>p.to<0)
+        const a=world.area!,w=a.walker,own=s.line??world.complexes.originFace?.line,d=a.plan.portals.find(p=>p.to<0&&p.toLine==='shop:'+own)??a.plan.portals.find(p=>p.to<0)
         if(!d)return 'no doorway to a commerce site or public passage in this area'
         if(w.paid)return 'not outside the gates'
-        const x=d.x-d.ux*s.at,zz=d.z-d.uz*s.at,way=pathToPoint(a,x,zz,'unpaid')
+        // Along the unpaid concourses from the arrival's own one when the doorway is another line's (p69, far across 新宿).
+        const x=d.x-d.ux*s.at,zz=d.z-d.uz*s.at,via=areaPath(a.plan,'U:'+world.complexes.originFace!.line,`D:${d.line}:shop`,['unpaid'])
+        const way=pathToPoint(a,x,zz,'unpaid')??(via&&via.length>1?via.slice(0,-1):undefined)
         if(!way||!await drive(walkTo(areaMover,way[0].x,way[0].z,.3))||!await drive(follow(areaMover,way))||!await drive(walkTo(areaMover,x,zz,.1)))return 'could not walk up to the doorway'+(stuck.at?' (stopped at '+stuck.at+')':'')
         const aw=world.area!.walker;a.view.yaw=yawToward(aw,d);a.view.pitch=0
-        if(!s.through){note='facing the doorway '+s.at.toFixed(1)+' m ahead ('+(world.areaPassage??'passage')+')';return true}
+        if(!s.through){note='facing the doorway '+s.at.toFixed(1)+' m ahead ('+d.toLine+')';return true}
         for(let i=0;i<120&&world.inArea;i++){world.areaWalk(.1,0);if(i%10===9)await tick()}
         if(world.inArea)return 'walked into the doorway but stayed in the area'
         note=world.commerce?'through the doorway into '+world.commerce.walk.site.title:'through the doorway (platform scene)';return true

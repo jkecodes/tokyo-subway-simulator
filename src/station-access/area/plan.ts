@@ -213,8 +213,11 @@ const WAY_REACH=30
 /** Paid concourses of lines with surveyed gates this close (m, plan) share one floor: joined by a corridor, no doorways. */
 const SHARED_K=12
 /** `passage`: the line whose unpaid concourse has a doorway to the station's public underground passages
- * (passages.ts, walked in the platform scene's schematic passage): a portal with `to` −1 and `toLine` 'passage'. */
-export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
+ * (passages.ts, walked in the platform scene's schematic passage): a portal with `to` −1 and `toLine` 'passage'.
+ * `shops` (p69, 新宿): lines whose unpaid concourse has a doorway into the commerce site the line's gate opens on
+ * (commerce/registry.ts), each a portal with `to` −1 and `toLine` 'shop:<line>', laid in the order given; they are there
+ * whichever line the player arrives on, so the station is the same plan each time. */
+export function buildArea(c:Complex,opts:{passage?:string;shops?:readonly string[]}={}):AreaPlan{
   const nodes:Record<string,V3>={}
   for(const [id,[x,z,f]] of Object.entries(c.net.nodes))if(!/^[XY]:/.test(id))nodes[id]={x,y:f*4,z}
   const runs:Run[]=[],portals:Portal[]=[],unrouted:string[]=[],turned:string[]=[]
@@ -731,8 +734,9 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
   }
   // The doorway to the public underground passages, off the unpaid concourse of `passage`'s line: the way out of U
   // that keeps clearest of the shapes already laid.
-  const pl=opts.passage,U=pl?nodes['U:'+pl]:undefined,K=pl?nodes['K:'+pl]:undefined
-  if(pl&&U&&K){
+  const doorOff=(pl:string,toLine:string)=>{
+  const U=nodes['U:'+pl],K=nodes['K:'+pl]
+  if(U&&K){
     const shapes=runs.map(r=>({y:r.a.y,poly:rect(r.a,r.b,r.half+.4)}))
     // Paid floor of this level along the whole stub (it would be cut by it): never, where a way can be found (stations
     // with surveyed gates only; p52, 銀座: the passage door off the 銀座線 U ran onto the 日比谷線 mezzanine's door stub).
@@ -758,10 +762,14 @@ export function buildArea(c:Complex,opts:{passage?:string}={}):AreaPlan{
       const score=shapes.filter(s=>Math.abs(s.y-U.y)<3.5&&overlaps(s.poly,tip)).length*100+crowd*1000+(across({x:end.x,z:end.z,ux,uz})?900:0)+paidHere.filter(p=>overlaps(p,whole)).length*5000+stairsHere.filter(p=>overlaps(p,whole)).length*20000+(overGate(ux,uz)?50000:0)+Math.abs(Math.sin(t-base))*-1
       if(score<bestScore){bestScore=score;best=t}
     }
-    const id=portals.length,door=node(`D:${pl}:passage`,U.x+Math.cos(best)*AREA.stub,U.y,U.z+Math.sin(best)*AREA.stub)
+    const id=portals.length,door=node(`D:${pl}:${toLine==='passage'?'passage':'shop'}`,U.x+Math.cos(best)*AREA.stub,U.y,U.z+Math.sin(best)*AREA.stub)
     add('corridor','U:'+pl,door,AREA.corridorHalf,'unpaid',pl,{portal:id})
-    portals.push({id,x:nodes[door].x,y:U.y,z:nodes[door].z,ux:Math.cos(best),uz:Math.sin(best),half:AREA.corridorHalf,zone:'unpaid',line:pl,to:-1,toLine:'passage'})
+    portals.push({id,x:nodes[door].x,y:U.y,z:nodes[door].z,ux:Math.cos(best),uz:Math.sin(best),half:AREA.corridorHalf,zone:'unpaid',line:pl,to:-1,toLine})
   }
+  }
+  if(opts.passage)doorOff(opts.passage,'passage')
+  for(const l of opts.shops??[])if(l!==opts.passage)doorOff(l,'shop:'+l)
+
   return {...finish(c,nodes,runs,portals,unrouted),turned}
 }
 /** Round a stair and past its far end by the clearance; back over its own landing only to just short of the

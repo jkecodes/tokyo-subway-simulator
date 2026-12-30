@@ -41,7 +41,8 @@ export interface AreaHost{
 }
 export type AreaStart={face:string}|{exit:string}|{portal:number}|{at:{x:number;y:number;z:number;ux:number;uz:number};paid:boolean}
 /** What the world has to do after a move: leave down a platform stair, or through the passage doorway. */
-export type AreaExit={kind:'platform';face:string}|{kind:'passage'}
+/** `portal` / `line`: the doorway walked into (p69: 新宿's shop doorways, `shop` the commerce site's line; else the passage). */
+export type AreaExit={kind:'platform';face:string}|{kind:'passage';portal:number;line:string;shop?:string}
 export class StationArea{
   readonly complex:Complex;readonly plan:AreaPlan;readonly index:AreaIndex;readonly view:AreaView
   /** p65: the ticket machines outside the gates (area/machine-bank.ts). */
@@ -59,9 +60,9 @@ export class StationArea{
   place:Name3={ja:'',en:'',zh:''}
   /** Notice for the HUD: the exit's street is still loading, the exit leads inside, … */
   notice:''|'loading'|'inside'|'tap'=''
-  constructor(complex:Complex,host:AreaHost,start:AreaStart,opts:{passage?:string;plan?:AreaPlan}={}){
+  constructor(complex:Complex,host:AreaHost,start:AreaStart,opts:{passage?:string;shops?:readonly string[];plan?:AreaPlan}={}){
     this.complex=complex;this.host=host
-    this.plan=opts.plan??buildArea(complex,{passage:opts.passage})
+    this.plan=opts.plan??buildArea(complex,{passage:opts.passage,shops:opts.shops})
     this.index=new AreaIndex(this.plan)
     // p65: ticket machines outside the gates of every line the host gives a fare adapter for (area/machines.ts).
     const adapters=new Map<string,TicketAdapter>()
@@ -108,7 +109,7 @@ export class StationArea{
     if(!ev){if(this.notice==='loading'||this.notice==='inside')this.notice='';return}
     if(ev.kind==='platform')return {kind:'platform',face:ev.face}
     if(ev.kind==='portal'){
-      if(ev.portal.to<0)return {kind:'passage'}
+      if(ev.portal.to<0){const t=ev.portal.toLine;return {kind:'passage',portal:ev.portal.id,line:ev.portal.line,...t.startsWith('shop:')?{shop:t.slice(5)}:{}}}
       this.enter({portal:ev.portal.to});return
     }
     if(ev.kind==='exit'){

@@ -103,7 +103,7 @@ export type QaStep=
    * its button (Y). Walked over the area plan's runs with the area walker's own steps (real collision); nothing taps or
    * buys here. The ready note names the machine and the line's tickets it sells. */
   |{do:'face-machine';at:number}
-  |{do:'area-door';at:number;through?:boolean}
+  |{do:'area-door';at:number;through?:boolean;line?:string}
 export interface QaSpawn{id:string;title:string;shows:string;entry:QaEntry;steps:readonly QaStep[]}
 
 const site=(id:string)=>{const s=sites.find(q=>q.id===id);if(!s)throw Error('qa-spawn: no site '+id);return s}

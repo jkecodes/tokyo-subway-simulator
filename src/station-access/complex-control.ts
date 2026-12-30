@@ -1,4 +1,5 @@
 import {loadShops} from './shopfronts.ts'
+import {entrance} from '../commerce/registry.ts'
 import {Course,loadTracks,type Platform} from '../course.ts'
 import type {Network} from '../lines.ts'
 import {lineName} from '../i18n.ts'
@@ -20,6 +21,11 @@ export const TRANSFER_REACH=3
 /** World-side owner of the generic complex: builds it for the station the player stands at,
  * offers real exits from the unpaid concourse and transfers from the platform, and loads the
  * street data an exit needs. Stations with hand-built walks (Shibuya, Kanda) are left alone. */
+/** The commerce site and end that `line`'s gate at this complex's station opens on (commerce/registry.ts entrance), if any. */
+export function shopEntrance(net:Network,c:Complex,line:string){
+  const f=c.plan.faces.find(x=>x.line===line),code=f&&net[f.code]?.stops.find(s=>s.name===c.plan.station)?.code
+  return code?entrance(code):undefined
+}
 export class ComplexControl{
   complex?:Complex;face?:string;trip?:ComplexTrip
   private key='';private courses=new Map<string,Course|null>()
@@ -194,6 +200,8 @@ export class ComplexControl{
       // `way`: a doorway pair within the line's own paid side (area/view.ts) leads to its gates or to its platforms.
       portal:(line:string,paid:boolean,way?:'gate'|'platform')=>{
         if(line==='passage')return {ja:'地下連絡通路',en:'Underground passage',accent:'#6d7b84'}
+        // p69 (新宿): a doorway into the commerce site the line's gate opens on (サブナード, 西口地下広場, 高島屋 2階 JR 口).
+        if(line.startsWith('shop:')){const e=shopEntrance(net,c,line.slice(5));return e?{ja:e.site.title+'　方面',en:'To '+e.site.en,accent:'#6d7b84'}:{ja:'地下街　方面',en:'To the underground mall',accent:'#6d7b84'}}
         if(line.startsWith('exit:')){const e=c.exit(line.slice(5));return {ja:'出口 '+(e?exitName(e,'ja'):'')+'　方面',en:'To exit '+(e?exitName(e,'en'):''),accent:'#d8a23a'}}
         const f=c.plan.faces.find(x=>x.line===line),name=f?lineName(f.code):line,accent=f?net[f.code]?.color??'#888888':'#888888'
         if(paid&&way==='gate')return {ja:name+'　改札方面',en:'To the '+name+' gates',accent}
